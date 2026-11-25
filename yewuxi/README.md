@@ -1,0 +1,58 @@
+# 夜无锡·食味图谱 MVP
+
+> 一个可审计、可解释、可降级的夜食关系图谱演示。当前仓库中的店铺、酒店、证据与坐标都是虚构演示数据，不代表真实商户，也不构成营业、价格、导航或预订承诺。
+
+## 1. 快速启动
+
+要求 Python 3.11+（已在 Python 3.13 验证），无需安装第三方包：
+
+```powershell
+cd "C:\Users\gcs20\Desktop\ai agent\yewuxi"
+python scripts/validate_data.py
+python -m unittest discover -s tests -v
+python -m app.server --port 8000
+```
+
+打开 `http://127.0.0.1:8000/`。停止服务：`Ctrl+C`。本地 SQLite 文件默认生成在 `data/local.sqlite3`，已加入 `.gitignore`，删除后会从 `data/demo.json`重新初始化。只绑定回环地址，未设计为生产公网服务。
+
+## 2. 交付结构
+
+- `app/storage.py`：JSON 数据契约校验、SQLite schema、原子种子、纠错待审记录。
+- `app/domain.py`：北京时间解析、跨午夜营业、证据 TTL/冲突规则、硬过滤、可解释排序、酒店往返路线。
+- `app/server.py`：标准库 HTTP API、同源/Host 校验、CSP、静态资源。
+- `web/`：原生响应式 H5，地图为相对位置 SVG 示意，推荐/酒店/路线/证据/纠错三个主页面。
+- `data/demo.json`：5片区、5酒店、22个虚构店铺、菜品、23条证据、关系记录。
+- `tests/`：数据契约、SQLite原子性、推荐边界、HTTP契约共63项自动化测试。
+- `docs/CONTRACT.md`：前后端接口冻结契约。
+- `docs/方案修订与分组.md`、`docs/数据采集与验收.md`：方案审查、分组、数据生产门禁。
+
+## 3. 关键产品语义
+
+1. A/B/C 是数据完整度，不是“老店认证”。A级是可进入推荐的完整度门槛，B级仅展示，C级不进入地图主展示。
+2. 推荐先做硬过滤：A级、价格已知且不超预算、距离/步行时间、亲子/忌口字段明确、临时关闭、到店与用餐结束时段可营业、有效官方/电话证据。没有数据不会补成“0”。
+3. 证据有效期取 `min(expires_at, observed_at + 30天)`；查询时刻已出现的 fresh `closed/uncertain` 证据直接否决；用餐结束必须仍被正向证据覆盖。跨午夜按北京时间和开门当天计算。
+4. 距离字段分成直线距离与步行估算：演示用直线×1.3、70米/分钟向上取整，明确“非导航”。路线包含回酒店、预计用餐时长与全程预算，不硬凑3—5个点。
+5. 排序版本固定为 `quality .30 / distance .25 / value .20 / heritage .10 / night .15`，不是用户口碑实验结论；合作/商业位未实现。
+6. 过敏列表为商户申报，不代表无交叉污染；`null` 是未知，有忌口时直接排除。
+
+## 4. API 示例
+
+```powershell
+curl http://127.0.0.1:8000/api/health
+curl "http://127.0.0.1:8000/api/recommendations?hotel_id=H01&at=2026-11-23T22%3A30%3A00%2B08%3A00&budget=40&max_walk_minutes=15&family=false&limit=10"
+curl "http://127.0.0.1:8000/api/routes?hotel_id=H01&at=2026-11-23T22%3A30%3A00%2B08%3A00&budget=40&duration=60"
+```
+
+纠错提交：
+
+```powershell
+curl -X POST http://127.0.0.1:8000/api/corrections `
+  -H "Content-Type: application/json" `
+  -d '{"shop_id":"S01","field":"hours","message":"演示营业时间需要人工复核"}'
+```
+
+## 5. 从演示到真实数据的门禁
+
+当前数据仅用于软件功能、边界与接口演示。替换 `data/demo.json` 前必须：逐字段保存来源和采集日期；至少一次官方页面/电话核验；对跨午夜和节假日单独记录；独立复核10%；图片/文本授权；把真实来源 URL 和披露文案写入生产数据卡；移除 `is_demo` 后先运行 schema 校验、Golden Query 人工标签评测、数据审计与用户研究，才能把页面定位从“演示”改成“试点”。
+
+仓库没有声称完成30人真实任务测试、100份问卷或真实CTR；这些是方案中的待执行研究，不是自动化测试结果。

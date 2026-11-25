@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "yewuxi/review-export-1.0",
+  "title": "夜无锡授权评论导出记录",
+  "description": "只描述由授权方导出的评论记录；此schema不表示平台官方实时接口，也不允许根据它推断真实人气。",
+  "type": "object",
+  "additionalProperties": true,
+  "required": ["review_id", "platform", "source_url", "observed_at", "text", "entity_name", "provenance"],
+  "properties": {
+    "review_id": {"type": "string", "minLength": 1},
+    "platform": {"type": "string", "enum": ["douyin", "bilibili", "dianping", "meituan", "xiaohongshu", "other"]},
+    "source_url": {"type": "string", "format": "uri", "pattern": "^https?://"},
+    "observed_at": {"type": "string", "format": "date-time"},
+    "published_at": {"type": ["string", "null"], "format": "date-time"},
+    "text": {"type": "string", "minLength": 1, "maxLength": 20000},
+    "entity_id": {"type": ["string", "null"]},
+    "entity_name": {"type": "string", "minLength": 1},
+    "address": {"type": ["string", "null"]},
+    "author_key": {"type": ["string", "null"], "description": "导出方提供的不可逆稳定键；流水线不接触账号凭证。"},
+    "provenance": {
+      "type": "object",
+      "required": ["export_ref", "record_locator", "root_source_id"],
+      "additionalProperties": true,
+      "properties": {
+        "export_ref": {"type": "string", "minLength": 1},
+        "record_locator": {"type": "string", "minLength": 1},
+        "root_source_id": {"type": "string", "minLength": 1}
+      }
+    }
+  }
+}

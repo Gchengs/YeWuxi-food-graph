@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="zh-CN" data-type="place" data-radius="square" data-buttons="solid" data-motion="quiet">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="夜无锡食味图谱：从入住酒店出发，寻找有证据的本地夜食。">
+  <meta name="page-type" content="place">
+  <meta name="site-kind" content="other">
+  <meta name="page-kind" content="place">
+  <meta name="theme-color" content="#f4efe6">
+  <meta property="og:title" content="夜无锡 · 食味图谱">
+  <meta property="og:description" content="把酒店附近的夜食线索，整理成一张可读的城市图谱。">
+  <title>夜无锡 · 食味图谱</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到主要内容</a>
+  <header class="topbar">
+    <a class="brand" href="#explore" aria-label="夜无锡食味图谱首页">
+      <span class="brand-mark" aria-hidden="true">夜</span>
+      <span class="brand-copy"><strong>夜无锡</strong><small>食味图谱 / FIELD NOTES</small></span>
+    </a>
+    <div class="top-meta"><span class="live-dot" aria-hidden="true"></span><span id="demoAt">演示时刻加载中</span><span class="demo-pill">演示档案</span></div>
+  </header>
+
+  <main id="main" class="shell">
+    <section class="hero" data-enter aria-labelledby="heroTitle">
+      <div class="hero-copy">
+        <p class="eyebrow">LOCAL FOOD AT NIGHT / 01</p>
+        <h1 id="heroTitle">今晚，<br><em>从一口开始认识无锡。</em></h1>
+        <p class="hero-lede">从你住的酒店出发，读一张经过核验的本地餐饮图谱。不是导航，也不替你做决定；我们把线索、距离和时间放在一起。</p>
+        <a class="hero-action" href="#explore">查看今晚的店 <span aria-hidden="true">↓</span></a>
+      </div>
+      <div class="hero-visual" aria-label="无锡夜食关系图示意图" role="img">
+        <svg viewBox="0 0 620 420" aria-hidden="true" focusable="false">
+          <path class="visual-river" d="M-18 270 C90 230 150 326 252 286 S410 190 646 242"/>
+          <path class="visual-road" d="M42 76 L560 365 M126 28 L392 404 M564 18 L256 402 M6 350 L606 150"/>
+          <path class="visual-road thin" d="M32 188 L595 188 M170 22 L170 404 M472 20 L472 404"/>
+          <circle class="visual-ring" cx="318" cy="211" r="91"/><circle class="visual-ring small" cx="318" cy="211" r="47"/>
+          <circle class="visual-point hotel" cx="318" cy="211" r="9"/><circle class="visual-point shop p1" cx="213" cy="134" r="6"/><circle class="visual-point shop p2" cx="438" cy="156" r="6"/><circle class="visual-point shop p3" cx="414" cy="307" r="6"/><circle class="visual-point shop p4" cx="206" cy="325" r="6"/>
+          <text x="318" y="201" text-anchor="middle">HOTEL</text><text x="318" y="230" text-anchor="middle" class="visual-label">入住酒店</text>
+          <text x="85" y="111" class="place-label">南长街</text><text x="470" y="100" class="place-label">崇安寺</text><text x="463" y="350" class="place-label">湖滨</text><text x="102" y="360" class="place-label">鼋头渚</text>
+        </svg>
+        <span class="visual-note">相对位置示意<br>非实时导航</span>
+      </div>
+    </section>
+
+    <nav class="tabs" aria-label="主要功能" role="tablist">
+      <button class="tab active" data-tab="explore" role="tab" aria-selected="true" aria-controls="explorePanel"><span>01</span>地图探索</button>
+      <button class="tab" data-tab="hotel" role="tab" aria-selected="false" aria-controls="hotelPanel"><span>02</span>酒店宵夜卡</button>
+      <button class="tab" data-tab="route" role="tab" aria-selected="false" aria-controls="routePanel"><span>03</span>路线</button>
+    </nav>
+
+    <div id="globalNotice" class="notice hidden" role="status"></div>
+    <section id="loading" class="state-panel"><div class="spinner" aria-hidden="true"></div><p>正在展开今晚的风味图谱…</p></section>
+    <section id="errorState" class="state-panel hidden" aria-live="polite"><div class="state-icon" aria-hidden="true">!</div><h2>图谱暂时没有展开</h2><p id="errorMessage">接口连接失败，请稍后重试。</p><button id="retryBtn" class="btn btn-primary">重新加载</button></section>
+
+    <div id="appContent" class="hidden">
+      <section class="filter-card" aria-labelledby="filterTitle">
+        <div class="filter-head"><div><p class="section-kicker">SET YOUR FRAME / 筛选</p><h2 id="filterTitle">先告诉我们今晚的边界</h2></div><button class="text-btn" id="resetFilters" type="button">重置筛选</button></div>
+        <div class="filter-grid">
+          <label class="field"><span>入住片区</span><select id="areaFilter"><option value="">全部片区</option></select></label>
+          <label class="field"><span>入住酒店</span><select id="hotelFilter"></select></label>
+          <label class="field"><span>日期与时间</span><input id="atFilter" type="datetime-local" step="1" required></label>
+          <label class="field"><span>每人预算 <b id="budgetValue">40</b> 元</span><input id="budgetFilter" type="range" min="1" max="200" value="40"><span class="range-label"><small>随意吃</small><small>丰盛一晚</small></span></label>
+          <label class="field"><span>最多步行 <b id="walkValue">15</b> 分钟</span><input id="walkFilter" type="range" min="1" max="60" value="15"><span class="range-label"><small>近一点</small><small>愿意散步</small></span></label>
+          <label class="field"><span>风味类别</span><select id="categoryFilter"><option value="">不限类别</option></select></label>
+        </div>
+        <div class="filter-bottom">
+          <label class="check"><input id="familyFilter" type="checkbox"><span>适合带孩子</span></label>
+          <div class="avoid-group"><span>避开</span><label class="check"><input type="checkbox" value="seafood" class="avoid"><span>海鲜</span></label><label class="check"><input type="checkbox" value="peanut" class="avoid"><span>花生</span></label><label class="check"><input type="checkbox" value="milk" class="avoid"><span>乳制品</span></label><label class="check"><input type="checkbox" value="egg" class="avoid"><span>蛋类</span></label></div>
+          <label class="search"><span aria-hidden="true">⌕</span><input id="queryFilter" type="search" placeholder="搜店名、招牌菜…" aria-label="搜索店名或招牌菜"></label>
+          <button id="applyFilters" class="btn btn-primary" type="button">找今晚的答案 <span aria-hidden="true">→</span></button>
+        </div>
+      </section>
+
+      <section id="explorePanel" class="tab-panel active" data-panel="explore" role="tabpanel" aria-labelledby="exploreTab">
+        <div class="content-grid">
+          <div class="map-wrap">
+            <div class="map-title"><div><p class="section-kicker">THE CITY / 城市切片</p><h2>今夜风味坐标</h2></div><span class="map-disclaimer">相对位置示意 · 非导航</span></div>
+            <div id="map" class="map" role="group" aria-label="无锡宵夜商户相对位置示意图"><svg viewBox="0 0 800 500" preserveAspectRatio="none" aria-hidden="true"><path class="river" d="M-20 300 C130 260 180 360 310 300 S500 210 820 265"/><path class="road" d="M40 100 L730 420 M160 30 L490 470 M650 20 L330 490 M20 410 L760 180"/><path class="road thin" d="M40 210 L720 210 M160 60 L160 450 M590 45 L590 465"/></svg><div class="map-label label-1">南长街</div><div class="map-label label-2">湖滨</div><div class="map-label label-3">崇安寺</div><div class="map-label label-4">鼋头渚</div><div id="mapPoints"></div><div class="map-legend"><span><i class="legend-dot hotel-dot"></i>入住酒店</span><span><i class="legend-dot shop-dot"></i>推荐小店</span><span><i class="legend-dot b-dot"></i>B级 · 仅展示</span></div></div>
+          </div>
+          <aside class="results"><div class="results-head"><div><p class="section-kicker">EDITOR'S SHORTLIST / 编辑选集</p><h2>推荐 <span id="resultCount">—</span> 家</h2></div><span id="querySummary" class="muted">按综合分排序</span></div><div id="resultsList" class="results-list"></div><div id="emptyResults" class="empty hidden"><div class="state-icon" aria-hidden="true">⌁</div><h3>这次没有合适的店</h3><p id="emptyReason">试试放宽步行或预算范围。</p><button class="text-btn" id="loosenFilters" type="button">放宽筛选 →</button></div></aside>
+        </div>
+      </section>
+
+      <section id="hotelPanel" class="tab-panel" data-panel="hotel" role="tabpanel"><div class="page-heading"><div><p class="section-kicker">A ROOM, THEN A BITE / 02</p><h2>住在这里，夜里吃什么？</h2><p>以当前入住酒店为圆心，给你三张不绕路的宵夜卡。</p></div><button class="btn btn-ghost" id="hotelRefresh" type="button">刷新宵夜卡 ↻</button></div><div id="hotelCards" class="hotel-cards"></div></section>
+
+      <section id="routePanel" class="tab-panel" data-panel="route" role="tabpanel"><div class="page-heading"><div><p class="section-kicker">TWO STOPS, ONE NIGHT / 03</p><h2>把两家店，串成一晚</h2><p>路线会回到酒店；步行时间与营业时段均为估算。</p></div><label class="duration-select">一晚时长 <select id="durationFilter"><option value="30">30 分钟</option><option value="60" selected>60 分钟</option><option value="90">90 分钟</option><option value="120">120 分钟</option></select></label></div><div id="routeContent"></div></section>
+    </div>
+  </main>
+
+  <footer class="footer"><div><strong>夜无锡 · 食味图谱</strong><span>把城市的夜，整理成可读的线索。</span></div><div><span>© 2026 Demo</span><button id="feedbackBtn" class="footer-link" type="button">提交纠错</button><span>数据说明</span></div></footer>
+
+  <dialog id="evidenceDialog" class="dialog" aria-labelledby="dialogTitle"><div class="dialog-head"><div><p class="section-kicker">SOURCES / 证据</p><h2 id="dialogTitle">证据详情</h2></div><button class="icon-btn" data-close-dialog type="button" aria-label="关闭证据详情">×</button></div><div id="dialogBody"></div></dialog>
+  <dialog id="correctionDialog" class="dialog small-dialog" aria-labelledby="correctionTitle"><div class="dialog-head"><div><p class="section-kicker">CORRECTION / 纠错</p><h2 id="correctionTitle">帮我们校准这张图</h2></div><button class="icon-btn" data-close-dialog type="button" aria-label="关闭纠错窗口">×</button></div><form id="correctionForm"><label class="field"><span>相关店铺</span><select id="correctionShop"></select></label><label class="field"><span>需要修正的字段</span><select id="correctionField"><option value="hours">营业时间</option><option value="price">价格</option><option value="address">地址</option><option value="other">其他</option></select></label><label class="field"><span>具体信息 <small>至少 5 个字</small></span><textarea id="correctionMessage" minlength="5" maxlength="500" rows="4" required placeholder="例如：这家店周一休息…"></textarea></label><div class="form-actions"><button type="button" class="btn btn-ghost" data-close-dialog>取消</button><button type="submit" class="btn btn-primary">提交纠错</button></div><p id="correctionStatus" class="form-status"></p></form></dialog>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>

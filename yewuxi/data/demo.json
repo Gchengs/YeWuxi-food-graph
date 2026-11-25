@@ -1,0 +1,1892 @@
+{
+  "mode": "demo",
+  "is_demo": true,
+  "demo_at": "2026-11-23T22:30:00+08:00",
+  "disclaimer": "全部名称、地址、商户、酒店、菜品、价格与证据均为完全虚构的演示合成数据。WGS84坐标仅供相对位置示意，非真实商户定位；没有真实电话、来源链接或用户实验。推荐依据演示时刻表，并非实时营业确认；过敏申报不保证无交叉污染。",
+  "areas": [
+    {
+      "id": "A01",
+      "name": "演示运河夜巷",
+      "lng": 120.292,
+      "lat": 31.566,
+      "is_demo": true
+    },
+    {
+      "id": "A02",
+      "name": "演示湖畔灯市",
+      "lng": 120.314,
+      "lat": 31.577,
+      "is_demo": true
+    },
+    {
+      "id": "A03",
+      "name": "演示书院街坊",
+      "lng": 120.286,
+      "lat": 31.593,
+      "is_demo": true
+    },
+    {
+      "id": "A04",
+      "name": "演示花桥里弄",
+      "lng": 120.332,
+      "lat": 31.557,
+      "is_demo": true
+    },
+    {
+      "id": "A05",
+      "name": "演示青竹小集",
+      "lng": 120.265,
+      "lat": 31.552,
+      "is_demo": true
+    }
+  ],
+  "hotels": [
+    {
+      "id": "H01",
+      "name": "演示运河夜巷·演示夜栖酒店",
+      "area_id": "A01",
+      "address": "演示运河夜巷演示路1号（虚构）",
+      "lng": 120.292,
+      "lat": 31.566,
+      "price_min": 190,
+      "price_max": 270,
+      "price_date": "2026-11-20",
+      "family_ok": true,
+      "booking_url": null,
+      "disclosure": "演示合成房价，非实时报价；无真实酒店、预订入口或商业合作。",
+      "is_demo": true
+    },
+    {
+      "id": "H02",
+      "name": "演示湖畔灯市·演示夜栖酒店",
+      "area_id": "A02",
+      "address": "演示湖畔灯市演示路2号（虚构）",
+      "lng": 120.314,
+      "lat": 31.577,
+      "price_min": 200,
+      "price_max": 280,
+      "price_date": "2026-11-20",
+      "family_ok": true,
+      "booking_url": null,
+      "disclosure": "演示合成房价，非实时报价；无真实酒店、预订入口或商业合作。",
+      "is_demo": true
+    },
+    {
+      "id": "H03",
+      "name": "演示书院街坊·演示夜栖酒店",
+      "area_id": "A03",
+      "address": "演示书院街坊演示路3号（虚构）",
+      "lng": 120.286,
+      "lat": 31.593,
+      "price_min": 210,
+      "price_max": 290,
+      "price_date": "2026-11-20",
+      "family_ok": true,
+      "booking_url": null,
+      "disclosure": "演示合成房价，非实时报价；无真实酒店、预订入口或商业合作。",
+      "is_demo": true
+    },
+    {
+      "id": "H04",
+      "name": "演示花桥里弄·演示夜栖酒店",
+      "area_id": "A04",
+      "address": "演示花桥里弄演示路4号（虚构）",
+      "lng": 120.332,
+      "lat": 31.557,
+      "price_min": 220,
+      "price_max": 300,
+      "price_date": "2026-11-20",
+      "family_ok": true,
+      "booking_url": null,
+      "disclosure": "演示合成房价，非实时报价；无真实酒店、预订入口或商业合作。",
+      "is_demo": true
+    },
+    {
+      "id": "H05",
+      "name": "演示青竹小集·演示夜栖酒店",
+      "area_id": "A05",
+      "address": "演示青竹小集演示路5号（虚构）",
+      "lng": 120.265,
+      "lat": 31.552,
+      "price_min": 230,
+      "price_max": 310,
+      "price_date": "2026-11-20",
+      "family_ok": true,
+      "booking_url": null,
+      "disclosure": "演示合成房价，非实时报价；无真实酒店、预订入口或商业合作。",
+      "is_demo": true
+    }
+  ],
+  "shops": [
+    {
+      "id": "S01",
+      "name": "演示运河夜巷·演示一碗馄饨",
+      "area_id": "A01",
+      "address": "演示运河夜巷演示支路1号（虚构）",
+      "lng": 120.2928,
+      "lat": 31.5665,
+      "category": "馄饨",
+      "avg_price": 12,
+      "data_level": "A",
+      "hours_label": "演示时刻表：每日18:00—次日02:00",
+      "signature_dishes": [
+        "演示清汤小馄饨"
+      ],
+      "kid_friendly": true,
+      "seating": true,
+      "spicy": false,
+      "allergens": [],
+      "heritage_years": null,
+      "is_demo": true,
+      "hours": [
+        {
+          "days": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "open": "18:00",
+          "close": "02:00"
+        }
+      ],
+      "stay_minutes": 15,
+      "temporarily_closed": false,
+      "evidence_ids": [
+        "E01"
+      ]
+    },
+    {
+      "id": "S02",
+      "name": "演示运河夜巷·演示面香小铺",
+      "area_id": "A01",
+      "address": "演示运河夜巷演示支路2号（虚构）",
+      "lng": 120.2908,
+      "lat": 31.5668,
+      "category": "面食",
+      "avg_price": 18,
+      "data_level": "A",
+      "hours_label": "演示时刻表：每日18:00—次日02:00",
+      "signature_dishes": [
+        "演示葱油拌面"
+      ],
+      "kid_friendly": true,
+      "seating": true,
+      "spicy": false,
+      "allergens": [
+        "egg"
+      ],
+      "heritage_years": 12,
+      "is_demo": true,
+      "hours": [
+        {
+          "days": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "open": "18:00",
+          "close": "02:00"
+        }
+      ],
+      "stay_minutes": 15,
+      "temporarily_closed": false,
+      "evidence_ids": [
+        "E02"
+      ]
+    },
+    {
+      "id": "S03",
+      "name": "演示运河夜巷·演示桂花糖水",
+      "area_id": "A01",
+      "address": "演示运河夜巷演示支路3号（虚构）",
+      "lng": 120.2936,
+      "lat": 31.5653,
+      "category": "甜品",
+      "avg_price": 16,
+      "data_level": "A",
+      "hours_label": "演示时刻表：每日18:00—次日02:00",
+      "signature_dishes": [
+        "演示桂花小圆子"
+      ],
+      "kid_friendly": true,
+      "seating": true,
+      "spicy": false,
+      "allergens": [
+        "milk"
+      ],
+      "heritage_years": 5,
+      "is_demo": true,
+      "hours": [
+        {
+          "days": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "open": "18:00",
+          "close": "02:00"
+        }
+      ],
+      "stay_minutes": 15,
+      "temporarily_closed": false,
+      "evidence_ids": [
+        "E03"
+      ]
+    },
+    {
+      "id": "S04",
+      "name": "演示湖畔灯市·演示一碗馄饨",
+      "area_id": "A02",
+      "address": "演示湖畔灯市演示支路4号（虚构）",
+      "lng": 120.3148,
+      "lat": 31.5775,
+      "category": "馄饨",
+      "avg_price": 12,
+      "data_level": "A",
+      "hours_label": "演示时刻表：每日18:00—次日02:00",
+      "signature_dishes": [
+        "演示清汤小馄饨"
+      ],
+      "kid_friendly": true,
+      "seating": true,
+      "spicy": false,
+      "allergens": [],
+      "heritage_years": null,
+      "is_demo": true,
+      "hours": [
+        {
+          "days": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "open": "18:00",
+          "close": "02:00"
+        }
+      ],
+      "stay_minutes": 15,
+      "temporarily_closed": false,
+      "evidence_ids": [
+        "E04"
+      ]
+    },
+    {
+      "id": "S05",
+      "name": "演示湖畔灯市·演示面香小铺",
+      "area_id": "A02",
+      "address": "演示湖畔灯市演示支路5号（虚构）",
+      "lng": 120.3128,
+      "lat": 31.5778,
+      "category": "面食",
+      "avg_price": 18,
+      "data_level": "A",
+      "hours_label": "演示时刻表：每日18:00—次日02:00",
+      "signature_dishes": [
+        "演示葱油拌面"
+      ],
+      "kid_friendly": true,
+      "seating": true,
+      "spicy": false,
+      "allergens": [
+        "egg"
+      ],
+      "heritage_years": 12,
+      "is_demo": true,
+      "hours": [
+        {
+          "days": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "open": "18:00",
+          "close": "02:00"
+        }
+      ],
+      "stay_minutes": 15,
+      "temporarily_closed": false,
+      "evidence_ids": [
+        "E05"
+      ]
+    },
+    {
+      "id": "S06",
+      "name": "演示湖畔灯市·演示桂花糖水",
+      "area_id": "A02",
+      "address": "演示湖畔灯市演示支路6号（虚构）",
+      "lng": 120.3156,
+      "lat": 31.5763,
+      "category": "甜品",
+      "avg_price": 16,
+      "data_level": "A",
+      "hours_label": "演示时刻表：每日18:00—次日02:00",
+      "signature_dishes": [
+        "演示桂花小圆子"
+      ],
+      "kid_friendly": true,
+      "seating": true,
+      "spicy": false,
+      "allergens": [
+        "milk"
+      ],
+      "heritage_years": 5,
+      "is_demo": true,
+      "hours": [
+        {
+          "days": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "open": "18:00",
+          "close": "02:00"
+        }
+      ],
+      "stay_minutes": 15,
+      "temporarily_closed": false,
+      "evidence_ids": [
+        "E06"
+      ]
+    },
+    {
+      "id": "S07",
+      "name": "演示书院街坊·演示一碗馄饨",
+      "area_id": "A03",
+      "address": "演示书院街坊演示支路7号（虚构）",
+      "lng": 120.2868,
+      "lat": 31.5935,
+      "category": "馄饨",
+      "avg_price": 12,
+      "data_level": "A",
+      "hours_label": "演示时刻表：每日18:00—次日02:00",
+      "signature_dishes": [
+        "演示清汤小馄饨"
+      ],
+      "kid_friendly": true,
+      "seating": true,
+      "spicy": false,
+      "allergens": [],
+      "heritage_years": null,
+      "is_demo": true,
+      "hours": [
+        {
+          "days": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "open": "18:00",
+          "close": "02:00"
+        }
+      ],
+      "stay_minutes": 15,
+      "temporarily_closed": false,
+      "evidence_ids": [
+        "E07"
+      ]
+    },
+    {
+      "id": "S08",
+      "name": "演示书院街坊·演示面香小铺",
+      "area_id": "A03",
+      "address": "演示书院街坊演示支路8号（虚构）",
+      "lng": 120.2848,
+      "lat": 31.5938,
+      "category": "面食",
+      "avg_price": 18,
+      "data_level": "A",
+      "hours_label": "演示时刻表：每日18:00—次日02:00",
+      "signature_dishes": [
+        "演示葱油拌面"
+      ],
+      "kid_friendly": true,
+      "seating": true,
+      "spicy": false,
+      "allergens": [
+        "egg"
+      ],
+      "heritage_years": 12,
+      "is_demo": true,
+      "hours": [
+        {
+          "days": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "open": "18:00",
+          "close": "02:00"
+        }
+      ],
+      "stay_minutes": 15,
+      "temporarily_closed": false,
+      "evidence_ids": [
+        "E08"
+      ]
+    },
+    {
+      "id": "S09",
+      "name": "演示书院街坊·演示桂花糖水",
+      "area_id": "A03",
+      "address": "演示书院街坊演示支路9号（虚构）",
+      "lng": 120.2876,
+      "lat": 31.5923,
+      "category": "甜品",
+      "avg_price": 16,
+      "data_level": "A",
+      "hours_label": "演示时刻表：每日18:00—次日02:00",
+      "signature_dishes": [
+        "演示桂花小圆子"
+      ],
+      "kid_friendly": true,
+      "seating": true,
+      "spicy": false,
+      "allergens": [
+        "milk"
+      ],
+      "heritage_years": 5,
+      "is_demo": true,
+      "hours": [
+        {
+          "days": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "open": "18:00",
+          "close": "02:00"
+        }
+      ],
+      "stay_minutes": 15,
+      "temporarily_closed": false,
+      "evidence_ids": [
+        "E09"
+      ]
+    },
+    {
+      "id": "S10",
+      "name": "演示花桥里弄·演示一碗馄饨",
+      "area_id": "A04",
+      "address": "演示花桥里弄演示支路10号（虚构）",
+      "lng": 120.3328,
+      "lat": 31.5575,
+      "category": "馄饨",
+      "avg_price": 12,
+      "data_level": "A",
+      "hours_label": "演示时刻表：每日18:00—次日02:00",
+      "signature_dishes": [
+        "演示清汤小馄饨"
+      ],
+      "kid_friendly": true,
+      "seating": true,
+      "spicy": false,
+      "allergens": [],
+      "heritage_years": null,
+      "is_demo": true,
+      "hours": [
+        {
+          "days": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "open": "18:00",
+          "close": "02:00"
+        }
+      ],
+      "stay_minutes": 15,
+      "temporarily_closed": false,
+      "evidence_ids": [
+        "E10"
+      ]
+    },
+    {
+      "id": "S11",
+      "name": "演示花桥里弄·演示面香小铺",
+      "area_id": "A04",
+      "address": "演示花桥里弄演示支路11号（虚构）",
+      "lng": 120.3308,
+      "lat": 31.5578,
+      "category": "面食",
+      "avg_price": 18,
+      "data_level": "A",
+      "hours_label": "演示时刻表：每日18:00—次日02:00",
+      "signature_dishes": [
+        "演示葱油拌面"
+      ],
+      "kid_friendly": true,
+      "seating": true,
+      "spicy": false,
+      "allergens": [
+        "egg"
+      ],
+      "heritage_years": 12,
+      "is_demo": true,
+      "hours": [
+        {
+          "days": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "open": "18:00",
+          "close": "02:00"
+        }
+      ],
+      "stay_minutes": 15,
+      "temporarily_closed": false,
+      "evidence_ids": [
+        "E11"
+      ]
+    },
+    {
+      "id": "S12",
+      "name": "演示花桥里弄·演示桂花糖水",
+      "area_id": "A04",
+      "address": "演示花桥里弄演示支路12号（虚构）",
+      "lng": 120.3336,
+      "lat": 31.5563,
+      "category": "甜品",
+      "avg_price": 16,
+      "data_level": "A",
+      "hours_label": "演示时刻表：每日18:00—次日02:00",
+      "signature_dishes": [
+        "演示桂花小圆子"
+      ],
+      "kid_friendly": true,
+      "seating": true,
+      "spicy": false,
+      "allergens": [
+        "milk"
+      ],
+      "heritage_years": 5,
+      "is_demo": true,
+      "hours": [
+        {
+          "days": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "open": "18:00",
+          "close": "02:00"
+        }
+      ],
+      "stay_minutes": 15,
+      "temporarily_closed": false,
+      "evidence_ids": [
+        "E12"
+      ]
+    },
+    {
+      "id": "S13",
+      "name": "演示青竹小集·演示一碗馄饨",
+      "area_id": "A05",
+      "address": "演示青竹小集演示支路13号（虚构）",
+      "lng": 120.2658,
+      "lat": 31.5525,
+      "category": "馄饨",
+      "avg_price": 12,
+      "data_level": "A",
+      "hours_label": "演示时刻表：每日18:00—次日02:00",
+      "signature_dishes": [
+        "演示清汤小馄饨"
+      ],
+      "kid_friendly": true,
+      "seating": true,
+      "spicy": false,
+      "allergens": [],
+      "heritage_years": null,
+      "is_demo": true,
+      "hours": [
+        {
+          "days": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "open": "18:00",
+          "close": "02:00"
+        }
+      ],
+      "stay_minutes": 15,
+      "temporarily_closed": false,
+      "evidence_ids": [
+        "E13"
+      ]
+    },
+    {
+      "id": "S14",
+      "name": "演示青竹小集·演示面香小铺",
+      "area_id": "A05",
+      "address": "演示青竹小集演示支路14号（虚构）",
+      "lng": 120.2638,
+      "lat": 31.5528,
+      "category": "面食",
+      "avg_price": 18,
+      "data_level": "A",
+      "hours_label": "演示时刻表：每日18:00—次日02:00",
+      "signature_dishes": [
+        "演示葱油拌面"
+      ],
+      "kid_friendly": true,
+      "seating": true,
+      "spicy": false,
+      "allergens": [
+        "egg"
+      ],
+      "heritage_years": 12,
+      "is_demo": true,
+      "hours": [
+        {
+          "days": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "open": "18:00",
+          "close": "02:00"
+        }
+      ],
+      "stay_minutes": 15,
+      "temporarily_closed": false,
+      "evidence_ids": [
+        "E14"
+      ]
+    },
+    {
+      "id": "S15",
+      "name": "演示青竹小集·演示桂花糖水",
+      "area_id": "A05",
+      "address": "演示青竹小集演示支路15号（虚构）",
+      "lng": 120.2666,
+      "lat": 31.5513,
+      "category": "甜品",
+      "avg_price": 16,
+      "data_level": "A",
+      "hours_label": "演示时刻表：每日18:00—次日02:00",
+      "signature_dishes": [
+        "演示桂花小圆子"
+      ],
+      "kid_friendly": true,
+      "seating": true,
+      "spicy": false,
+      "allergens": [
+        "milk"
+      ],
+      "heritage_years": 5,
+      "is_demo": true,
+      "hours": [
+        {
+          "days": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "open": "18:00",
+          "close": "02:00"
+        }
+      ],
+      "stay_minutes": 15,
+      "temporarily_closed": false,
+      "evidence_ids": [
+        "E15"
+      ]
+    },
+    {
+      "id": "S16",
+      "name": "演示过期证据小馆",
+      "area_id": "A01",
+      "address": "演示运河夜巷演示边界路16号（虚构）",
+      "lng": 120.293,
+      "lat": 31.564999999999998,
+      "category": "小吃",
+      "avg_price": 15,
+      "data_level": "B",
+      "hours_label": "演示时刻表：每日18:00—次日02:00",
+      "signature_dishes": [
+        "演示过期证据米糕"
+      ],
+      "kid_friendly": true,
+      "seating": true,
+      "spicy": false,
+      "allergens": [],
+      "heritage_years": null,
+      "is_demo": true,
+      "hours": [
+        {
+          "days": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "open": "18:00",
+          "close": "02:00"
+        }
+      ],
+      "stay_minutes": 15,
+      "temporarily_closed": false,
+      "evidence_ids": [
+        "E16"
+      ]
+    },
+    {
+      "id": "S17",
+      "name": "演示冲突核验小馆",
+      "area_id": "A02",
+      "address": "演示湖畔灯市演示边界路17号（虚构）",
+      "lng": 120.315,
+      "lat": 31.576,
+      "category": "小吃",
+      "avg_price": 15,
+      "data_level": "B",
+      "hours_label": "演示时刻表：每日18:00—次日02:00",
+      "signature_dishes": [
+        "演示冲突核验米糕"
+      ],
+      "kid_friendly": true,
+      "seating": true,
+      "spicy": false,
+      "allergens": [],
+      "heritage_years": null,
+      "is_demo": true,
+      "hours": [
+        {
+          "days": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "open": "18:00",
+          "close": "02:00"
+        }
+      ],
+      "stay_minutes": 15,
+      "temporarily_closed": false,
+      "evidence_ids": [
+        "E17",
+        "E17C"
+      ]
+    },
+    {
+      "id": "S18",
+      "name": "演示仅UGC线索小馆",
+      "area_id": "A03",
+      "address": "演示书院街坊演示边界路18号（虚构）",
+      "lng": 120.287,
+      "lat": 31.592,
+      "category": "小吃",
+      "avg_price": 15,
+      "data_level": "C",
+      "hours_label": "演示时刻表：每日18:00—次日02:00",
+      "signature_dishes": [
+        "演示仅UGC线索米糕"
+      ],
+      "kid_friendly": true,
+      "seating": true,
+      "spicy": false,
+      "allergens": [],
+      "heritage_years": null,
+      "is_demo": true,
+      "hours": [
+        {
+          "days": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "open": "18:00",
+          "close": "02:00"
+        }
+      ],
+      "stay_minutes": 15,
+      "temporarily_closed": false,
+      "evidence_ids": [
+        "E18"
+      ]
+    },
+    {
+      "id": "S19",
+      "name": "演示过敏未知小馆",
+      "area_id": "A04",
+      "address": "演示花桥里弄演示边界路19号（虚构）",
+      "lng": 120.333,
+      "lat": 31.555999999999997,
+      "category": "小吃",
+      "avg_price": 15,
+      "data_level": "A",
+      "hours_label": "演示时刻表：每日18:00—次日02:00",
+      "signature_dishes": [
+        "演示过敏未知米糕"
+      ],
+      "kid_friendly": null,
+      "seating": true,
+      "spicy": false,
+      "allergens": null,
+      "heritage_years": null,
+      "is_demo": true,
+      "hours": [
+        {
+          "days": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "open": "18:00",
+          "close": "02:00"
+        }
+      ],
+      "stay_minutes": 15,
+      "temporarily_closed": false,
+      "evidence_ids": [
+        "E19"
+      ]
+    },
+    {
+      "id": "S20",
+      "name": "演示周一跨午夜小馆",
+      "area_id": "A05",
+      "address": "演示青竹小集演示边界路20号（虚构）",
+      "lng": 120.266,
+      "lat": 31.551,
+      "category": "小吃",
+      "avg_price": 15,
+      "data_level": "A",
+      "hours_label": "演示时刻表：周一21:00—周二02:00",
+      "signature_dishes": [
+        "演示周一跨午夜米糕"
+      ],
+      "kid_friendly": true,
+      "seating": true,
+      "spicy": false,
+      "allergens": [],
+      "heritage_years": null,
+      "is_demo": true,
+      "hours": [
+        {
+          "days": [
+            0
+          ],
+          "open": "21:00",
+          "close": "02:00"
+        }
+      ],
+      "stay_minutes": 15,
+      "temporarily_closed": false,
+      "evidence_ids": [
+        "E20"
+      ]
+    },
+    {
+      "id": "S21",
+      "name": "演示暂停营业小馆",
+      "area_id": "A01",
+      "address": "演示运河夜巷演示边界路21号（虚构）",
+      "lng": 120.293,
+      "lat": 31.564999999999998,
+      "category": "小吃",
+      "avg_price": 15,
+      "data_level": "B",
+      "hours_label": "演示暂停营业（保留原时刻表）",
+      "signature_dishes": [
+        "演示暂停营业米糕"
+      ],
+      "kid_friendly": true,
+      "seating": true,
+      "spicy": false,
+      "allergens": [],
+      "heritage_years": null,
+      "is_demo": true,
+      "hours": [
+        {
+          "days": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "open": "18:00",
+          "close": "02:00"
+        }
+      ],
+      "stay_minutes": 15,
+      "temporarily_closed": true,
+      "evidence_ids": [
+        "E21"
+      ]
+    },
+    {
+      "id": "S22",
+      "name": "演示临近打烊小馆",
+      "area_id": "A02",
+      "address": "演示湖畔灯市演示边界路22号（虚构）",
+      "lng": 120.315,
+      "lat": 31.576,
+      "category": "小吃",
+      "avg_price": 15,
+      "data_level": "A",
+      "hours_label": "演示时刻表：每日18:00—22:45",
+      "signature_dishes": [
+        "演示临近打烊米糕"
+      ],
+      "kid_friendly": true,
+      "seating": true,
+      "spicy": false,
+      "allergens": [],
+      "heritage_years": null,
+      "is_demo": true,
+      "hours": [
+        {
+          "days": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "open": "18:00",
+          "close": "22:45"
+        }
+      ],
+      "stay_minutes": 15,
+      "temporarily_closed": false,
+      "evidence_ids": [
+        "E22"
+      ]
+    }
+  ],
+  "dishes": [
+    {
+      "id": "D01",
+      "name": "演示清汤小馄饨",
+      "shop_id": "S01",
+      "price": 12,
+      "allergens": [],
+      "is_demo": true
+    },
+    {
+      "id": "D02",
+      "name": "演示葱油拌面",
+      "shop_id": "S02",
+      "price": 18,
+      "allergens": [
+        "egg"
+      ],
+      "is_demo": true
+    },
+    {
+      "id": "D03",
+      "name": "演示桂花小圆子",
+      "shop_id": "S03",
+      "price": 16,
+      "allergens": [
+        "milk"
+      ],
+      "is_demo": true
+    },
+    {
+      "id": "D04",
+      "name": "演示清汤小馄饨",
+      "shop_id": "S04",
+      "price": 12,
+      "allergens": [],
+      "is_demo": true
+    },
+    {
+      "id": "D05",
+      "name": "演示葱油拌面",
+      "shop_id": "S05",
+      "price": 18,
+      "allergens": [
+        "egg"
+      ],
+      "is_demo": true
+    },
+    {
+      "id": "D06",
+      "name": "演示桂花小圆子",
+      "shop_id": "S06",
+      "price": 16,
+      "allergens": [
+        "milk"
+      ],
+      "is_demo": true
+    },
+    {
+      "id": "D07",
+      "name": "演示清汤小馄饨",
+      "shop_id": "S07",
+      "price": 12,
+      "allergens": [],
+      "is_demo": true
+    },
+    {
+      "id": "D08",
+      "name": "演示葱油拌面",
+      "shop_id": "S08",
+      "price": 18,
+      "allergens": [
+        "egg"
+      ],
+      "is_demo": true
+    },
+    {
+      "id": "D09",
+      "name": "演示桂花小圆子",
+      "shop_id": "S09",
+      "price": 16,
+      "allergens": [
+        "milk"
+      ],
+      "is_demo": true
+    },
+    {
+      "id": "D10",
+      "name": "演示清汤小馄饨",
+      "shop_id": "S10",
+      "price": 12,
+      "allergens": [],
+      "is_demo": true
+    },
+    {
+      "id": "D11",
+      "name": "演示葱油拌面",
+      "shop_id": "S11",
+      "price": 18,
+      "allergens": [
+        "egg"
+      ],
+      "is_demo": true
+    },
+    {
+      "id": "D12",
+      "name": "演示桂花小圆子",
+      "shop_id": "S12",
+      "price": 16,
+      "allergens": [
+        "milk"
+      ],
+      "is_demo": true
+    },
+    {
+      "id": "D13",
+      "name": "演示清汤小馄饨",
+      "shop_id": "S13",
+      "price": 12,
+      "allergens": [],
+      "is_demo": true
+    },
+    {
+      "id": "D14",
+      "name": "演示葱油拌面",
+      "shop_id": "S14",
+      "price": 18,
+      "allergens": [
+        "egg"
+      ],
+      "is_demo": true
+    },
+    {
+      "id": "D15",
+      "name": "演示桂花小圆子",
+      "shop_id": "S15",
+      "price": 16,
+      "allergens": [
+        "milk"
+      ],
+      "is_demo": true
+    },
+    {
+      "id": "D16",
+      "name": "演示过期证据米糕",
+      "shop_id": "S16",
+      "price": 15,
+      "allergens": [],
+      "is_demo": true
+    },
+    {
+      "id": "D17",
+      "name": "演示冲突核验米糕",
+      "shop_id": "S17",
+      "price": 15,
+      "allergens": [],
+      "is_demo": true
+    },
+    {
+      "id": "D18",
+      "name": "演示仅UGC线索米糕",
+      "shop_id": "S18",
+      "price": 15,
+      "allergens": [],
+      "is_demo": true
+    },
+    {
+      "id": "D19",
+      "name": "演示过敏未知米糕",
+      "shop_id": "S19",
+      "price": 15,
+      "allergens": null,
+      "is_demo": true
+    },
+    {
+      "id": "D20",
+      "name": "演示周一跨午夜米糕",
+      "shop_id": "S20",
+      "price": 15,
+      "allergens": [],
+      "is_demo": true
+    },
+    {
+      "id": "D21",
+      "name": "演示暂停营业米糕",
+      "shop_id": "S21",
+      "price": 15,
+      "allergens": [],
+      "is_demo": true
+    },
+    {
+      "id": "D22",
+      "name": "演示临近打烊米糕",
+      "shop_id": "S22",
+      "price": 15,
+      "allergens": [],
+      "is_demo": true
+    }
+  ],
+  "evidence": [
+    {
+      "id": "E01",
+      "target_id": "S01",
+      "field": "hours",
+      "source_type": "official",
+      "source_url": null,
+      "source_title": "演示合成官方营业说明",
+      "observed_at": "2026-11-20T18:00:00+08:00",
+      "expires_at": "2026-12-10T18:00:00+08:00",
+      "result": "supports",
+      "quote": "演示信息：每日18:00至次日02:00营业；由合成数据生成，不代表真实核验。",
+      "is_demo": true
+    },
+    {
+      "id": "E02",
+      "target_id": "S02",
+      "field": "hours",
+      "source_type": "phone",
+      "source_url": null,
+      "source_title": "演示合成电话核验记录（未拨打真实电话）",
+      "observed_at": "2026-11-20T18:00:00+08:00",
+      "expires_at": "2026-12-10T18:00:00+08:00",
+      "result": "supports",
+      "quote": "演示信息：每日18:00至次日02:00营业；由合成数据生成，不代表真实核验。",
+      "is_demo": true
+    },
+    {
+      "id": "E03",
+      "target_id": "S03",
+      "field": "hours",
+      "source_type": "official",
+      "source_url": null,
+      "source_title": "演示合成官方营业说明",
+      "observed_at": "2026-11-20T18:00:00+08:00",
+      "expires_at": "2026-12-10T18:00:00+08:00",
+      "result": "supports",
+      "quote": "演示信息：每日18:00至次日02:00营业；由合成数据生成，不代表真实核验。",
+      "is_demo": true
+    },
+    {
+      "id": "E04",
+      "target_id": "S04",
+      "field": "hours",
+      "source_type": "official",
+      "source_url": null,
+      "source_title": "演示合成官方营业说明",
+      "observed_at": "2026-11-20T18:00:00+08:00",
+      "expires_at": "2026-12-10T18:00:00+08:00",
+      "result": "supports",
+      "quote": "演示信息：每日18:00至次日02:00营业；由合成数据生成，不代表真实核验。",
+      "is_demo": true
+    },
+    {
+      "id": "E05",
+      "target_id": "S05",
+      "field": "hours",
+      "source_type": "phone",
+      "source_url": null,
+      "source_title": "演示合成电话核验记录（未拨打真实电话）",
+      "observed_at": "2026-11-20T18:00:00+08:00",
+      "expires_at": "2026-12-10T18:00:00+08:00",
+      "result": "supports",
+      "quote": "演示信息：每日18:00至次日02:00营业；由合成数据生成，不代表真实核验。",
+      "is_demo": true
+    },
+    {
+      "id": "E06",
+      "target_id": "S06",
+      "field": "hours",
+      "source_type": "official",
+      "source_url": null,
+      "source_title": "演示合成官方营业说明",
+      "observed_at": "2026-11-20T18:00:00+08:00",
+      "expires_at": "2026-12-10T18:00:00+08:00",
+      "result": "supports",
+      "quote": "演示信息：每日18:00至次日02:00营业；由合成数据生成，不代表真实核验。",
+      "is_demo": true
+    },
+    {
+      "id": "E07",
+      "target_id": "S07",
+      "field": "hours",
+      "source_type": "official",
+      "source_url": null,
+      "source_title": "演示合成官方营业说明",
+      "observed_at": "2026-11-20T18:00:00+08:00",
+      "expires_at": "2026-12-10T18:00:00+08:00",
+      "result": "supports",
+      "quote": "演示信息：每日18:00至次日02:00营业；由合成数据生成，不代表真实核验。",
+      "is_demo": true
+    },
+    {
+      "id": "E08",
+      "target_id": "S08",
+      "field": "hours",
+      "source_type": "phone",
+      "source_url": null,
+      "source_title": "演示合成电话核验记录（未拨打真实电话）",
+      "observed_at": "2026-11-20T18:00:00+08:00",
+      "expires_at": "2026-12-10T18:00:00+08:00",
+      "result": "supports",
+      "quote": "演示信息：每日18:00至次日02:00营业；由合成数据生成，不代表真实核验。",
+      "is_demo": true
+    },
+    {
+      "id": "E09",
+      "target_id": "S09",
+      "field": "hours",
+      "source_type": "official",
+      "source_url": null,
+      "source_title": "演示合成官方营业说明",
+      "observed_at": "2026-11-20T18:00:00+08:00",
+      "expires_at": "2026-12-10T18:00:00+08:00",
+      "result": "supports",
+      "quote": "演示信息：每日18:00至次日02:00营业；由合成数据生成，不代表真实核验。",
+      "is_demo": true
+    },
+    {
+      "id": "E10",
+      "target_id": "S10",
+      "field": "hours",
+      "source_type": "official",
+      "source_url": null,
+      "source_title": "演示合成官方营业说明",
+      "observed_at": "2026-11-20T18:00:00+08:00",
+      "expires_at": "2026-12-10T18:00:00+08:00",
+      "result": "supports",
+      "quote": "演示信息：每日18:00至次日02:00营业；由合成数据生成，不代表真实核验。",
+      "is_demo": true
+    },
+    {
+      "id": "E11",
+      "target_id": "S11",
+      "field": "hours",
+      "source_type": "phone",
+      "source_url": null,
+      "source_title": "演示合成电话核验记录（未拨打真实电话）",
+      "observed_at": "2026-11-20T18:00:00+08:00",
+      "expires_at": "2026-12-10T18:00:00+08:00",
+      "result": "supports",
+      "quote": "演示信息：每日18:00至次日02:00营业；由合成数据生成，不代表真实核验。",
+      "is_demo": true
+    },
+    {
+      "id": "E12",
+      "target_id": "S12",
+      "field": "hours",
+      "source_type": "official",
+      "source_url": null,
+      "source_title": "演示合成官方营业说明",
+      "observed_at": "2026-11-20T18:00:00+08:00",
+      "expires_at": "2026-12-10T18:00:00+08:00",
+      "result": "supports",
+      "quote": "演示信息：每日18:00至次日02:00营业；由合成数据生成，不代表真实核验。",
+      "is_demo": true
+    },
+    {
+      "id": "E13",
+      "target_id": "S13",
+      "field": "hours",
+      "source_type": "official",
+      "source_url": null,
+      "source_title": "演示合成官方营业说明",
+      "observed_at": "2026-11-20T18:00:00+08:00",
+      "expires_at": "2026-12-10T18:00:00+08:00",
+      "result": "supports",
+      "quote": "演示信息：每日18:00至次日02:00营业；由合成数据生成，不代表真实核验。",
+      "is_demo": true
+    },
+    {
+      "id": "E14",
+      "target_id": "S14",
+      "field": "hours",
+      "source_type": "phone",
+      "source_url": null,
+      "source_title": "演示合成电话核验记录（未拨打真实电话）",
+      "observed_at": "2026-11-20T18:00:00+08:00",
+      "expires_at": "2026-12-10T18:00:00+08:00",
+      "result": "supports",
+      "quote": "演示信息：每日18:00至次日02:00营业；由合成数据生成，不代表真实核验。",
+      "is_demo": true
+    },
+    {
+      "id": "E15",
+      "target_id": "S15",
+      "field": "hours",
+      "source_type": "official",
+      "source_url": null,
+      "source_title": "演示合成官方营业说明",
+      "observed_at": "2026-11-20T18:00:00+08:00",
+      "expires_at": "2026-12-10T18:00:00+08:00",
+      "result": "supports",
+      "quote": "演示信息：每日18:00至次日02:00营业；由合成数据生成，不代表真实核验。",
+      "is_demo": true
+    },
+    {
+      "id": "E16",
+      "target_id": "S16",
+      "field": "hours",
+      "source_type": "official",
+      "source_url": null,
+      "source_title": "演示过期证据合成证据",
+      "observed_at": "2026-10-20T18:00:00+08:00",
+      "expires_at": "2026-11-19T18:00:00+08:00",
+      "result": "supports",
+      "quote": "演示边界样例：过期证据；仅用于软件测试。",
+      "is_demo": true
+    },
+    {
+      "id": "E17C",
+      "target_id": "S17",
+      "field": "hours",
+      "source_type": "phone",
+      "source_url": null,
+      "source_title": "演示冲突电话记录",
+      "observed_at": "2026-11-21T18:00:00+08:00",
+      "expires_at": "2026-12-10T18:00:00+08:00",
+      "result": "closed",
+      "quote": "演示电话口径：暂停营业，与官方时刻表冲突。",
+      "is_demo": true
+    },
+    {
+      "id": "E17",
+      "target_id": "S17",
+      "field": "hours",
+      "source_type": "official",
+      "source_url": null,
+      "source_title": "演示冲突核验合成证据",
+      "observed_at": "2026-11-20T18:00:00+08:00",
+      "expires_at": "2026-12-10T18:00:00+08:00",
+      "result": "supports",
+      "quote": "演示边界样例：冲突核验；仅用于软件测试。",
+      "is_demo": true
+    },
+    {
+      "id": "E18",
+      "target_id": "S18",
+      "field": "hours",
+      "source_type": "ugc",
+      "source_url": null,
+      "source_title": "演示虚构用户帖子",
+      "observed_at": "2026-11-20T18:00:00+08:00",
+      "expires_at": "2026-12-10T18:00:00+08:00",
+      "result": "supports",
+      "quote": "演示边界样例：仅UGC线索；仅用于软件测试。",
+      "is_demo": true
+    },
+    {
+      "id": "E19",
+      "target_id": "S19",
+      "field": "hours",
+      "source_type": "official",
+      "source_url": null,
+      "source_title": "演示过敏未知合成证据",
+      "observed_at": "2026-11-20T18:00:00+08:00",
+      "expires_at": "2026-12-10T18:00:00+08:00",
+      "result": "supports",
+      "quote": "演示边界样例：过敏未知；仅用于软件测试。",
+      "is_demo": true
+    },
+    {
+      "id": "E20",
+      "target_id": "S20",
+      "field": "hours",
+      "source_type": "official",
+      "source_url": null,
+      "source_title": "演示周一跨午夜合成证据",
+      "observed_at": "2026-11-20T18:00:00+08:00",
+      "expires_at": "2026-12-10T18:00:00+08:00",
+      "result": "supports",
+      "quote": "演示合成时刻表：仅周一21:00至周二02:00；凌晨须检查前一日。",
+      "is_demo": true
+    },
+    {
+      "id": "E21",
+      "target_id": "S21",
+      "field": "hours",
+      "source_type": "official",
+      "source_url": null,
+      "source_title": "演示暂停营业合成证据",
+      "observed_at": "2026-11-20T18:00:00+08:00",
+      "expires_at": "2026-12-10T18:00:00+08:00",
+      "result": "closed",
+      "quote": "演示暂停营业，不进入推荐。",
+      "is_demo": true
+    },
+    {
+      "id": "E22",
+      "target_id": "S22",
+      "field": "hours",
+      "source_type": "official",
+      "source_url": null,
+      "source_title": "演示临近打烊合成证据",
+      "observed_at": "2026-11-20T18:00:00+08:00",
+      "expires_at": "2026-12-10T18:00:00+08:00",
+      "result": "supports",
+      "quote": "演示合成时刻表：22:45打烊；需保留15分钟用餐时间。",
+      "is_demo": true
+    }
+  ],
+  "relations": [
+    {
+      "head_id": "S01",
+      "head_type": "shop",
+      "relation": "位于演示片区",
+      "tail_id": "A01",
+      "tail_type": "area",
+      "evidence_id": "E01"
+    },
+    {
+      "head_id": "S01",
+      "head_type": "shop",
+      "relation": "供应演示招牌",
+      "tail_id": "D01",
+      "tail_type": "dish",
+      "evidence_id": "E01"
+    },
+    {
+      "head_id": "S02",
+      "head_type": "shop",
+      "relation": "位于演示片区",
+      "tail_id": "A01",
+      "tail_type": "area",
+      "evidence_id": "E02"
+    },
+    {
+      "head_id": "S02",
+      "head_type": "shop",
+      "relation": "供应演示招牌",
+      "tail_id": "D02",
+      "tail_type": "dish",
+      "evidence_id": "E02"
+    },
+    {
+      "head_id": "S03",
+      "head_type": "shop",
+      "relation": "位于演示片区",
+      "tail_id": "A01",
+      "tail_type": "area",
+      "evidence_id": "E03"
+    },
+    {
+      "head_id": "S03",
+      "head_type": "shop",
+      "relation": "供应演示招牌",
+      "tail_id": "D03",
+      "tail_type": "dish",
+      "evidence_id": "E03"
+    },
+    {
+      "head_id": "S04",
+      "head_type": "shop",
+      "relation": "位于演示片区",
+      "tail_id": "A02",
+      "tail_type": "area",
+      "evidence_id": "E04"
+    },
+    {
+      "head_id": "S04",
+      "head_type": "shop",
+      "relation": "供应演示招牌",
+      "tail_id": "D04",
+      "tail_type": "dish",
+      "evidence_id": "E04"
+    },
+    {
+      "head_id": "S05",
+      "head_type": "shop",
+      "relation": "位于演示片区",
+      "tail_id": "A02",
+      "tail_type": "area",
+      "evidence_id": "E05"
+    },
+    {
+      "head_id": "S05",
+      "head_type": "shop",
+      "relation": "供应演示招牌",
+      "tail_id": "D05",
+      "tail_type": "dish",
+      "evidence_id": "E05"
+    },
+    {
+      "head_id": "S06",
+      "head_type": "shop",
+      "relation": "位于演示片区",
+      "tail_id": "A02",
+      "tail_type": "area",
+      "evidence_id": "E06"
+    },
+    {
+      "head_id": "S06",
+      "head_type": "shop",
+      "relation": "供应演示招牌",
+      "tail_id": "D06",
+      "tail_type": "dish",
+      "evidence_id": "E06"
+    },
+    {
+      "head_id": "S07",
+      "head_type": "shop",
+      "relation": "位于演示片区",
+      "tail_id": "A03",
+      "tail_type": "area",
+      "evidence_id": "E07"
+    },
+    {
+      "head_id": "S07",
+      "head_type": "shop",
+      "relation": "供应演示招牌",
+      "tail_id": "D07",
+      "tail_type": "dish",
+      "evidence_id": "E07"
+    },
+    {
+      "head_id": "S08",
+      "head_type": "shop",
+      "relation": "位于演示片区",
+      "tail_id": "A03",
+      "tail_type": "area",
+      "evidence_id": "E08"
+    },
+    {
+      "head_id": "S08",
+      "head_type": "shop",
+      "relation": "供应演示招牌",
+      "tail_id": "D08",
+      "tail_type": "dish",
+      "evidence_id": "E08"
+    },
+    {
+      "head_id": "S09",
+      "head_type": "shop",
+      "relation": "位于演示片区",
+      "tail_id": "A03",
+      "tail_type": "area",
+      "evidence_id": "E09"
+    },
+    {
+      "head_id": "S09",
+      "head_type": "shop",
+      "relation": "供应演示招牌",
+      "tail_id": "D09",
+      "tail_type": "dish",
+      "evidence_id": "E09"
+    },
+    {
+      "head_id": "S10",
+      "head_type": "shop",
+      "relation": "位于演示片区",
+      "tail_id": "A04",
+      "tail_type": "area",
+      "evidence_id": "E10"
+    },
+    {
+      "head_id": "S10",
+      "head_type": "shop",
+      "relation": "供应演示招牌",
+      "tail_id": "D10",
+      "tail_type": "dish",
+      "evidence_id": "E10"
+    },
+    {
+      "head_id": "S11",
+      "head_type": "shop",
+      "relation": "位于演示片区",
+      "tail_id": "A04",
+      "tail_type": "area",
+      "evidence_id": "E11"
+    },
+    {
+      "head_id": "S11",
+      "head_type": "shop",
+      "relation": "供应演示招牌",
+      "tail_id": "D11",
+      "tail_type": "dish",
+      "evidence_id": "E11"
+    },
+    {
+      "head_id": "S12",
+      "head_type": "shop",
+      "relation": "位于演示片区",
+      "tail_id": "A04",
+      "tail_type": "area",
+      "evidence_id": "E12"
+    },
+    {
+      "head_id": "S12",
+      "head_type": "shop",
+      "relation": "供应演示招牌",
+      "tail_id": "D12",
+      "tail_type": "dish",
+      "evidence_id": "E12"
+    },
+    {
+      "head_id": "S13",
+      "head_type": "shop",
+      "relation": "位于演示片区",
+      "tail_id": "A05",
+      "tail_type": "area",
+      "evidence_id": "E13"
+    },
+    {
+      "head_id": "S13",
+      "head_type": "shop",
+      "relation": "供应演示招牌",
+      "tail_id": "D13",
+      "tail_type": "dish",
+      "evidence_id": "E13"
+    },
+    {
+      "head_id": "S14",
+      "head_type": "shop",
+      "relation": "位于演示片区",
+      "tail_id": "A05",
+      "tail_type": "area",
+      "evidence_id": "E14"
+    },
+    {
+      "head_id": "S14",
+      "head_type": "shop",
+      "relation": "供应演示招牌",
+      "tail_id": "D14",
+      "tail_type": "dish",
+      "evidence_id": "E14"
+    },
+    {
+      "head_id": "S15",
+      "head_type": "shop",
+      "relation": "位于演示片区",
+      "tail_id": "A05",
+      "tail_type": "area",
+      "evidence_id": "E15"
+    },
+    {
+      "head_id": "S15",
+      "head_type": "shop",
+      "relation": "供应演示招牌",
+      "tail_id": "D15",
+      "tail_type": "dish",
+      "evidence_id": "E15"
+    },
+    {
+      "head_id": "S16",
+      "head_type": "shop",
+      "relation": "位于演示片区",
+      "tail_id": "A01",
+      "tail_type": "area",
+      "evidence_id": "E16"
+    },
+    {
+      "head_id": "S16",
+      "head_type": "shop",
+      "relation": "供应演示招牌",
+      "tail_id": "D16",
+      "tail_type": "dish",
+      "evidence_id": "E16"
+    },
+    {
+      "head_id": "S17",
+      "head_type": "shop",
+      "relation": "位于演示片区",
+      "tail_id": "A02",
+      "tail_type": "area",
+      "evidence_id": "E17"
+    },
+    {
+      "head_id": "S17",
+      "head_type": "shop",
+      "relation": "供应演示招牌",
+      "tail_id": "D17",
+      "tail_type": "dish",
+      "evidence_id": "E17"
+    },
+    {
+      "head_id": "S18",
+      "head_type": "shop",
+      "relation": "位于演示片区",
+      "tail_id": "A03",
+      "tail_type": "area",
+      "evidence_id": "E18"
+    },
+    {
+      "head_id": "S18",
+      "head_type": "shop",
+      "relation": "供应演示招牌",
+      "tail_id": "D18",
+      "tail_type": "dish",
+      "evidence_id": "E18"
+    },
+    {
+      "head_id": "S19",
+      "head_type": "shop",
+      "relation": "位于演示片区",
+      "tail_id": "A04",
+      "tail_type": "area",
+      "evidence_id": "E19"
+    },
+    {
+      "head_id": "S19",
+      "head_type": "shop",
+      "relation": "供应演示招牌",
+      "tail_id": "D19",
+      "tail_type": "dish",
+      "evidence_id": "E19"
+    },
+    {
+      "head_id": "S20",
+      "head_type": "shop",
+      "relation": "位于演示片区",
+      "tail_id": "A05",
+      "tail_type": "area",
+      "evidence_id": "E20"
+    },
+    {
+      "head_id": "S20",
+      "head_type": "shop",
+      "relation": "供应演示招牌",
+      "tail_id": "D20",
+      "tail_type": "dish",
+      "evidence_id": "E20"
+    },
+    {
+      "head_id": "S21",
+      "head_type": "shop",
+      "relation": "位于演示片区",
+      "tail_id": "A01",
+      "tail_type": "area",
+      "evidence_id": "E21"
+    },
+    {
+      "head_id": "S21",
+      "head_type": "shop",
+      "relation": "供应演示招牌",
+      "tail_id": "D21",
+      "tail_type": "dish",
+      "evidence_id": "E21"
+    },
+    {
+      "head_id": "S22",
+      "head_type": "shop",
+      "relation": "位于演示片区",
+      "tail_id": "A02",
+      "tail_type": "area",
+      "evidence_id": "E22"
+    },
+    {
+      "head_id": "S22",
+      "head_type": "shop",
+      "relation": "供应演示招牌",
+      "tail_id": "D22",
+      "tail_type": "dish",
+      "evidence_id": "E22"
+    }
+  ]
+}
