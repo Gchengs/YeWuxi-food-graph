@@ -14,3 +14,8 @@ yewuxi/data/local.sqlite3
 
 # 网页分享打包产物（由 .trae 分享功能生成）
 .trae-html-share-packages/
+
+# 发布用的静态目录副本与发布标记文件
+publish/
+*.genie
+.workbuddy/
