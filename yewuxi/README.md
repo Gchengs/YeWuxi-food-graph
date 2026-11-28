@@ -7,7 +7,7 @@
 要求 Python 3.11+（已在 Python 3.13 验证），无需安装第三方包：
 
 ```powershell
-cd "C:\Users\gcs20\Desktop\ai agent\yewuxi"
+cd yewuxi   # 在仓库根目录执行
 python scripts/validate_data.py
 python -m unittest discover -s tests -v
 python -m app.server --port 8000

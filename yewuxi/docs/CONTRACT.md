@@ -1,7 +1,7 @@
 # 夜无锡 MVP 工程契约
 
 ## 技术与边界
-Python 3.11+ 标准库 HTTP + SQLite + 原生 HTML/CSS/JS，无运行时外部依赖。根目录 `yewuxi`，后端 `app/`，前端 `web/`，数据 `data/demo.json`，测试 `tests/`，脚本 `scripts/`，文档 `docs/`。默认只监听 127.0.0.1:8000。示例全部是明确命名的虚构商户/酒店，WGS84 坐标用于示意，不接商业地图瓦片，SVG 是相对位置示意图不是导航。启动 `python -m app.server`；测试 `python -m unittest discover -s tests -v`。
+Python 3.11+ 标准库 HTTP + SQLite + 原生 HTML/CSS/模块化 ES Modules（零构建依赖）。根目录 `yewuxi`，后端 `app/`，前端 `web/`（含 `web/js/` 模块），数据 `data/demo.json`，测试 `tests/`，脚本 `scripts/`，文档 `docs/`。默认只监听 127.0.0.1:8000。示例全部是明确命名的虚构商户/酒店，WGS84 坐标用于示意，不接商业地图瓦片，SVG 是相对位置示意图不是导航。启动 `python -m app.server`；测试 `python -m unittest discover -s tests -v`。
 
 ## API（UTF-8 JSON）
 错误统一 `{ "error": { "code": "INVALID_QUERY", "message": "中文可读原因" } }`，错误参数400，未找到404。
@@ -13,6 +13,7 @@ Python 3.11+ 标准库 HTTP + SQLite + 原生 HTML/CSS/JS，无运行时外部�
 - GET `/api/hotels/H01?at=...&budget=...&max_walk_minutes=...` -> `{hotel:Hotel,nearby:[Recommendation最多3],disclaimer:string,mode:"demo"}`；附近按估算步行距离≤1000m。无订房链接时booking_url=null，切勿补假链接。
 - GET `/api/routes?hotel_id=H01&at=...&budget=...&max_walk_minutes=...&family=...&avoid=...&duration=60` -> `{route:{id,title,hotel_id,stops:[{type:"hotel"|"shop",id,name,lng,lat,arrival_at,departure_at,walk_minutes,stay_minutes}],total_minutes,total_estimated_walk_m,estimated_cost,return_at,share_text,warnings:[string]}|null,empty_reason:string|null,mode:"demo"}`。时间预算duration20..120；路线含返酒店，最多两家，逐段校验到达+用餐结束与营业时间，预算为路线每人总额，不硬凑3—5点。
 - GET `/api/graph?shop_id=S01` -> `{nodes:[{id,type,name}],edges:[{source,target,type,evidence_id}],mode:"demo"}`，真实使用关系记录。
+- GET `/api/corrections?shop_id=&limit=20` -> `{items:[{id,shop_id,shop_name,field,message,status:"pending",created_at}],total:number,mode:"demo"}`，只读返回已提交的待审核纠错记录（limit 1..100，按创建时间倒序）。
 - POST `/api/corrections` JSON `{shop_id:"S01",field:"hours"|"price"|"address"|"other",message:"至少5字至500字"}` -> 201 `{id:string,status:"pending",message:string}`，SQLite记录，人工审核不自动改推荐。无账号/联系方式/个人数据。
 
 ## 返回对象

@@ -99,6 +99,7 @@ def minute(text):
 def service_window(shop, arrival, stay):
     """Intervals belong to opening weekday; previous day handles midnight rollover."""
     local = arrival.astimezone(TZ)
+    matches = []
     for offset in (-1, 0):
         day = local.date() + timedelta(days=offset)
         start_day = datetime.combine(day, datetime.min.time(), TZ)
@@ -113,8 +114,8 @@ def service_window(shop, arrival, stay):
             opens = start_day + timedelta(minutes=start)
             closes = start_day + timedelta(minutes=end)
             if opens <= local < closes and local + timedelta(minutes=stay) <= closes:
-                return closes
-    return None
+                matches.append(closes)
+    return max(matches) if matches else None
 
 
 def valid_evidence(data, shop, at, valid_through=None):

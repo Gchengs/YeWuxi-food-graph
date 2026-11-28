@@ -287,12 +287,12 @@ def analyze(rows: list, manifest: dict, shops: list[dict], as_of: str, decisions
         if len(by_id[(r['platform'], r['raw']['review_id'])]) > 1:
             r['flags'].append({'code': 'REVIEW_ID_CONFLICT', 'evidence': r['raw']['review_id'], 'reason': '同平台评论ID对应不同原文；保留版本并复核'})
     for members in by_entity.values():
-        ordered = sorted(members, key=lambda r: timestamp(r['raw']['published_at']))
+        stamped = sorted(((timestamp(r['raw']['published_at']), r) for r in members), key=lambda pair: pair[0])
         suspect = set()
-        for i, start in enumerate(ordered):
+        for i, (start_at, _) in enumerate(stamped):
             window = []
-            for r in ordered[i:]:
-                if (timestamp(r['raw']['published_at']) - timestamp(start['raw']['published_at'])).total_seconds() > 3600:
+            for current_at, r in stamped[i:]:
+                if (current_at - start_at).total_seconds() > 3600:
                     break
                 window.append(r)
             # Repeated import of a single source must not manufacture a burst.

@@ -82,13 +82,12 @@ class ReviewPipelineTests(unittest.TestCase):
             root = Path(td)
             (root / 'a.json').write_text(json.dumps([row('j1')], ensure_ascii=False), encoding='utf-8')
             self.assertEqual(load_export(root / 'a.json')[0]['review_id'], 'j1')
-            fields = list(row('c1').keys())
+            c1 = {**row('c1'), 'provenance': json.dumps(row('c1')['provenance'], ensure_ascii=False)}
+            fields = list(c1.keys())
             with (root / 'a.csv').open('w', newline='', encoding='utf-8') as f:
                 w = csv.DictWriter(f, fieldnames=fields)
-                w.writeheader(); w.writerow(row('c1'))
-            # CSV provenance is JSON encoded by export convention.
-            text = (root / 'a.csv').read_text(encoding='utf-8').replace("{'export_ref': 'EXP-1', 'record_locator': 'c1', 'root_source_id': 'c1'}", json.dumps(row('c1')['provenance'], ensure_ascii=False))
-            (root / 'a.csv').write_text(text, encoding='utf-8')
+                w.writeheader()
+                w.writerow(c1)
             self.assertIsInstance(load_export(root / 'a.csv')[0]['provenance'], dict)
             values = row('h1')
             headers = ''.join(f'<th>{x}</th>' for x in fields)

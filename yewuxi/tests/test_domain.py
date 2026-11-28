@@ -59,6 +59,12 @@ class DomainTests(unittest.TestCase):
         self.assertIsNone(service_window(self.shop, parse_at('2026-11-23T15:00:00+08:00'), 15))
         self.assertIsNotNone(service_window(self.shop, self.query.at, 15))
 
+    def test_overlapping_hours_picks_latest_close(self):
+        self.shop['hours'] = [{'days': [0], 'open': '18:00', 'close': '23:00'},
+                              {'days': [0], 'open': '21:00', 'close': '02:00'}]
+        closes = service_window(self.shop, parse_at('2026-11-23T22:50:00+08:00'), 20)
+        self.assertEqual(closes, parse_at('2026-11-24T02:00:00+08:00'))
+
     def test_utc_equivalent(self):
         q = Query.from_params({'at': '2026-11-23T14:30:00+00:00'}, self.data)
         self.assertEqual(q.at, self.query.at)

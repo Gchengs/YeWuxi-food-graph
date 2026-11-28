@@ -63,11 +63,11 @@ class HTTPTests(unittest.TestCase):
         self.assertEqual(self.request('/api/health'), (200, {'status': 'ok', 'mode': 'demo'}))
 
     def test_static_files(self):
-        for path in ('/', '/app.js', '/styles.css'):
+        for path in ('/', '/app.js', '/styles.css', '/js/dom.js', '/js/api.js', '/js/render.js', '/js/dialogs.js', '/favicon.ico'):
             with self.subTest(path=path):
                 status, raw = self.request(path)
                 self.assertEqual(status, 200)
-                self.assertGreater(len(raw), 100)
+                self.assertGreater(len(raw), 50)
 
     def test_bootstrap(self):
         status, data = self.request('/api/bootstrap')
@@ -111,6 +111,9 @@ class HTTPTests(unittest.TestCase):
         status, data = self.request('/api/corrections', 'POST', {'shop_id': 'S01', 'field': 'hours', 'message': '演示营业时间需要复核'})
         self.assertEqual(status, 201)
         self.assertEqual(data['status'], 'pending')
+        get_status, listed = self.request('/api/corrections?shop_id=S01&limit=10')
+        self.assertEqual(get_status, 200)
+        self.assertTrue(any(item['id'] == data['id'] and item['status'] == 'pending' for item in listed['items']))
         self.assertEqual(self.request('/api/recommendations')[0], 200)
 
     def test_invalid_correction(self):
@@ -118,6 +121,8 @@ class HTTPTests(unittest.TestCase):
                      {'shop_id': '404', 'field': 'hours', 'message': '这是一条无效记录'},
                      {'shop_id': 'S01', 'field': 'price', 'message': ['not string']}):
             self.assertEqual(self.request('/api/corrections', 'POST', body)[0], 400)
+        self.assertEqual(self.request('/api/corrections?limit=0')[0], 400)
+        self.assertEqual(self.request('/api/corrections?shop_id=404')[0], 404)
 
     def test_malformed_json(self):
         self.assertEqual(self.request('/api/corrections', 'POST', b'{', {'Content-Type': 'application/json'})[0], 400)

@@ -1,7 +1,7 @@
 """Local-demo HTTP server. Run: python -m app.server --port 8000."""
 import argparse
 import json
-import mimetypes
+import re
 import sqlite3
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
@@ -11,6 +11,13 @@ from .domain import ALLERGENS, DEMO_AT, DISCLAIMER, POLICY, Query, plan_route, r
 from .storage import Repository
 
 ROOT = Path(__file__).resolve().parent.parent
+JS_MODULE_RE = re.compile(r'^/js/([a-z0-9_-]+\.js)$')
+FAVICON_SVG = (
+    b'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">'
+    b'<rect width="32" height="32" rx="4" fill="#1c2421"/>'
+    b'<text x="16" y="22" text-anchor="middle" font-family="serif" font-size="18" fill="#f4efe6">\xe5\xa4\x9c</text>'
+    b'</svg>'
+)
 
 
 def make_handler(repository):
@@ -46,13 +53,28 @@ def make_handler(repository):
                 return
             url = urlsplit(self.path)
             if not url.path.startswith('/api/'):
+                if url.path == '/favicon.ico':
+                    self.send_bytes(200, FAVICON_SVG, 'image/svg+xml; charset=utf-8')
+                    return
                 files = {'/': 'index.html', '/index.html': 'index.html', '/app.js': 'app.js', '/styles.css': 'styles.css'}
                 filename = files.get(url.path)
-                path = ROOT / 'web' / (filename or '__not_found__')
-                if not filename or not path.is_file():
+                if filename:
+                    path = ROOT / 'web' / filename
+                    mime = {'html': 'text/html', 'js': 'text/javascript', 'css': 'text/css'}[filename.split('.')[-1]]
+                else:
+                    match = JS_MODULE_RE.match(url.path)
+                    if not match:
+                        self.error(404, 'NOT_FOUND', '页面不存在')
+                        return
+                    js_dir = (ROOT / 'web' / 'js').resolve()
+                    path = (js_dir / match.group(1)).resolve()
+                    if path.parent != js_dir:
+                        self.error(404, 'NOT_FOUND', '页面不存在')
+                        return
+                    mime = 'text/javascript'
+                if not path.is_file():
                     self.error(404, 'NOT_FOUND', '页面不存在')
                     return
-                mime = {'html': 'text/html', 'js': 'text/javascript', 'css': 'text/css'}[filename.split('.')[-1]]
                 self.send_bytes(200, path.read_bytes(), mime + '; charset=utf-8')
                 return
             try:
@@ -68,10 +90,11 @@ def make_handler(repository):
                 self.error(500, 'INTERNAL_ERROR', '数据读取异常，请检查服务日志与数据校验报告')
 
         def dispatch_get(self, path, params):
-            data = repository.dataset()
             if path == '/api/health':
                 self.json_response(200, {'status': 'ok', 'mode': 'demo'})
-            elif path == '/api/bootstrap':
+                return
+            data = repository.readonly_dataset()
+            if path == '/api/bootstrap':
                 self.json_response(200, {'mode': 'demo', 'demo_at': DEMO_AT, 'disclaimer': DISCLAIMER,
                                         'areas': data['areas'], 'hotels': data['hotels'],
                                         'shops': [s for s in data['shops'] if s['data_level'] in ('A', 'B')],
@@ -112,6 +135,21 @@ def make_handler(repository):
                          for table, kind in (('shops', 'shop'), ('dishes', 'dish'), ('hotels', 'hotel'), ('areas', 'area'))
                          for e in data[table] if e['id'] in ids]
                 self.json_response(200, {'nodes': nodes, 'edges': edges, 'mode': 'demo'})
+            elif path == '/api/corrections':
+                if set(params) - {'shop_id', 'limit'}:
+                    raise ValueError('纠错查询仅支持 shop_id 与 limit')
+                shop_id = params.get('shop_id') or None
+                try:
+                    limit = int(params.get('limit', '20'))
+                except ValueError:
+                    raise ValueError('limit 须为 1 至 100 的整数') from None
+                if not 1 <= limit <= 100:
+                    raise ValueError('limit 须为 1 至 100 的整数')
+                if shop_id is not None and not any(s['id'] == shop_id for s in data['shops']):
+                    self.error(404, 'NOT_FOUND', '店铺不存在')
+                    return
+                items = repository.list_corrections(shop_id=shop_id, limit=limit)
+                self.json_response(200, {'items': items, 'total': len(items), 'mode': 'demo'})
             else:
                 self.error(404, 'NOT_FOUND', '接口不存在')
 
@@ -130,7 +168,7 @@ def make_handler(repository):
                 length = int(self.headers.get('Content-Length', '0'))
                 if not 1 <= length <= 4096:
                     raise ValueError('提交内容须为1至4096字节')
-                if self.headers.get('Content-Type', '').split(';')[0] != 'application/json':
+                if self.headers.get('Content-Type', '').split(';')[0].strip().lower() != 'application/json':
                     raise ValueError('请提交 application/json')
                 body = json.loads(self.rfile.read(length))
                 if not isinstance(body, dict) or set(body) != {'shop_id', 'field', 'message'}:
@@ -139,7 +177,7 @@ def make_handler(repository):
                     raise ValueError('字段须为文本')
                 if body['field'] not in ('hours', 'price', 'address', 'other') or not 5 <= len(body['message'].strip()) <= 500:
                     raise ValueError('纠错字段或说明有误；说明须为5至500字')
-                if not any(s['id'] == body['shop_id'] for s in repository.dataset()['shops']):
+                if not any(s['id'] == body['shop_id'] for s in repository.readonly_dataset()['shops']):
                     raise ValueError('店铺不存在')
                 id_ = repository.add_correction(body['shop_id'], body['field'], body['message'].strip())
                 self.json_response(201, {'id': id_, 'status': 'pending', 'message': '已记录，等待人工复核；推荐数据尚未更改。'})

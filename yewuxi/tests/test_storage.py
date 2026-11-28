@@ -119,6 +119,15 @@ class ValidationTests(unittest.TestCase):
         self.data["relations"][0].update(head_type=[], tail_id={})
         self.assertGreater(len(validate_dataset(self.data)), 5)
 
+    def test_real_mode_allows_valid_urls_and_rejects_bad_urls(self):
+        self.data["hotels"][0].update(is_demo=False, booking_url="https://hotel.example/book")
+        self.data["evidence"][0].update(is_demo=False, source_url="https://official.example/notice")
+        self.assertEqual(validate_dataset(self.data), [])
+        self.data["hotels"][0]["booking_url"] = "javascript:alert(1)"
+        self.data["evidence"][0]["source_url"] = "http://user:pass@bad.example/"
+        self.assertInvalid("booking_url")
+        self.assertInvalid("source_url")
+
     def test_cli_entry_point(self):
         self.assertEqual(validate_main([str(SEED)]), 0)
 
@@ -163,11 +172,16 @@ class RepositoryTests(unittest.TestCase):
         before = repo.dataset()
         ident = repo.add_correction("S01", "hours", " 演示营业时间有疑问 ")
         self.assertEqual(before, repo.dataset())
+        listed = repo.list_corrections(shop_id="S01", limit=10)
+        self.assertEqual(len(listed), 1)
+        self.assertEqual(listed[0]["id"], ident)
+        self.assertEqual(listed[0]["shop_name"], repo.dataset()["shops"][0]["name"])
         repo.close()
         other = self.open()
         row = other._connection.execute("SELECT shop_id,field,message,status,created_at FROM corrections WHERE id=?", (ident,)).fetchone()
         self.assertEqual(row[:4], ("S01", "hours", "演示营业时间有疑问", "pending"))
         self.assertTrue(row[4])
+        self.assertEqual(len(other.list_corrections()), 1)
 
     def test_correction_validation(self):
         repo = self.open()

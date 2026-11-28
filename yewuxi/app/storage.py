@@ -1,13 +1,16 @@
 """Validated JSON seed and durable SQLite storage; Python standard library only."""
 from __future__ import annotations
 
+import copy
 import json
 import math
 import sqlite3
+import threading
 import uuid
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlsplit
 
 COLLECTIONS = ("areas", "hotels", "shops", "dishes", "evidence", "relations")
 ALLERGENS = {"seafood", "peanut", "milk", "egg"}
@@ -26,6 +29,16 @@ def _timestamp(value: Any) -> datetime | None:
         return result if result.utcoffset() is not None else None
     except (ValueError, OverflowError):
         return None
+
+
+def _http_url(value: Any) -> bool:
+    if not isinstance(value, str) or not value.strip():
+        return False
+    try:
+        parsed = urlsplit(value)
+        return parsed.scheme in ("http", "https") and bool(parsed.hostname) and not parsed.username and not parsed.password
+    except ValueError:
+        return False
 
 
 def validate_dataset(data: Any) -> list[str]:
@@ -116,8 +129,13 @@ def validate_dataset(data: Any) -> list[str]:
                     errors.append(f"{label}.price_date: expected ISO date")
                 boolean(row, "family_ok", label)
                 text(row, "disclosure", label)
-                if "booking_url" not in row or row["booking_url"] is not None:
-                    errors.append(f"{label}.booking_url: demo booking URL must be null")
+                if "booking_url" not in row:
+                    errors.append(f"{label}.booking_url: expected null or HTTP(S) URL")
+                elif row.get("is_demo") is not False:
+                    if row["booking_url"] is not None:
+                        errors.append(f"{label}.booking_url: demo booking URL must be null")
+                elif row["booking_url"] is not None and not _http_url(row["booking_url"]):
+                    errors.append(f"{label}.booking_url: expected null or HTTP(S) URL")
             elif collection == "shops":
                 text(row, "category", label)
                 text(row, "hours_label", label)
@@ -194,8 +212,13 @@ def validate_dataset(data: Any) -> list[str]:
             errors.append(f"{label}.source_type: unsupported source")
         if not member(row.get("result"), {"supports", "closed", "uncertain"}):
             errors.append(f"{label}.result: unsupported result")
-        if "source_url" not in row or row["source_url"] is not None:
-            errors.append(f"{label}.source_url: demo evidence URL must be null")
+        if "source_url" not in row:
+            errors.append(f"{label}.source_url: expected null or HTTP(S) URL")
+        elif row.get("is_demo") is not False:
+            if row["source_url"] is not None:
+                errors.append(f"{label}.source_url: demo evidence URL must be null")
+        elif row["source_url"] is not None and not _http_url(row["source_url"]):
+            errors.append(f"{label}.source_url: expected null or HTTP(S) URL")
         observed, expires = _timestamp(row.get("observed_at")), _timestamp(row.get("expires_at"))
         if observed is None:
             errors.append(f"{label}.observed_at: expected timezone-aware ISO datetime")
@@ -254,6 +277,8 @@ class Repository:
 
     def __init__(self, db_path: str | Path, seed_path: str | Path | None = None):
         self.db_path = str(db_path)
+        self._lock = threading.RLock()
+        self._cached_dataset: dict | None = None
         self._connection = sqlite3.connect(self.db_path, timeout=10)
         try:
             self._connection.execute("PRAGMA foreign_keys=ON")
@@ -298,24 +323,67 @@ class Repository:
             self._connection.executemany("INSERT INTO shop_evidence VALUES (?,?)", [(shop["id"], eid) for eid in shop["evidence_ids"]])
         for row in data["relations"]:
             self._connection.execute("INSERT INTO relations(head_id,tail_id,evidence_id,payload) VALUES (?,?,?,?)", (row["head_id"], row["tail_id"], row["evidence_id"], encode(row)))
+        self._cached_dataset = copy.deepcopy(data)
+
+    def _load_dataset(self) -> dict:
+        with self._lock:
+            if self._cached_dataset is None:
+                result = {key: json.loads(payload) for key, payload in self._connection.execute("SELECT key,payload FROM metadata ORDER BY rowid")}
+                for table in COLLECTIONS:
+                    result[table] = [json.loads(row[0]) for row in self._connection.execute(f"SELECT payload FROM {table} ORDER BY rowid")]
+                self._cached_dataset = result
+            return self._cached_dataset
+
+    def readonly_dataset(self) -> dict:
+        """Return cached dataset for read-only callers without copying."""
+        return self._load_dataset()
 
     def dataset(self) -> dict:
-        result = {key: json.loads(payload) for key, payload in self._connection.execute("SELECT key,payload FROM metadata ORDER BY rowid")}
-        for table in COLLECTIONS:
-            result[table] = [json.loads(row[0]) for row in self._connection.execute(f"SELECT payload FROM {table} ORDER BY rowid")]
-        return result
+        return copy.deepcopy(self._load_dataset())
 
     def add_correction(self, shop_id: str, field: str, message: str) -> str:
-        if not isinstance(shop_id, str) or not self._connection.execute("SELECT 1 FROM shops WHERE id=?", (shop_id,)).fetchone():
-            raise ValueError("Unknown shop_id")
-        if not isinstance(field, str) or field not in {"hours", "price", "address", "other"}:
-            raise ValueError("Invalid correction field")
-        if not isinstance(message, str) or not 5 <= len(message.strip()) <= 500:
-            raise ValueError("Correction message must contain 5..500 characters")
-        ident = "COR-" + uuid.uuid4().hex
-        with self._connection:
-            self._connection.execute("INSERT INTO corrections(id,shop_id,field,message,created_at) VALUES (?,?,?,?,?)", (ident, shop_id, field, message.strip(), datetime.now(timezone.utc).isoformat()))
-        return ident
+        with self._lock:
+            if not isinstance(shop_id, str) or not self._connection.execute("SELECT 1 FROM shops WHERE id=?", (shop_id,)).fetchone():
+                raise ValueError("Unknown shop_id")
+            if not isinstance(field, str) or field not in {"hours", "price", "address", "other"}:
+                raise ValueError("Invalid correction field")
+            if not isinstance(message, str) or not 5 <= len(message.strip()) <= 500:
+                raise ValueError("Correction message must contain 5..500 characters")
+            ident = "COR-" + uuid.uuid4().hex
+            with self._connection:
+                self._connection.execute("INSERT INTO corrections(id,shop_id,field,message,created_at) VALUES (?,?,?,?,?)", (ident, shop_id, field, message.strip(), datetime.now(timezone.utc).isoformat()))
+            return ident
+
+    def list_corrections(self, shop_id: str | None = None, limit: int = 20) -> list[dict]:
+        if not isinstance(limit, int) or isinstance(limit, bool) or not 1 <= limit <= 100:
+            raise ValueError("limit must be between 1 and 100")
+        with self._lock:
+            shops_by_id = {s["id"]: s["name"] for s in self._load_dataset().get("shops", [])}
+            if shop_id is not None:
+                if not isinstance(shop_id, str) or shop_id not in shops_by_id:
+                    raise ValueError("Unknown shop_id")
+                rows = self._connection.execute(
+                    "SELECT id,shop_id,field,message,status,created_at FROM corrections WHERE shop_id=? ORDER BY rowid DESC LIMIT ?",
+                    (shop_id, limit),
+                ).fetchall()
+            else:
+                rows = self._connection.execute(
+                    "SELECT id,shop_id,field,message,status,created_at FROM corrections ORDER BY rowid DESC LIMIT ?",
+                    (limit,),
+                ).fetchall()
+        return [
+            {
+                "id": row[0],
+                "shop_id": row[1],
+                "shop_name": shops_by_id.get(row[1], row[1]),
+                "field": row[2],
+                "message": row[3],
+                "status": row[4],
+                "created_at": row[5],
+            }
+            for row in rows
+        ]
 
     def close(self) -> None:
-        self._connection.close()
+        with self._lock:
+            self._connection.close()
