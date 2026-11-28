@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>夜无锡 · 范围冻结地图定位（6 km）</title>
+<style>
+  :root {
+    --paper:#f7f3ea; --ink:#1c2421; --muted:#5b6660; --line:#d8d0bf;
+    --teal:#0f766e; --orange:#c2410c; --amber:#b45309; --violet:#7c3aed;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--paper); color:var(--ink); font-family:"Noto Serif SC","Songti SC",Georgia,serif; line-height:1.55; }
+  .wrap { max-width:1180px; margin:0 auto; padding:28px 22px 56px; }
+  header { display:flex; flex-wrap:wrap; gap:14px 28px; align-items:flex-end; justify-content:space-between; border-bottom:1px solid var(--line); padding-bottom:18px; margin-bottom:22px; }
+  h1 { font-size:26px; margin:0; letter-spacing:.04em; }
+  .sub { color:var(--muted); font-size:13px; max-width:660px; }
+  .kpis { display:grid; grid-template-columns:repeat(4,minmax(120px,1fr)); gap:10px; margin:0 0 22px; }
+  .kpi { background:#fffaf0; border:1px solid var(--line); border-radius:10px; padding:12px 14px; }
+  .kpi b { display:block; font-size:21px; font-family:"Noto Sans SC",system-ui,sans-serif; }
+  .kpi span { font-size:12px; color:var(--muted); }
+  .layout { display:grid; grid-template-columns:minmax(0,1.5fr) minmax(290px,1fr); gap:22px; align-items:start; }
+  .mapcard, .panel { background:#fffaf0; border:1px solid var(--line); border-radius:12px; padding:14px; }
+  svg { width:100%; height:auto; display:block; }
+  .ring-label { font:11px "Noto Sans SC",system-ui,sans-serif; fill:var(--teal); opacity:.8; }
+  .dim-label { font:11px "Noto Sans SC",system-ui,sans-serif; fill:#64748b; }
+  .center-label { font:11px "Noto Sans SC",system-ui,sans-serif; fill:var(--teal); font-weight:600; }
+  .badge { font:9.5px "Noto Sans SC",system-ui,sans-serif; font-weight:700; fill:#fffaf0; pointer-events:none; }
+  .badge-out { font:9.5px "Noto Sans SC",system-ui,sans-serif; font-weight:700; fill:#6b7280; pointer-events:none; }
+  .area-label { font:11.5px "Noto Sans SC",system-ui,sans-serif; font-weight:700; paint-order:stroke; stroke:#fffaf0; stroke-width:3px; }
+  .area-a { fill:var(--teal); } .area-b { fill:var(--violet); }
+  .north-label, .scale-label { font:11px "Noto Sans SC",system-ui,sans-serif; fill:var(--ink); }
+  .panel h2 { font-size:14px; margin:4px 0 10px; letter-spacing:.05em; }
+  .legend { list-style:none; padding:0; margin:0 0 16px; font-size:12.5px; }
+  .legend li { display:flex; align-items:center; gap:8px; margin:6px 0; }
+  .dot { width:11px; height:11px; border-radius:50%; flex:0 0 11px; }
+  .area-dot { width:14px; height:14px; border-radius:50%; flex:0 0 14px; }
+  .index { display:grid; grid-template-columns:1fr 1fr; gap:2px 10px; font:11.5px "Noto Sans SC",system-ui,sans-serif; margin:0 0 14px; }
+  .idx { display:flex; align-items:center; gap:6px; padding:1px 0; }
+  .idx.out { color:#9ca3af; }
+  .idx-num { display:inline-flex; align-items:center; justify-content:center; width:16px; height:16px; border-radius:50%; color:#fffaf0; font-size:9px; font-weight:700; flex:0 0 16px; }
+  .idx-num.t1 { background:var(--orange); } .idx-num.t2 { background:var(--amber); } .idx-num.t3 { background:#6b7280; }
+  .idx.out .idx-num { background:#e5e7eb; color:#6b7280; }
+  .idx-out-tag { margin-left:auto; font-size:9px; color:#9ca3af; border:1px solid #d1d5db; border-radius:3px; padding:0 3px; }
+  .note { font-size:12px; color:var(--muted); border-top:1px dashed var(--line); padding-top:12px; margin-top:12px; }
+  .freeze { font-size:12.5px; background:#f0f7f4; border:1px solid #cfe3dc; border-radius:10px; padding:12px; margin-top:12px; }
+  .freeze b { font-family:"Noto Sans SC",system-ui,sans-serif; }
+  table { width:100%; border-collapse:collapse; font-size:13px; margin-top:22px; background:#fffaf0; border:1px solid var(--line); }
+  th,td { text-align:left; padding:8px 10px; border-bottom:1px solid #eee6d6; }
+  th { background:#efe8d8; font-family:"Noto Sans SC",system-ui,sans-serif; font-size:12px; letter-spacing:.03em; }
+  tr.row-out td { color:#9ca3af; }
+  .pill { display:inline-block; padding:1px 7px; border-radius:99px; color:#fff; font-size:11px; font-family:"Noto Sans SC",system-ui,sans-serif; }
+  .t1 { background:var(--orange); } .t2 { background:var(--amber); } .t3 { background:#6b7280; }
+  .ok { color:#0f766e; font-weight:600; } .no { color:#9ca3af; }
+  footer { margin-top:22px; color:var(--muted); font-size:12px; border-top:1px solid var(--line); padding-top:14px; }
+  @media (max-width:860px) { .layout { grid-template-columns:1fr; } .kpis { grid-template-columns:repeat(2,1fr); } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>夜无锡 · 范围冻结地图定位（6 km）</h1>
+      <div class="sub">按已冻结的 2 片区口径，取两片区及周边 9 个核心景点的加权热力重心；以重心为圆心、6 km 为半径圈定采集范围。圆内任意两点距离 ≤ 12 km；实际纳入点最大跨度 9.6 km，严格小于 12 km。</div>
+    </div>
+    <div class="sub">版本：冻结候选 v0.4<br>日期：2026-11-28 · 坐标近似值待复核</div>
+  </header>
+
+  <div class="kpis">
+    <div class="kpi"><b>6 km</b><span>采集半径</span></div>
+    <div class="kpi"><b>≤ 12 km</b><span>圆内任意两点最大距离</span></div>
+    <div class="kpi"><b>8 / 15</b><span>纳入的热门景点</span></div>
+    <div class="kpi"><b>9.6 km</b><span>纳入点实际最大跨度</span></div>
+  </div>
+
+  <div class="layout">
+    <div class="mapcard">
+      <svg viewBox="0 0 720 720" role="img" aria-label="夜无锡范围冻结地图：以热力重心为圆心、半径6公里的采集圈，标注8个核心景点与两个候选片区">
+        <defs>
+          <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#0f766e" stop-opacity="0.10"/>
+            <stop offset="100%" stop-color="#0f766e" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <circle cx="360.0" cy="360.0" r="210.0" fill="url(#glow)"/>
+        <line x1="60.0" y1="20" x2="60.0" y2="700" stroke="#b9ae97" stroke-width="0.6" opacity="0.16"/><line x1="20" y1="60.0" x2="700" y2="60.0" stroke="#b9ae97" stroke-width="0.6" opacity="0.16"/><line x1="120.0" y1="20" x2="120.0" y2="700" stroke="#b9ae97" stroke-width="0.6" opacity="0.16"/><line x1="20" y1="120.0" x2="700" y2="120.0" stroke="#b9ae97" stroke-width="0.6" opacity="0.16"/><line x1="180.0" y1="20" x2="180.0" y2="700" stroke="#b9ae97" stroke-width="0.6" opacity="0.16"/><line x1="20" y1="180.0" x2="700" y2="180.0" stroke="#b9ae97" stroke-width="0.6" opacity="0.16"/><line x1="240.0" y1="20" x2="240.0" y2="700" stroke="#b9ae97" stroke-width="0.6" opacity="0.16"/><line x1="20" y1="240.0" x2="700" y2="240.0" stroke="#b9ae97" stroke-width="0.6" opacity="0.16"/><line x1="300.0" y1="20" x2="300.0" y2="700" stroke="#b9ae97" stroke-width="0.6" opacity="0.16"/><line x1="20" y1="300.0" x2="700" y2="300.0" stroke="#b9ae97" stroke-width="0.6" opacity="0.16"/><line x1="360.0" y1="20" x2="360.0" y2="700" stroke="#b9ae97" stroke-width="0.6" opacity="0.16"/><line x1="20" y1="360.0" x2="700" y2="360.0" stroke="#b9ae97" stroke-width="0.6" opacity="0.16"/><line x1="420.0" y1="20" x2="420.0" y2="700" stroke="#b9ae97" stroke-width="0.6" opacity="0.16"/><line x1="20" y1="420.0" x2="700" y2="420.0" stroke="#b9ae97" stroke-width="0.6" opacity="0.16"/><line x1="480.0" y1="20" x2="480.0" y2="700" stroke="#b9ae97" stroke-width="0.6" opacity="0.16"/><line x1="20" y1="480.0" x2="700" y2="480.0" stroke="#b9ae97" stroke-width="0.6" opacity="0.16"/><line x1="540.0" y1="20" x2="540.0" y2="700" stroke="#b9ae97" stroke-width="0.6" opacity="0.16"/><line x1="20" y1="540.0" x2="700" y2="540.0" stroke="#b9ae97" stroke-width="0.6" opacity="0.16"/><line x1="600.0" y1="20" x2="600.0" y2="700" stroke="#b9ae97" stroke-width="0.6" opacity="0.16"/><line x1="20" y1="600.0" x2="700" y2="600.0" stroke="#b9ae97" stroke-width="0.6" opacity="0.16"/><line x1="660.0" y1="20" x2="660.0" y2="700" stroke="#b9ae97" stroke-width="0.6" opacity="0.16"/><line x1="20" y1="660.0" x2="700" y2="660.0" stroke="#b9ae97" stroke-width="0.6" opacity="0.16"/><circle cx="360.0" cy="360.0" r="52.5" fill="none" stroke="#0f766e" stroke-width="0.8" opacity="0.42"/><text x="397.1" y="401.1" class="ring-label" text-anchor="middle">1.5 km</text><circle cx="360.0" cy="360.0" r="105.0" fill="none" stroke="#0f766e" stroke-width="0.8" opacity="0.42"/><text x="434.2" y="438.2" class="ring-label" text-anchor="middle">3 km</text><circle cx="360.0" cy="360.0" r="157.5" fill="none" stroke="#0f766e" stroke-width="0.8" opacity="0.42"/><text x="471.4" y="475.4" class="ring-label" text-anchor="middle">4.5 km</text><circle cx="360.0" cy="360.0" r="210.0" fill="none" stroke="#0f766e" stroke-width="1.7" opacity="1" stroke-dasharray="7 5"/><text x="508.5" y="512.5" class="ring-label" text-anchor="middle">6 km</text><line x1="150.0" y1="360.0" x2="570.0" y2="360.0" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3 5"/><text x="366.0" y="353.0" class="dim-label">直径 12 km · 实际最大跨度 9.6 km &lt; 12 km</text><circle cx="360.0" cy="360.0" r="4.5" fill="#0f766e"/><circle cx="360.0" cy="360.0" r="10" fill="none" stroke="#0f766e" stroke-width="1.1" opacity="0.55"/><line x1="347.0" y1="360.0" x2="373.0" y2="360.0" stroke="#0f766e" stroke-width="1"/><line x1="360.0" y1="347.0" x2="360.0" y2="373.0" stroke="#0f766e" stroke-width="1"/><text x="346.0" y="350.0" class="center-label" text-anchor="end">热力重心 120.2773, 31.5485</text><circle cx="430.4" cy="317.1" r="43.8" fill="#0f766e" fill-opacity="0.10" stroke="#0f766e" stroke-width="1.7"/><circle cx="437.8" cy="270.3" r="43.8" fill="#7c3aed" fill-opacity="0.10" stroke="#7c3aed" stroke-width="1.7"/><text x="430.4" y="377.1" class="area-label area-a" text-anchor="middle">A · 清名桥—南长街</text><text x="481.8" y="248.3" class="area-label area-b" text-anchor="start">B · 崇安寺—南禅寺</text><circle cx="184.6" cy="467.9" r="8.0" fill="#c2410c" stroke="#fffaf0" stroke-width="1.8"><title>鼋头渚 · 约5.9 km · 核心热门（权重5）</title></circle><text x="184.6" y="467.9" class="badge" text-anchor="middle" dominant-baseline="central">1</text><circle cx="350.7" cy="243.1" r="8.0" fill="#c2410c" stroke="#fffaf0" stroke-width="1.8"><title>惠山古镇 · 约3.3 km · 核心热门（权重5）</title></circle><text x="350.7" y="243.1" class="badge" text-anchor="middle" dominant-baseline="central">2</text><circle cx="430.4" cy="317.1" r="8.0" fill="#c2410c" stroke="#fffaf0" stroke-width="1.8"><title>清名桥·南长街 · 约2.4 km · 核心热门（权重5）</title></circle><text x="430.4" y="317.1" class="badge" text-anchor="middle" dominant-baseline="central">3</text><circle cx="437.0" cy="293.7" r="8.0" fill="#c2410c" stroke="#fffaf0" stroke-width="1.8"><title>南禅寺 · 约2.9 km · 核心热门（权重5）</title></circle><text x="437.0" y="293.7" class="badge" text-anchor="middle" dominant-baseline="central">4</text><circle cx="438.7" cy="247.0" r="8.0" fill="#c2410c" stroke="#fffaf0" stroke-width="1.8"><title>崇安寺 · 约3.9 km · 核心热门（权重5）</title></circle><text x="438.7" y="247.0" class="badge" text-anchor="middle" dominant-baseline="central">5</text><circle cx="304.2" cy="437.9" r="7.0" fill="#b45309" stroke="#fffaf0" stroke-width="1.8"><title>蠡园 · 约2.7 km · 重点景区（权重3）</title></circle><text x="304.2" y="437.9" class="badge" text-anchor="middle" dominant-baseline="central">6</text><circle cx="465.2" cy="328.8" r="7.0" fill="#b45309" stroke="#fffaf0" stroke-width="1.8"><title>太湖广场·博物院 · 约3.1 km · 重点景区（权重3）</title></circle><text x="465.2" y="328.8" class="badge" text-anchor="middle" dominant-baseline="central">7</text><circle cx="382.2" cy="599.6" r="7.0" fill="#f3f4f6" stroke="#9ca3af" stroke-width="1.4" stroke-dasharray="2.5 2"><title>融创文旅城 · 约6.9 km · 6km 圈外</title></circle><text x="382.2" y="599.6" class="badge-out" text-anchor="middle" dominant-baseline="central">8</text><circle cx="219.5" cy="459.3" r="7.0" fill="#b45309" stroke="#fffaf0" stroke-width="1.8"><title>三国城·水浒城 · 约4.9 km · 重点景区（权重3）</title></circle><text x="219.5" y="459.3" class="badge" text-anchor="middle" dominant-baseline="central">9</text><g transform="translate(56,62)"><path d="M0 -22 L7 6 L0 0 L-7 6 Z" fill="#1c2421"/><text x="0" y="22" text-anchor="middle" class="north-label">N</text></g><g transform="translate(308.0,622.0)"><line x1="0" y1="0" x2="105.0" y2="0" stroke="#1c2421" stroke-width="2"/><line x1="0" y1="-4" x2="0" y2="4" stroke="#1c2421" stroke-width="2"/><line x1="105.0" y1="-4" x2="105.0" y2="4" stroke="#1c2421" stroke-width="2"/><text x="52.5" y="16" text-anchor="middle" class="scale-label">3 km</text></g>
+      </svg>
+      <div class="note" style="border-top:none;padding-top:8px;margin-top:8px">图中绘制 6 km 内的 8 个核心点位，以及刚好落在圈外的融创文旅城（6.9 km）；更远点位见下表。</div>
+    </div>
+
+    <aside class="panel">
+      <h2>图例</h2>
+      <ul class="legend">
+        <li><span class="dot" style="background:#c2410c"></span>核心热门（权重5）</li>
+        <li><span class="dot" style="background:#b45309"></span>重点景区（权重3）</li>
+        <li><span class="dot" style="background:#6b7280"></span>补充点位（权重1）</li>
+        <li><span class="dot" style="background:#fffaf0;border:1.5px dashed #9ca3af"></span>6 km 外，未纳入本次采集</li>
+        <li><span class="area-dot" style="background:rgba(15,118,110,.15);border:2px solid #0f766e"></span>片区 A · 清名桥—南长街</li>
+        <li><span class="area-dot" style="background:rgba(124,58,237,.12);border:2px solid #7c3aed"></span>片区 B · 崇安寺—南禅寺</li>
+      </ul>
+
+      <h2>点位索引</h2>
+      <div class="index">
+        <div class="idx"><span class="idx-num t1">1</span><span>鼋头渚</span></div><div class="idx"><span class="idx-num t1">2</span><span>惠山古镇</span></div><div class="idx"><span class="idx-num t1">3</span><span>清名桥·南长街</span></div><div class="idx"><span class="idx-num t1">4</span><span>南禅寺</span></div><div class="idx"><span class="idx-num t1">5</span><span>崇安寺</span></div><div class="idx"><span class="idx-num t2">6</span><span>蠡园</span></div><div class="idx"><span class="idx-num t2">7</span><span>太湖广场·博物院</span></div><div class="idx out"><span class="idx-num t2">8</span><span>融创文旅城</span><span class="idx-out-tag">外</span></div><div class="idx"><span class="idx-num t2">9</span><span>三国城·水浒城</span></div><div class="idx out"><span class="idx-num t2">10</span><span>梅里古镇</span><span class="idx-out-tag">外</span></div><div class="idx out"><span class="idx-num t3">11</span><span>鸿山遗址</span><span class="idx-out-tag">外</span></div><div class="idx out"><span class="idx-num t3">12</span><span>阳山桃花源</span><span class="idx-out-tag">外</span></div><div class="idx out"><span class="idx-num t1">13</span><span>灵山胜境</span><span class="idx-out-tag">外</span></div><div class="idx out"><span class="idx-num t1">14</span><span>拈花湾</span><span class="idx-out-tag">外</span></div><div class="idx out"><span class="idx-num t2">15</span><span>荡口古镇</span><span class="idx-out-tag">外</span></div>
+      </div>
+
+      <h2>计算口径</h2>
+      <div class="note" style="border-top:none;padding-top:0;margin-top:0">
+        1. 取冻结范围内的 9 个核心景点，按热度权重加权（T1=5，T2=3），求经纬度加权重心。<br>
+        2. 重心为 (120.2773, 31.5485)，位于南长街西侧、蠡湖东侧。<br>
+        3. 半径 6 km 的圆，直径 12 km，圆内任意两点 ≤ 12 km；实际纳入点最大跨度为 9.6 km（鼋头渚 ↔ 崇安寺），严格小于 12 km。<br>
+        4. 两片区距重心：A 约 2.4 km，B 约 3.9 km，均在采集圈中心区域。<br>
+        5. 融创文旅城距重心约 6.9 km，刚好落在 6 km 圈外；梅里、鸿山、阳山、灵山、拈花湾、荡口更远，均不进入本次 2 片区采集范围。
+      </div>
+
+      <div class="freeze">
+        <b>范围冻结建议</b><br>
+        2 片区：A 清名桥—南长街（120.2985, 31.5595）；B 崇安寺—南禅寺（120.3008, 31.5715）。两片区相距约 1.4 km，同属连续步行核心。<br>
+        40 家：A 20 家（A级10 + B级10）；B 20 家（A级10 + B级10）。C级线索池另计，不进入地图主展示。<br>
+        6 km 半径覆盖：清名桥、崇安寺、惠山古镇、蠡园、太湖广场、鼋头渚、三国城及沿线小吃餐饮场所；融创文旅城 6.9 km，刚好圈外。
+      </div>
+
+      <div class="note">
+        坐标来自公开资料的近似值，圆点误差约数百米，正式采集前须以公开地图 POI 逐点复核并记录坐标系。底图为抽象相对位置图，不是导航底图。热度权重是规划假设，不是官方客流数据。
+      </div>
+    </aside>
+  </div>
+
+  <table>
+    <thead>
+      <tr><th>#</th><th>景点 / 点位</th><th>热度层级</th><th>距热力重心</th><th>6 km 圆内</th><th>备注</th></tr>
+    </thead>
+    <tbody>
+      <tr class=""><td>1</td><td>鼋头渚</td><td><span class="pill t1">T1</span></td><td>5.9 km</td><td><span class="ok">纳入</span></td><td></td></tr><tr class=""><td>2</td><td>惠山古镇</td><td><span class="pill t1">T1</span></td><td>3.3 km</td><td><span class="ok">纳入</span></td><td></td></tr><tr class=""><td>3</td><td>清名桥·南长街</td><td><span class="pill t1">T1</span></td><td>2.4 km</td><td><span class="ok">纳入</span></td><td></td></tr><tr class=""><td>4</td><td>南禅寺</td><td><span class="pill t1">T1</span></td><td>2.9 km</td><td><span class="ok">纳入</span></td><td></td></tr><tr class=""><td>5</td><td>崇安寺</td><td><span class="pill t1">T1</span></td><td>3.9 km</td><td><span class="ok">纳入</span></td><td></td></tr><tr class=""><td>6</td><td>蠡园</td><td><span class="pill t2">T2</span></td><td>2.7 km</td><td><span class="ok">纳入</span></td><td></td></tr><tr class=""><td>7</td><td>太湖广场·博物院</td><td><span class="pill t2">T2</span></td><td>3.1 km</td><td><span class="ok">纳入</span></td><td></td></tr><tr class="row-out"><td>8</td><td>融创文旅城</td><td><span class="pill t2">T2</span></td><td>6.9 km</td><td><span class="no">6 km 外</span></td><td>距重心约 6.9 km，刚好落在 6 km 圈外</td></tr><tr class=""><td>9</td><td>三国城·水浒城</td><td><span class="pill t2">T2</span></td><td>4.9 km</td><td><span class="ok">纳入</span></td><td></td></tr><tr class="row-out"><td>10</td><td>梅里古镇</td><td><span class="pill t2">T2</span></td><td>15.1 km</td><td><span class="no">6 km 外</span></td><td>距重心约 15.1 km，不在本次 2 片区采集范围</td></tr><tr class="row-out"><td>11</td><td>鸿山遗址</td><td><span class="pill t3">T3</span></td><td>16.6 km</td><td><span class="no">6 km 外</span></td><td>距重心约 16.6 km，不在本次 2 片区采集范围</td></tr><tr class="row-out"><td>12</td><td>阳山桃花源</td><td><span class="pill t3">T3</span></td><td>18.7 km</td><td><span class="no">6 km 外</span></td><td>距重心约 18.7 km，不在本次 2 片区采集范围</td></tr><tr class="row-out"><td>13</td><td>灵山胜境</td><td><span class="pill t1">T1</span></td><td>21.3 km</td><td><span class="no">6 km 外</span></td><td>距重心约 21.4 km，超出 6 km 圆</td></tr><tr class="row-out"><td>14</td><td>拈花湾</td><td><span class="pill t1">T1</span></td><td>23.6 km</td><td><span class="no">6 km 外</span></td><td>距重心约 23.6 km，超出 6 km 圆</td></tr><tr class="row-out"><td>15</td><td>荡口古镇</td><td><span class="pill t2">T2</span></td><td>28.9 km</td><td><span class="no">6 km 外</span></td><td>距重心约 28.9 km，超出 6 km 圆</td></tr>
+    </tbody>
+  </table>
+
+  <footer>
+    夜无锡·食味图谱 · 范围冻结候选 v0.4 · 本图仅用于确定采集与产品边界，不构成景点排名、客流结论或导航承诺。
+  </footer>
+</div>
+</body>
+</html>

@@ -11,3 +11,6 @@ yewuxi/data/local.sqlite3
 
 # 截图与调试产物
 .screenshots/
+
+# 网页分享打包产物（由 .trae 分享功能生成）
+.trae-html-share-packages/

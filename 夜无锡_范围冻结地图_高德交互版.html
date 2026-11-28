@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>夜无锡 · 范围冻结地图（高德 MCP · 6 km）</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231c2421'/%3E%3Ctext x='16' y='23' text-anchor='middle' font-family='serif' font-size='18' fill='%23f4efe6'%3E%E5%A4%9C%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+  :root{
+    --paper:#f7f3ea; --card:#fffaf0; --ink:#1c2421; --muted:#5b6660; --line:#d8d0bf;
+    --teal:#0f766e; --orange:#c2410c; --amber:#b45309; --violet:#7c3aed; --grey:#6b7280;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--paper); color:var(--ink);
+    font-family:"Noto Serif SC","Songti SC",Georgia,serif; line-height:1.55;
+  }
+  button{font:inherit}
+  .wrap{max-width:1440px;margin:0 auto;padding:24px 20px 44px}
+  .hero{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:flex-end;justify-content:space-between;
+    border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:18px}
+  .hero h1{margin:0;font-size:27px;letter-spacing:.04em}
+  .hero .sub{color:var(--muted);font-size:13px;max-width:760px}
+  .hero .meta{font-size:12px;color:var(--muted);text-align:right;white-space:nowrap}
+  .chip{display:inline-block;padding:2px 8px;border:1px solid var(--line);border-radius:99px;
+    background:var(--card);font:11px "Noto Sans SC",system-ui,sans-serif;margin-left:6px}
+  .layout{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(330px,1fr);gap:18px;align-items:start}
+  .map-card{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;
+    box-shadow:0 10px 30px rgba(28,36,33,.06)}
+  .map-topbar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;
+    padding:10px 12px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,#fffaf0,#fbf6ea)}
+  .map-topbar .title{font:12px "Noto Sans SC",system-ui,sans-serif;color:var(--muted);letter-spacing:.03em}
+  .map-actions{display:flex;gap:6px;flex-wrap:wrap}
+  .btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:5px 10px;cursor:pointer;
+    font:12px "Noto Sans SC",system-ui,sans-serif;color:var(--ink);transition:.15s}
+  .btn:hover{border-color:var(--teal);color:var(--teal);background:#f2faf7}
+  .btn.primary{background:var(--teal);border-color:var(--teal);color:#fffaf0}
+  .btn.primary:hover{background:#0b5f59;color:#fff}
+  #map{height:calc(100vh - 245px);min-height:560px;background:#e9e3d6;position:relative}
+  .map-legend{position:absolute;left:12px;bottom:12px;z-index:500;display:flex;flex-wrap:wrap;gap:8px 12px;
+    padding:8px 10px;border:1px solid rgba(216,208,191,.9);border-radius:9px;background:rgba(255,250,240,.94);
+    font:11px "Noto Sans SC",system-ui,sans-serif;color:var(--ink);backdrop-filter:blur(4px)}
+  .map-legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+  .map-legend .line{display:inline-block;width:18px;height:0;border-top:2px dashed var(--teal);margin-right:5px;vertical-align:3px}
+  .north{position:absolute;top:12px;left:12px;z-index:500;width:30px;height:30px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;background:rgba(255,250,240,.94);
+    border:1px solid var(--line);font:700 11px "Noto Sans SC",system-ui,sans-serif;color:var(--ink);
+    box-shadow:0 2px 8px rgba(0,0,0,.08)}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;
+    max-height:calc(100vh - 190px);overflow:auto;box-shadow:0 10px 30px rgba(28,36,33,.05)}
+  .kpis{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 14px}
+  .kpi{background:#fbf6ea;border:1px solid var(--line);border-radius:10px;padding:9px 11px}
+  .kpi b{display:block;font:700 19px "Noto Sans SC",system-ui,sans-serif;line-height:1.25}
+  .kpi span{font-size:11.5px;color:var(--muted)}
+  .block{border-top:1px dashed var(--line);padding-top:12px;margin-top:12px}
+  .block:first-of-type{border-top:none;padding-top:0;margin-top:0}
+  .block h2{font-size:13px;margin:0 0 8px;letter-spacing:.06em}
+  .freeze{font-size:12.5px;background:#f0f7f4;border:1px solid #cfe3dc;border-radius:10px;padding:10px 12px}
+  .freeze ul{margin:6px 0 0;padding-left:18px}
+  .freeze li{margin:3px 0}
+  .switches{display:grid;gap:6px;font:12.5px "Noto Sans SC",system-ui,sans-serif}
+  .switch{display:flex;align-items:center;gap:8px;cursor:pointer;user-select:none}
+  .switch input{accent-color:var(--teal);width:15px;height:15px}
+  .index{display:grid;gap:0;max-height:300px;overflow:auto;border:1px solid var(--line);border-radius:9px;background:#fff}
+  .idx-row{display:grid;grid-template-columns:26px 1fr auto auto;gap:8px;align-items:center;
+    width:100%;padding:6px 8px;border:0;border-bottom:1px solid #efe9da;background:transparent;
+    text-align:left;cursor:pointer;font:12px "Noto Sans SC",system-ui,sans-serif;color:var(--ink)}
+  .idx-row:last-child{border-bottom:0}
+  .idx-row:hover{background:#f2faf7}
+  .idx-row.out{color:#9ca3af}
+  .idx-badge{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;
+    color:#fffaf0;font:700 11px "Noto Sans SC",system-ui,sans-serif;flex:0 0 22px}
+  .idx-badge.t1{background:var(--orange)} .idx-badge.t2{background:var(--amber)} .idx-badge.t3{background:var(--grey)}
+  .idx-badge.out{background:#f3f4f6;color:#6b7280;border:1.5px dashed #9ca3af}
+  .idx-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .idx-dist{color:var(--muted);font-size:11px}
+  .idx-status{font-size:10px;padding:1px 6px;border-radius:99px;border:1px solid}
+  .idx-status.in{color:var(--teal);border-color:#b9ddd5;background:#f0f7f4}
+  .idx-status.out{color:#9ca3af;border-color:#e5e7eb;background:#f9fafb}
+  .method{font-size:12px;color:var(--muted)}
+  .method ol{margin:4px 0 0;padding-left:17px}
+  .method li{margin:3px 0}
+  .mono{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:11px}
+  .data-table{margin-top:18px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:0 14px}
+  .data-table summary{cursor:pointer;padding:12px 0;font:13px "Noto Sans SC",system-ui,sans-serif;color:var(--ink)}
+  .data-table table{width:100%;border-collapse:collapse;font-size:12px;margin:0 0 14px}
+  .data-table th,.data-table td{text-align:left;padding:7px 8px;border-bottom:1px solid #efe9da}
+  .data-table th{background:#efe8d8;font:12px "Noto Sans SC",system-ui,sans-serif}
+  .data-table tr.row-out td{color:#9ca3af}
+  .ok{color:var(--teal);font-weight:600} .no{color:#9ca3af}
+  footer{margin-top:20px;color:var(--muted);font-size:11.5px;border-top:1px solid var(--line);padding-top:12px}
+  /* Leaflet custom */
+  .spot-icon,.tag-icon,.center-icon{background:none;border:none}
+  .spot-badge{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    color:#fffaf0;font:700 13px "Noto Sans SC",system-ui,sans-serif;border:2px solid #fffaf0;
+    box-shadow:0 2px 8px rgba(0,0,0,.28);transition:transform .15s}
+  .spot-badge:hover{transform:scale(1.12)}
+  .spot-badge.t1{background:var(--orange)} .spot-badge.t2{background:var(--amber)} .spot-badge.t3{background:var(--grey)}
+  .spot-badge.out{background:#f3f4f6;color:#6b7280;border:2px dashed #9ca3af;box-shadow:none}
+  .center-pin{width:18px;height:18px;position:relative}
+  .center-pin::before{content:"";position:absolute;inset:-4px;border:2px solid rgba(15,118,110,.55);border-radius:50%;
+    animation:pulse 2.4s ease-out infinite}
+  .center-pin::after{content:"";position:absolute;inset:4px;background:var(--teal);border-radius:50%;
+    box-shadow:0 0 0 2px #fffaf0}
+  @keyframes pulse{0%{transform:scale(.7);opacity:.9}70%{transform:scale(1.8);opacity:0}100%{opacity:0}}
+  .area-tag,.radius-tag,.span-tag{display:inline-block;padding:3px 9px;border-radius:99px;color:#fffaf0;
+    font:700 11px "Noto Sans SC",system-ui,sans-serif;white-space:nowrap;box-shadow:0 3px 10px rgba(0,0,0,.18);
+    transform:translate(-50%,-50%)}
+  .radius-tag{background:rgba(15,118,110,.9)}
+  .span-tag{background:rgba(194,65,12,.92)}
+  #map.dark-tiles .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.86) contrast(1.06)}
+  .leaflet-popup-content-wrapper{border-radius:11px;background:#fffaf0;color:var(--ink);
+    box-shadow:0 8px 26px rgba(28,36,33,.18)}
+  .leaflet-popup-tip{background:#fffaf0}
+  .leaflet-popup-content{margin:11px 13px;font:12px "Noto Sans SC",system-ui,sans-serif;line-height:1.5}
+  .pop-head{display:flex;align-items:center;gap:7px;margin-bottom:5px;font-size:13px}
+  .pop-badge{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;
+    color:#fffaf0;font:700 10px "Noto Sans SC",system-ui,sans-serif}
+  .pop-badge.t1{background:var(--orange)} .pop-badge.t2{background:var(--amber)} .pop-badge.t3{background:var(--grey)}
+  .pop-badge.out{background:#e5e7eb;color:#6b7280}
+  .pop-status{display:inline-block;padding:1px 7px;border-radius:99px;font-size:10.5px;margin:2px 0 5px}
+  .pop-status.in{background:#f0f7f4;color:var(--teal);border:1px solid #b9ddd5}
+  .pop-status.out{background:#f9fafb;color:#9ca3af;border:1px solid #e5e7eb}
+  .pop-row{color:#45514b;margin:2px 0}
+  .pop-meta{margin-top:6px;padding-top:5px;border-top:1px dashed var(--line);color:#9ca3af;font-size:10px}
+  .leaflet-control-attribution{font-size:10px;background:rgba(255,250,240,.85)!important}
+  @media (max-width:980px){
+    .layout{grid-template-columns:1fr}
+    .panel{max-height:none}
+    #map{height:64vh;min-height:440px}
+  }
+  @media (max-width:520px){
+    .wrap{padding:16px 12px 32px}
+    .hero h1{font-size:22px}
+    .hero .meta{text-align:left;white-space:normal}
+    .kpis{grid-template-columns:1fr 1fr}
+    #map{height:56vh;min-height:380px}
+    .map-legend{font-size:10px;gap:5px 8px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .center-pin::before{animation:none;opacity:.5}
+    .spot-badge{transition:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div>
+      <h1>夜无锡 · 范围冻结地图</h1>
+      <div class="sub">高德 MCP 精确 POI · 6 km 采集圈 · 2 片区 / 40 家。底图为高德栅格瓦片，坐标为 GCJ-02，仅作范围冻结与采集规划，不用于导航。</div>
+    </div>
+    <div class="meta">
+      数据版本 v1.0 · 2026-11-28<br>
+      高德 MCP 检索 · 15 个 POI<span class="chip">GCJ-02</span>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="map-card">
+      <div class="map-topbar">
+        <div class="title">6 km 采集圈 · 圈内 7 / 15 · 最大跨度 9.5 km</div>
+        <div class="map-actions">
+          <button class="btn primary" id="resetView">重置 6km 视图</button>
+          <button class="btn" id="fitAreas">聚焦两片区</button>
+          <button class="btn" id="fitAll">查看全部 15 点位</button>
+        </div>
+      </div>
+      <div id="map">
+        <div class="north">N</div>
+        <div class="map-legend">
+          <span><i style="background:#c2410c"></i>核心热门</span>
+          <span><i style="background:#b45309"></i>重点景区</span>
+          <span><i style="background:#6b7280"></i>补充点位</span>
+          <span><i style="background:#f3f4f6;border:1.5px dashed #9ca3af"></i>6km 圈外</span>
+          <span><span class="line"></span>6km 边界</span>
+        </div>
+      </div>
+    </section>
+
+    <aside class="panel">
+      <div class="kpis">
+        <div class="kpi"><b>6 km</b><span>采集半径</span></div>
+        <div class="kpi"><b>7 / 15</b><span>圈内热门点位</span></div>
+        <div class="kpi"><b>9.5 km</b><span>圈内最大跨度</span></div>
+        <div class="kpi"><b>2.1 km</b><span>两片区间距</span></div>
+      </div>
+
+      <section class="block">
+        <h2>范围冻结结论</h2>
+        <div class="freeze">
+          <b>圆心：120.280084, 31.540643</b>（9 个核心点位加权热力重心）
+          <ul>
+            <li><b>片区 A 清名桥—南长街</b>：20 家（A 级 10 + B 级 10），距圆心 3.9 km</li>
+            <li><b>片区 B 崇安寺—南禅寺</b>：20 家（A 级 10 + B 级 10），距圆心 4.3 km</li>
+            <li>6 km 圈内 7 个热门点位；圈外 8 个不纳入本次采集</li>
+            <li>两片区间距 2.1 km，均在 6 km 圈内</li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="block">
+        <h2>图层开关</h2>
+        <div class="switches">
+          <label class="switch"><input type="checkbox" id="toggleOut" checked> 显示 6km 外点位</label>
+          <label class="switch"><input type="checkbox" id="toggleAreas" checked> 显示两片区圈</label>
+          <label class="switch"><input type="checkbox" id="toggleSpan" checked> 显示最大跨度连线</label>
+          <label class="switch"><input type="checkbox" id="toggleDark"> 暗色底图</label>
+        </div>
+      </section>
+
+      <section class="block">
+        <h2>点位索引 <span style="color:var(--muted);font-weight:400">（点击定位）</span></h2>
+        <div class="index" id="index">
+          <button class="idx-row in" data-num="1" aria-label="定位到 鼋头渚"><span class="idx-badge t1">1</span><span class="idx-name">鼋头渚</span><span class="idx-dist">5.4 km</span><span class="idx-status in">圈内</span></button>
+<button class="idx-row in" data-num="2" aria-label="定位到 惠山古镇"><span class="idx-badge t1">2</span><span class="idx-name">惠山古镇</span><span class="idx-dist">4.3 km</span><span class="idx-status in">圈内</span></button>
+<button class="idx-row in" data-num="3" aria-label="定位到 清名桥·南长街"><span class="idx-badge t1">3</span><span class="idx-name">清名桥·南长街</span><span class="idx-dist">4.1 km</span><span class="idx-status in">圈内</span></button>
+<button class="idx-row in" data-num="4" aria-label="定位到 南禅寺"><span class="idx-badge t1">4</span><span class="idx-name">南禅寺</span><span class="idx-dist">4.0 km</span><span class="idx-status in">圈内</span></button>
+<button class="idx-row in" data-num="5" aria-label="定位到 崇安寺"><span class="idx-badge t1">5</span><span class="idx-name">崇安寺</span><span class="idx-dist">4.7 km</span><span class="idx-status in">圈内</span></button>
+<button class="idx-row in" data-num="6" aria-label="定位到 蠡园"><span class="idx-badge t2">6</span><span class="idx-name">蠡园</span><span class="idx-dist">3.4 km</span><span class="idx-status in">圈内</span></button>
+<button class="idx-row in" data-num="7" aria-label="定位到 无锡博物院·太湖广场"><span class="idx-badge t2">7</span><span class="idx-name">无锡博物院·太湖广场</span><span class="idx-dist">2.7 km</span><span class="idx-status in">圈内</span></button>
+<button class="idx-row out" data-num="8" aria-label="定位到 融创文旅城"><span class="idx-badge out">8</span><span class="idx-name">融创文旅城</span><span class="idx-dist">10.2 km</span><span class="idx-status out">圈外</span></button>
+<button class="idx-row out" data-num="9" aria-label="定位到 三国城·水浒城"><span class="idx-badge out">9</span><span class="idx-name">三国城·水浒城</span><span class="idx-dist">8.4 km</span><span class="idx-status out">圈外</span></button>
+<button class="idx-row out" data-num="10" aria-label="定位到 梅里古镇"><span class="idx-badge out">10</span><span class="idx-name">梅里古镇</span><span class="idx-dist">14.8 km</span><span class="idx-status out">圈外</span></button>
+<button class="idx-row out" data-num="11" aria-label="定位到 鸿山遗址博物馆"><span class="idx-badge out">11</span><span class="idx-name">鸿山遗址博物馆</span><span class="idx-dist">22.3 km</span><span class="idx-status out">圈外</span></button>
+<button class="idx-row out" data-num="12" aria-label="定位到 阳山桃花源"><span class="idx-badge out">12</span><span class="idx-name">阳山桃花源</span><span class="idx-dist">16.2 km</span><span class="idx-status out">圈外</span></button>
+<button class="idx-row out" data-num="13" aria-label="定位到 灵山胜境"><span class="idx-badge out">13</span><span class="idx-name">灵山胜境</span><span class="idx-dist">21.2 km</span><span class="idx-status out">圈外</span></button>
+<button class="idx-row out" data-num="14" aria-label="定位到 拈花湾·禅意小镇"><span class="idx-badge out">14</span><span class="idx-name">拈花湾·禅意小镇</span><span class="idx-dist">23.5 km</span><span class="idx-status out">圈外</span></button>
+<button class="idx-row out" data-num="15" aria-label="定位到 荡口古镇"><span class="idx-badge out">15</span><span class="idx-name">荡口古镇</span><span class="idx-dist">25.9 km</span><span class="idx-status out">圈外</span></button>
+        </div>
+      </section>
+
+      <section class="block">
+        <h2>计算口径</h2>
+        <div class="method">
+          <ol>
+            <li>15 个 POI 由高德 MCP <span class="mono">search_detail</span> 检索，坐标为 GCJ-02。</li>
+            <li>热力重心取 9 个核心点位加权（T1=5，T2=3），结果 <span class="mono">120.280084, 31.540643</span>。</li>
+            <li>半径 6 km → 直径 12 km；圈内实际最大跨度 9.5 km（鼋头渚 ↔ 清名桥），严格小于 12 km。</li>
+            <li>两片区：A 距圆心 3.9 km，B 距圆心 4.3 km，均在圈内。</li>
+            <li>底图为高德栅格瓦片；圆为范围示意，不是实际步行边界。</li>
+          </ol>
+        </div>
+      </section>
+    </aside>
+  </main>
+
+  <details class="data-table">
+    <summary>展开 15 个点位的高德坐标与 POI 明细</summary>
+    <div style="overflow-x:auto">
+      <table>
+        <thead><tr><th>#</th><th>名称</th><th>GCJ-02 经度</th><th>纬度</th><th>距圆心</th><th>状态</th><th>高德评分 / 等级</th><th>POI ID</th></tr></thead>
+        <tbody><tr class=""><td>1</td><td>鼋头渚</td><td>120.226545</td><td>31.523085</td><td>5.44 km</td><td><span class="ok">圈内</span></td><td>4.8 · AAAAA</td><td class="mono">B01FE162TD</td></tr>
+<tr class=""><td>2</td><td>惠山古镇</td><td>120.274704</td><td>31.579416</td><td>4.34 km</td><td><span class="ok">圈内</span></td><td>4.8 · AAAAA</td><td class="mono">B01FE16WVG</td></tr>
+<tr class=""><td>3</td><td>清名桥·南长街</td><td>120.318564</td><td>31.557328</td><td>4.09 km</td><td><span class="ok">圈内</span></td><td>4.7 · AAAA</td><td class="mono">B01FE17CIA</td></tr>
+<tr class=""><td>4</td><td>南禅寺</td><td>120.308640</td><td>31.566744</td><td>3.97 km</td><td><span class="ok">圈内</span></td><td>4.8 · AAAA</td><td class="mono">B0FFGNUSAF</td></tr>
+<tr class=""><td>5</td><td>崇安寺</td><td>120.301784</td><td>31.578312</td><td>4.67 km</td><td><span class="ok">圈内</span></td><td>4.7 · AAAA</td><td class="mono">B01FE0IVE2</td></tr>
+<tr class=""><td>6</td><td>蠡园</td><td>120.258378</td><td>31.516461</td><td>3.39 km</td><td><span class="ok">圈内</span></td><td>4.7 · AAAA</td><td class="mono">B01FE0IZ3U</td></tr>
+<tr class=""><td>7</td><td>无锡博物院·太湖广场</td><td>120.306084</td><td>31.549849</td><td>2.67 km</td><td><span class="ok">圈内</span></td><td>4.6 · 博物馆</td><td class="mono">B01FE0IQL3</td></tr>
+<tr class="row-out"><td>8</td><td>融创文旅城</td><td>120.273835</td><td>31.449407</td><td>10.16 km</td><td><span class="no">圈外</span></td><td>4.6 · 文旅城</td><td class="mono">B0FFF2WIGH</td></tr>
+<tr class="row-out"><td>9</td><td>三国城·水浒城</td><td>120.232342</td><td>31.477400</td><td>8.36 km</td><td><span class="no">圈外</span></td><td>4.7 · 影视基地</td><td class="mono">B01FE02VO6</td></tr>
+<tr class="row-out"><td>10</td><td>梅里古镇</td><td>120.436211</td><td>31.542052</td><td>14.80 km</td><td><span class="no">圈外</span></td><td>4.7 · 古镇</td><td class="mono">B01FE165R4</td></tr>
+<tr class="row-out"><td>11</td><td>鸿山遗址博物馆</td><td>120.508710</td><td>31.492350</td><td>22.33 km</td><td><span class="no">圈外</span></td><td>4.4 · 博物馆</td><td class="mono">B01FE0IFH4</td></tr>
+<tr class="row-out"><td>12</td><td>阳山桃花源</td><td>120.118582</td><td>31.589848</td><td>16.25 km</td><td><span class="no">圈外</span></td><td>4.6 · AAAA</td><td class="mono">B01FE15RGC</td></tr>
+<tr class="row-out"><td>13</td><td>灵山胜境</td><td>120.100925</td><td>31.425920</td><td>21.25 km</td><td><span class="no">圈外</span></td><td>4.7 · AAAAA</td><td class="mono">B01FE036ZN</td></tr>
+<tr class="row-out"><td>14</td><td>拈花湾·禅意小镇</td><td>120.076954</td><td>31.420040</td><td>23.47 km</td><td><span class="no">圈外</span></td><td>4.6 · 禅意小镇</td><td class="mono">B0FFGCV7QZ</td></tr>
+<tr class="row-out"><td>15</td><td>荡口古镇</td><td>120.553245</td><td>31.525363</td><td>25.94 km</td><td><span class="no">圈外</span></td><td>4.6 · AAAA</td><td class="mono">B0FFF3CHMC</td></tr></tbody>
+      </table>
+    </div>
+  </details>
+
+  <footer>
+    高德 MCP 检索于 2026-11-28；坐标 GCJ-02；底图 © 高德地图。本图仅用于范围冻结与采集规划，不构成导航、营业、客流或景点排名承诺。POI 坐标与营业时间以高德地图实际展示为准。
+  </footer>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+  const SPOTS = [{"num": 1, "name": "鼋头渚", "lng": 120.226545, "lat": 31.523085, "tier": 1, "in_range": true, "distance": 5.44, "rating": "4.8", "level": "AAAAA", "hours": "08:30-17:00", "address": "鼋渚路1号", "poi_id": "B01FE162TD"}, {"num": 2, "name": "惠山古镇", "lng": 120.274704, "lat": 31.579416, "tier": 1, "in_range": true, "distance": 4.34, "rating": "4.8", "level": "AAAAA", "hours": "08:00-17:00（周末至17:30）", "address": "宝善街18号", "poi_id": "B01FE16WVG"}, {"num": 3, "name": "清名桥·南长街", "lng": 120.318564, "lat": 31.557328, "tier": 1, "in_range": true, "distance": 4.09, "rating": "4.7", "level": "AAAA", "hours": "13:00-20:30（夜游18:00-20:30）", "address": "永乐路与南长街交汇处", "poi_id": "B01FE17CIA"}, {"num": 4, "name": "南禅寺", "lng": 120.30864, "lat": 31.566744, "tier": 1, "in_range": true, "distance": 3.97, "rating": "4.8", "level": "AAAA", "hours": "07:00-16:30", "address": "向阳路32号", "poi_id": "B0FFGNUSAF"}, {"num": 5, "name": "崇安寺", "lng": 120.301784, "lat": 31.578312, "tier": 1, "in_range": true, "distance": 4.67, "rating": "4.7", "level": "AAAA", "hours": "08:00-18:00", "address": "中山路308号", "poi_id": "B01FE0IVE2"}, {"num": 6, "name": "蠡园", "lng": 120.258378, "lat": 31.516461, "tier": 2, "in_range": true, "distance": 3.39, "rating": "4.7", "level": "AAAA", "hours": "07:00-18:30（季节性）", "address": "环湖路18号", "poi_id": "B01FE0IZ3U"}, {"num": 7, "name": "无锡博物院·太湖广场", "lng": 120.306084, "lat": 31.549849, "tier": 2, "in_range": true, "distance": 2.67, "rating": "4.6", "level": "博物馆", "hours": "周二至周日 09:00-17:00", "address": "钟书路100号", "poi_id": "B01FE0IQL3"}, {"num": 8, "name": "融创文旅城", "lng": 120.273835, "lat": 31.449407, "tier": 2, "in_range": false, "distance": 10.16, "rating": "4.6", "level": "文旅城", "hours": "00:00-24:00", "address": "融创文化旅游城18号", "poi_id": "B0FFF2WIGH"}, {"num": 9, "name": "三国城·水浒城", "lng": 120.232342, "lat": 31.4774, "tier": 2, "in_range": false, "distance": 8.36, "rating": "4.7", "level": "影视基地", "hours": "08:00-17:30", "address": "山水西路128号", "poi_id": "B01FE02VO6"}, {"num": 10, "name": "梅里古镇", "lng": 120.436211, "lat": 31.542052, "tier": 2, "in_range": false, "distance": 14.8, "rating": "4.7", "level": "古镇", "hours": "10:00-22:00", "address": "泰伯大道与新友路交口", "poi_id": "B01FE165R4"}, {"num": 11, "name": "鸿山遗址博物馆", "lng": 120.50871, "lat": 31.49235, "tier": 3, "in_range": false, "distance": 22.33, "rating": "4.4", "level": "博物馆", "hours": "09:00-17:00", "address": "飞凤路200号", "poi_id": "B01FE0IFH4"}, {"num": 12, "name": "阳山桃花源", "lng": 120.118582, "lat": 31.589848, "tier": 3, "in_range": false, "distance": 16.25, "rating": "4.6", "level": "AAAA", "hours": "08:30-16:30", "address": "阳山生态休闲旅游度假区桃源西路", "poi_id": "B01FE15RGC"}, {"num": 13, "name": "灵山胜境", "lng": 120.100925, "lat": 31.42592, "tier": 1, "in_range": false, "distance": 21.25, "rating": "4.7", "level": "AAAAA", "hours": "07:00-17:30", "address": "马山镇古竹路18号", "poi_id": "B01FE036ZN"}, {"num": 14, "name": "拈花湾·禅意小镇", "lng": 120.076954, "lat": 31.42004, "tier": 1, "in_range": false, "distance": 23.47, "rating": "4.6", "level": "禅意小镇", "hours": "00:00-24:00", "address": "环山西路68号", "poi_id": "B0FFGCV7QZ"}, {"num": 15, "name": "荡口古镇", "lng": 120.553245, "lat": 31.525363, "tier": 2, "in_range": false, "distance": 25.94, "rating": "4.6", "level": "AAAA", "hours": "00:00-24:00", "address": "鹅湖镇蘅芳路55号", "poi_id": "B0FFF3CHMC"}];
+  const CENTER = {"lng": 120.280084, "lat": 31.540643};
+  const AREAS = [{"key": "A", "name": "清名桥—南长街", "lng": 120.31598, "lat": 31.5574, "radius": 1200, "color": "#0f766e", "label": "A · 清名桥—南长街", "labelLat": 31.548, "labelLng": 120.325, "distance": 3.88, "shops": 20}, {"key": "B", "name": "崇安寺—南禅寺", "lng": 120.305212, "lat": 31.572528, "radius": 1200, "color": "#7c3aed", "label": "B · 崇安寺—南禅寺", "labelLat": 31.5835, "labelLng": 120.313, "distance": 4.28, "shops": 20}];
+  const SPAN = {"a": 1, "b": 3, "km": 9.516};
+
+  function popupHtml(s) {
+    const tier = {1:"核心热门",2:"重点景区",3:"补充点位"}[s.tier] || "";
+    const st = s.in_range ? "内置" : "out";
+    const badge = s.in_range ? "t" + s.tier : "out";
+    const statusText = s.in_range ? "6 km 圈内" : "6 km 圈外";
+    return '<div class="pop">'
+      + '<div class="pop-head"><span class="pop-badge ' + badge + '">' + s.num + '</span><strong>' + s.name + '</strong></div>'
+      + '<span class="pop-status ' + st + '">' + statusText + ' · 距圆心 ' + s.distance.toFixed(1) + ' km</span>'
+      + '<div class="pop-row">' + tier + ' · 高德评分 ' + s.rating + (s.level ? ' · ' + s.level : '') + '</div>'
+      + '<div class="pop-row">开放时间：' + s.hours + '</div>'
+      + '<div class="pop-row">' + s.address + '</div>'
+      + '<div class="pop-meta">高德 POI ' + s.poi_id + '</div>'
+      + '</div>';
+  }
+
+  if (typeof L === "undefined") {
+    document.getElementById("map").innerHTML = '<div style="padding:24px;font:14px sans-serif;color:#5b6660">Leaflet 加载失败，请检查网络后刷新。</div>';
+  } else {
+    const map = L.map("map", {zoomControl:false, attributionControl:true, minZoom:10, maxZoom:18})
+      .setView([CENTER.lat, CENTER.lng], 12);
+    L.control.zoom({position:"topright"}).addTo(map);
+    L.control.scale({position:"bottomright", imperial:false}).addTo(map);
+
+    const amap = L.tileLayer("https://webrd0{s}.is.autonavi.com/appmaptile?lang=zh_cn&size=1&scale=1&style=8&x={x}&y={y}&z={z}", {
+      subdomains: ["1","2","3","4"], maxZoom: 18, maxNativeZoom: 18, keepBuffer: 0,
+      attribution: '© 高德地图 · 坐标 GCJ-02'
+    }).addTo(map);
+
+    const centerLatLng = [CENTER.lat, CENTER.lng];
+    const scopeBounds = L.latLngBounds(
+      [CENTER.lat - 0.065, CENTER.lng - 0.075],
+      [CENTER.lat + 0.065, CENTER.lng + 0.075]
+    );
+    const scope = L.circle(centerLatLng, {
+      radius: 6000, color: "#0f766e", weight: 2.4, dashArray: "8 7",
+      fillColor: "#0f766e", fillOpacity: 0.045
+    }).addTo(map);
+    L.circle(centerLatLng, {
+      radius: 3000, color: "#0f766e", weight: 1, opacity: 0.35,
+      dashArray: "3 6", fill: false, interactive: false
+    }).addTo(map);
+
+    map.fitBounds(scopeBounds, {padding:[30,30]});
+
+    const centerIcon = L.divIcon({
+      className: "center-icon",
+      html: '<div class="center-pin"></div>',
+      iconSize: [18,18], iconAnchor: [9,9]
+    });
+    L.marker(centerLatLng, {icon: centerIcon, keyboard: false, title: "热力重心"})
+      .addTo(map)
+      .bindPopup('<div class="pop"><div class="pop-head"><strong>热力重心</strong></div>'
+        + '<div class="pop-row mono">' + CENTER.lng.toFixed(6) + ', ' + CENTER.lat.toFixed(6) + '</div>'
+        + '<div class="pop-row">9 个核心点位按 T1=5 / T2=3 加权</div>'
+        + '<div class="pop-meta">6 km 圈 · 直径 12 km</div></div>');
+
+    function tagIcon(html, extraClass) {
+      return L.divIcon({
+        className: "tag-icon " + (extraClass || ""),
+        html: '<div class="' + (extraClass || "radius-tag") + '">' + html + '</div>',
+        iconSize: [0,0], iconAnchor: [0,0]
+      });
+    }
+
+    // 6km label at south-east edge
+    L.marker([CENTER.lat - 0.0381, CENTER.lng + 0.0447], {
+      icon: tagIcon("6 km 采集半径", "radius-tag"), interactive: false
+    }).addTo(map);
+
+    const areaLayer = L.layerGroup().addTo(map);
+    AREAS.forEach(a => {
+      L.circle([a.lat, a.lng], {
+        radius: a.radius, color: a.color, weight: 2,
+        fillColor: a.color, fillOpacity: 0.08
+      }).addTo(areaLayer);
+      L.marker([a.labelLat, a.labelLng], {
+        icon: L.divIcon({
+          className: "tag-icon",
+          html: '<div class="area-tag" style="background:' + a.color + '">' + a.label + '</div>',
+          iconSize: [0,0], iconAnchor: [0,0]
+        }),
+        interactive: false
+      }).addTo(areaLayer);
+    });
+
+    const inLayer = L.layerGroup().addTo(map);
+    const outLayer = L.layerGroup().addTo(map);
+    const markerByNum = {};
+
+    SPOTS.forEach(s => {
+      const badgeCls = s.in_range ? "t" + s.tier : "out";
+      const icon = L.divIcon({
+        className: "spot-icon",
+        html: '<div class="spot-badge ' + badgeCls + '" title="' + s.name + '">' + s.num + '</div>',
+        iconSize: [30,30], iconAnchor: [15,15], popupAnchor: [0,-16]
+      });
+      const m = L.marker([s.lat, s.lng], {
+        icon: icon, title: s.num + " " + s.name, keyboard: true,
+        riseOnHover: true
+      }).bindPopup(popupHtml(s), {maxWidth: 290});
+      markerByNum[s.num] = m;
+      (s.in_range ? inLayer : outLayer).addLayer(m);
+    });
+
+    // max span line
+    const a = SPOTS.find(s => s.num === SPAN.a);
+    const b = SPOTS.find(s => s.num === SPAN.b);
+    const spanLine = L.polyline([[a.lat,a.lng],[b.lat,b.lng]], {
+      color: "#c2410c", weight: 1.7, dashArray: "5 7", opacity: 0.85
+    }).addTo(map);
+    const midLat = (a.lat + b.lat) / 2 - 0.0075;
+    const midLng = (a.lng + b.lng) / 2;
+    const spanLabel = L.marker([midLat, midLng], {
+      icon: tagIcon("最大跨度 " + SPAN.km.toFixed(1) + " km < 12 km", "span-tag"),
+      interactive: false
+    }).addTo(map);
+
+    // toggles
+    const toggleOut = document.getElementById("toggleOut");
+    toggleOut.addEventListener("change", e => {
+      if (e.target.checked) map.addLayer(outLayer); else map.removeLayer(outLayer);
+    });
+    const toggleAreas = document.getElementById("toggleAreas");
+    toggleAreas.addEventListener("change", e => {
+      if (e.target.checked) map.addLayer(areaLayer); else map.removeLayer(areaLayer);
+    });
+    const toggleSpan = document.getElementById("toggleSpan");
+    toggleSpan.addEventListener("change", e => {
+      if (e.target.checked) { map.addLayer(spanLine); map.addLayer(spanLabel); }
+      else { map.removeLayer(spanLine); map.removeLayer(spanLabel); }
+    });
+    const toggleDark = document.getElementById("toggleDark");
+    toggleDark.addEventListener("change", e => {
+      document.getElementById("map").classList.toggle("dark-tiles", e.target.checked);
+    });
+
+    // buttons
+    document.getElementById("resetView").addEventListener("click", () => {
+      map.fitBounds(scopeBounds, {padding:[30,30]});
+    });
+    document.getElementById("fitAreas").addEventListener("click", () => {
+      const bounds = L.latLngBounds(AREAS.map(a => [a.lat, a.lng])).pad(0.75);
+      map.fitBounds(bounds, {padding:[40,40]});
+    });
+    document.getElementById("fitAll").addEventListener("click", () => {
+      const bounds = L.latLngBounds(SPOTS.map(s => [s.lat, s.lng])).pad(0.08);
+      map.fitBounds(bounds, {padding:[30,30]});
+    });
+
+    // index
+    document.querySelectorAll(".idx-row").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const n = Number(btn.dataset.num);
+        const s = SPOTS.find(x => x.num === n);
+        if (!s) return;
+        if (!s.in_range && !toggleOut.checked) {
+          toggleOut.checked = true;
+          map.addLayer(outLayer);
+        }
+        map.flyTo([s.lat, s.lng], 15, {duration: 0.8});
+        markerByNum[n].openPopup();
+      });
+    });
+
+    // keep map sized after layout
+    map.invalidateSize();
+  }
+</script>
+</body>
+</html>
