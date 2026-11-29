@@ -12,6 +12,7 @@
   <meta property="og:description" content="把酒店附近的夜食线索，整理成一张可读的城市图谱。">
   <title>夜无锡 · 食味图谱</title>
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 </head>
 <body>
   <a class="skip-link" href="#main">跳到主要内容</a>
@@ -23,7 +24,7 @@
     <div class="top-meta">
       <span class="live-dot" aria-hidden="true"></span>
       <span id="demoAt">演示时刻加载中</span>
-      <span class="demo-pill">虚构演示档案</span>
+      <span class="demo-pill">范围冻结 · 合成数据</span>
     </div>
   </header>
 
@@ -32,32 +33,16 @@
       <div class="hero-copy">
         <p class="eyebrow">LOCAL FOOD AT NIGHT / 01</p>
         <h1 id="heroTitle">今晚，<br><em>从一口开始认识无锡。</em></h1>
-        <p class="hero-lede">从你住的酒店出发，读一张经过核验的本地餐饮图谱。不是导航，也不替你做决定；我们把线索、距离和时间放在一起。</p>
+        <p class="hero-lede">从你住的酒店出发，读一张带证据与边界的本地餐饮图谱。不是导航，也不替你做决定；我们把线索、距离和时间放在一起。</p>
         <a class="hero-action" href="#filterTitle">
           <span>查看今晚的店</span>
           <svg class="ui-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M8 3v10M4 9l4 4 4-4"/></svg>
         </a>
-      </div>
-      <div class="hero-visual" aria-label="无锡夜食关系图示意图" role="img">
-        <svg viewBox="0 0 620 420" aria-hidden="true" focusable="false">
-          <path class="visual-river" d="M-18 270 C90 230 150 326 252 286 S410 190 646 242"/>
-          <path class="visual-road" d="M42 76 L560 365 M126 28 L392 404 M564 18 L256 402 M6 350 L606 150"/>
-          <path class="visual-road thin" d="M32 188 L595 188 M170 22 L170 404 M472 20 L472 404"/>
-          <circle class="visual-ring" cx="318" cy="211" r="91"/>
-          <circle class="visual-ring small" cx="318" cy="211" r="47"/>
-          <circle class="visual-point hotel" cx="318" cy="211" r="9"/>
-          <circle class="visual-point shop p1" cx="213" cy="134" r="6"/>
-          <circle class="visual-point shop p2" cx="438" cy="156" r="6"/>
-          <circle class="visual-point shop p3" cx="414" cy="307" r="6"/>
-          <circle class="visual-point shop p4" cx="206" cy="325" r="6"/>
-          <text x="318" y="196" text-anchor="middle" class="visual-tag">HOTEL</text>
-          <text x="318" y="232" text-anchor="middle" class="visual-label">入住酒店</text>
-          <text x="85" y="111" class="place-label">南长街</text>
-          <text x="470" y="100" class="place-label">崇安寺</text>
-          <text x="463" y="350" class="place-label">湖滨</text>
-          <text x="102" y="360" class="place-label">鼋头渚</text>
-        </svg>
-        <span class="visual-note">相对位置示意<br>非实时导航</span>
+        <dl class="hero-stats" aria-label="当前演示数据规模">
+          <div><dt>片区</dt><dd id="statAreas">—</dd></div>
+          <div><dt>在册店铺</dt><dd id="statShops">—</dd></div>
+          <div><dt>研究半径</dt><dd>6<i>km</i></dd></div>
+        </dl>
       </div>
     </section>
 
@@ -84,15 +69,16 @@
           <div>
             <p class="section-kicker">SET YOUR FRAME / 筛选边界</p>
             <h2 id="filterTitle">先告诉我们今晚的边界</h2>
+            <p id="filterSummary" class="filter-summary">正在读取演示时刻…</p>
           </div>
           <button class="text-btn" id="resetFilters" type="button">重置筛选</button>
         </div>
+        <select id="areaFilter" class="state-only" tabindex="-1" aria-hidden="true"><option value="">全部片区</option></select>
         <div class="filter-grid">
-          <label class="field"><span>入住片区</span><select id="areaFilter"><option value="">全部片区</option></select></label>
-          <label class="field"><span>入住酒店</span><select id="hotelFilter"></select></label>
+          <label class="field field-wide"><span>入住酒店</span><select id="hotelFilter"></select></label>
           <label class="field"><span>日期与时间</span><input id="atFilter" type="datetime-local" step="1" required></label>
-          <label class="field"><span>每人预算 <b id="budgetValue">40</b> 元</span><input id="budgetFilter" type="range" min="1" max="200" value="40"><span class="range-label"><small>随意吃</small><small>丰盛一晚</small></span></label>
-          <label class="field"><span>最多步行 <b id="walkValue">15</b> 分钟</span><input id="walkFilter" type="range" min="1" max="60" value="15"><span class="range-label"><small>近一点</small><small>愿意散步</small></span></label>
+          <label class="field field-range"><span>每人预算 <b id="budgetValue">40</b> 元</span><input id="budgetFilter" type="range" min="1" max="200" value="40"><span class="range-label"><small>随意吃</small><small>丰盛一晚</small></span></label>
+          <label class="field field-range"><span>最多步行 <b id="walkValue">15</b> 分钟</span><input id="walkFilter" type="range" min="1" max="60" value="15"><span class="range-label"><small>近一点</small><small>愿意散步</small></span></label>
           <label class="field"><span>风味类别</span><select id="categoryFilter"><option value="">不限类别</option></select></label>
         </div>
         <div class="filter-bottom">
@@ -117,24 +103,38 @@
           <div class="map-wrap">
             <div class="map-title">
               <div><p class="section-kicker">THE CITY / 城市切片</p><h2>今夜风味坐标</h2></div>
-              <span class="map-disclaimer">相对位置示意 · 非导航</span>
+              <div class="map-title-meta">
+                <span id="mapMode" class="map-mode">示意底图</span>
+                <button id="mapReset" class="text-btn map-reset" type="button">重置视野</button>
+              </div>
             </div>
-            <div id="map" class="map" role="group" aria-label="无锡宵夜商户相对位置示意图">
-              <svg viewBox="0 0 800 500" preserveAspectRatio="none" aria-hidden="true">
-                <path class="river" d="M-20 300 C130 260 180 360 310 300 S500 210 820 265"/>
-                <path class="road" d="M40 100 L730 420 M160 30 L490 470 M650 20 L330 490 M20 410 L760 180"/>
-                <path class="road thin" d="M40 210 L720 210 M160 60 L160 450 M590 45 L590 465"/>
-              </svg>
-              <div class="map-label label-1">南长街</div>
-              <div class="map-label label-2">湖滨</div>
-              <div class="map-label label-3">崇安寺</div>
-              <div class="map-label label-4">鼋头渚</div>
-              <div id="mapPoints"></div>
+            <div class="area-bar">
+              <div id="areaSwitch" class="area-switch" role="group" aria-label="切换入住片区"></div>
+              <span id="areaSummary" class="area-summary">正在读取片区…</span>
+            </div>
+            <div id="map" class="map" data-mode="fallback" data-tiles="https://webrd0{s}.is.autonavi.com/appmaptile?lang=zh_cn&amp;size=1&amp;scale=1&amp;style=8&amp;x={x}&amp;y={y}&amp;z={z}" role="group" aria-label="无锡宵夜商户分布图，完整信息见右侧推荐列表">
+              <div id="leafletMap" class="leaflet-map"></div>
+              <div id="mapFallback" class="map-fallback">
+                <svg viewBox="0 0 800 500" preserveAspectRatio="none" aria-hidden="true">
+                  <path class="river" d="M-20 300 C130 260 180 360 310 300 S500 210 820 265"/>
+                  <path class="road" d="M40 100 L730 420 M160 30 L490 470 M650 20 L330 490 M20 410 L760 180"/>
+                  <path class="road thin" d="M40 210 L720 210 M160 60 L160 450 M590 45 L590 465"/>
+                </svg>
+                <div class="map-label label-1">南长街</div>
+                <div class="map-label label-2">湖滨</div>
+                <div class="map-label label-3">崇安寺</div>
+                <div class="map-label label-4">鼋头渚</div>
+                <div id="mapPoints"></div>
+              </div>
+              <div id="mapUnavailable" class="map-unavailable hidden" role="status"></div>
+            </div>
+            <div class="map-foot">
               <div class="map-legend">
                 <span><i class="legend-dot hotel-dot" aria-hidden="true"></i>入住酒店</span>
                 <span><i class="legend-dot shop-dot" aria-hidden="true"></i>A级推荐</span>
                 <span><i class="legend-dot b-dot" aria-hidden="true"></i>B级 · 仅展示</span>
               </div>
+              <p class="map-hint">编号对应右侧列表 · 拖动查看，Ctrl + 滚轮缩放</p>
             </div>
           </div>
           <aside class="results">
@@ -195,7 +195,7 @@
       <span>把城市的夜，整理成可核验的田野笔记。</span>
     </div>
     <div class="footer-actions">
-      <span>© 2026 虚构演示档案</span>
+      <span>© 2026 范围冻结 · 合成档案</span>
       <button id="feedbackBtn" class="footer-link" type="button">提交纠错与待审记录</button>
       <button id="dataCardBtn" class="footer-link" type="button">数据与边界说明</button>
     </div>
@@ -242,6 +242,7 @@
   </dialog>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="vendor/leaflet/leaflet.js" defer></script>
   <script type="module" src="app.js"></script>
 </body>
 </html>

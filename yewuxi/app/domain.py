@@ -6,11 +6,11 @@ from math import asin, ceil, cos, radians, sin, sqrt
 TZ = timezone(timedelta(hours=8))
 DEMO_AT = '2026-11-23T22:30:00+08:00'
 ALLERGENS = ('seafood', 'peanut', 'milk', 'egg')
-POLICY = {'timezone': 'Asia/Shanghai', 'coordinate_system': 'WGS84',
+POLICY = {'timezone': 'Asia/Shanghai', 'coordinate_system': 'GCJ-02',
           'walk_factor': 1.3, 'walk_speed_m_per_min': 70,
           'evidence_max_age_days': 30, 'ranking_version': '1.0',
           'weights': {'quality': .30, 'distance': .25, 'value': .20, 'heritage': .10, 'night': .15}}
-DISCLAIMER = '当前全部为虚构演示数据，不代表真实商户。距离为直线换算的步行估算，非实际导航；营业信息非实时状态，到店前请再次确认。'
+DISCLAIMER = '2 片区范围冻结档案：清名桥—南长街、崇安寺—南禅寺，共 40 家。全部商户、酒店与证据均为合成数据，不代表真实门店；距离为直线换算的步行估算，非导航；营业信息非实时状态。'
 
 
 def parse_at(value):

@@ -31,7 +31,7 @@ def make_handler(repository):
             self.send_header('X-Content-Type-Options', 'nosniff')
             self.send_header('Referrer-Policy', 'no-referrer')
             self.send_header('Cache-Control', 'no-store')
-            self.send_header('Content-Security-Policy', "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'")
+            self.send_header('Content-Security-Policy', "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: https://*.is.autonavi.com; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'")
             self.end_headers()
             self.wfile.write(body)
 
@@ -56,7 +56,14 @@ def make_handler(repository):
                 if url.path == '/favicon.ico':
                     self.send_bytes(200, FAVICON_SVG, 'image/svg+xml; charset=utf-8')
                     return
-                files = {'/': 'index.html', '/index.html': 'index.html', '/app.js': 'app.js', '/styles.css': 'styles.css'}
+                files = {
+                    '/': 'index.html',
+                    '/index.html': 'index.html',
+                    '/app.js': 'app.js',
+                    '/styles.css': 'styles.css',
+                    '/vendor/leaflet/leaflet.js': 'vendor/leaflet/leaflet.js',
+                    '/vendor/leaflet/leaflet.css': 'vendor/leaflet/leaflet.css',
+                }
                 filename = files.get(url.path)
                 if filename:
                     path = ROOT / 'web' / filename
@@ -192,9 +199,9 @@ def make_handler(repository):
 def main():
     parser = argparse.ArgumentParser(description='夜无锡本地演示服务')
     parser.add_argument('--port', type=int, default=8000)
-    parser.add_argument('--db', type=Path, default=ROOT / 'data' / 'local.sqlite3')
+    parser.add_argument('--db', type=Path, default=ROOT / 'data' / 'scope.sqlite3')
     args = parser.parse_args()
-    repository = Repository(args.db, ROOT / 'data' / 'demo.json')
+    repository = Repository(args.db, ROOT / 'data' / 'frozen.json')
     server = HTTPServer(('127.0.0.1', args.port), make_handler(repository))
     print(f'夜无锡 DEMO: http://127.0.0.1:{args.port} （Ctrl+C 停止）', flush=True)
     try:

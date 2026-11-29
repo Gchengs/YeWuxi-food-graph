@@ -15,6 +15,7 @@ import {
   toast,
 } from './dom.js';
 import { areaName, params, state, syncURL } from './api.js';
+import { focusShop, highlightShop, renderMapScene, syncMapSelection } from './map.js';
 
 export function tagsFor(item) {
   const tags = node('div', 'tags');
@@ -28,11 +29,7 @@ export function tagsFor(item) {
 export function selectShop(id, scroll = false) {
   state.selected = id;
   document.querySelectorAll('.result-card').forEach((el) => el.classList.toggle('selected', el.id === `card-${id}`));
-  document.querySelectorAll('.map-point').forEach((el) => {
-    const active = el.dataset.shopId === id;
-    el.classList.toggle('selected', active);
-    el.setAttribute('aria-pressed', String(active));
-  });
+  syncMapSelection(id);
   const card = $(`card-${id}`);
   if (card && scroll) {
     card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -50,10 +47,13 @@ export function renderResults(data, onOpenEvidence) {
     card.id = `card-${item.shop.id}`;
     card.tabIndex = 0;
     card.setAttribute('aria-label', `${item.shop.name}，查看推荐与证据`);
+    const indexBadge = node('span', 'result-index', String(index + 1).padStart(2, '0'));
+    indexBadge.setAttribute('aria-hidden', 'true');
+    const body = node('div', 'result-body');
     const top = node('div', 'result-top');
     const title = append(
       node('div'),
-      node('div', 'result-name', `${String(index + 1).padStart(2, '0')} · ${item.shop.name}`),
+      node('h3', 'result-name', item.shop.name),
       node('div', 'result-area', `${areaName(item.shop.area_id)} · ${item.shop.address || '地址待核验'}`),
     );
     const score = node('div', 'score', Number.isFinite(item.score) ? item.score.toFixed(1) : '—');
@@ -72,14 +72,21 @@ export function renderResults(data, onOpenEvidence) {
         onOpenEvidence(item.shop.id, item);
       }),
     );
-    append(card, top, tagsFor(item), reasons, foot);
-    card.addEventListener('click', () => selectShop(item.shop.id));
+    append(body, top, tagsFor(item), reasons, foot);
+    append(card, indexBadge, body);
+    const open = () => {
+      selectShop(item.shop.id);
+      focusShop(item.shop.id);
+    };
+    card.addEventListener('click', open);
     card.addEventListener('keydown', (event) => {
       if (event.target === card && (event.key === 'Enter' || event.key === ' ')) {
         event.preventDefault();
-        selectShop(item.shop.id);
+        open();
       }
     });
+    card.addEventListener('mouseenter', () => highlightShop(item.shop.id, true));
+    card.addEventListener('mouseleave', () => highlightShop(item.shop.id, false));
     $('resultsList').append(card);
   });
   show($('emptyResults'), eligible.length === 0);
@@ -93,40 +100,39 @@ export function renderResults(data, onOpenEvidence) {
 }
 
 export function renderMap(onOpenEvidence) {
+  const areaId = $('areaFilter').value;
   const hotel = state.bootstrap.hotels.find((h) => h.id === $('hotelFilter').value);
   const items = state.items.filter((item) => item.shop.data_level === 'A');
-  const bShops = state.bootstrap.shops.filter(
-    (s) => s.data_level === 'B' && (!$('areaFilter').value || s.area_id === $('areaFilter').value),
-  );
-  const points = [
-    ...items.map((item, i) => ({ shop: item.shop, label: String(i + 1), type: 'shop' })),
-    ...bShops.map((shop) => ({ shop, label: 'B', type: 'b' })),
-  ];
-  if (hotel) points.push({ shop: hotel, label: '住', type: 'hotel' });
-  const reference = [...state.bootstrap.areas, ...state.bootstrap.hotels, ...state.bootstrap.shops].filter(
-    (p) => Number.isFinite(p.lng) && Number.isFinite(p.lat),
-  );
-  const lngs = reference.map((p) => p.lng);
-  const lats = reference.map((p) => p.lat);
-  const minLng = Math.min(...lngs);
-  const maxLng = Math.max(...lngs);
-  const minLat = Math.min(...lats);
-  const maxLat = Math.max(...lats);
-  $('mapPoints').replaceChildren();
-  points.forEach(({ shop, label, type }) => {
-    if (!Number.isFinite(shop.lng) || !Number.isFinite(shop.lat)) return;
-    const marker = button(label, `map-point ${type}${state.selected === shop.id ? ' selected' : ''}`, () => {
-      if (type === 'b') onOpenEvidence(shop.id);
-      else if (type === 'hotel') toast(`${shop.name} · 当前入住酒店`);
-      else selectShop(shop.id, true);
-    });
-    marker.dataset.shopId = shop.id;
-    marker.style.left = `${12 + ((shop.lng - minLng) / (maxLng - minLng || 1)) * 76}%`;
-    marker.style.top = `${14 + (1 - (shop.lat - minLat) / (maxLat - minLat || 1)) * 66}%`;
-    marker.title = `${shop.name}${type === 'b' ? ' · B级仅展示，不参与推荐和路线' : ''}`;
-    marker.setAttribute('aria-label', marker.title);
-    marker.setAttribute('aria-pressed', String(state.selected === shop.id));
-    $('mapPoints').append(marker);
+  const bShops = state.bootstrap.shops.filter((s) => s.data_level === 'B' && (!areaId || s.area_id === areaId));
+  const aPoints = items.map((item, index) => ({
+    shop: item.shop,
+    label: String(index + 1),
+    type: 'a',
+    walkMinutes: item.walk_minutes,
+    arrivalAt: item.arrival_at,
+    title: `${item.shop.name} · 预计步行 ${item.walk_minutes != null ? `${item.walk_minutes} 分钟` : '待核验'}`,
+  }));
+  const bPoints = bShops.map((shop) => ({
+    shop,
+    label: 'B',
+    type: 'b',
+    title: `${shop.name} · B 级仅展示，不参与推荐和路线`,
+  }));
+  const hotelPoint = hotel
+    ? { shop: hotel, label: '住', type: 'hotel', title: `${hotel.name} · 当前入住酒店` }
+    : null;
+  renderMapScene({
+    areaId,
+    selected: state.selected,
+    areas: state.bootstrap.areas || [],
+    hotels: state.bootstrap.hotels || [],
+    shops: state.bootstrap.shops || [],
+    aPoints,
+    bPoints,
+    hotel: hotelPoint,
+    onEvidence: onOpenEvidence,
+    onSelect: selectShop,
+    onHotel: () => toast(`${hotel.name} · 当前入住酒店`),
   });
 }
 

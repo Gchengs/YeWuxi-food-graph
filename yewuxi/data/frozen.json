@@ -1,0 +1,3284 @@
+{
+  "mode": "demo",
+  "is_demo": true,
+  "demo_at": "2026-11-23T22:30:00+08:00",
+  "disclaimer": "2 片区范围冻结档案：清名桥—南长街、崇安寺—南禅寺，共 40 家。全部商户、酒店与证据均为合成数据，用于范围冻结验收与本地预览，不代表真实门店；路程为估算，非导航；营业信息不是实时状态。",
+  "areas": [
+    {
+      "id": "A",
+      "name": "清名桥—南长街",
+      "lng": 120.31598,
+      "lat": 31.5574,
+      "is_demo": true
+    },
+    {
+      "id": "B",
+      "name": "崇安寺—南禅寺",
+      "lng": 120.305212,
+      "lat": 31.572528,
+      "is_demo": true
+    }
+  ],
+  "hotels": [
+    {
+      "id": "H01",
+      "name": "清名桥河畔·夜栖酒店",
+      "area_id": "A",
+      "address": "清名桥—南长街 合成档案 01（虚构）",
+      "lng": 120.3172,
+      "lat": 31.5563,
+      "price_min": 320,
+      "price_max": 460,
+      "price_date": "2026-11-20",
+      "family_ok": true,
+      "booking_url": null,
+      "disclosure": "合成房价，非实时报价；无真实酒店、预订入口或商业合作。",
+      "is_demo": true
+    },
+    {
+      "id": "H02",
+      "name": "崇安寺钟楼·夜栖酒店",
+      "area_id": "B",
+      "address": "崇安寺—南禅寺 合成档案 02（虚构）",
+      "lng": 120.3042,
+      "lat": 31.5738,
+      "price_min": 360,
+      "price_max": 520,
+      "price_date": "2026-11-20",
+      "family_ok": true,
+      "booking_url": null,
+      "disclosure": "合成房价，非实时报价；无真实酒店、预订入口或商业合作。",
+      "is_demo": true
+    }
+  ],
+  "shops": [
+    {
+      "id": "A01",
+      "name": "南长街·阿福馄饨",
+      "area_id": "A",
+      "address": "清名桥—南长街 合成点位 01（虚构）",
+      "lng": 120.31678,
+      "lat": 31.558,
+      "category": "馄饨",
+      "avg_price": 12,
+      "data_level": "A",
+      "hours_label": "每日 18:00—次日02:00（合成时刻表）",
+      "signature_dishes": [
+        "清汤小馄饨"
+      ],
+      "kid_friendly": true,
+      "seating": true,
+      "spicy": false,
+      "allergens": [
+        "egg"
+      ],
+      "heritage_years": null,
+      "is_demo": true,
+      "hours": [
+        {
+          "days": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "open": "18:00",
+          "close": "02:00"
+        }
+      ],
+      "stay_minutes": 15,
+      "temporarily_closed": false,
+      "evidence_ids": [
+        "EV01"
+      ]
+    },
+    {
+      "id": "A02",
+      "name": "清名桥·老灶生煎",
+      "area_id": "A",
+      "address": "清名桥—南长街 合成点位 02（虚构）",
+      "lng": 120.31478,
+      "lat": 31.5583,
+      "category": "生煎",
+      "avg_price": 18,
+      "data_level": "A",
+      "hours_label": "每日 18:00—次日02:00（合成时刻表）",
+      "signature_dishes": [
+        "鲜肉生煎"
+      ],
+      "kid_friendly": true,
+      "seating": true,
+      "spicy": false,
+      "allergens": [
+        "egg"
+      ],
+      "heritage_years": 12,
+      "is_demo": true,
+      "hours": [
+        {
+          "days": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "open": "18:00",
+          "close": "02:00"
+        }
+      ],
+      "stay_minutes": 15,
+      "temporarily_closed": false,
+      "evidence_ids": [
+        "EV02"
+      ]
+    },
+    {
+      "id": "A03",
+      "name": "南下塘·桂花糖芋头",
+      "area_id": "A",
+      "address": "清名桥—南长街 合成点位 03（虚构）",
+      "lng": 120.31808,
+      "lat": 31.557,
+      "category": "甜品",
+      "avg_price": 15,
+      "data_level": "A",
+      "hours_label": "每日 18:00—次日02:00（合成时刻表）",
+      "signature_dishes": [
+        "桂花糖芋头"
+      ],
+      "kid_friendly": true,
+      "seating": true,
+      "spicy": false,
+      "allergens": [],
+      "heritage_years": null,
+      "is_demo": true,
+      "hours": [
+        {
+          "days": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "open": "18:00",
+          "close": "02:00"
+        }
+      ],
+      "stay_minutes": 15,
+      "temporarily_closed": false,
+      "evidence_ids": [
+        "EV03"
+      ]
+    },
+    {
+      "id": "A04",
+      "name": "大公桥·夜航面馆",
+      "area_id": "A",
+      "address": "清名桥—南长街 合成点位 04（虚构）",
+      "lng": 120.31358,
+      "lat": 31.5566,
+      "category": "面食",
+      "avg_price": 22,
+      "data_level": "A",
+      "hours_label": "每日 18:00—次日02:00（合成时刻表）",
+      "signature_dishes": [
+        "葱油拌面"
+      ],
+      "kid_friendly": true,
+      "seating": true,
+      "spicy": false,
+      "allergens": [
+        "egg"
+      ],
+      "heritage_years": 8,
+      "is_demo": true,
+      "hours": [
+        {
+          "days": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "open": "18:00",
+          "close": "02:00"
+        }
+      ],
+      "stay_minutes": 15,
+      "temporarily_closed": false,
+      "evidence_ids": [
+        "EV04"
+      ]
+    },
+    {
+      "id": "A05",
+      "name": "南长街·玉兰饼铺",
+      "area_id": "A",
+      "address": "清名桥—南长街 合成点位 05（虚构）",
+      "lng": 120.31628,
+      "lat": 31.5558,
+      "category": "小吃",
+      "avg_price": 10,
+      "data_level": "A",
+      "hours_label": "每日 18:00—次日02:00（合成时刻表）",
+      "signature_dishes": [
+        "玉兰饼"
+      ],
+      "kid_friendly": true,
+      "seating": false,
+      "spicy": false,
+      "allergens": [
+        "egg"
+      ],
+      "heritage_years": null,
+      "is_demo": true,
+      "hours": [
+        {
+          "days": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "open": "18:00",
+          "close": "02:00"
+        }
+      ],
+      "stay_minutes": 15,
+      "temporarily_closed": false,
+      "evidence_ids": [
+        "EV05"
+      ]
+    },
+    {
+      "id": "A06",
+      "name": "清名桥·烧麦小馆",
+      "area_id": "A",
+      "address": "清名桥—南长街 合成点位 06（虚构）",
+      "lng": 120.31928,
+      "lat": 31.5586,
+      "category": "点心",
+      "avg_price": 16,
+      "data_level": "A",
+      "hours_label": "每日 18:00—次日02:00（合成时刻表）",
+      "signature_dishes": [
+        "三鲜烧麦"
+      ],
+      "kid_friendly": true,
+      "seating": true,
+      "spicy": false,
+      "allergens": [
+        "egg"
+      ],
+      "heritage_years": null,
+      "is_demo": true,
+      "hours": [
+        {
+          "days": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "open": "18:00",
+          "close": "02:00"
+        }
+      ],
+      "stay_minutes": 15,
+      "temporarily_closed": false,
+      "evidence_ids": [
+        "EV06"
+      ]
+    },
+    {
+      "id": "A07",
+      "name": "南下塘·酒酿圆子",
+      "area_id": "A",
+      "address": "清名桥—南长街 合成点位 07（虚构）",
+      "lng": 120.31288,
+      "lat": 31.5589,
+      "category": "甜品",
+      "avg_price": 14,
+      "data_level": "A",
+      "hours_label": "每日 18:00—次日02:00（合成时刻表）",
+      "signature_dishes": [
+        "酒酿圆子"
+      ],
+      "kid_friendly": true,
+      "seating": true,
+      "spicy": false,
+      "allergens": [],
+      "heritage_years": 15,
+      "is_demo": true,
+      "hours": [
+        {
+          "days": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "open": "18:00",
+          "close": "02:00"
+        }
+      ],
+      "stay_minutes": 15,
+      "temporarily_closed": false,
+      "evidence_ids": [
+        "EV07"
+      ]
+    },
+    {
+      "id": "A08",
+      "name": "大窑路·酱排面",
+      "area_id": "A",
+      "address": "清名桥—南长街 合成点位 08（虚构）",
+      "lng": 120.31758,
+      "lat": 31.5596,
+      "category": "面食",
+      "avg_price": 26,
+      "data_level": "A",
+      "hours_label": "每日 18:00—次日02:00（合成时刻表）",
+      "signature_dishes": [
+        "酱排骨面"
+      ],
+      "kid_friendly": true,
+      "seating": true,
+      "spicy": false,
+      "allergens": [],
+      "heritage_years": 20,
+      "is_demo": true,
+      "hours": [
+        {
+          "days": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "open": "18:00",
+          "close": "02:00"
+        }
+      ],
+      "stay_minutes": 15,
+      "temporarily_closed": false,
+      "evidence_ids": [
+        "EV08"
+      ]
+    },
+    {
+      "id": "A09",
+      "name": "南长街·梅花糕摊",
+      "area_id": "A",
+      "address": "清名桥—南长街 合成点位 09（虚构）",
+      "lng": 120.31418,
+      "lat": 31.5553,
+      "category": "小吃",
+      "avg_price": 9,
+      "data_level": "A",
+      "hours_label": "每日 18:00—次日02:00（合成时刻表）",
+      "signature_dishes": [
+        "豆沙梅花糕"
+      ],
+      "kid_friendly": true,
+      "seating": false,
+      "spicy": false,
+      "allergens": [
+        "milk"
+      ],
+      "heritage_years": null,
+      "is_demo": true,
+      "hours": [
+        {
+          "days": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "open": "18:00",
+          "close": "02:00"
+        }
+      ],
+      "stay_minutes": 15,
+      "temporarily_closed": false,
+      "evidence_ids": [
+        "EV09"
+      ]
+    },
+    {
+      "id": "A10",
+      "name": "清名桥·夜茶豆浆",
+      "area_id": "A",
+      "address": "清名桥—南长街 合成点位 10（虚构）",
+      "lng": 120.31978,
+      "lat": 31.5555,
+      "category": "夜宵",
+      "avg_price": 11,
+      "data_level": "A",
+      "hours_label": "每日 18:00—次日02:00（合成时刻表）",
+      "signature_dishes": [
+        "咸豆浆"
+      ],
+      "kid_friendly": true,
+      "seating": true,
+      "spicy": false,
+      "allergens": [],
+      "heritage_years": null,
+      "is_demo": true,
+      "hours": [
+        {
+          "days": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "open": "18:00",
+          "close": "02:00"
+        }
+      ],
+      "stay_minutes": 15,
+      "temporarily_closed": false,
+      "evidence_ids": [
+        "EV10"
+      ]
+    },
+    {
+      "id": "A11",
+      "name": "南长街·蟹粉小笼",
+      "area_id": "A",
+      "address": "清名桥—南长街 合成点位 11（虚构）",
+      "lng": 120.31688,
+      "lat": 31.5601,
+      "category": "点心",
+      "avg_price": 32,
+      "data_level": "B",
+      "hours_label": "每日 19:00—次日01:00（合成时刻表）",
+      "signature_dishes": [
+        "蟹粉小笼"
+      ],
+      "kid_friendly": null,
+      "seating": true,
+      "spicy": false,
+      "allergens": [
+        "seafood",
+        "egg"
+      ],
+      "heritage_years": null,
+      "is_demo": true,
+      "hours": [
+        {
+          "days": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "open": "19:00",
+          "close": "01:00"
+        }
+      ],
+      "stay_minutes": 20,
+      "temporarily_closed": false,
+      "evidence_ids": [
+        "EV11"
+      ]
+    },
+    {
+      "id": "A12",
+      "name": "南下塘·响油鳝糊",
+      "area_id": "A",
+      "address": "清名桥—南长街 合成点位 12（虚构）",
+      "lng": 120.31238,
+      "lat": 31.5598,
+      "category": "本帮菜",
+      "avg_price": 38,
+      "data_level": "B",
+      "hours_label": "每日 19:00—次日01:00（合成时刻表）",
+      "signature_dishes": [
+        "响油鳝糊"
+      ],
+      "kid_friendly": null,
+      "seating": true,
+      "spicy": false,
+      "allergens": [
+        "seafood"
+      ],
+      "heritage_years": 10,
+      "is_demo": true,
+      "hours": [
+        {
+          "days": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "open": "19:00",
+          "close": "01:00"
+        }
+      ],
+      "stay_minutes": 20,
+      "temporarily_closed": false,
+      "evidence_ids": [
+        "EV12"
+      ]
+    },
+    {
+      "id": "A13",
+      "name": "清名桥·太湖三白小馆",
+      "area_id": "A",
+      "address": "清名桥—南长街 合成点位 13（虚构）",
+      "lng": 120.31878,
+      "lat": 31.5602,
+      "category": "本帮菜",
+      "avg_price": 42,
+      "data_level": "B",
+      "hours_label": "每日 19:00—次日01:00（合成时刻表）",
+      "signature_dishes": [
+        "清蒸白鱼"
+      ],
+      "kid_friendly": null,
+      "seating": true,
+      "spicy": false,
+      "allergens": [
+        "seafood"
+      ],
+      "heritage_years": null,
+      "is_demo": true,
+      "hours": [
+        {
+          "days": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "open": "19:00",
+          "close": "01:00"
+        }
+      ],
+      "stay_minutes": 20,
+      "temporarily_closed": false,
+      "evidence_ids": [
+        "EV13"
+      ]
+    },
+    {
+      "id": "A14",
+      "name": "大公桥·油面筋塞肉",
+      "area_id": "A",
+      "address": "清名桥—南长街 合成点位 14（虚构）",
+      "lng": 120.31538,
+      "lat": 31.5544,
+      "category": "本帮菜",
+      "avg_price": 28,
+      "data_level": "B",
+      "hours_label": "每日 19:00—次日01:00（合成时刻表）",
+      "signature_dishes": [
+        "油面筋塞肉"
+      ],
+      "kid_friendly": null,
+      "seating": true,
+      "spicy": false,
+      "allergens": [
+        "egg"
+      ],
+      "heritage_years": null,
+      "is_demo": true,
+      "hours": [
+        {
+          "days": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "open": "19:00",
+          "close": "01:00"
+        }
+      ],
+      "stay_minutes": 20,
+      "temporarily_closed": false,
+      "evidence_ids": [
+        "EV14"
+      ]
+    },
+    {
+      "id": "A15",
+      "name": "南长街·镜箱豆腐",
+      "area_id": "A",
+      "address": "清名桥—南长街 合成点位 15（虚构）",
+      "lng": 120.32018,
+      "lat": 31.5577,
+      "category": "本帮菜",
+      "avg_price": 30,
+      "data_level": "B",
+      "hours_label": "每日 19:00—次日01:00（合成时刻表）",
+      "signature_dishes": [
+        "镜箱豆腐"
+      ],
+      "kid_friendly": null,
+      "seating": true,
+      "spicy": false,
+      "allergens": [
+        "egg"
+      ],
+      "heritage_years": null,
+      "is_demo": true,
+      "hours": [
+        {
+          "days": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "open": "19:00",
+          "close": "01:00"
+        }
+      ],
+      "stay_minutes": 20,
+      "temporarily_closed": false,
+      "evidence_ids": [
+        "EV15"
+      ]
+    },
+    {
+      "id": "A16",
+      "name": "清名桥·银丝面",
+      "area_id": "A",
+      "address": "清名桥—南长街 合成点位 16（虚构）",
+      "lng": 120.31198,
+      "lat": 31.5557,
+      "category": "面食",
+      "avg_price": 20,
+      "data_level": "B",
+      "hours_label": "每日 19:00—次日01:00（合成时刻表）",
+      "signature_dishes": [
+        "银丝汤面"
+      ],
+      "kid_friendly": null,
+      "seating": true,
+      "spicy": false,
+      "allergens": [
+        "egg"
+      ],
+      "heritage_years": null,
+      "is_demo": true,
+      "hours": [
+        {
+          "days": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "open": "19:00",
+          "close": "01:00"
+        }
+      ],
+      "stay_minutes": 20,
+      "temporarily_closed": false,
+      "evidence_ids": [
+        "EV16"
+      ]
+    },
+    {
+      "id": "A17",
+      "name": "南下塘·小笼馒头",
+      "area_id": "A",
+      "address": "清名桥—南长街 合成点位 17（虚构）",
+      "lng": 120.31718,
+      "lat": 31.554,
+      "category": "点心",
+      "avg_price": 15,
+      "data_level": "B",
+      "hours_label": "每日 19:00—次日01:00（合成时刻表）",
+      "signature_dishes": [
+        "鲜肉小笼"
+      ],
+      "kid_friendly": null,
+      "seating": true,
+      "spicy": false,
+      "allergens": [
+        "egg"
+      ],
+      "heritage_years": null,
+      "is_demo": true,
+      "hours": [
+        {
+          "days": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "open": "19:00",
+          "close": "01:00"
+        }
+      ],
+      "stay_minutes": 20,
+      "temporarily_closed": false,
+      "evidence_ids": [
+        "EV17"
+      ]
+    },
+    {
+      "id": "A18",
+      "name": "南长街·糖粥铺",
+      "area_id": "A",
+      "address": "清名桥—南长街 合成点位 18（虚构）",
+      "lng": 120.31378,
+      "lat": 31.5606,
+      "category": "甜品",
+      "avg_price": 10,
+      "data_level": "B",
+      "hours_label": "每日 19:00—次日01:00（合成时刻表）",
+      "signature_dishes": [
+        "桂花糖粥"
+      ],
+      "kid_friendly": null,
+      "seating": false,
+      "spicy": false,
+      "allergens": [],
+      "heritage_years": null,
+      "is_demo": true,
+      "hours": [
+        {
+          "days": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "open": "19:00",
+          "close": "01:00"
+        }
+      ],
+      "stay_minutes": 20,
+      "temporarily_closed": false,
+      "evidence_ids": [
+        "EV18"
+      ]
+    },
+    {
+      "id": "A19",
+      "name": "清名桥·夜排档",
+      "area_id": "A",
+      "address": "清名桥—南长街 合成点位 19（虚构）",
+      "lng": 120.31948,
+      "lat": 31.5544,
+      "category": "夜宵",
+      "avg_price": 35,
+      "data_level": "B",
+      "hours_label": "每日 19:00—次日01:00（合成时刻表）",
+      "signature_dishes": [
+        "炒螺蛳"
+      ],
+      "kid_friendly": null,
+      "seating": true,
+      "spicy": true,
+      "allergens": [
+        "seafood"
+      ],
+      "heritage_years": null,
+      "is_demo": true,
+      "hours": [
+        {
+          "days": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "open": "19:00",
+          "close": "01:00"
+        }
+      ],
+      "stay_minutes": 20,
+      "temporarily_closed": false,
+      "evidence_ids": [
+        "EV19"
+      ]
+    },
+    {
+      "id": "A20",
+      "name": "大窑路·卤味档",
+      "area_id": "A",
+      "address": "清名桥—南长街 合成点位 20（虚构）",
+      "lng": 120.31158,
+      "lat": 31.5576,
+      "category": "卤味",
+      "avg_price": 24,
+      "data_level": "B",
+      "hours_label": "每日 19:00—次日01:00（合成时刻表）",
+      "signature_dishes": [
+        "卤鸡爪"
+      ],
+      "kid_friendly": null,
+      "seating": false,
+      "spicy": true,
+      "allergens": [],
+      "heritage_years": null,
+      "is_demo": true,
+      "hours": [
+        {
+          "days": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "open": "19:00",
+          "close": "01:00"
+        }
+      ],
+      "stay_minutes": 20,
+      "temporarily_closed": false,
+      "evidence_ids": [
+        "EV20"
+      ]
+    },
+    {
+      "id": "B01",
+      "name": "崇安寺·素面馆",
+      "area_id": "B",
+      "address": "崇安寺—南禅寺 合成点位 01（虚构）",
+      "lng": 120.306012,
+      "lat": 31.573128,
+      "category": "面食",
+      "avg_price": 14,
+      "data_level": "A",
+      "hours_label": "每日 18:00—次日02:00（合成时刻表）",
+      "signature_dishes": [
+        "香菇素面"
+      ],
+      "kid_friendly": true,
+      "seating": true,
+      "spicy": false,
+      "allergens": [
+        "egg"
+      ],
+      "heritage_years": 18,
+      "is_demo": true,
+      "hours": [
+        {
+          "days": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "open": "18:00",
+          "close": "02:00"
+        }
+      ],
+      "stay_minutes": 15,
+      "temporarily_closed": false,
+      "evidence_ids": [
+        "EV21"
+      ]
+    },
+    {
+      "id": "B02",
+      "name": "南禅寺·穆桂英糕团",
+      "area_id": "B",
+      "address": "崇安寺—南禅寺 合成点位 02（虚构）",
+      "lng": 120.304012,
+      "lat": 31.573428,
+      "category": "点心",
+      "avg_price": 12,
+      "data_level": "A",
+      "hours_label": "每日 18:00—次日02:00（合成时刻表）",
+      "signature_dishes": [
+        "五色糕团"
+      ],
+      "kid_friendly": true,
+      "seating": true,
+      "spicy": false,
+      "allergens": [
+        "milk"
+      ],
+      "heritage_years": 30,
+      "is_demo": true,
+      "hours": [
+        {
+          "days": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "open": "18:00",
+          "close": "02:00"
+        }
+      ],
+      "stay_minutes": 15,
+      "temporarily_closed": false,
+      "evidence_ids": [
+        "EV22"
+      ]
+    },
+    {
+      "id": "B03",
+      "name": "中山路·小笼包",
+      "area_id": "B",
+      "address": "崇安寺—南禅寺 合成点位 03（虚构）",
+      "lng": 120.307312,
+      "lat": 31.572128,
+      "category": "点心",
+      "avg_price": 18,
+      "data_level": "A",
+      "hours_label": "每日 18:00—次日02:00（合成时刻表）",
+      "signature_dishes": [
+        "鲜肉小笼"
+      ],
+      "kid_friendly": true,
+      "seating": true,
+      "spicy": false,
+      "allergens": [
+        "egg"
+      ],
+      "heritage_years": null,
+      "is_demo": true,
+      "hours": [
+        {
+          "days": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "open": "18:00",
+          "close": "02:00"
+        }
+      ],
+      "stay_minutes": 15,
+      "temporarily_closed": false,
+      "evidence_ids": [
+        "EV23"
+      ]
+    },
+    {
+      "id": "B04",
+      "name": "崇安寺·梅花糕",
+      "area_id": "B",
+      "address": "崇安寺—南禅寺 合成点位 04（虚构）",
+      "lng": 120.302812,
+      "lat": 31.571728,
+      "category": "小吃",
+      "avg_price": 9,
+      "data_level": "A",
+      "hours_label": "每日 18:00—次日02:00（合成时刻表）",
+      "signature_dishes": [
+        "豆沙梅花糕"
+      ],
+      "kid_friendly": true,
+      "seating": false,
+      "spicy": false,
+      "allergens": [],
+      "heritage_years": null,
+      "is_demo": true,
+      "hours": [
+        {
+          "days": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "open": "18:00",
+          "close": "02:00"
+        }
+      ],
+      "stay_minutes": 15,
+      "temporarily_closed": false,
+      "evidence_ids": [
+        "EV24"
+      ]
+    },
+    {
+      "id": "B05",
+      "name": "南禅寺·玉兰饼",
+      "area_id": "B",
+      "address": "崇安寺—南禅寺 合成点位 05（虚构）",
+      "lng": 120.305512,
+      "lat": 31.570928,
+      "category": "小吃",
+      "avg_price": 10,
+      "data_level": "A",
+      "hours_label": "每日 18:00—次日02:00（合成时刻表）",
+      "signature_dishes": [
+        "玉兰饼"
+      ],
+      "kid_friendly": true,
+      "seating": false,
+      "spicy": false,
+      "allergens": [
+        "egg"
+      ],
+      "heritage_years": null,
+      "is_demo": true,
+      "hours": [
+        {
+          "days": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "open": "18:00",
+          "close": "02:00"
+        }
+      ],
+      "stay_minutes": 15,
+      "temporarily_closed": false,
+      "evidence_ids": [
+        "EV25"
+      ]
+    },
+    {
+      "id": "B06",
+      "name": "崇安寺·桂花糖芋头",
+      "area_id": "B",
+      "address": "崇安寺—南禅寺 合成点位 06（虚构）",
+      "lng": 120.308512,
+      "lat": 31.573728,
+      "category": "甜品",
+      "avg_price": 15,
+      "data_level": "A",
+      "hours_label": "每日 18:00—次日02:00（合成时刻表）",
+      "signature_dishes": [
+        "桂花糖芋头"
+      ],
+      "kid_friendly": true,
+      "seating": true,
+      "spicy": false,
+      "allergens": [],
+      "heritage_years": null,
+      "is_demo": true,
+      "hours": [
+        {
+          "days": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "open": "18:00",
+          "close": "02:00"
+        }
+      ],
+      "stay_minutes": 15,
+      "temporarily_closed": false,
+      "evidence_ids": [
+        "EV26"
+      ]
+    },
+    {
+      "id": "B07",
+      "name": "南禅寺·鸭血粉丝",
+      "area_id": "B",
+      "address": "崇安寺—南禅寺 合成点位 07（虚构）",
+      "lng": 120.302112,
+      "lat": 31.574028,
+      "category": "小吃",
+      "avg_price": 16,
+      "data_level": "A",
+      "hours_label": "每日 18:00—次日02:00（合成时刻表）",
+      "signature_dishes": [
+        "鸭血粉丝汤"
+      ],
+      "kid_friendly": true,
+      "seating": true,
+      "spicy": true,
+      "allergens": [],
+      "heritage_years": null,
+      "is_demo": true,
+      "hours": [
+        {
+          "days": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "open": "18:00",
+          "close": "02:00"
+        }
+      ],
+      "stay_minutes": 15,
+      "temporarily_closed": false,
+      "evidence_ids": [
+        "EV27"
+      ]
+    },
+    {
+      "id": "B08",
+      "name": "中山路·夜豆浆",
+      "area_id": "B",
+      "address": "崇安寺—南禅寺 合成点位 08（虚构）",
+      "lng": 120.306812,
+      "lat": 31.574728,
+      "category": "夜宵",
+      "avg_price": 11,
+      "data_level": "A",
+      "hours_label": "每日 18:00—次日02:00（合成时刻表）",
+      "signature_dishes": [
+        "咸豆浆"
+      ],
+      "kid_friendly": true,
+      "seating": true,
+      "spicy": false,
+      "allergens": [],
+      "heritage_years": null,
+      "is_demo": true,
+      "hours": [
+        {
+          "days": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "open": "18:00",
+          "close": "02:00"
+        }
+      ],
+      "stay_minutes": 15,
+      "temporarily_closed": false,
+      "evidence_ids": [
+        "EV28"
+      ]
+    },
+    {
+      "id": "B09",
+      "name": "崇安寺·酒酿圆子",
+      "area_id": "B",
+      "address": "崇安寺—南禅寺 合成点位 09（虚构）",
+      "lng": 120.303412,
+      "lat": 31.570428,
+      "category": "甜品",
+      "avg_price": 14,
+      "data_level": "A",
+      "hours_label": "每日 18:00—次日02:00（合成时刻表）",
+      "signature_dishes": [
+        "酒酿圆子"
+      ],
+      "kid_friendly": true,
+      "seating": true,
+      "spicy": false,
+      "allergens": [],
+      "heritage_years": 12,
+      "is_demo": true,
+      "hours": [
+        {
+          "days": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "open": "18:00",
+          "close": "02:00"
+        }
+      ],
+      "stay_minutes": 15,
+      "temporarily_closed": false,
+      "evidence_ids": [
+        "EV29"
+      ]
+    },
+    {
+      "id": "B10",
+      "name": "南禅寺·素菜包",
+      "area_id": "B",
+      "address": "崇安寺—南禅寺 合成点位 10（虚构）",
+      "lng": 120.309012,
+      "lat": 31.570628,
+      "category": "点心",
+      "avg_price": 8,
+      "data_level": "A",
+      "hours_label": "每日 18:00—次日02:00（合成时刻表）",
+      "signature_dishes": [
+        "香菇素菜包"
+      ],
+      "kid_friendly": true,
+      "seating": false,
+      "spicy": false,
+      "allergens": [
+        "egg"
+      ],
+      "heritage_years": null,
+      "is_demo": true,
+      "hours": [
+        {
+          "days": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "open": "18:00",
+          "close": "02:00"
+        }
+      ],
+      "stay_minutes": 15,
+      "temporarily_closed": false,
+      "evidence_ids": [
+        "EV30"
+      ]
+    },
+    {
+      "id": "B11",
+      "name": "崇安寺·酱排骨面",
+      "area_id": "B",
+      "address": "崇安寺—南禅寺 合成点位 11（虚构）",
+      "lng": 120.306112,
+      "lat": 31.575228,
+      "category": "面食",
+      "avg_price": 26,
+      "data_level": "B",
+      "hours_label": "每日 19:00—次日01:00（合成时刻表）",
+      "signature_dishes": [
+        "酱排骨面"
+      ],
+      "kid_friendly": null,
+      "seating": true,
+      "spicy": false,
+      "allergens": [],
+      "heritage_years": null,
+      "is_demo": true,
+      "hours": [
+        {
+          "days": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "open": "19:00",
+          "close": "01:00"
+        }
+      ],
+      "stay_minutes": 20,
+      "temporarily_closed": false,
+      "evidence_ids": [
+        "EV31"
+      ]
+    },
+    {
+      "id": "B12",
+      "name": "南禅寺·油面筋",
+      "area_id": "B",
+      "address": "崇安寺—南禅寺 合成点位 12（虚构）",
+      "lng": 120.301612,
+      "lat": 31.574928,
+      "category": "小吃",
+      "avg_price": 12,
+      "data_level": "B",
+      "hours_label": "每日 19:00—次日01:00（合成时刻表）",
+      "signature_dishes": [
+        "油面筋塞肉"
+      ],
+      "kid_friendly": null,
+      "seating": false,
+      "spicy": false,
+      "allergens": [
+        "egg"
+      ],
+      "heritage_years": null,
+      "is_demo": true,
+      "hours": [
+        {
+          "days": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "open": "19:00",
+          "close": "01:00"
+        }
+      ],
+      "stay_minutes": 20,
+      "temporarily_closed": false,
+      "evidence_ids": [
+        "EV32"
+      ]
+    },
+    {
+      "id": "B13",
+      "name": "中山路·银丝面",
+      "area_id": "B",
+      "address": "崇安寺—南禅寺 合成点位 13（虚构）",
+      "lng": 120.308012,
+      "lat": 31.575328,
+      "category": "面食",
+      "avg_price": 20,
+      "data_level": "B",
+      "hours_label": "每日 19:00—次日01:00（合成时刻表）",
+      "signature_dishes": [
+        "银丝汤面"
+      ],
+      "kid_friendly": null,
+      "seating": true,
+      "spicy": false,
+      "allergens": [
+        "egg"
+      ],
+      "heritage_years": null,
+      "is_demo": true,
+      "hours": [
+        {
+          "days": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "open": "19:00",
+          "close": "01:00"
+        }
+      ],
+      "stay_minutes": 20,
+      "temporarily_closed": false,
+      "evidence_ids": [
+        "EV33"
+      ]
+    },
+    {
+      "id": "B14",
+      "name": "崇安寺·糖粥摊",
+      "area_id": "B",
+      "address": "崇安寺—南禅寺 合成点位 14（虚构）",
+      "lng": 120.304612,
+      "lat": 31.569528,
+      "category": "甜品",
+      "avg_price": 10,
+      "data_level": "B",
+      "hours_label": "每日 19:00—次日01:00（合成时刻表）",
+      "signature_dishes": [
+        "桂花糖粥"
+      ],
+      "kid_friendly": null,
+      "seating": false,
+      "spicy": false,
+      "allergens": [],
+      "heritage_years": null,
+      "is_demo": true,
+      "hours": [
+        {
+          "days": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "open": "19:00",
+          "close": "01:00"
+        }
+      ],
+      "stay_minutes": 20,
+      "temporarily_closed": false,
+      "evidence_ids": [
+        "EV34"
+      ]
+    },
+    {
+      "id": "B15",
+      "name": "南禅寺·小馄饨",
+      "area_id": "B",
+      "address": "崇安寺—南禅寺 合成点位 15（虚构）",
+      "lng": 120.309412,
+      "lat": 31.572828,
+      "category": "馄饨",
+      "avg_price": 12,
+      "data_level": "B",
+      "hours_label": "每日 19:00—次日01:00（合成时刻表）",
+      "signature_dishes": [
+        "清汤小馄饨"
+      ],
+      "kid_friendly": null,
+      "seating": true,
+      "spicy": false,
+      "allergens": [
+        "egg"
+      ],
+      "heritage_years": null,
+      "is_demo": true,
+      "hours": [
+        {
+          "days": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "open": "19:00",
+          "close": "01:00"
+        }
+      ],
+      "stay_minutes": 20,
+      "temporarily_closed": false,
+      "evidence_ids": [
+        "EV35"
+      ]
+    },
+    {
+      "id": "B16",
+      "name": "崇安寺·夜宵排档",
+      "area_id": "B",
+      "address": "崇安寺—南禅寺 合成点位 16（虚构）",
+      "lng": 120.301212,
+      "lat": 31.570828,
+      "category": "夜宵",
+      "avg_price": 35,
+      "data_level": "B",
+      "hours_label": "每日 19:00—次日01:00（合成时刻表）",
+      "signature_dishes": [
+        "炒螺蛳"
+      ],
+      "kid_friendly": null,
+      "seating": true,
+      "spicy": true,
+      "allergens": [
+        "seafood"
+      ],
+      "heritage_years": null,
+      "is_demo": true,
+      "hours": [
+        {
+          "days": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "open": "19:00",
+          "close": "01:00"
+        }
+      ],
+      "stay_minutes": 20,
+      "temporarily_closed": false,
+      "evidence_ids": [
+        "EV36"
+      ]
+    },
+    {
+      "id": "B17",
+      "name": "南禅寺·卤味铺",
+      "area_id": "B",
+      "address": "崇安寺—南禅寺 合成点位 17（虚构）",
+      "lng": 120.306412,
+      "lat": 31.569128,
+      "category": "卤味",
+      "avg_price": 24,
+      "data_level": "B",
+      "hours_label": "每日 19:00—次日01:00（合成时刻表）",
+      "signature_dishes": [
+        "卤鸭胗"
+      ],
+      "kid_friendly": null,
+      "seating": false,
+      "spicy": true,
+      "allergens": [],
+      "heritage_years": null,
+      "is_demo": true,
+      "hours": [
+        {
+          "days": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "open": "19:00",
+          "close": "01:00"
+        }
+      ],
+      "stay_minutes": 20,
+      "temporarily_closed": false,
+      "evidence_ids": [
+        "EV37"
+      ]
+    },
+    {
+      "id": "B18",
+      "name": "中山路·生煎",
+      "area_id": "B",
+      "address": "崇安寺—南禅寺 合成点位 18（虚构）",
+      "lng": 120.303012,
+      "lat": 31.575728,
+      "category": "生煎",
+      "avg_price": 18,
+      "data_level": "B",
+      "hours_label": "每日 19:00—次日01:00（合成时刻表）",
+      "signature_dishes": [
+        "鲜肉生煎"
+      ],
+      "kid_friendly": null,
+      "seating": true,
+      "spicy": false,
+      "allergens": [
+        "egg"
+      ],
+      "heritage_years": null,
+      "is_demo": true,
+      "hours": [
+        {
+          "days": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "open": "19:00",
+          "close": "01:00"
+        }
+      ],
+      "stay_minutes": 20,
+      "temporarily_closed": false,
+      "evidence_ids": [
+        "EV38"
+      ]
+    },
+    {
+      "id": "B19",
+      "name": "崇安寺·汤团店",
+      "area_id": "B",
+      "address": "崇安寺—南禅寺 合成点位 19（虚构）",
+      "lng": 120.308712,
+      "lat": 31.569528,
+      "category": "甜品",
+      "avg_price": 13,
+      "data_level": "B",
+      "hours_label": "每日 19:00—次日01:00（合成时刻表）",
+      "signature_dishes": [
+        "芝麻汤团"
+      ],
+      "kid_friendly": null,
+      "seating": true,
+      "spicy": false,
+      "allergens": [
+        "peanut"
+      ],
+      "heritage_years": null,
+      "is_demo": true,
+      "hours": [
+        {
+          "days": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "open": "19:00",
+          "close": "01:00"
+        }
+      ],
+      "stay_minutes": 20,
+      "temporarily_closed": false,
+      "evidence_ids": [
+        "EV39"
+      ]
+    },
+    {
+      "id": "B20",
+      "name": "南禅寺·夜茶铺",
+      "area_id": "B",
+      "address": "崇安寺—南禅寺 合成点位 20（虚构）",
+      "lng": 120.300812,
+      "lat": 31.572728,
+      "category": "夜宵",
+      "avg_price": 10,
+      "data_level": "B",
+      "hours_label": "每日 19:00—次日01:00（合成时刻表）",
+      "signature_dishes": [
+        "大麦茶"
+      ],
+      "kid_friendly": null,
+      "seating": false,
+      "spicy": false,
+      "allergens": [],
+      "heritage_years": null,
+      "is_demo": true,
+      "hours": [
+        {
+          "days": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "open": "19:00",
+          "close": "01:00"
+        }
+      ],
+      "stay_minutes": 20,
+      "temporarily_closed": false,
+      "evidence_ids": [
+        "EV40"
+      ]
+    }
+  ],
+  "dishes": [
+    {
+      "id": "D01",
+      "name": "清汤小馄饨",
+      "shop_id": "A01",
+      "price": 10,
+      "allergens": [
+        "egg"
+      ],
+      "is_demo": true
+    },
+    {
+      "id": "D02",
+      "name": "鲜肉生煎",
+      "shop_id": "A02",
+      "price": 16,
+      "allergens": [
+        "egg"
+      ],
+      "is_demo": true
+    },
+    {
+      "id": "D03",
+      "name": "桂花糖芋头",
+      "shop_id": "A03",
+      "price": 13,
+      "allergens": [],
+      "is_demo": true
+    },
+    {
+      "id": "D04",
+      "name": "葱油拌面",
+      "shop_id": "A04",
+      "price": 20,
+      "allergens": [
+        "egg"
+      ],
+      "is_demo": true
+    },
+    {
+      "id": "D05",
+      "name": "玉兰饼",
+      "shop_id": "A05",
+      "price": 8,
+      "allergens": [
+        "egg"
+      ],
+      "is_demo": true
+    },
+    {
+      "id": "D06",
+      "name": "三鲜烧麦",
+      "shop_id": "A06",
+      "price": 14,
+      "allergens": [
+        "egg"
+      ],
+      "is_demo": true
+    },
+    {
+      "id": "D07",
+      "name": "酒酿圆子",
+      "shop_id": "A07",
+      "price": 12,
+      "allergens": [],
+      "is_demo": true
+    },
+    {
+      "id": "D08",
+      "name": "酱排骨面",
+      "shop_id": "A08",
+      "price": 24,
+      "allergens": [],
+      "is_demo": true
+    },
+    {
+      "id": "D09",
+      "name": "豆沙梅花糕",
+      "shop_id": "A09",
+      "price": 7,
+      "allergens": [
+        "milk"
+      ],
+      "is_demo": true
+    },
+    {
+      "id": "D10",
+      "name": "咸豆浆",
+      "shop_id": "A10",
+      "price": 9,
+      "allergens": [],
+      "is_demo": true
+    },
+    {
+      "id": "D11",
+      "name": "蟹粉小笼",
+      "shop_id": "A11",
+      "price": 30,
+      "allergens": [
+        "seafood",
+        "egg"
+      ],
+      "is_demo": true
+    },
+    {
+      "id": "D12",
+      "name": "响油鳝糊",
+      "shop_id": "A12",
+      "price": 36,
+      "allergens": [
+        "seafood"
+      ],
+      "is_demo": true
+    },
+    {
+      "id": "D13",
+      "name": "清蒸白鱼",
+      "shop_id": "A13",
+      "price": 40,
+      "allergens": [
+        "seafood"
+      ],
+      "is_demo": true
+    },
+    {
+      "id": "D14",
+      "name": "油面筋塞肉",
+      "shop_id": "A14",
+      "price": 26,
+      "allergens": [
+        "egg"
+      ],
+      "is_demo": true
+    },
+    {
+      "id": "D15",
+      "name": "镜箱豆腐",
+      "shop_id": "A15",
+      "price": 28,
+      "allergens": [
+        "egg"
+      ],
+      "is_demo": true
+    },
+    {
+      "id": "D16",
+      "name": "银丝汤面",
+      "shop_id": "A16",
+      "price": 18,
+      "allergens": [
+        "egg"
+      ],
+      "is_demo": true
+    },
+    {
+      "id": "D17",
+      "name": "鲜肉小笼",
+      "shop_id": "A17",
+      "price": 13,
+      "allergens": [
+        "egg"
+      ],
+      "is_demo": true
+    },
+    {
+      "id": "D18",
+      "name": "桂花糖粥",
+      "shop_id": "A18",
+      "price": 8,
+      "allergens": [],
+      "is_demo": true
+    },
+    {
+      "id": "D19",
+      "name": "炒螺蛳",
+      "shop_id": "A19",
+      "price": 33,
+      "allergens": [
+        "seafood"
+      ],
+      "is_demo": true
+    },
+    {
+      "id": "D20",
+      "name": "卤鸡爪",
+      "shop_id": "A20",
+      "price": 22,
+      "allergens": [],
+      "is_demo": true
+    },
+    {
+      "id": "D21",
+      "name": "香菇素面",
+      "shop_id": "B01",
+      "price": 12,
+      "allergens": [
+        "egg"
+      ],
+      "is_demo": true
+    },
+    {
+      "id": "D22",
+      "name": "五色糕团",
+      "shop_id": "B02",
+      "price": 10,
+      "allergens": [
+        "milk"
+      ],
+      "is_demo": true
+    },
+    {
+      "id": "D23",
+      "name": "鲜肉小笼",
+      "shop_id": "B03",
+      "price": 16,
+      "allergens": [
+        "egg"
+      ],
+      "is_demo": true
+    },
+    {
+      "id": "D24",
+      "name": "豆沙梅花糕",
+      "shop_id": "B04",
+      "price": 7,
+      "allergens": [],
+      "is_demo": true
+    },
+    {
+      "id": "D25",
+      "name": "玉兰饼",
+      "shop_id": "B05",
+      "price": 8,
+      "allergens": [
+        "egg"
+      ],
+      "is_demo": true
+    },
+    {
+      "id": "D26",
+      "name": "桂花糖芋头",
+      "shop_id": "B06",
+      "price": 13,
+      "allergens": [],
+      "is_demo": true
+    },
+    {
+      "id": "D27",
+      "name": "鸭血粉丝汤",
+      "shop_id": "B07",
+      "price": 14,
+      "allergens": [],
+      "is_demo": true
+    },
+    {
+      "id": "D28",
+      "name": "咸豆浆",
+      "shop_id": "B08",
+      "price": 9,
+      "allergens": [],
+      "is_demo": true
+    },
+    {
+      "id": "D29",
+      "name": "酒酿圆子",
+      "shop_id": "B09",
+      "price": 12,
+      "allergens": [],
+      "is_demo": true
+    },
+    {
+      "id": "D30",
+      "name": "香菇素菜包",
+      "shop_id": "B10",
+      "price": 6,
+      "allergens": [
+        "egg"
+      ],
+      "is_demo": true
+    },
+    {
+      "id": "D31",
+      "name": "酱排骨面",
+      "shop_id": "B11",
+      "price": 24,
+      "allergens": [],
+      "is_demo": true
+    },
+    {
+      "id": "D32",
+      "name": "油面筋塞肉",
+      "shop_id": "B12",
+      "price": 10,
+      "allergens": [
+        "egg"
+      ],
+      "is_demo": true
+    },
+    {
+      "id": "D33",
+      "name": "银丝汤面",
+      "shop_id": "B13",
+      "price": 18,
+      "allergens": [
+        "egg"
+      ],
+      "is_demo": true
+    },
+    {
+      "id": "D34",
+      "name": "桂花糖粥",
+      "shop_id": "B14",
+      "price": 8,
+      "allergens": [],
+      "is_demo": true
+    },
+    {
+      "id": "D35",
+      "name": "清汤小馄饨",
+      "shop_id": "B15",
+      "price": 10,
+      "allergens": [
+        "egg"
+      ],
+      "is_demo": true
+    },
+    {
+      "id": "D36",
+      "name": "炒螺蛳",
+      "shop_id": "B16",
+      "price": 33,
+      "allergens": [
+        "seafood"
+      ],
+      "is_demo": true
+    },
+    {
+      "id": "D37",
+      "name": "卤鸭胗",
+      "shop_id": "B17",
+      "price": 22,
+      "allergens": [],
+      "is_demo": true
+    },
+    {
+      "id": "D38",
+      "name": "鲜肉生煎",
+      "shop_id": "B18",
+      "price": 16,
+      "allergens": [
+        "egg"
+      ],
+      "is_demo": true
+    },
+    {
+      "id": "D39",
+      "name": "芝麻汤团",
+      "shop_id": "B19",
+      "price": 11,
+      "allergens": [
+        "peanut"
+      ],
+      "is_demo": true
+    },
+    {
+      "id": "D40",
+      "name": "大麦茶",
+      "shop_id": "B20",
+      "price": 8,
+      "allergens": [],
+      "is_demo": true
+    }
+  ],
+  "evidence": [
+    {
+      "id": "EV01",
+      "target_id": "A01",
+      "field": "hours",
+      "source_type": "official",
+      "source_url": null,
+      "source_title": "范围冻结合成档案 · 合成官方说明（非真实核验）",
+      "observed_at": "2026-11-20T18:00:00+08:00",
+      "expires_at": "2026-12-15T18:00:00+08:00",
+      "result": "supports",
+      "quote": "合成档案：示例营业时段，非真实核验；仅用于范围冻结验收与本地预览。",
+      "is_demo": true
+    },
+    {
+      "id": "EV02",
+      "target_id": "A02",
+      "field": "hours",
+      "source_type": "official",
+      "source_url": null,
+      "source_title": "范围冻结合成档案 · 合成官方说明（非真实核验）",
+      "observed_at": "2026-11-20T18:00:00+08:00",
+      "expires_at": "2026-12-15T18:00:00+08:00",
+      "result": "supports",
+      "quote": "合成档案：示例营业时段，非真实核验；仅用于范围冻结验收与本地预览。",
+      "is_demo": true
+    },
+    {
+      "id": "EV03",
+      "target_id": "A03",
+      "field": "hours",
+      "source_type": "official",
+      "source_url": null,
+      "source_title": "范围冻结合成档案 · 合成官方说明（非真实核验）",
+      "observed_at": "2026-11-20T18:00:00+08:00",
+      "expires_at": "2026-12-15T18:00:00+08:00",
+      "result": "supports",
+      "quote": "合成档案：示例营业时段，非真实核验；仅用于范围冻结验收与本地预览。",
+      "is_demo": true
+    },
+    {
+      "id": "EV04",
+      "target_id": "A04",
+      "field": "hours",
+      "source_type": "official",
+      "source_url": null,
+      "source_title": "范围冻结合成档案 · 合成官方说明（非真实核验）",
+      "observed_at": "2026-11-20T18:00:00+08:00",
+      "expires_at": "2026-12-15T18:00:00+08:00",
+      "result": "supports",
+      "quote": "合成档案：示例营业时段，非真实核验；仅用于范围冻结验收与本地预览。",
+      "is_demo": true
+    },
+    {
+      "id": "EV05",
+      "target_id": "A05",
+      "field": "hours",
+      "source_type": "official",
+      "source_url": null,
+      "source_title": "范围冻结合成档案 · 合成官方说明（非真实核验）",
+      "observed_at": "2026-11-20T18:00:00+08:00",
+      "expires_at": "2026-12-15T18:00:00+08:00",
+      "result": "supports",
+      "quote": "合成档案：示例营业时段，非真实核验；仅用于范围冻结验收与本地预览。",
+      "is_demo": true
+    },
+    {
+      "id": "EV06",
+      "target_id": "A06",
+      "field": "hours",
+      "source_type": "official",
+      "source_url": null,
+      "source_title": "范围冻结合成档案 · 合成官方说明（非真实核验）",
+      "observed_at": "2026-11-20T18:00:00+08:00",
+      "expires_at": "2026-12-15T18:00:00+08:00",
+      "result": "supports",
+      "quote": "合成档案：示例营业时段，非真实核验；仅用于范围冻结验收与本地预览。",
+      "is_demo": true
+    },
+    {
+      "id": "EV07",
+      "target_id": "A07",
+      "field": "hours",
+      "source_type": "official",
+      "source_url": null,
+      "source_title": "范围冻结合成档案 · 合成官方说明（非真实核验）",
+      "observed_at": "2026-11-20T18:00:00+08:00",
+      "expires_at": "2026-12-15T18:00:00+08:00",
+      "result": "supports",
+      "quote": "合成档案：示例营业时段，非真实核验；仅用于范围冻结验收与本地预览。",
+      "is_demo": true
+    },
+    {
+      "id": "EV08",
+      "target_id": "A08",
+      "field": "hours",
+      "source_type": "official",
+      "source_url": null,
+      "source_title": "范围冻结合成档案 · 合成官方说明（非真实核验）",
+      "observed_at": "2026-11-20T18:00:00+08:00",
+      "expires_at": "2026-12-15T18:00:00+08:00",
+      "result": "supports",
+      "quote": "合成档案：示例营业时段，非真实核验；仅用于范围冻结验收与本地预览。",
+      "is_demo": true
+    },
+    {
+      "id": "EV09",
+      "target_id": "A09",
+      "field": "hours",
+      "source_type": "official",
+      "source_url": null,
+      "source_title": "范围冻结合成档案 · 合成官方说明（非真实核验）",
+      "observed_at": "2026-11-20T18:00:00+08:00",
+      "expires_at": "2026-12-15T18:00:00+08:00",
+      "result": "supports",
+      "quote": "合成档案：示例营业时段，非真实核验；仅用于范围冻结验收与本地预览。",
+      "is_demo": true
+    },
+    {
+      "id": "EV10",
+      "target_id": "A10",
+      "field": "hours",
+      "source_type": "official",
+      "source_url": null,
+      "source_title": "范围冻结合成档案 · 合成官方说明（非真实核验）",
+      "observed_at": "2026-11-20T18:00:00+08:00",
+      "expires_at": "2026-12-15T18:00:00+08:00",
+      "result": "supports",
+      "quote": "合成档案：示例营业时段，非真实核验；仅用于范围冻结验收与本地预览。",
+      "is_demo": true
+    },
+    {
+      "id": "EV11",
+      "target_id": "A11",
+      "field": "hours",
+      "source_type": "official",
+      "source_url": null,
+      "source_title": "范围冻结合成档案 · 合成官方说明（非真实核验）",
+      "observed_at": "2026-11-20T18:00:00+08:00",
+      "expires_at": "2026-12-15T18:00:00+08:00",
+      "result": "supports",
+      "quote": "合成档案：示例营业时段，非真实核验；仅用于范围冻结验收与本地预览。",
+      "is_demo": true
+    },
+    {
+      "id": "EV12",
+      "target_id": "A12",
+      "field": "hours",
+      "source_type": "official",
+      "source_url": null,
+      "source_title": "范围冻结合成档案 · 合成官方说明（非真实核验）",
+      "observed_at": "2026-11-20T18:00:00+08:00",
+      "expires_at": "2026-12-15T18:00:00+08:00",
+      "result": "supports",
+      "quote": "合成档案：示例营业时段，非真实核验；仅用于范围冻结验收与本地预览。",
+      "is_demo": true
+    },
+    {
+      "id": "EV13",
+      "target_id": "A13",
+      "field": "hours",
+      "source_type": "official",
+      "source_url": null,
+      "source_title": "范围冻结合成档案 · 合成官方说明（非真实核验）",
+      "observed_at": "2026-11-20T18:00:00+08:00",
+      "expires_at": "2026-12-15T18:00:00+08:00",
+      "result": "supports",
+      "quote": "合成档案：示例营业时段，非真实核验；仅用于范围冻结验收与本地预览。",
+      "is_demo": true
+    },
+    {
+      "id": "EV14",
+      "target_id": "A14",
+      "field": "hours",
+      "source_type": "official",
+      "source_url": null,
+      "source_title": "范围冻结合成档案 · 合成官方说明（非真实核验）",
+      "observed_at": "2026-11-20T18:00:00+08:00",
+      "expires_at": "2026-12-15T18:00:00+08:00",
+      "result": "supports",
+      "quote": "合成档案：示例营业时段，非真实核验；仅用于范围冻结验收与本地预览。",
+      "is_demo": true
+    },
+    {
+      "id": "EV15",
+      "target_id": "A15",
+      "field": "hours",
+      "source_type": "official",
+      "source_url": null,
+      "source_title": "范围冻结合成档案 · 合成官方说明（非真实核验）",
+      "observed_at": "2026-11-20T18:00:00+08:00",
+      "expires_at": "2026-12-15T18:00:00+08:00",
+      "result": "supports",
+      "quote": "合成档案：示例营业时段，非真实核验；仅用于范围冻结验收与本地预览。",
+      "is_demo": true
+    },
+    {
+      "id": "EV16",
+      "target_id": "A16",
+      "field": "hours",
+      "source_type": "official",
+      "source_url": null,
+      "source_title": "范围冻结合成档案 · 合成官方说明（非真实核验）",
+      "observed_at": "2026-11-20T18:00:00+08:00",
+      "expires_at": "2026-12-15T18:00:00+08:00",
+      "result": "supports",
+      "quote": "合成档案：示例营业时段，非真实核验；仅用于范围冻结验收与本地预览。",
+      "is_demo": true
+    },
+    {
+      "id": "EV17",
+      "target_id": "A17",
+      "field": "hours",
+      "source_type": "official",
+      "source_url": null,
+      "source_title": "范围冻结合成档案 · 合成官方说明（非真实核验）",
+      "observed_at": "2026-11-20T18:00:00+08:00",
+      "expires_at": "2026-12-15T18:00:00+08:00",
+      "result": "supports",
+      "quote": "合成档案：示例营业时段，非真实核验；仅用于范围冻结验收与本地预览。",
+      "is_demo": true
+    },
+    {
+      "id": "EV18",
+      "target_id": "A18",
+      "field": "hours",
+      "source_type": "official",
+      "source_url": null,
+      "source_title": "范围冻结合成档案 · 合成官方说明（非真实核验）",
+      "observed_at": "2026-11-20T18:00:00+08:00",
+      "expires_at": "2026-12-15T18:00:00+08:00",
+      "result": "supports",
+      "quote": "合成档案：示例营业时段，非真实核验；仅用于范围冻结验收与本地预览。",
+      "is_demo": true
+    },
+    {
+      "id": "EV19",
+      "target_id": "A19",
+      "field": "hours",
+      "source_type": "official",
+      "source_url": null,
+      "source_title": "范围冻结合成档案 · 合成官方说明（非真实核验）",
+      "observed_at": "2026-11-20T18:00:00+08:00",
+      "expires_at": "2026-12-15T18:00:00+08:00",
+      "result": "supports",
+      "quote": "合成档案：示例营业时段，非真实核验；仅用于范围冻结验收与本地预览。",
+      "is_demo": true
+    },
+    {
+      "id": "EV20",
+      "target_id": "A20",
+      "field": "hours",
+      "source_type": "official",
+      "source_url": null,
+      "source_title": "范围冻结合成档案 · 合成官方说明（非真实核验）",
+      "observed_at": "2026-11-20T18:00:00+08:00",
+      "expires_at": "2026-12-15T18:00:00+08:00",
+      "result": "supports",
+      "quote": "合成档案：示例营业时段，非真实核验；仅用于范围冻结验收与本地预览。",
+      "is_demo": true
+    },
+    {
+      "id": "EV21",
+      "target_id": "B01",
+      "field": "hours",
+      "source_type": "official",
+      "source_url": null,
+      "source_title": "范围冻结合成档案 · 合成官方说明（非真实核验）",
+      "observed_at": "2026-11-20T18:00:00+08:00",
+      "expires_at": "2026-12-15T18:00:00+08:00",
+      "result": "supports",
+      "quote": "合成档案：示例营业时段，非真实核验；仅用于范围冻结验收与本地预览。",
+      "is_demo": true
+    },
+    {
+      "id": "EV22",
+      "target_id": "B02",
+      "field": "hours",
+      "source_type": "official",
+      "source_url": null,
+      "source_title": "范围冻结合成档案 · 合成官方说明（非真实核验）",
+      "observed_at": "2026-11-20T18:00:00+08:00",
+      "expires_at": "2026-12-15T18:00:00+08:00",
+      "result": "supports",
+      "quote": "合成档案：示例营业时段，非真实核验；仅用于范围冻结验收与本地预览。",
+      "is_demo": true
+    },
+    {
+      "id": "EV23",
+      "target_id": "B03",
+      "field": "hours",
+      "source_type": "official",
+      "source_url": null,
+      "source_title": "范围冻结合成档案 · 合成官方说明（非真实核验）",
+      "observed_at": "2026-11-20T18:00:00+08:00",
+      "expires_at": "2026-12-15T18:00:00+08:00",
+      "result": "supports",
+      "quote": "合成档案：示例营业时段，非真实核验；仅用于范围冻结验收与本地预览。",
+      "is_demo": true
+    },
+    {
+      "id": "EV24",
+      "target_id": "B04",
+      "field": "hours",
+      "source_type": "official",
+      "source_url": null,
+      "source_title": "范围冻结合成档案 · 合成官方说明（非真实核验）",
+      "observed_at": "2026-11-20T18:00:00+08:00",
+      "expires_at": "2026-12-15T18:00:00+08:00",
+      "result": "supports",
+      "quote": "合成档案：示例营业时段，非真实核验；仅用于范围冻结验收与本地预览。",
+      "is_demo": true
+    },
+    {
+      "id": "EV25",
+      "target_id": "B05",
+      "field": "hours",
+      "source_type": "official",
+      "source_url": null,
+      "source_title": "范围冻结合成档案 · 合成官方说明（非真实核验）",
+      "observed_at": "2026-11-20T18:00:00+08:00",
+      "expires_at": "2026-12-15T18:00:00+08:00",
+      "result": "supports",
+      "quote": "合成档案：示例营业时段，非真实核验；仅用于范围冻结验收与本地预览。",
+      "is_demo": true
+    },
+    {
+      "id": "EV26",
+      "target_id": "B06",
+      "field": "hours",
+      "source_type": "official",
+      "source_url": null,
+      "source_title": "范围冻结合成档案 · 合成官方说明（非真实核验）",
+      "observed_at": "2026-11-20T18:00:00+08:00",
+      "expires_at": "2026-12-15T18:00:00+08:00",
+      "result": "supports",
+      "quote": "合成档案：示例营业时段，非真实核验；仅用于范围冻结验收与本地预览。",
+      "is_demo": true
+    },
+    {
+      "id": "EV27",
+      "target_id": "B07",
+      "field": "hours",
+      "source_type": "official",
+      "source_url": null,
+      "source_title": "范围冻结合成档案 · 合成官方说明（非真实核验）",
+      "observed_at": "2026-11-20T18:00:00+08:00",
+      "expires_at": "2026-12-15T18:00:00+08:00",
+      "result": "supports",
+      "quote": "合成档案：示例营业时段，非真实核验；仅用于范围冻结验收与本地预览。",
+      "is_demo": true
+    },
+    {
+      "id": "EV28",
+      "target_id": "B08",
+      "field": "hours",
+      "source_type": "official",
+      "source_url": null,
+      "source_title": "范围冻结合成档案 · 合成官方说明（非真实核验）",
+      "observed_at": "2026-11-20T18:00:00+08:00",
+      "expires_at": "2026-12-15T18:00:00+08:00",
+      "result": "supports",
+      "quote": "合成档案：示例营业时段，非真实核验；仅用于范围冻结验收与本地预览。",
+      "is_demo": true
+    },
+    {
+      "id": "EV29",
+      "target_id": "B09",
+      "field": "hours",
+      "source_type": "official",
+      "source_url": null,
+      "source_title": "范围冻结合成档案 · 合成官方说明（非真实核验）",
+      "observed_at": "2026-11-20T18:00:00+08:00",
+      "expires_at": "2026-12-15T18:00:00+08:00",
+      "result": "supports",
+      "quote": "合成档案：示例营业时段，非真实核验；仅用于范围冻结验收与本地预览。",
+      "is_demo": true
+    },
+    {
+      "id": "EV30",
+      "target_id": "B10",
+      "field": "hours",
+      "source_type": "official",
+      "source_url": null,
+      "source_title": "范围冻结合成档案 · 合成官方说明（非真实核验）",
+      "observed_at": "2026-11-20T18:00:00+08:00",
+      "expires_at": "2026-12-15T18:00:00+08:00",
+      "result": "supports",
+      "quote": "合成档案：示例营业时段，非真实核验；仅用于范围冻结验收与本地预览。",
+      "is_demo": true
+    },
+    {
+      "id": "EV31",
+      "target_id": "B11",
+      "field": "hours",
+      "source_type": "official",
+      "source_url": null,
+      "source_title": "范围冻结合成档案 · 合成官方说明（非真实核验）",
+      "observed_at": "2026-11-20T18:00:00+08:00",
+      "expires_at": "2026-12-15T18:00:00+08:00",
+      "result": "supports",
+      "quote": "合成档案：示例营业时段，非真实核验；仅用于范围冻结验收与本地预览。",
+      "is_demo": true
+    },
+    {
+      "id": "EV32",
+      "target_id": "B12",
+      "field": "hours",
+      "source_type": "official",
+      "source_url": null,
+      "source_title": "范围冻结合成档案 · 合成官方说明（非真实核验）",
+      "observed_at": "2026-11-20T18:00:00+08:00",
+      "expires_at": "2026-12-15T18:00:00+08:00",
+      "result": "supports",
+      "quote": "合成档案：示例营业时段，非真实核验；仅用于范围冻结验收与本地预览。",
+      "is_demo": true
+    },
+    {
+      "id": "EV33",
+      "target_id": "B13",
+      "field": "hours",
+      "source_type": "official",
+      "source_url": null,
+      "source_title": "范围冻结合成档案 · 合成官方说明（非真实核验）",
+      "observed_at": "2026-11-20T18:00:00+08:00",
+      "expires_at": "2026-12-15T18:00:00+08:00",
+      "result": "supports",
+      "quote": "合成档案：示例营业时段，非真实核验；仅用于范围冻结验收与本地预览。",
+      "is_demo": true
+    },
+    {
+      "id": "EV34",
+      "target_id": "B14",
+      "field": "hours",
+      "source_type": "official",
+      "source_url": null,
+      "source_title": "范围冻结合成档案 · 合成官方说明（非真实核验）",
+      "observed_at": "2026-11-20T18:00:00+08:00",
+      "expires_at": "2026-12-15T18:00:00+08:00",
+      "result": "supports",
+      "quote": "合成档案：示例营业时段，非真实核验；仅用于范围冻结验收与本地预览。",
+      "is_demo": true
+    },
+    {
+      "id": "EV35",
+      "target_id": "B15",
+      "field": "hours",
+      "source_type": "official",
+      "source_url": null,
+      "source_title": "范围冻结合成档案 · 合成官方说明（非真实核验）",
+      "observed_at": "2026-11-20T18:00:00+08:00",
+      "expires_at": "2026-12-15T18:00:00+08:00",
+      "result": "supports",
+      "quote": "合成档案：示例营业时段，非真实核验；仅用于范围冻结验收与本地预览。",
+      "is_demo": true
+    },
+    {
+      "id": "EV36",
+      "target_id": "B16",
+      "field": "hours",
+      "source_type": "official",
+      "source_url": null,
+      "source_title": "范围冻结合成档案 · 合成官方说明（非真实核验）",
+      "observed_at": "2026-11-20T18:00:00+08:00",
+      "expires_at": "2026-12-15T18:00:00+08:00",
+      "result": "supports",
+      "quote": "合成档案：示例营业时段，非真实核验；仅用于范围冻结验收与本地预览。",
+      "is_demo": true
+    },
+    {
+      "id": "EV37",
+      "target_id": "B17",
+      "field": "hours",
+      "source_type": "official",
+      "source_url": null,
+      "source_title": "范围冻结合成档案 · 合成官方说明（非真实核验）",
+      "observed_at": "2026-11-20T18:00:00+08:00",
+      "expires_at": "2026-12-15T18:00:00+08:00",
+      "result": "supports",
+      "quote": "合成档案：示例营业时段，非真实核验；仅用于范围冻结验收与本地预览。",
+      "is_demo": true
+    },
+    {
+      "id": "EV38",
+      "target_id": "B18",
+      "field": "hours",
+      "source_type": "official",
+      "source_url": null,
+      "source_title": "范围冻结合成档案 · 合成官方说明（非真实核验）",
+      "observed_at": "2026-11-20T18:00:00+08:00",
+      "expires_at": "2026-12-15T18:00:00+08:00",
+      "result": "supports",
+      "quote": "合成档案：示例营业时段，非真实核验；仅用于范围冻结验收与本地预览。",
+      "is_demo": true
+    },
+    {
+      "id": "EV39",
+      "target_id": "B19",
+      "field": "hours",
+      "source_type": "official",
+      "source_url": null,
+      "source_title": "范围冻结合成档案 · 合成官方说明（非真实核验）",
+      "observed_at": "2026-11-20T18:00:00+08:00",
+      "expires_at": "2026-12-15T18:00:00+08:00",
+      "result": "supports",
+      "quote": "合成档案：示例营业时段，非真实核验；仅用于范围冻结验收与本地预览。",
+      "is_demo": true
+    },
+    {
+      "id": "EV40",
+      "target_id": "B20",
+      "field": "hours",
+      "source_type": "official",
+      "source_url": null,
+      "source_title": "范围冻结合成档案 · 合成官方说明（非真实核验）",
+      "observed_at": "2026-11-20T18:00:00+08:00",
+      "expires_at": "2026-12-15T18:00:00+08:00",
+      "result": "supports",
+      "quote": "合成档案：示例营业时段，非真实核验；仅用于范围冻结验收与本地预览。",
+      "is_demo": true
+    }
+  ],
+  "relations": [
+    {
+      "head_id": "A01",
+      "head_type": "shop",
+      "relation": "位于片区",
+      "tail_id": "A",
+      "tail_type": "area",
+      "evidence_id": "EV01"
+    },
+    {
+      "head_id": "A01",
+      "head_type": "shop",
+      "relation": "供应招牌",
+      "tail_id": "D01",
+      "tail_type": "dish",
+      "evidence_id": "EV01"
+    },
+    {
+      "head_id": "A02",
+      "head_type": "shop",
+      "relation": "位于片区",
+      "tail_id": "A",
+      "tail_type": "area",
+      "evidence_id": "EV02"
+    },
+    {
+      "head_id": "A02",
+      "head_type": "shop",
+      "relation": "供应招牌",
+      "tail_id": "D02",
+      "tail_type": "dish",
+      "evidence_id": "EV02"
+    },
+    {
+      "head_id": "A03",
+      "head_type": "shop",
+      "relation": "位于片区",
+      "tail_id": "A",
+      "tail_type": "area",
+      "evidence_id": "EV03"
+    },
+    {
+      "head_id": "A03",
+      "head_type": "shop",
+      "relation": "供应招牌",
+      "tail_id": "D03",
+      "tail_type": "dish",
+      "evidence_id": "EV03"
+    },
+    {
+      "head_id": "A04",
+      "head_type": "shop",
+      "relation": "位于片区",
+      "tail_id": "A",
+      "tail_type": "area",
+      "evidence_id": "EV04"
+    },
+    {
+      "head_id": "A04",
+      "head_type": "shop",
+      "relation": "供应招牌",
+      "tail_id": "D04",
+      "tail_type": "dish",
+      "evidence_id": "EV04"
+    },
+    {
+      "head_id": "A05",
+      "head_type": "shop",
+      "relation": "位于片区",
+      "tail_id": "A",
+      "tail_type": "area",
+      "evidence_id": "EV05"
+    },
+    {
+      "head_id": "A05",
+      "head_type": "shop",
+      "relation": "供应招牌",
+      "tail_id": "D05",
+      "tail_type": "dish",
+      "evidence_id": "EV05"
+    },
+    {
+      "head_id": "A06",
+      "head_type": "shop",
+      "relation": "位于片区",
+      "tail_id": "A",
+      "tail_type": "area",
+      "evidence_id": "EV06"
+    },
+    {
+      "head_id": "A06",
+      "head_type": "shop",
+      "relation": "供应招牌",
+      "tail_id": "D06",
+      "tail_type": "dish",
+      "evidence_id": "EV06"
+    },
+    {
+      "head_id": "A07",
+      "head_type": "shop",
+      "relation": "位于片区",
+      "tail_id": "A",
+      "tail_type": "area",
+      "evidence_id": "EV07"
+    },
+    {
+      "head_id": "A07",
+      "head_type": "shop",
+      "relation": "供应招牌",
+      "tail_id": "D07",
+      "tail_type": "dish",
+      "evidence_id": "EV07"
+    },
+    {
+      "head_id": "A08",
+      "head_type": "shop",
+      "relation": "位于片区",
+      "tail_id": "A",
+      "tail_type": "area",
+      "evidence_id": "EV08"
+    },
+    {
+      "head_id": "A08",
+      "head_type": "shop",
+      "relation": "供应招牌",
+      "tail_id": "D08",
+      "tail_type": "dish",
+      "evidence_id": "EV08"
+    },
+    {
+      "head_id": "A09",
+      "head_type": "shop",
+      "relation": "位于片区",
+      "tail_id": "A",
+      "tail_type": "area",
+      "evidence_id": "EV09"
+    },
+    {
+      "head_id": "A09",
+      "head_type": "shop",
+      "relation": "供应招牌",
+      "tail_id": "D09",
+      "tail_type": "dish",
+      "evidence_id": "EV09"
+    },
+    {
+      "head_id": "A10",
+      "head_type": "shop",
+      "relation": "位于片区",
+      "tail_id": "A",
+      "tail_type": "area",
+      "evidence_id": "EV10"
+    },
+    {
+      "head_id": "A10",
+      "head_type": "shop",
+      "relation": "供应招牌",
+      "tail_id": "D10",
+      "tail_type": "dish",
+      "evidence_id": "EV10"
+    },
+    {
+      "head_id": "A11",
+      "head_type": "shop",
+      "relation": "位于片区",
+      "tail_id": "A",
+      "tail_type": "area",
+      "evidence_id": "EV11"
+    },
+    {
+      "head_id": "A11",
+      "head_type": "shop",
+      "relation": "供应招牌",
+      "tail_id": "D11",
+      "tail_type": "dish",
+      "evidence_id": "EV11"
+    },
+    {
+      "head_id": "A12",
+      "head_type": "shop",
+      "relation": "位于片区",
+      "tail_id": "A",
+      "tail_type": "area",
+      "evidence_id": "EV12"
+    },
+    {
+      "head_id": "A12",
+      "head_type": "shop",
+      "relation": "供应招牌",
+      "tail_id": "D12",
+      "tail_type": "dish",
+      "evidence_id": "EV12"
+    },
+    {
+      "head_id": "A13",
+      "head_type": "shop",
+      "relation": "位于片区",
+      "tail_id": "A",
+      "tail_type": "area",
+      "evidence_id": "EV13"
+    },
+    {
+      "head_id": "A13",
+      "head_type": "shop",
+      "relation": "供应招牌",
+      "tail_id": "D13",
+      "tail_type": "dish",
+      "evidence_id": "EV13"
+    },
+    {
+      "head_id": "A14",
+      "head_type": "shop",
+      "relation": "位于片区",
+      "tail_id": "A",
+      "tail_type": "area",
+      "evidence_id": "EV14"
+    },
+    {
+      "head_id": "A14",
+      "head_type": "shop",
+      "relation": "供应招牌",
+      "tail_id": "D14",
+      "tail_type": "dish",
+      "evidence_id": "EV14"
+    },
+    {
+      "head_id": "A15",
+      "head_type": "shop",
+      "relation": "位于片区",
+      "tail_id": "A",
+      "tail_type": "area",
+      "evidence_id": "EV15"
+    },
+    {
+      "head_id": "A15",
+      "head_type": "shop",
+      "relation": "供应招牌",
+      "tail_id": "D15",
+      "tail_type": "dish",
+      "evidence_id": "EV15"
+    },
+    {
+      "head_id": "A16",
+      "head_type": "shop",
+      "relation": "位于片区",
+      "tail_id": "A",
+      "tail_type": "area",
+      "evidence_id": "EV16"
+    },
+    {
+      "head_id": "A16",
+      "head_type": "shop",
+      "relation": "供应招牌",
+      "tail_id": "D16",
+      "tail_type": "dish",
+      "evidence_id": "EV16"
+    },
+    {
+      "head_id": "A17",
+      "head_type": "shop",
+      "relation": "位于片区",
+      "tail_id": "A",
+      "tail_type": "area",
+      "evidence_id": "EV17"
+    },
+    {
+      "head_id": "A17",
+      "head_type": "shop",
+      "relation": "供应招牌",
+      "tail_id": "D17",
+      "tail_type": "dish",
+      "evidence_id": "EV17"
+    },
+    {
+      "head_id": "A18",
+      "head_type": "shop",
+      "relation": "位于片区",
+      "tail_id": "A",
+      "tail_type": "area",
+      "evidence_id": "EV18"
+    },
+    {
+      "head_id": "A18",
+      "head_type": "shop",
+      "relation": "供应招牌",
+      "tail_id": "D18",
+      "tail_type": "dish",
+      "evidence_id": "EV18"
+    },
+    {
+      "head_id": "A19",
+      "head_type": "shop",
+      "relation": "位于片区",
+      "tail_id": "A",
+      "tail_type": "area",
+      "evidence_id": "EV19"
+    },
+    {
+      "head_id": "A19",
+      "head_type": "shop",
+      "relation": "供应招牌",
+      "tail_id": "D19",
+      "tail_type": "dish",
+      "evidence_id": "EV19"
+    },
+    {
+      "head_id": "A20",
+      "head_type": "shop",
+      "relation": "位于片区",
+      "tail_id": "A",
+      "tail_type": "area",
+      "evidence_id": "EV20"
+    },
+    {
+      "head_id": "A20",
+      "head_type": "shop",
+      "relation": "供应招牌",
+      "tail_id": "D20",
+      "tail_type": "dish",
+      "evidence_id": "EV20"
+    },
+    {
+      "head_id": "B01",
+      "head_type": "shop",
+      "relation": "位于片区",
+      "tail_id": "B",
+      "tail_type": "area",
+      "evidence_id": "EV21"
+    },
+    {
+      "head_id": "B01",
+      "head_type": "shop",
+      "relation": "供应招牌",
+      "tail_id": "D21",
+      "tail_type": "dish",
+      "evidence_id": "EV21"
+    },
+    {
+      "head_id": "B02",
+      "head_type": "shop",
+      "relation": "位于片区",
+      "tail_id": "B",
+      "tail_type": "area",
+      "evidence_id": "EV22"
+    },
+    {
+      "head_id": "B02",
+      "head_type": "shop",
+      "relation": "供应招牌",
+      "tail_id": "D22",
+      "tail_type": "dish",
+      "evidence_id": "EV22"
+    },
+    {
+      "head_id": "B03",
+      "head_type": "shop",
+      "relation": "位于片区",
+      "tail_id": "B",
+      "tail_type": "area",
+      "evidence_id": "EV23"
+    },
+    {
+      "head_id": "B03",
+      "head_type": "shop",
+      "relation": "供应招牌",
+      "tail_id": "D23",
+      "tail_type": "dish",
+      "evidence_id": "EV23"
+    },
+    {
+      "head_id": "B04",
+      "head_type": "shop",
+      "relation": "位于片区",
+      "tail_id": "B",
+      "tail_type": "area",
+      "evidence_id": "EV24"
+    },
+    {
+      "head_id": "B04",
+      "head_type": "shop",
+      "relation": "供应招牌",
+      "tail_id": "D24",
+      "tail_type": "dish",
+      "evidence_id": "EV24"
+    },
+    {
+      "head_id": "B05",
+      "head_type": "shop",
+      "relation": "位于片区",
+      "tail_id": "B",
+      "tail_type": "area",
+      "evidence_id": "EV25"
+    },
+    {
+      "head_id": "B05",
+      "head_type": "shop",
+      "relation": "供应招牌",
+      "tail_id": "D25",
+      "tail_type": "dish",
+      "evidence_id": "EV25"
+    },
+    {
+      "head_id": "B06",
+      "head_type": "shop",
+      "relation": "位于片区",
+      "tail_id": "B",
+      "tail_type": "area",
+      "evidence_id": "EV26"
+    },
+    {
+      "head_id": "B06",
+      "head_type": "shop",
+      "relation": "供应招牌",
+      "tail_id": "D26",
+      "tail_type": "dish",
+      "evidence_id": "EV26"
+    },
+    {
+      "head_id": "B07",
+      "head_type": "shop",
+      "relation": "位于片区",
+      "tail_id": "B",
+      "tail_type": "area",
+      "evidence_id": "EV27"
+    },
+    {
+      "head_id": "B07",
+      "head_type": "shop",
+      "relation": "供应招牌",
+      "tail_id": "D27",
+      "tail_type": "dish",
+      "evidence_id": "EV27"
+    },
+    {
+      "head_id": "B08",
+      "head_type": "shop",
+      "relation": "位于片区",
+      "tail_id": "B",
+      "tail_type": "area",
+      "evidence_id": "EV28"
+    },
+    {
+      "head_id": "B08",
+      "head_type": "shop",
+      "relation": "供应招牌",
+      "tail_id": "D28",
+      "tail_type": "dish",
+      "evidence_id": "EV28"
+    },
+    {
+      "head_id": "B09",
+      "head_type": "shop",
+      "relation": "位于片区",
+      "tail_id": "B",
+      "tail_type": "area",
+      "evidence_id": "EV29"
+    },
+    {
+      "head_id": "B09",
+      "head_type": "shop",
+      "relation": "供应招牌",
+      "tail_id": "D29",
+      "tail_type": "dish",
+      "evidence_id": "EV29"
+    },
+    {
+      "head_id": "B10",
+      "head_type": "shop",
+      "relation": "位于片区",
+      "tail_id": "B",
+      "tail_type": "area",
+      "evidence_id": "EV30"
+    },
+    {
+      "head_id": "B10",
+      "head_type": "shop",
+      "relation": "供应招牌",
+      "tail_id": "D30",
+      "tail_type": "dish",
+      "evidence_id": "EV30"
+    },
+    {
+      "head_id": "B11",
+      "head_type": "shop",
+      "relation": "位于片区",
+      "tail_id": "B",
+      "tail_type": "area",
+      "evidence_id": "EV31"
+    },
+    {
+      "head_id": "B11",
+      "head_type": "shop",
+      "relation": "供应招牌",
+      "tail_id": "D31",
+      "tail_type": "dish",
+      "evidence_id": "EV31"
+    },
+    {
+      "head_id": "B12",
+      "head_type": "shop",
+      "relation": "位于片区",
+      "tail_id": "B",
+      "tail_type": "area",
+      "evidence_id": "EV32"
+    },
+    {
+      "head_id": "B12",
+      "head_type": "shop",
+      "relation": "供应招牌",
+      "tail_id": "D32",
+      "tail_type": "dish",
+      "evidence_id": "EV32"
+    },
+    {
+      "head_id": "B13",
+      "head_type": "shop",
+      "relation": "位于片区",
+      "tail_id": "B",
+      "tail_type": "area",
+      "evidence_id": "EV33"
+    },
+    {
+      "head_id": "B13",
+      "head_type": "shop",
+      "relation": "供应招牌",
+      "tail_id": "D33",
+      "tail_type": "dish",
+      "evidence_id": "EV33"
+    },
+    {
+      "head_id": "B14",
+      "head_type": "shop",
+      "relation": "位于片区",
+      "tail_id": "B",
+      "tail_type": "area",
+      "evidence_id": "EV34"
+    },
+    {
+      "head_id": "B14",
+      "head_type": "shop",
+      "relation": "供应招牌",
+      "tail_id": "D34",
+      "tail_type": "dish",
+      "evidence_id": "EV34"
+    },
+    {
+      "head_id": "B15",
+      "head_type": "shop",
+      "relation": "位于片区",
+      "tail_id": "B",
+      "tail_type": "area",
+      "evidence_id": "EV35"
+    },
+    {
+      "head_id": "B15",
+      "head_type": "shop",
+      "relation": "供应招牌",
+      "tail_id": "D35",
+      "tail_type": "dish",
+      "evidence_id": "EV35"
+    },
+    {
+      "head_id": "B16",
+      "head_type": "shop",
+      "relation": "位于片区",
+      "tail_id": "B",
+      "tail_type": "area",
+      "evidence_id": "EV36"
+    },
+    {
+      "head_id": "B16",
+      "head_type": "shop",
+      "relation": "供应招牌",
+      "tail_id": "D36",
+      "tail_type": "dish",
+      "evidence_id": "EV36"
+    },
+    {
+      "head_id": "B17",
+      "head_type": "shop",
+      "relation": "位于片区",
+      "tail_id": "B",
+      "tail_type": "area",
+      "evidence_id": "EV37"
+    },
+    {
+      "head_id": "B17",
+      "head_type": "shop",
+      "relation": "供应招牌",
+      "tail_id": "D37",
+      "tail_type": "dish",
+      "evidence_id": "EV37"
+    },
+    {
+      "head_id": "B18",
+      "head_type": "shop",
+      "relation": "位于片区",
+      "tail_id": "B",
+      "tail_type": "area",
+      "evidence_id": "EV38"
+    },
+    {
+      "head_id": "B18",
+      "head_type": "shop",
+      "relation": "供应招牌",
+      "tail_id": "D38",
+      "tail_type": "dish",
+      "evidence_id": "EV38"
+    },
+    {
+      "head_id": "B19",
+      "head_type": "shop",
+      "relation": "位于片区",
+      "tail_id": "B",
+      "tail_type": "area",
+      "evidence_id": "EV39"
+    },
+    {
+      "head_id": "B19",
+      "head_type": "shop",
+      "relation": "供应招牌",
+      "tail_id": "D39",
+      "tail_type": "dish",
+      "evidence_id": "EV39"
+    },
+    {
+      "head_id": "B20",
+      "head_type": "shop",
+      "relation": "位于片区",
+      "tail_id": "B",
+      "tail_type": "area",
+      "evidence_id": "EV40"
+    },
+    {
+      "head_id": "B20",
+      "head_type": "shop",
+      "relation": "供应招牌",
+      "tail_id": "D40",
+      "tail_type": "dish",
+      "evidence_id": "EV40"
+    }
+  ]
+}

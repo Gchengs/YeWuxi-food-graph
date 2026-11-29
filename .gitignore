@@ -2,8 +2,10 @@
 __pycache__/
 *.py[cod]
 
-# 本地运行时生成的 SQLite（由 data/demo.json 重新初始化，不入库）
+# 本地运行时生成的 SQLite（由 data/frozen.json 重新初始化，不入库）
 yewuxi/data/local.sqlite3
+yewuxi/data/scope.sqlite3
+yewuxi/data/frozen.sqlite3
 
 # 数据采集 / 流水线在仓库根目录留下的中间产物
 /*.ndjson

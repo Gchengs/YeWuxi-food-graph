@@ -1,8 +1,9 @@
 'use strict';
 
-import { $, loadingPanel, panelMessage, show, time, toast } from './js/dom.js';
+import { $, inputAt, loadingPanel, panelMessage, show, time, toast } from './js/dom.js';
 import { api, params, restoreFilters, state, syncURL, updateRangeLabels } from './js/api.js';
 import { renderHotel, renderMap, renderResults, renderRoute } from './js/render.js';
+import { initAreaSwitch, refreshMapSize, resetMapView, syncAreaSwitch, updateAreaSummary } from './js/map.js';
 import { openCorrection, openDataCard, openEvidence, submitCorrection } from './js/dialogs.js';
 
 let debounceTimer;
@@ -18,7 +19,20 @@ export function setTab(tab, update = true) {
   document.querySelectorAll('.tab-panel').forEach((el) => {
     el.hidden = el.dataset.panel !== tab;
   });
+  if (tab === 'explore') refreshMapSize();
   if (update) syncURL();
+}
+
+function updateFilterSummary() {
+  const el = $('filterSummary');
+  if (!el || !state.bootstrap) return;
+  const area = state.bootstrap.areas.find((item) => item.id === $('areaFilter').value);
+  el.textContent = [
+    `${time(inputAt())} 出发`,
+    area ? area.name : '全部片区',
+    `步行 ≤ ${$('walkFilter').value} 分钟`,
+    `每人 ¥${$('budgetFilter').value}`,
+  ].join(' · ');
 }
 
 export async function refresh() {
@@ -40,6 +54,8 @@ export async function refresh() {
   const request = ++state.request;
   const p = params();
   syncURL();
+  updateFilterSummary();
+  updateAreaSummary($('areaFilter').value, state.bootstrap?.areas || [], state.bootstrap?.shops || []);
   $('resultCount').textContent = '…';
   loadingPanel($('resultsList'));
   show($('emptyResults'), false);
@@ -103,13 +119,25 @@ export async function init() {
     }
     $('areaFilter').replaceChildren(new Option('全部片区', ''));
     data.areas.forEach((a) => $('areaFilter').append(new Option(a.name, a.id)));
+    initAreaSwitch(data.areas, data.shops, (id) => {
+      syncAreaSwitch(id);
+      if (id) {
+        const hotel = data.hotels.find((h) => h.area_id === id);
+        if (hotel) $('hotelFilter').value = hotel.id;
+      }
+      refresh();
+    });
+    $('statAreas').textContent = String(data.areas.length);
+    $('statShops').textContent = String(data.shops.length);
     $('hotelFilter').replaceChildren(...data.hotels.map((h) => new Option(h.name, h.id)));
     $('categoryFilter').replaceChildren(new Option('不限类别', ''), ...(data.categories || []).map((c) => new Option(c, c)));
     $('correctionShop').replaceChildren(...data.shops.map((s) => new Option(s.name, s.id)));
-    $('demoAt').textContent = `演示时刻 ${time(data.demo_at, true)} · UTC+8`;
+    $('demoAt').textContent = `基准时刻 ${time(data.demo_at, true)} · UTC+8`;
     $('globalNotice').textContent = `${data.disclaimer || '全部商户、酒店与证据均为虚构演示数据。'} 路程为估算，非导航；营业信息不是实时状态。忌口为申报信息，不保证无交叉污染。`;
     show($('globalNotice'), true);
     restoreFilters();
+    syncAreaSwitch($('areaFilter').value);
+    updateAreaSummary($('areaFilter').value, data.areas, data.shops);
     setTab(state.tab, false);
     show($('loading'), false);
     show($('appContent'), true);
@@ -126,6 +154,7 @@ export function resetFilters() {
   $('hotelFilter').selectedIndex = 0;
   $('atFilter').value = '';
   restoreFilters();
+  syncAreaSwitch($('areaFilter').value);
   setTab(state.tab, false);
   refresh();
 }
@@ -168,6 +197,7 @@ $('resetFilters').addEventListener('click', () => {
     el.checked = false;
   });
   $('durationFilter').value = '60';
+  syncAreaSwitch('');
   if (state.bootstrap?.demo_at) {
     const d = new Date(state.bootstrap.demo_at);
     const parts = new Intl.DateTimeFormat('sv-SE', {
@@ -218,12 +248,15 @@ $('loosenFilters').addEventListener('click', () => {
   $('categoryFilter').value = '';
   $('queryFilter').value = '';
   $('areaFilter').value = '';
+  syncAreaSwitch('');
   updateRangeLabels();
   refresh();
 });
+$('mapReset').addEventListener('click', resetMapView);
 window.addEventListener('popstate', () => {
   if (state.bootstrap) {
     restoreFilters();
+    syncAreaSwitch($('areaFilter').value);
     setTab(state.tab, false);
     refresh();
   }

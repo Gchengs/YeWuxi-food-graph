@@ -13,6 +13,7 @@ const css = fs.readFileSync(path.join(webDir, 'styles.css'), 'utf8');
 const jsFiles = [
   path.join(webDir, 'js', 'dom.js'),
   path.join(webDir, 'js', 'api.js'),
+  path.join(webDir, 'js', 'map.js'),
   path.join(webDir, 'js', 'render.js'),
   path.join(webDir, 'js', 'dialogs.js'),
   path.join(webDir, 'app.js'),
@@ -36,7 +37,7 @@ for (const [, targetId] of html.matchAll(/\baria-controls="([^"]+)"/g)) {
 const themeMatch = html.match(/name="theme-color"\s+content="([^"]+)"/);
 assert.ok(themeMatch, 'Missing meta theme-color');
 assert.ok(css.includes(`--bg: ${themeMatch[1]}`), `CSS --bg does not match theme-color ${themeMatch[1]}`);
-for (const requiredClass of ['.hero-visual', '.hero-action', '.visual-river', '.graph-svg', '.pending-item']) {
+for (const requiredClass of ['.hero-action', '.area-chip', '.map-marker', '.graph-svg', '.pending-item']) {
   assert.ok(css.includes(requiredClass), `Missing CSS rule for ${requiredClass}`);
 }
 assert.match(html, /id="atFilter"[^>]*step="1"/);
