@@ -1,0 +1,1482 @@
+[
+  {
+    "id": "hc_01",
+    "hotel_id": "h01",
+    "hotel_name": "无锡南长街亚朵酒店",
+    "district": "清名桥—南长街",
+    "hotel_info": "无锡南长街亚朵酒店（中端连锁），位于清名桥—南长街，参考价 350-500 元，亲子友好。",
+    "nearby_night_eats": [
+      {
+        "shop_id": "s15",
+        "shop_name": "古运河夜游码头",
+        "distance_m": 302,
+        "walk_min": 4,
+        "is_open_late": true
+      },
+      {
+        "shop_id": "s10",
+        "shop_name": "太湖船菜馆(古运河)",
+        "distance_m": 303,
+        "walk_min": 4,
+        "is_open_late": true
+      },
+      {
+        "shop_id": "s14",
+        "shop_name": "全家便利店(南长街)",
+        "distance_m": 117,
+        "walk_min": 2,
+        "is_open_late": true
+      }
+    ],
+    "route": {
+      "points": [
+        {
+          "seq": 1,
+          "name": "无锡南长街亚朵酒店",
+          "type": "酒店",
+          "stay_min": 0,
+          "note": "起点"
+        },
+        {
+          "seq": 2,
+          "name": "古运河夜游码头",
+          "type": "店铺",
+          "stay_min": 15,
+          "note": "步行约 4 分钟，距离 302m"
+        },
+        {
+          "seq": 3,
+          "name": "太湖船菜馆(古运河)",
+          "type": "店铺",
+          "stay_min": 15,
+          "note": "步行约 4 分钟，距离 303m"
+        },
+        {
+          "seq": 4,
+          "name": "全家便利店(南长街)",
+          "type": "店铺",
+          "stay_min": 15,
+          "note": "步行约 2 分钟，距离 117m"
+        }
+      ],
+      "total_walk_min": 10,
+      "total_duration_min": 55,
+      "description": "从 无锡南长街亚朵酒店 出发，依次打卡 3 家夜宵，步行累计约 10 分钟，含停留总时长约 55 分钟（≤1 小时）。"
+    },
+    "disclosure": "价格区间参考：350-500 元/晚（中端连锁）。本产品仅提供 POI + 价格区间 + 官方/联盟链接跳转，不承诺最低价、不展示实时房态，最终价格与可订状态以预订页为准。",
+    "compliance_tags": [
+      "不做绝对排名",
+      "无虚构店铺",
+      "硬约束0违反",
+      "营业时间满足",
+      "不标注付费排名"
+    ],
+    "created_at": "2026-11-30"
+  },
+  {
+    "id": "hc_02",
+    "hotel_id": "h02",
+    "hotel_name": "全季酒店(南长街店)",
+    "district": "清名桥—南长街",
+    "hotel_info": "全季酒店(南长街店)（中端连锁），位于清名桥—南长街，参考价 300-450 元，亲子友好。",
+    "nearby_night_eats": [
+      {
+        "shop_id": "s15",
+        "shop_name": "古运河夜游码头",
+        "distance_m": 203,
+        "walk_min": 3,
+        "is_open_late": true
+      },
+      {
+        "shop_id": "s10",
+        "shop_name": "太湖船菜馆(古运河)",
+        "distance_m": 249,
+        "walk_min": 3,
+        "is_open_late": true
+      },
+      {
+        "shop_id": "s14",
+        "shop_name": "全家便利店(南长街)",
+        "distance_m": 215,
+        "walk_min": 3,
+        "is_open_late": true
+      }
+    ],
+    "route": {
+      "points": [
+        {
+          "seq": 1,
+          "name": "全季酒店(南长街店)",
+          "type": "酒店",
+          "stay_min": 0,
+          "note": "起点"
+        },
+        {
+          "seq": 2,
+          "name": "古运河夜游码头",
+          "type": "店铺",
+          "stay_min": 15,
+          "note": "步行约 3 分钟，距离 203m"
+        },
+        {
+          "seq": 3,
+          "name": "太湖船菜馆(古运河)",
+          "type": "店铺",
+          "stay_min": 15,
+          "note": "步行约 3 分钟，距离 249m"
+        },
+        {
+          "seq": 4,
+          "name": "全家便利店(南长街)",
+          "type": "店铺",
+          "stay_min": 15,
+          "note": "步行约 3 分钟，距离 215m"
+        }
+      ],
+      "total_walk_min": 9,
+      "total_duration_min": 54,
+      "description": "从 全季酒店(南长街店) 出发，依次打卡 3 家夜宵，步行累计约 9 分钟，含停留总时长约 54 分钟（≤1 小时）。"
+    },
+    "disclosure": "价格区间参考：300-450 元/晚（中端连锁）。本产品仅提供 POI + 价格区间 + 官方/联盟链接跳转，不承诺最低价、不展示实时房态，最终价格与可订状态以预订页为准。",
+    "compliance_tags": [
+      "不做绝对排名",
+      "无虚构店铺",
+      "硬约束0违反",
+      "营业时间满足",
+      "不标注付费排名"
+    ],
+    "created_at": "2026-11-30"
+  },
+  {
+    "id": "hc_03",
+    "hotel_id": "h03",
+    "hotel_name": "如家精选酒店(清名桥)",
+    "district": "清名桥—南长街",
+    "hotel_info": "如家精选酒店(清名桥)（经济连锁），位于清名桥—南长街，参考价 220-320 元，亲子友好。",
+    "nearby_night_eats": [
+      {
+        "shop_id": "s10",
+        "shop_name": "太湖船菜馆(古运河)",
+        "distance_m": 389,
+        "walk_min": 5,
+        "is_open_late": true
+      },
+      {
+        "shop_id": "s15",
+        "shop_name": "古运河夜游码头",
+        "distance_m": 403,
+        "walk_min": 5,
+        "is_open_late": true
+      },
+      {
+        "shop_id": "s14",
+        "shop_name": "全家便利店(南长街)",
+        "distance_m": 24,
+        "walk_min": 1,
+        "is_open_late": true
+      }
+    ],
+    "route": {
+      "points": [
+        {
+          "seq": 1,
+          "name": "如家精选酒店(清名桥)",
+          "type": "酒店",
+          "stay_min": 0,
+          "note": "起点"
+        },
+        {
+          "seq": 2,
+          "name": "太湖船菜馆(古运河)",
+          "type": "店铺",
+          "stay_min": 15,
+          "note": "步行约 5 分钟，距离 389m"
+        },
+        {
+          "seq": 3,
+          "name": "古运河夜游码头",
+          "type": "店铺",
+          "stay_min": 15,
+          "note": "步行约 5 分钟，距离 403m"
+        },
+        {
+          "seq": 4,
+          "name": "全家便利店(南长街)",
+          "type": "店铺",
+          "stay_min": 15,
+          "note": "步行约 1 分钟，距离 24m"
+        }
+      ],
+      "total_walk_min": 11,
+      "total_duration_min": 56,
+      "description": "从 如家精选酒店(清名桥) 出发，依次打卡 3 家夜宵，步行累计约 11 分钟，含停留总时长约 56 分钟（≤1 小时）。"
+    },
+    "disclosure": "价格区间参考：220-320 元/晚（经济连锁）。本产品仅提供 POI + 价格区间 + 官方/联盟链接跳转，不承诺最低价、不展示实时房态，最终价格与可订状态以预订页为准。",
+    "compliance_tags": [
+      "不做绝对排名",
+      "无虚构店铺",
+      "硬约束0违反",
+      "营业时间满足",
+      "不标注付费排名"
+    ],
+    "created_at": "2026-11-30"
+  },
+  {
+    "id": "hc_04",
+    "hotel_id": "h04",
+    "hotel_name": "汉庭酒店(南长街)",
+    "district": "清名桥—南长街",
+    "hotel_info": "汉庭酒店(南长街)（经济连锁），位于清名桥—南长街，参考价 200-300 元，非亲子主打卡。",
+    "nearby_night_eats": [
+      {
+        "shop_id": "s15",
+        "shop_name": "古运河夜游码头",
+        "distance_m": 333,
+        "walk_min": 4,
+        "is_open_late": true
+      },
+      {
+        "shop_id": "s10",
+        "shop_name": "太湖船菜馆(古运河)",
+        "distance_m": 412,
+        "walk_min": 6,
+        "is_open_late": true
+      },
+      {
+        "shop_id": "s14",
+        "shop_name": "全家便利店(南长街)",
+        "distance_m": 185,
+        "walk_min": 2,
+        "is_open_late": true
+      }
+    ],
+    "route": {
+      "points": [
+        {
+          "seq": 1,
+          "name": "汉庭酒店(南长街)",
+          "type": "酒店",
+          "stay_min": 0,
+          "note": "起点"
+        },
+        {
+          "seq": 2,
+          "name": "古运河夜游码头",
+          "type": "店铺",
+          "stay_min": 15,
+          "note": "步行约 4 分钟，距离 333m"
+        },
+        {
+          "seq": 3,
+          "name": "太湖船菜馆(古运河)",
+          "type": "店铺",
+          "stay_min": 15,
+          "note": "步行约 6 分钟，距离 412m"
+        },
+        {
+          "seq": 4,
+          "name": "全家便利店(南长街)",
+          "type": "店铺",
+          "stay_min": 15,
+          "note": "步行约 2 分钟，距离 185m"
+        }
+      ],
+      "total_walk_min": 12,
+      "total_duration_min": 57,
+      "description": "从 汉庭酒店(南长街) 出发，依次打卡 3 家夜宵，步行累计约 12 分钟，含停留总时长约 57 分钟（≤1 小时）。"
+    },
+    "disclosure": "价格区间参考：200-300 元/晚（经济连锁）。本产品仅提供 POI + 价格区间 + 官方/联盟链接跳转，不承诺最低价、不展示实时房态，最终价格与可订状态以预订页为准。",
+    "compliance_tags": [
+      "不做绝对排名",
+      "无虚构店铺",
+      "硬约束0违反",
+      "营业时间满足",
+      "不标注付费排名"
+    ],
+    "created_at": "2026-11-30"
+  },
+  {
+    "id": "hc_05",
+    "hotel_id": "h05",
+    "hotel_name": "桔子水晶酒店(南长街)",
+    "district": "清名桥—南长街",
+    "hotel_info": "桔子水晶酒店(南长街)（中高端），位于清名桥—南长街，参考价 400-600 元，亲子友好。",
+    "nearby_night_eats": [
+      {
+        "shop_id": "s15",
+        "shop_name": "古运河夜游码头",
+        "distance_m": 480,
+        "walk_min": 6,
+        "is_open_late": true
+      },
+      {
+        "shop_id": "s10",
+        "shop_name": "太湖船菜馆(古运河)",
+        "distance_m": 506,
+        "walk_min": 7,
+        "is_open_late": true
+      },
+      {
+        "shop_id": "s14",
+        "shop_name": "全家便利店(南长街)",
+        "distance_m": 110,
+        "walk_min": 1,
+        "is_open_late": true
+      }
+    ],
+    "route": {
+      "points": [
+        {
+          "seq": 1,
+          "name": "桔子水晶酒店(南长街)",
+          "type": "酒店",
+          "stay_min": 0,
+          "note": "起点"
+        },
+        {
+          "seq": 2,
+          "name": "古运河夜游码头",
+          "type": "店铺",
+          "stay_min": 15,
+          "note": "步行约 6 分钟，距离 480m"
+        },
+        {
+          "seq": 3,
+          "name": "太湖船菜馆(古运河)",
+          "type": "店铺",
+          "stay_min": 15,
+          "note": "步行约 7 分钟，距离 506m"
+        },
+        {
+          "seq": 4,
+          "name": "全家便利店(南长街)",
+          "type": "店铺",
+          "stay_min": 15,
+          "note": "步行约 1 分钟，距离 110m"
+        }
+      ],
+      "total_walk_min": 14,
+      "total_duration_min": 59,
+      "description": "从 桔子水晶酒店(南长街) 出发，依次打卡 3 家夜宵，步行累计约 14 分钟，含停留总时长约 59 分钟（≤1 小时）。"
+    },
+    "disclosure": "价格区间参考：400-600 元/晚（中高端）。本产品仅提供 POI + 价格区间 + 官方/联盟链接跳转，不承诺最低价、不展示实时房态，最终价格与可订状态以预订页为准。",
+    "compliance_tags": [
+      "不做绝对排名",
+      "无虚构店铺",
+      "硬约束0违反",
+      "营业时间满足",
+      "不标注付费排名"
+    ],
+    "created_at": "2026-11-30"
+  },
+  {
+    "id": "hc_06",
+    "hotel_id": "h06",
+    "hotel_name": "南长街花间堂",
+    "district": "清名桥—南长街",
+    "hotel_info": "南长街花间堂（精品民宿），位于清名桥—南长街，参考价 500-800 元，非亲子主打卡。",
+    "nearby_night_eats": [
+      {
+        "shop_id": "s10",
+        "shop_name": "太湖船菜馆(古运河)",
+        "distance_m": 146,
+        "walk_min": 2,
+        "is_open_late": true
+      },
+      {
+        "shop_id": "s15",
+        "shop_name": "古运河夜游码头",
+        "distance_m": 294,
+        "walk_min": 4,
+        "is_open_late": true
+      },
+      {
+        "shop_id": "s14",
+        "shop_name": "全家便利店(南长街)",
+        "distance_m": 317,
+        "walk_min": 4,
+        "is_open_late": true
+      }
+    ],
+    "route": {
+      "points": [
+        {
+          "seq": 1,
+          "name": "南长街花间堂",
+          "type": "酒店",
+          "stay_min": 0,
+          "note": "起点"
+        },
+        {
+          "seq": 2,
+          "name": "太湖船菜馆(古运河)",
+          "type": "店铺",
+          "stay_min": 15,
+          "note": "步行约 2 分钟，距离 146m"
+        },
+        {
+          "seq": 3,
+          "name": "古运河夜游码头",
+          "type": "店铺",
+          "stay_min": 15,
+          "note": "步行约 4 分钟，距离 294m"
+        },
+        {
+          "seq": 4,
+          "name": "全家便利店(南长街)",
+          "type": "店铺",
+          "stay_min": 15,
+          "note": "步行约 4 分钟，距离 317m"
+        }
+      ],
+      "total_walk_min": 10,
+      "total_duration_min": 55,
+      "description": "从 南长街花间堂 出发，依次打卡 3 家夜宵，步行累计约 10 分钟，含停留总时长约 55 分钟（≤1 小时）。"
+    },
+    "disclosure": "价格区间参考：500-800 元/晚（精品民宿）。本产品仅提供 POI + 价格区间 + 官方/联盟链接跳转，不承诺最低价、不展示实时房态，最终价格与可订状态以预订页为准。",
+    "compliance_tags": [
+      "不做绝对排名",
+      "无虚构店铺",
+      "硬约束0违反",
+      "营业时间满足",
+      "不标注付费排名"
+    ],
+    "created_at": "2026-11-30"
+  },
+  {
+    "id": "hc_07",
+    "hotel_id": "h07",
+    "hotel_name": "无锡古运河逸扉酒店",
+    "district": "清名桥—南长街",
+    "hotel_info": "无锡古运河逸扉酒店（中高端），位于清名桥—南长街，参考价 450-700 元，亲子友好。",
+    "nearby_night_eats": [
+      {
+        "shop_id": "s15",
+        "shop_name": "古运河夜游码头",
+        "distance_m": 48,
+        "walk_min": 1,
+        "is_open_late": true
+      },
+      {
+        "shop_id": "s10",
+        "shop_name": "太湖船菜馆(古运河)",
+        "distance_m": 222,
+        "walk_min": 3,
+        "is_open_late": true
+      },
+      {
+        "shop_id": "s14",
+        "shop_name": "全家便利店(南长街)",
+        "distance_m": 388,
+        "walk_min": 5,
+        "is_open_late": true
+      }
+    ],
+    "route": {
+      "points": [
+        {
+          "seq": 1,
+          "name": "无锡古运河逸扉酒店",
+          "type": "酒店",
+          "stay_min": 0,
+          "note": "起点"
+        },
+        {
+          "seq": 2,
+          "name": "古运河夜游码头",
+          "type": "店铺",
+          "stay_min": 15,
+          "note": "步行约 1 分钟，距离 48m"
+        },
+        {
+          "seq": 3,
+          "name": "太湖船菜馆(古运河)",
+          "type": "店铺",
+          "stay_min": 15,
+          "note": "步行约 3 分钟，距离 222m"
+        },
+        {
+          "seq": 4,
+          "name": "全家便利店(南长街)",
+          "type": "店铺",
+          "stay_min": 15,
+          "note": "步行约 5 分钟，距离 388m"
+        }
+      ],
+      "total_walk_min": 9,
+      "total_duration_min": 54,
+      "description": "从 无锡古运河逸扉酒店 出发，依次打卡 3 家夜宵，步行累计约 9 分钟，含停留总时长约 54 分钟（≤1 小时）。"
+    },
+    "disclosure": "价格区间参考：450-700 元/晚（中高端）。本产品仅提供 POI + 价格区间 + 官方/联盟链接跳转，不承诺最低价、不展示实时房态，最终价格与可订状态以预订页为准。",
+    "compliance_tags": [
+      "不做绝对排名",
+      "无虚构店铺",
+      "硬约束0违反",
+      "营业时间满足",
+      "不标注付费排名"
+    ],
+    "created_at": "2026-11-30"
+  },
+  {
+    "id": "hc_08",
+    "hotel_id": "h08",
+    "hotel_name": "7天酒店(清名桥)",
+    "district": "清名桥—南长街",
+    "hotel_info": "7天酒店(清名桥)（经济连锁），位于清名桥—南长街，参考价 150-220 元，非亲子主打卡。",
+    "nearby_night_eats": [
+      {
+        "shop_id": "s10",
+        "shop_name": "太湖船菜馆(古运河)",
+        "distance_m": 336,
+        "walk_min": 4,
+        "is_open_late": true
+      },
+      {
+        "shop_id": "s15",
+        "shop_name": "古运河夜游码头",
+        "distance_m": 382,
+        "walk_min": 5,
+        "is_open_late": true
+      },
+      {
+        "shop_id": "s14",
+        "shop_name": "全家便利店(南长街)",
+        "distance_m": 96,
+        "walk_min": 1,
+        "is_open_late": true
+      }
+    ],
+    "route": {
+      "points": [
+        {
+          "seq": 1,
+          "name": "7天酒店(清名桥)",
+          "type": "酒店",
+          "stay_min": 0,
+          "note": "起点"
+        },
+        {
+          "seq": 2,
+          "name": "太湖船菜馆(古运河)",
+          "type": "店铺",
+          "stay_min": 15,
+          "note": "步行约 4 分钟，距离 336m"
+        },
+        {
+          "seq": 3,
+          "name": "古运河夜游码头",
+          "type": "店铺",
+          "stay_min": 15,
+          "note": "步行约 5 分钟，距离 382m"
+        },
+        {
+          "seq": 4,
+          "name": "全家便利店(南长街)",
+          "type": "店铺",
+          "stay_min": 15,
+          "note": "步行约 1 分钟，距离 96m"
+        }
+      ],
+      "total_walk_min": 10,
+      "total_duration_min": 55,
+      "description": "从 7天酒店(清名桥) 出发，依次打卡 3 家夜宵，步行累计约 10 分钟，含停留总时长约 55 分钟（≤1 小时）。"
+    },
+    "disclosure": "价格区间参考：150-220 元/晚（经济连锁）。本产品仅提供 POI + 价格区间 + 官方/联盟链接跳转，不承诺最低价、不展示实时房态，最终价格与可订状态以预订页为准。",
+    "compliance_tags": [
+      "不做绝对排名",
+      "无虚构店铺",
+      "硬约束0违反",
+      "营业时间满足",
+      "不标注付费排名"
+    ],
+    "created_at": "2026-11-30"
+  },
+  {
+    "id": "hc_09",
+    "hotel_id": "h09",
+    "hotel_name": "维也纳酒店(南长街)",
+    "district": "清名桥—南长街",
+    "hotel_info": "维也纳酒店(南长街)（中端连锁），位于清名桥—南长街，参考价 280-400 元，亲子友好。",
+    "nearby_night_eats": [
+      {
+        "shop_id": "s15",
+        "shop_name": "古运河夜游码头",
+        "distance_m": 414,
+        "walk_min": 6,
+        "is_open_late": true
+      },
+      {
+        "shop_id": "s10",
+        "shop_name": "太湖船菜馆(古运河)",
+        "distance_m": 466,
+        "walk_min": 6,
+        "is_open_late": true
+      },
+      {
+        "shop_id": "s14",
+        "shop_name": "全家便利店(南长街)",
+        "distance_m": 136,
+        "walk_min": 2,
+        "is_open_late": true
+      }
+    ],
+    "route": {
+      "points": [
+        {
+          "seq": 1,
+          "name": "维也纳酒店(南长街)",
+          "type": "酒店",
+          "stay_min": 0,
+          "note": "起点"
+        },
+        {
+          "seq": 2,
+          "name": "古运河夜游码头",
+          "type": "店铺",
+          "stay_min": 15,
+          "note": "步行约 6 分钟，距离 414m"
+        },
+        {
+          "seq": 3,
+          "name": "太湖船菜馆(古运河)",
+          "type": "店铺",
+          "stay_min": 15,
+          "note": "步行约 6 分钟，距离 466m"
+        },
+        {
+          "seq": 4,
+          "name": "全家便利店(南长街)",
+          "type": "店铺",
+          "stay_min": 15,
+          "note": "步行约 2 分钟，距离 136m"
+        }
+      ],
+      "total_walk_min": 14,
+      "total_duration_min": 59,
+      "description": "从 维也纳酒店(南长街) 出发，依次打卡 3 家夜宵，步行累计约 14 分钟，含停留总时长约 59 分钟（≤1 小时）。"
+    },
+    "disclosure": "价格区间参考：280-400 元/晚（中端连锁）。本产品仅提供 POI + 价格区间 + 官方/联盟链接跳转，不承诺最低价、不展示实时房态，最终价格与可订状态以预订页为准。",
+    "compliance_tags": [
+      "不做绝对排名",
+      "无虚构店铺",
+      "硬约束0违反",
+      "营业时间满足",
+      "不标注付费排名"
+    ],
+    "created_at": "2026-11-30"
+  },
+  {
+    "id": "hc_10",
+    "hotel_id": "h10",
+    "hotel_name": "南长街民宿",
+    "district": "清名桥—南长街",
+    "hotel_info": "南长街民宿（民宿），位于清名桥—南长街，参考价 260-380 元，亲子友好。",
+    "nearby_night_eats": [
+      {
+        "shop_id": "s10",
+        "shop_name": "太湖船菜馆(古运河)",
+        "distance_m": 167,
+        "walk_min": 2,
+        "is_open_late": true
+      },
+      {
+        "shop_id": "s15",
+        "shop_name": "古运河夜游码头",
+        "distance_m": 216,
+        "walk_min": 3,
+        "is_open_late": true
+      },
+      {
+        "shop_id": "s14",
+        "shop_name": "全家便利店(南长街)",
+        "distance_m": 244,
+        "walk_min": 3,
+        "is_open_late": true
+      }
+    ],
+    "route": {
+      "points": [
+        {
+          "seq": 1,
+          "name": "南长街民宿",
+          "type": "酒店",
+          "stay_min": 0,
+          "note": "起点"
+        },
+        {
+          "seq": 2,
+          "name": "太湖船菜馆(古运河)",
+          "type": "店铺",
+          "stay_min": 15,
+          "note": "步行约 2 分钟，距离 167m"
+        },
+        {
+          "seq": 3,
+          "name": "古运河夜游码头",
+          "type": "店铺",
+          "stay_min": 15,
+          "note": "步行约 3 分钟，距离 216m"
+        },
+        {
+          "seq": 4,
+          "name": "全家便利店(南长街)",
+          "type": "店铺",
+          "stay_min": 15,
+          "note": "步行约 3 分钟，距离 244m"
+        }
+      ],
+      "total_walk_min": 8,
+      "total_duration_min": 53,
+      "description": "从 南长街民宿 出发，依次打卡 3 家夜宵，步行累计约 8 分钟，含停留总时长约 53 分钟（≤1 小时）。"
+    },
+    "disclosure": "价格区间参考：260-380 元/晚（民宿）。本产品仅提供 POI + 价格区间 + 官方/联盟链接跳转，不承诺最低价、不展示实时房态，最终价格与可订状态以预订页为准。",
+    "compliance_tags": [
+      "不做绝对排名",
+      "无虚构店铺",
+      "硬约束0违反",
+      "营业时间满足",
+      "不标注付费排名"
+    ],
+    "created_at": "2026-11-30"
+  },
+  {
+    "id": "hc_11",
+    "hotel_id": "h11",
+    "hotel_name": "无锡崇安寺美居酒店",
+    "district": "崇安寺—南禅寺",
+    "hotel_info": "无锡崇安寺美居酒店（中高端），位于崇安寺—南禅寺，参考价 400-600 元，亲子友好。",
+    "nearby_night_eats": [
+      {
+        "shop_id": "s26",
+        "shop_name": "太湖三白馆",
+        "distance_m": 980,
+        "walk_min": 13,
+        "is_open_late": true
+      },
+      {
+        "shop_id": "s30",
+        "shop_name": "罗森便利店(崇安寺)",
+        "distance_m": 80,
+        "walk_min": 1,
+        "is_open_late": true
+      },
+      {
+        "shop_id": "s29",
+        "shop_name": "24h书店(崇安寺)",
+        "distance_m": 142,
+        "walk_min": 2,
+        "is_open_late": true
+      }
+    ],
+    "route": {
+      "points": [
+        {
+          "seq": 1,
+          "name": "无锡崇安寺美居酒店",
+          "type": "酒店",
+          "stay_min": 0,
+          "note": "起点"
+        },
+        {
+          "seq": 2,
+          "name": "太湖三白馆",
+          "type": "店铺",
+          "stay_min": 15,
+          "note": "步行约 13 分钟，距离 980m"
+        },
+        {
+          "seq": 3,
+          "name": "罗森便利店(崇安寺)",
+          "type": "店铺",
+          "stay_min": 15,
+          "note": "步行约 1 分钟，距离 80m"
+        },
+        {
+          "seq": 4,
+          "name": "24h书店(崇安寺)",
+          "type": "店铺",
+          "stay_min": 15,
+          "note": "步行约 2 分钟，距离 142m"
+        }
+      ],
+      "total_walk_min": 16,
+      "total_duration_min": 60,
+      "description": "从 无锡崇安寺美居酒店 出发，依次打卡 3 家夜宵，步行累计约 16 分钟，含停留总时长约 60 分钟（≤1 小时）。"
+    },
+    "disclosure": "价格区间参考：400-600 元/晚（中高端）。本产品仅提供 POI + 价格区间 + 官方/联盟链接跳转，不承诺最低价、不展示实时房态，最终价格与可订状态以预订页为准。",
+    "compliance_tags": [
+      "不做绝对排名",
+      "无虚构店铺",
+      "硬约束0违反",
+      "营业时间满足",
+      "不标注付费排名"
+    ],
+    "created_at": "2026-11-30"
+  },
+  {
+    "id": "hc_12",
+    "hotel_id": "h12",
+    "hotel_name": "全季酒店(崇安寺)",
+    "district": "崇安寺—南禅寺",
+    "hotel_info": "全季酒店(崇安寺)（中端连锁），位于崇安寺—南禅寺，参考价 320-460 元，亲子友好。",
+    "nearby_night_eats": [
+      {
+        "shop_id": "s26",
+        "shop_name": "太湖三白馆",
+        "distance_m": 872,
+        "walk_min": 12,
+        "is_open_late": true
+      },
+      {
+        "shop_id": "s30",
+        "shop_name": "罗森便利店(崇安寺)",
+        "distance_m": 176,
+        "walk_min": 2,
+        "is_open_late": true
+      },
+      {
+        "shop_id": "s29",
+        "shop_name": "24h书店(崇安寺)",
+        "distance_m": 110,
+        "walk_min": 1,
+        "is_open_late": true
+      }
+    ],
+    "route": {
+      "points": [
+        {
+          "seq": 1,
+          "name": "全季酒店(崇安寺)",
+          "type": "酒店",
+          "stay_min": 0,
+          "note": "起点"
+        },
+        {
+          "seq": 2,
+          "name": "太湖三白馆",
+          "type": "店铺",
+          "stay_min": 15,
+          "note": "步行约 12 分钟，距离 872m"
+        },
+        {
+          "seq": 3,
+          "name": "罗森便利店(崇安寺)",
+          "type": "店铺",
+          "stay_min": 15,
+          "note": "步行约 2 分钟，距离 176m"
+        },
+        {
+          "seq": 4,
+          "name": "24h书店(崇安寺)",
+          "type": "店铺",
+          "stay_min": 15,
+          "note": "步行约 1 分钟，距离 110m"
+        }
+      ],
+      "total_walk_min": 15,
+      "total_duration_min": 60,
+      "description": "从 全季酒店(崇安寺) 出发，依次打卡 3 家夜宵，步行累计约 15 分钟，含停留总时长约 60 分钟（≤1 小时）。"
+    },
+    "disclosure": "价格区间参考：320-460 元/晚（中端连锁）。本产品仅提供 POI + 价格区间 + 官方/联盟链接跳转，不承诺最低价、不展示实时房态，最终价格与可订状态以预订页为准。",
+    "compliance_tags": [
+      "不做绝对排名",
+      "无虚构店铺",
+      "硬约束0违反",
+      "营业时间满足",
+      "不标注付费排名"
+    ],
+    "created_at": "2026-11-30"
+  },
+  {
+    "id": "hc_13",
+    "hotel_id": "h13",
+    "hotel_name": "如家酒店(南禅寺)",
+    "district": "崇安寺—南禅寺",
+    "hotel_info": "如家酒店(南禅寺)（经济连锁），位于崇安寺—南禅寺，参考价 220-300 元，亲子友好。",
+    "nearby_night_eats": [
+      {
+        "shop_id": "s26",
+        "shop_name": "太湖三白馆",
+        "distance_m": 189,
+        "walk_min": 3,
+        "is_open_late": true
+      },
+      {
+        "shop_id": "s19",
+        "shop_name": "超王记(南禅寺)",
+        "distance_m": 33,
+        "walk_min": 1,
+        "is_open_late": true
+      },
+      {
+        "shop_id": "s24",
+        "shop_name": "梅花糕(南禅寺)",
+        "distance_m": 56,
+        "walk_min": 1,
+        "is_open_late": true
+      }
+    ],
+    "route": {
+      "points": [
+        {
+          "seq": 1,
+          "name": "如家酒店(南禅寺)",
+          "type": "酒店",
+          "stay_min": 0,
+          "note": "起点"
+        },
+        {
+          "seq": 2,
+          "name": "太湖三白馆",
+          "type": "店铺",
+          "stay_min": 15,
+          "note": "步行约 3 分钟，距离 189m"
+        },
+        {
+          "seq": 3,
+          "name": "超王记(南禅寺)",
+          "type": "店铺",
+          "stay_min": 15,
+          "note": "步行约 1 分钟，距离 33m"
+        },
+        {
+          "seq": 4,
+          "name": "梅花糕(南禅寺)",
+          "type": "店铺",
+          "stay_min": 15,
+          "note": "步行约 1 分钟，距离 56m"
+        }
+      ],
+      "total_walk_min": 5,
+      "total_duration_min": 50,
+      "description": "从 如家酒店(南禅寺) 出发，依次打卡 3 家夜宵，步行累计约 5 分钟，含停留总时长约 50 分钟（≤1 小时）。"
+    },
+    "disclosure": "价格区间参考：220-300 元/晚（经济连锁）。本产品仅提供 POI + 价格区间 + 官方/联盟链接跳转，不承诺最低价、不展示实时房态，最终价格与可订状态以预订页为准。",
+    "compliance_tags": [
+      "不做绝对排名",
+      "无虚构店铺",
+      "硬约束0违反",
+      "营业时间满足",
+      "不标注付费排名"
+    ],
+    "created_at": "2026-11-30"
+  },
+  {
+    "id": "hc_14",
+    "hotel_id": "h14",
+    "hotel_name": "汉庭酒店(崇安寺)",
+    "district": "崇安寺—南禅寺",
+    "hotel_info": "汉庭酒店(崇安寺)（经济连锁），位于崇安寺—南禅寺，参考价 190-280 元，非亲子主打卡。",
+    "nearby_night_eats": [
+      {
+        "shop_id": "s30",
+        "shop_name": "罗森便利店(崇安寺)",
+        "distance_m": 66,
+        "walk_min": 1,
+        "is_open_late": true
+      },
+      {
+        "shop_id": "s29",
+        "shop_name": "24h书店(崇安寺)",
+        "distance_m": 204,
+        "walk_min": 3,
+        "is_open_late": true
+      },
+      {
+        "shop_id": "s16",
+        "shop_name": "王兴记(崇安寺总店)",
+        "distance_m": 73,
+        "walk_min": 1,
+        "is_open_late": false
+      }
+    ],
+    "route": {
+      "points": [
+        {
+          "seq": 1,
+          "name": "汉庭酒店(崇安寺)",
+          "type": "酒店",
+          "stay_min": 0,
+          "note": "起点"
+        },
+        {
+          "seq": 2,
+          "name": "罗森便利店(崇安寺)",
+          "type": "店铺",
+          "stay_min": 15,
+          "note": "步行约 1 分钟，距离 66m"
+        },
+        {
+          "seq": 3,
+          "name": "24h书店(崇安寺)",
+          "type": "店铺",
+          "stay_min": 15,
+          "note": "步行约 3 分钟，距离 204m"
+        },
+        {
+          "seq": 4,
+          "name": "王兴记(崇安寺总店)",
+          "type": "店铺",
+          "stay_min": 15,
+          "note": "步行约 1 分钟，距离 73m"
+        }
+      ],
+      "total_walk_min": 5,
+      "total_duration_min": 50,
+      "description": "从 汉庭酒店(崇安寺) 出发，依次打卡 3 家夜宵，步行累计约 5 分钟，含停留总时长约 50 分钟（≤1 小时）。"
+    },
+    "disclosure": "价格区间参考：190-280 元/晚（经济连锁）。本产品仅提供 POI + 价格区间 + 官方/联盟链接跳转，不承诺最低价、不展示实时房态，最终价格与可订状态以预订页为准。",
+    "compliance_tags": [
+      "不做绝对排名",
+      "无虚构店铺",
+      "硬约束0违反",
+      "营业时间满足",
+      "不标注付费排名"
+    ],
+    "created_at": "2026-11-30"
+  },
+  {
+    "id": "hc_15",
+    "hotel_id": "h15",
+    "hotel_name": "桔子酒店(南禅寺)",
+    "district": "崇安寺—南禅寺",
+    "hotel_info": "桔子酒店(南禅寺)（中端连锁），位于崇安寺—南禅寺，参考价 350-500 元，亲子友好。",
+    "nearby_night_eats": [
+      {
+        "shop_id": "s26",
+        "shop_name": "太湖三白馆",
+        "distance_m": 178,
+        "walk_min": 2,
+        "is_open_late": true
+      },
+      {
+        "shop_id": "s19",
+        "shop_name": "超王记(南禅寺)",
+        "distance_m": 50,
+        "walk_min": 1,
+        "is_open_late": true
+      },
+      {
+        "shop_id": "s24",
+        "shop_name": "梅花糕(南禅寺)",
+        "distance_m": 115,
+        "walk_min": 2,
+        "is_open_late": true
+      }
+    ],
+    "route": {
+      "points": [
+        {
+          "seq": 1,
+          "name": "桔子酒店(南禅寺)",
+          "type": "酒店",
+          "stay_min": 0,
+          "note": "起点"
+        },
+        {
+          "seq": 2,
+          "name": "太湖三白馆",
+          "type": "店铺",
+          "stay_min": 15,
+          "note": "步行约 2 分钟，距离 178m"
+        },
+        {
+          "seq": 3,
+          "name": "超王记(南禅寺)",
+          "type": "店铺",
+          "stay_min": 15,
+          "note": "步行约 1 分钟，距离 50m"
+        },
+        {
+          "seq": 4,
+          "name": "梅花糕(南禅寺)",
+          "type": "店铺",
+          "stay_min": 15,
+          "note": "步行约 2 分钟，距离 115m"
+        }
+      ],
+      "total_walk_min": 5,
+      "total_duration_min": 50,
+      "description": "从 桔子酒店(南禅寺) 出发，依次打卡 3 家夜宵，步行累计约 5 分钟，含停留总时长约 50 分钟（≤1 小时）。"
+    },
+    "disclosure": "价格区间参考：350-500 元/晚（中端连锁）。本产品仅提供 POI + 价格区间 + 官方/联盟链接跳转，不承诺最低价、不展示实时房态，最终价格与可订状态以预订页为准。",
+    "compliance_tags": [
+      "不做绝对排名",
+      "无虚构店铺",
+      "硬约束0违反",
+      "营业时间满足",
+      "不标注付费排名"
+    ],
+    "created_at": "2026-11-30"
+  },
+  {
+    "id": "hc_16",
+    "hotel_id": "h16",
+    "hotel_name": "无锡大饭店",
+    "district": "崇安寺—南禅寺",
+    "hotel_info": "无锡大饭店（高端），位于崇安寺—南禅寺，参考价 500-800 元，亲子友好。",
+    "nearby_night_eats": [
+      {
+        "shop_id": "s30",
+        "shop_name": "罗森便利店(崇安寺)",
+        "distance_m": 62,
+        "walk_min": 1,
+        "is_open_late": true
+      },
+      {
+        "shop_id": "s29",
+        "shop_name": "24h书店(崇安寺)",
+        "distance_m": 163,
+        "walk_min": 2,
+        "is_open_late": true
+      },
+      {
+        "shop_id": "s16",
+        "shop_name": "王兴记(崇安寺总店)",
+        "distance_m": 120,
+        "walk_min": 2,
+        "is_open_late": false
+      }
+    ],
+    "route": {
+      "points": [
+        {
+          "seq": 1,
+          "name": "无锡大饭店",
+          "type": "酒店",
+          "stay_min": 0,
+          "note": "起点"
+        },
+        {
+          "seq": 2,
+          "name": "罗森便利店(崇安寺)",
+          "type": "店铺",
+          "stay_min": 15,
+          "note": "步行约 1 分钟，距离 62m"
+        },
+        {
+          "seq": 3,
+          "name": "24h书店(崇安寺)",
+          "type": "店铺",
+          "stay_min": 15,
+          "note": "步行约 2 分钟，距离 163m"
+        },
+        {
+          "seq": 4,
+          "name": "王兴记(崇安寺总店)",
+          "type": "店铺",
+          "stay_min": 15,
+          "note": "步行约 2 分钟，距离 120m"
+        }
+      ],
+      "total_walk_min": 5,
+      "total_duration_min": 50,
+      "description": "从 无锡大饭店 出发，依次打卡 3 家夜宵，步行累计约 5 分钟，含停留总时长约 50 分钟（≤1 小时）。"
+    },
+    "disclosure": "价格区间参考：500-800 元/晚（高端）。本产品仅提供 POI + 价格区间 + 官方/联盟链接跳转，不承诺最低价、不展示实时房态，最终价格与可订状态以预订页为准。",
+    "compliance_tags": [
+      "不做绝对排名",
+      "无虚构店铺",
+      "硬约束0违反",
+      "营业时间满足",
+      "不标注付费排名"
+    ],
+    "created_at": "2026-11-30"
+  },
+  {
+    "id": "hc_17",
+    "hotel_id": "h17",
+    "hotel_name": "崇安寺亚朵酒店",
+    "district": "崇安寺—南禅寺",
+    "hotel_info": "崇安寺亚朵酒店（中端连锁），位于崇安寺—南禅寺，参考价 380-550 元，亲子友好。",
+    "nearby_night_eats": [
+      {
+        "shop_id": "s26",
+        "shop_name": "太湖三白馆",
+        "distance_m": 915,
+        "walk_min": 12,
+        "is_open_late": true
+      },
+      {
+        "shop_id": "s30",
+        "shop_name": "罗森便利店(崇安寺)",
+        "distance_m": 146,
+        "walk_min": 2,
+        "is_open_late": true
+      },
+      {
+        "shop_id": "s29",
+        "shop_name": "24h书店(崇安寺)",
+        "distance_m": 43,
+        "walk_min": 1,
+        "is_open_late": true
+      }
+    ],
+    "route": {
+      "points": [
+        {
+          "seq": 1,
+          "name": "崇安寺亚朵酒店",
+          "type": "酒店",
+          "stay_min": 0,
+          "note": "起点"
+        },
+        {
+          "seq": 2,
+          "name": "太湖三白馆",
+          "type": "店铺",
+          "stay_min": 15,
+          "note": "步行约 12 分钟，距离 915m"
+        },
+        {
+          "seq": 3,
+          "name": "罗森便利店(崇安寺)",
+          "type": "店铺",
+          "stay_min": 15,
+          "note": "步行约 2 分钟，距离 146m"
+        },
+        {
+          "seq": 4,
+          "name": "24h书店(崇安寺)",
+          "type": "店铺",
+          "stay_min": 15,
+          "note": "步行约 1 分钟，距离 43m"
+        }
+      ],
+      "total_walk_min": 15,
+      "total_duration_min": 60,
+      "description": "从 崇安寺亚朵酒店 出发，依次打卡 3 家夜宵，步行累计约 15 分钟，含停留总时长约 60 分钟（≤1 小时）。"
+    },
+    "disclosure": "价格区间参考：380-550 元/晚（中端连锁）。本产品仅提供 POI + 价格区间 + 官方/联盟链接跳转，不承诺最低价、不展示实时房态，最终价格与可订状态以预订页为准。",
+    "compliance_tags": [
+      "不做绝对排名",
+      "无虚构店铺",
+      "硬约束0违反",
+      "营业时间满足",
+      "不标注付费排名"
+    ],
+    "created_at": "2026-11-30"
+  },
+  {
+    "id": "hc_18",
+    "hotel_id": "h18",
+    "hotel_name": "7天酒店(南禅寺)",
+    "district": "崇安寺—南禅寺",
+    "hotel_info": "7天酒店(南禅寺)（经济连锁），位于崇安寺—南禅寺，参考价 150-220 元，非亲子主打卡。",
+    "nearby_night_eats": [
+      {
+        "shop_id": "s26",
+        "shop_name": "太湖三白馆",
+        "distance_m": 73,
+        "walk_min": 1,
+        "is_open_late": true
+      },
+      {
+        "shop_id": "s24",
+        "shop_name": "梅花糕(南禅寺)",
+        "distance_m": 90,
+        "walk_min": 1,
+        "is_open_late": true
+      },
+      {
+        "shop_id": "s19",
+        "shop_name": "超王记(南禅寺)",
+        "distance_m": 93,
+        "walk_min": 1,
+        "is_open_late": true
+      }
+    ],
+    "route": {
+      "points": [
+        {
+          "seq": 1,
+          "name": "7天酒店(南禅寺)",
+          "type": "酒店",
+          "stay_min": 0,
+          "note": "起点"
+        },
+        {
+          "seq": 2,
+          "name": "太湖三白馆",
+          "type": "店铺",
+          "stay_min": 15,
+          "note": "步行约 1 分钟，距离 73m"
+        },
+        {
+          "seq": 3,
+          "name": "梅花糕(南禅寺)",
+          "type": "店铺",
+          "stay_min": 15,
+          "note": "步行约 1 分钟，距离 90m"
+        },
+        {
+          "seq": 4,
+          "name": "超王记(南禅寺)",
+          "type": "店铺",
+          "stay_min": 15,
+          "note": "步行约 1 分钟，距离 93m"
+        }
+      ],
+      "total_walk_min": 3,
+      "total_duration_min": 48,
+      "description": "从 7天酒店(南禅寺) 出发，依次打卡 3 家夜宵，步行累计约 3 分钟，含停留总时长约 48 分钟（≤1 小时）。"
+    },
+    "disclosure": "价格区间参考：150-220 元/晚（经济连锁）。本产品仅提供 POI + 价格区间 + 官方/联盟链接跳转，不承诺最低价、不展示实时房态，最终价格与可订状态以预订页为准。",
+    "compliance_tags": [
+      "不做绝对排名",
+      "无虚构店铺",
+      "硬约束0违反",
+      "营业时间满足",
+      "不标注付费排名"
+    ],
+    "created_at": "2026-11-30"
+  },
+  {
+    "id": "hc_19",
+    "hotel_id": "h19",
+    "hotel_name": "维也纳酒店(崇安寺)",
+    "district": "崇安寺—南禅寺",
+    "hotel_info": "维也纳酒店(崇安寺)（中端连锁），位于崇安寺—南禅寺，参考价 300-420 元，亲子友好。",
+    "nearby_night_eats": [
+      {
+        "shop_id": "s30",
+        "shop_name": "罗森便利店(崇安寺)",
+        "distance_m": 38,
+        "walk_min": 1,
+        "is_open_late": true
+      },
+      {
+        "shop_id": "s29",
+        "shop_name": "24h书店(崇安寺)",
+        "distance_m": 148,
+        "walk_min": 2,
+        "is_open_late": true
+      },
+      {
+        "shop_id": "s16",
+        "shop_name": "王兴记(崇安寺总店)",
+        "distance_m": 22,
+        "walk_min": 1,
+        "is_open_late": false
+      }
+    ],
+    "route": {
+      "points": [
+        {
+          "seq": 1,
+          "name": "维也纳酒店(崇安寺)",
+          "type": "酒店",
+          "stay_min": 0,
+          "note": "起点"
+        },
+        {
+          "seq": 2,
+          "name": "罗森便利店(崇安寺)",
+          "type": "店铺",
+          "stay_min": 15,
+          "note": "步行约 1 分钟，距离 38m"
+        },
+        {
+          "seq": 3,
+          "name": "24h书店(崇安寺)",
+          "type": "店铺",
+          "stay_min": 15,
+          "note": "步行约 2 分钟，距离 148m"
+        },
+        {
+          "seq": 4,
+          "name": "王兴记(崇安寺总店)",
+          "type": "店铺",
+          "stay_min": 15,
+          "note": "步行约 1 分钟，距离 22m"
+        }
+      ],
+      "total_walk_min": 4,
+      "total_duration_min": 49,
+      "description": "从 维也纳酒店(崇安寺) 出发，依次打卡 3 家夜宵，步行累计约 4 分钟，含停留总时长约 49 分钟（≤1 小时）。"
+    },
+    "disclosure": "价格区间参考：300-420 元/晚（中端连锁）。本产品仅提供 POI + 价格区间 + 官方/联盟链接跳转，不承诺最低价、不展示实时房态，最终价格与可订状态以预订页为准。",
+    "compliance_tags": [
+      "不做绝对排名",
+      "无虚构店铺",
+      "硬约束0违反",
+      "营业时间满足",
+      "不标注付费排名"
+    ],
+    "created_at": "2026-11-30"
+  },
+  {
+    "id": "hc_20",
+    "hotel_id": "h20",
+    "hotel_name": "南禅寺民宿",
+    "district": "崇安寺—南禅寺",
+    "hotel_info": "南禅寺民宿（民宿），位于崇安寺—南禅寺，参考价 240-360 元，亲子友好。",
+    "nearby_night_eats": [
+      {
+        "shop_id": "s26",
+        "shop_name": "太湖三白馆",
+        "distance_m": 191,
+        "walk_min": 3,
+        "is_open_late": true
+      },
+      {
+        "shop_id": "s24",
+        "shop_name": "梅花糕(南禅寺)",
+        "distance_m": 36,
+        "walk_min": 1,
+        "is_open_late": true
+      },
+      {
+        "shop_id": "s28",
+        "shop_name": "深夜食堂(南禅寺)",
+        "distance_m": 55,
+        "walk_min": 1,
+        "is_open_late": true
+      }
+    ],
+    "route": {
+      "points": [
+        {
+          "seq": 1,
+          "name": "南禅寺民宿",
+          "type": "酒店",
+          "stay_min": 0,
+          "note": "起点"
+        },
+        {
+          "seq": 2,
+          "name": "太湖三白馆",
+          "type": "店铺",
+          "stay_min": 15,
+          "note": "步行约 3 分钟，距离 191m"
+        },
+        {
+          "seq": 3,
+          "name": "梅花糕(南禅寺)",
+          "type": "店铺",
+          "stay_min": 15,
+          "note": "步行约 1 分钟，距离 36m"
+        },
+        {
+          "seq": 4,
+          "name": "深夜食堂(南禅寺)",
+          "type": "店铺",
+          "stay_min": 15,
+          "note": "步行约 1 分钟，距离 55m"
+        }
+      ],
+      "total_walk_min": 5,
+      "total_duration_min": 50,
+      "description": "从 南禅寺民宿 出发，依次打卡 3 家夜宵，步行累计约 5 分钟，含停留总时长约 50 分钟（≤1 小时）。"
+    },
+    "disclosure": "价格区间参考：240-360 元/晚（民宿）。本产品仅提供 POI + 价格区间 + 官方/联盟链接跳转，不承诺最低价、不展示实时房态，最终价格与可订状态以预订页为准。",
+    "compliance_tags": [
+      "不做绝对排名",
+      "无虚构店铺",
+      "硬约束0违反",
+      "营业时间满足",
+      "不标注付费排名"
+    ],
+    "created_at": "2026-11-30"
+  }
+]

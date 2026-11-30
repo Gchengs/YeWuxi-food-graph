@@ -1,0 +1,22 @@
+[
+  {"id": "d01", "name": "无锡小笼包", "category": "小笼包", "selling_point": "皮薄汁多，先开窗后喝汤，甜中带鲜是无锡人的晨间标配。", "flavor": "鲜甜", "price_range": "15-25", "suitable_for": "游客/亲子", "cultural_story": "无锡小笼百年传承，以卤汁丰腴、甜咸适口著称。"},
+  {"id": "d02", "name": "开洋馄饨", "category": "馄饨", "selling_point": "虾仁开洋提鲜，汤清馅嫩，夜里来一碗暖胃又落胃。", "flavor": "清鲜", "price_range": "12-20", "suitable_for": "夜宵/单人", "cultural_story": "无锡馄饨的经典做法，开洋即虾米，吊出汤底的鲜味层次。"},
+  {"id": "d03", "name": "无锡酱排骨", "category": "酱排骨", "selling_point": "浓油赤酱甜出头，骨酥肉烂，是无锡菜甜咸风格的代表。", "flavor": "甜咸", "price_range": "40-80", "suitable_for": "聚餐/伴手礼", "cultural_story": "三凤桥酱排骨为无锡老字号名菜，入选非物质文化遗产。"},
+  {"id": "d04", "name": "玉兰饼", "category": "糕团点心", "selling_point": "外酥内糯、肉馅饱满，趁热咬开一口爆汁。", "flavor": "咸香", "price_range": "5-10", "suitable_for": "街头/随手", "cultural_story": "穆桂英美食的招牌点心，因形似玉兰花而得名。"},
+  {"id": "d05", "name": "梅花糕", "category": "糕团点心", "selling_point": "焦脆外皮裹着豆沙馅，形如梅花，是南长街的冬日限定暖意。", "flavor": "香甜", "price_range": "8-15", "suitable_for": "街头/情侣", "cultural_story": "江南传统小吃，无锡街头常见现做现卖的梅花糕摊。"},
+  {"id": "d06", "name": "惠山油酥", "category": "糕团点心", "selling_point": "层层酥皮裹着葱油椒盐，咸香酥脆，配茶一绝。", "flavor": "咸香", "price_range": "10-18", "suitable_for": "下午茶/伴手礼", "cultural_story": "惠山古镇特产，百年油酥工艺，是无锡老味道。"},
+  {"id": "d07", "name": "太湖三白", "category": "船菜", "selling_point": "白鱼白虾银鱼，清蒸最见鲜甜，船上吃才够地道。", "flavor": "清鲜", "price_range": "80-150", "suitable_for": "家庭/宴请", "cultural_story": "太湖水产三白，无锡船菜的灵魂，讲究原水原味。"},
+  {"id": "d08", "name": "阳山糕团", "category": "糕团", "selling_point": "糯米制成、豆沙或芝麻馅，软糯不粘牙，阳山一带的节令点心。", "flavor": "香甜", "price_range": "6-12", "suitable_for": "老人/随手", "cultural_story": "阳山地区传统糕团，与时令节气紧密相关。"},
+  {"id": "d09", "name": "响油鳝糊", "category": "热菜", "selling_point": "滚油浇下滋啦作响，鳝肉软嫩，是无锡夏夜的硬菜。", "flavor": "浓鲜", "price_range": "50-90", "suitable_for": "聚餐/夜宵", "cultural_story": "江南名菜，热油激香是点睛之笔。"},
+  {"id": "d10", "name": "肉酿面筋", "category": "热菜", "selling_point": "油面筋塞肉，吸饱汤汁，一口一个满嘴咸甜。", "flavor": "咸甜", "price_range": "30-50", "suitable_for": "家庭/聚餐", "cultural_story": "无锡清水油面筋为载体，是本地家常菜的代表。"},
+  {"id": "d11", "name": "蟹粉小笼", "category": "小笼包", "selling_point": "蟹粉与肉馅相融，鲜美升级，秋季限定不可错过。", "flavor": "鲜甜", "price_range": "25-40", "suitable_for": "秋日/尝鲜", "cultural_story": "蟹粉小笼是无锡小笼的季节升级版。"},
+  {"id": "d12", "name": "鸡子大饼", "category": "街头小吃", "selling_point": "鸡蛋灌饼无锡版，外脆内软，深夜垫肚子刚刚好。", "flavor": "咸香", "price_range": "8-15", "suitable_for": "夜宵/单人", "cultural_story": "无锡街头常见早点夜宵，平民美味。"},
+  {"id": "d13", "name": "糖芋头", "category": "甜汤", "selling_point": "桂花糖芋艿，粉糯香甜，是无锡人秋天的甜品记忆。", "flavor": "香甜", "price_range": "10-18", "suitable_for": "甜品/女性", "cultural_story": "中秋前后时令甜品，桂花飘香。"},
+  {"id": "d14", "name": "酒酿圆子", "category": "甜汤", "selling_point": "桂花酒酿配小圆子，微醺清甜，夜宵收尾最舒服。", "flavor": "甜香微醺", "price_range": "10-16", "suitable_for": "夜宵/甜品", "cultural_story": "江南传统甜汤，寓意团圆。"},
+  {"id": "d15", "name": "银丝面", "category": "面食", "selling_point": "面细如丝、汤清味鲜，加一碟浇头就是落胃一餐。", "flavor": "清鲜", "price_range": "15-25", "suitable_for": "单人/家常", "cultural_story": "无锡面点特色，讲究汤头与面条的精细。"},
+  {"id": "d16", "name": "三鲜馄饨", "category": "馄饨", "selling_point": "虾仁鲜肉青菜三鲜同框，馅大汤鲜，分量扎实。", "flavor": "清鲜", "price_range": "15-22", "suitable_for": "单人/夜宵", "cultural_story": "馄饨的升级款，三鲜是江南常见搭配。"},
+  {"id": "d17", "name": "八宝饭", "category": "糕团", "selling_point": "糯米蜜饯八宝俱全，甜糯扎实，是宴席收尾的老传统。", "flavor": "香甜", "price_range": "12-20", "suitable_for": "聚餐/甜品", "cultural_story": "传统年节点心，寓意吉祥如意。"},
+  {"id": "d18", "name": "桃胶银耳", "category": "甜品", "selling_point": "桃胶银耳慢炖出胶，清甜润口，深夜也不负担。", "flavor": "清甜", "price_range": "15-28", "suitable_for": "女性/夜宵", "cultural_story": "阳山桃胶是当地特色甜品原料。"},
+  {"id": "d19", "name": "乌米饭", "category": "主食", "selling_point": "南烛叶浸染的乌黑米饭，清香独特，蘸白糖吃是老吃法。", "flavor": "清香", "price_range": "10-18", "suitable_for": "尝鲜/老人", "cultural_story": "宜兴一带传统，立夏时节吃乌米饭的习俗。"},
+  {"id": "d20", "name": "清水油面筋", "category": "热菜", "selling_point": "无锡清水油面筋空芯有嚼劲，可塞肉可涮锅，百搭之选。", "flavor": "咸香", "price_range": "15-30", "suitable_for": "火锅/家常", "cultural_story": "无锡油面筋为国家地理标志产品，肉酿面筋的原料。"}
+]
