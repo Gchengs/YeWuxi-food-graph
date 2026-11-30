@@ -1,15 +1,43 @@
 """Pure, deterministic recommendation and time-budgeted round-trip planning."""
+import os
+import re
 from dataclasses import dataclass, replace
 from datetime import datetime, timedelta, timezone
 from math import asin, ceil, cos, radians, sin, sqrt
 
+from .schema import (ALLERGENS, COORDINATE_SYSTEM, DEFAULT_STRONG_SOURCE_TYPES,
+                     EVIDENCE_MAX_AGE_DAYS, TIMEZONE)
+
+STRONG_SOURCES = tuple(s.strip() for s in os.environ.get(
+    'YEWUXI_STRONG_SOURCES', ','.join(DEFAULT_STRONG_SOURCE_TYPES)).split(',') if s.strip())
+
 TZ = timezone(timedelta(hours=8))
 DEMO_AT = '2026-11-23T22:30:00+08:00'
-ALLERGENS = ('seafood', 'peanut', 'milk', 'egg')
-POLICY = {'timezone': 'Asia/Shanghai', 'coordinate_system': 'GCJ-02',
+POLICY = {'timezone': TIMEZONE, 'coordinate_system': COORDINATE_SYSTEM,
           'walk_factor': 1.3, 'walk_speed_m_per_min': 70,
-          'evidence_max_age_days': 30, 'ranking_version': '1.0',
-          'weights': {'quality': .30, 'distance': .25, 'value': .20, 'heritage': .10, 'night': .15}}
+          'evidence_max_age_days': EVIDENCE_MAX_AGE_DAYS, 'ranking_version': '1.0',
+          'strong_source_types': STRONG_SOURCES,
+          'weights': {'quality': .40, 'distance': .10, 'value': .22, 'heritage': .18, 'night': .10},
+          'rating_floor': 2.5, 'rating_span': 2.5, 'rating_unknown': .45,
+          'chain_penalty': .65, 'ladder_level_a_ratio': .35}
+
+# 无特色连锁：口碑再高也不该压过本地老店，打分时整体打折（只影响排序，不影响准入）。
+FEATURELESS_PATTERN = re.compile(
+    '蜜雪|星巴克|肯德基|麦当劳|瑞幸|茶百道|古茗|沪上阿姨|一点点|CoCo|喜茶|奈雪|华莱士|正新|绝味|'
+    '张亮|杨国福|沙县|兰州拉面|库迪|挪瓦|甜啦啦|益禾堂|书亦|七分甜|茶颜|罗森|全家|便利蜂')
+
+
+def quality_factor(shop):
+    """口碑因子：平台评分归一化；缺失取中性值；连锁品牌打折。"""
+    rating = shop.get('rating')
+    floor, span = POLICY['rating_floor'], POLICY['rating_span']
+    if not isinstance(rating, (int, float)):
+        base = POLICY['rating_unknown']
+    else:
+        base = min(1.0, max(0.0, (float(rating) - floor) / span))
+    if FEATURELESS_PATTERN.search(shop.get('name', '') or ''):
+        base *= POLICY['chain_penalty']
+    return base
 DISCLAIMER = '2 片区范围冻结档案：清名桥—南长街、崇安寺—南禅寺，共 40 家。全部商户、酒店与证据均为合成数据，不代表真实门店；距离为直线换算的步行估算，非导航；营业信息非实时状态。'
 
 
@@ -131,7 +159,7 @@ def valid_evidence(data, shop, at, valid_through=None):
     if any(e['result'] in ('closed', 'uncertain') for e, _ in relevant):
         return None
     strong = [(e, cap) for e, cap in relevant
-              if e['result'] == 'supports' and e['source_type'] in ('official', 'phone')
+              if e['result'] == 'supports' and e['source_type'] in STRONG_SOURCES
               and (valid_through is None or valid_through < cap)]
     if not strong:
         return None
@@ -172,7 +200,7 @@ def eligible(data, shop, query, origin=None, departure=None):
     if evidence is None:
         return None, '营业证据缺失过期或冲突'
     evidence_ids, fresh_until = evidence
-    factors = {'quality': 1.0, 'distance': max(0, 1 - minutes / query.max_walk_minutes),
+    factors = {'quality': quality_factor(shop), 'distance': max(0, 1 - minutes / query.max_walk_minutes),
                'value': max(0, 1 - price / query.budget),
                'heritage': min(1, (shop.get('heritage_years') or 0) / 30),
                'night': min(1, (closes - end).total_seconds() / 7200)}

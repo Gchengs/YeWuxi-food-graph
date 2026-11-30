@@ -1539,7 +1539,7 @@
     {
       "head_id": "S01",
       "head_type": "shop",
-      "relation": "位于演示片区",
+      "relation": "located_in",
       "tail_id": "A01",
       "tail_type": "area",
       "evidence_id": "E01"
@@ -1547,7 +1547,7 @@
     {
       "head_id": "S01",
       "head_type": "shop",
-      "relation": "供应演示招牌",
+      "relation": "serves",
       "tail_id": "D01",
       "tail_type": "dish",
       "evidence_id": "E01"
@@ -1555,7 +1555,7 @@
     {
       "head_id": "S02",
       "head_type": "shop",
-      "relation": "位于演示片区",
+      "relation": "located_in",
       "tail_id": "A01",
       "tail_type": "area",
       "evidence_id": "E02"
@@ -1563,7 +1563,7 @@
     {
       "head_id": "S02",
       "head_type": "shop",
-      "relation": "供应演示招牌",
+      "relation": "serves",
       "tail_id": "D02",
       "tail_type": "dish",
       "evidence_id": "E02"
@@ -1571,7 +1571,7 @@
     {
       "head_id": "S03",
       "head_type": "shop",
-      "relation": "位于演示片区",
+      "relation": "located_in",
       "tail_id": "A01",
       "tail_type": "area",
       "evidence_id": "E03"
@@ -1579,7 +1579,7 @@
     {
       "head_id": "S03",
       "head_type": "shop",
-      "relation": "供应演示招牌",
+      "relation": "serves",
       "tail_id": "D03",
       "tail_type": "dish",
       "evidence_id": "E03"
@@ -1587,7 +1587,7 @@
     {
       "head_id": "S04",
       "head_type": "shop",
-      "relation": "位于演示片区",
+      "relation": "located_in",
       "tail_id": "A02",
       "tail_type": "area",
       "evidence_id": "E04"
@@ -1595,7 +1595,7 @@
     {
       "head_id": "S04",
       "head_type": "shop",
-      "relation": "供应演示招牌",
+      "relation": "serves",
       "tail_id": "D04",
       "tail_type": "dish",
       "evidence_id": "E04"
@@ -1603,7 +1603,7 @@
     {
       "head_id": "S05",
       "head_type": "shop",
-      "relation": "位于演示片区",
+      "relation": "located_in",
       "tail_id": "A02",
       "tail_type": "area",
       "evidence_id": "E05"
@@ -1611,7 +1611,7 @@
     {
       "head_id": "S05",
       "head_type": "shop",
-      "relation": "供应演示招牌",
+      "relation": "serves",
       "tail_id": "D05",
       "tail_type": "dish",
       "evidence_id": "E05"
@@ -1619,7 +1619,7 @@
     {
       "head_id": "S06",
       "head_type": "shop",
-      "relation": "位于演示片区",
+      "relation": "located_in",
       "tail_id": "A02",
       "tail_type": "area",
       "evidence_id": "E06"
@@ -1627,7 +1627,7 @@
     {
       "head_id": "S06",
       "head_type": "shop",
-      "relation": "供应演示招牌",
+      "relation": "serves",
       "tail_id": "D06",
       "tail_type": "dish",
       "evidence_id": "E06"
@@ -1635,7 +1635,7 @@
     {
       "head_id": "S07",
       "head_type": "shop",
-      "relation": "位于演示片区",
+      "relation": "located_in",
       "tail_id": "A03",
       "tail_type": "area",
       "evidence_id": "E07"
@@ -1643,7 +1643,7 @@
     {
       "head_id": "S07",
       "head_type": "shop",
-      "relation": "供应演示招牌",
+      "relation": "serves",
       "tail_id": "D07",
       "tail_type": "dish",
       "evidence_id": "E07"
@@ -1651,7 +1651,7 @@
     {
       "head_id": "S08",
       "head_type": "shop",
-      "relation": "位于演示片区",
+      "relation": "located_in",
       "tail_id": "A03",
       "tail_type": "area",
       "evidence_id": "E08"
@@ -1659,7 +1659,7 @@
     {
       "head_id": "S08",
       "head_type": "shop",
-      "relation": "供应演示招牌",
+      "relation": "serves",
       "tail_id": "D08",
       "tail_type": "dish",
       "evidence_id": "E08"
@@ -1667,7 +1667,7 @@
     {
       "head_id": "S09",
       "head_type": "shop",
-      "relation": "位于演示片区",
+      "relation": "located_in",
       "tail_id": "A03",
       "tail_type": "area",
       "evidence_id": "E09"
@@ -1675,7 +1675,7 @@
     {
       "head_id": "S09",
       "head_type": "shop",
-      "relation": "供应演示招牌",
+      "relation": "serves",
       "tail_id": "D09",
       "tail_type": "dish",
       "evidence_id": "E09"
@@ -1683,7 +1683,7 @@
     {
       "head_id": "S10",
       "head_type": "shop",
-      "relation": "位于演示片区",
+      "relation": "located_in",
       "tail_id": "A04",
       "tail_type": "area",
       "evidence_id": "E10"
@@ -1691,7 +1691,7 @@
     {
       "head_id": "S10",
       "head_type": "shop",
-      "relation": "供应演示招牌",
+      "relation": "serves",
       "tail_id": "D10",
       "tail_type": "dish",
       "evidence_id": "E10"
@@ -1699,7 +1699,7 @@
     {
       "head_id": "S11",
       "head_type": "shop",
-      "relation": "位于演示片区",
+      "relation": "located_in",
       "tail_id": "A04",
       "tail_type": "area",
       "evidence_id": "E11"
@@ -1707,7 +1707,7 @@
     {
       "head_id": "S11",
       "head_type": "shop",
-      "relation": "供应演示招牌",
+      "relation": "serves",
       "tail_id": "D11",
       "tail_type": "dish",
       "evidence_id": "E11"
@@ -1715,7 +1715,7 @@
     {
       "head_id": "S12",
       "head_type": "shop",
-      "relation": "位于演示片区",
+      "relation": "located_in",
       "tail_id": "A04",
       "tail_type": "area",
       "evidence_id": "E12"
@@ -1723,7 +1723,7 @@
     {
       "head_id": "S12",
       "head_type": "shop",
-      "relation": "供应演示招牌",
+      "relation": "serves",
       "tail_id": "D12",
       "tail_type": "dish",
       "evidence_id": "E12"
@@ -1731,7 +1731,7 @@
     {
       "head_id": "S13",
       "head_type": "shop",
-      "relation": "位于演示片区",
+      "relation": "located_in",
       "tail_id": "A05",
       "tail_type": "area",
       "evidence_id": "E13"
@@ -1739,7 +1739,7 @@
     {
       "head_id": "S13",
       "head_type": "shop",
-      "relation": "供应演示招牌",
+      "relation": "serves",
       "tail_id": "D13",
       "tail_type": "dish",
       "evidence_id": "E13"
@@ -1747,7 +1747,7 @@
     {
       "head_id": "S14",
       "head_type": "shop",
-      "relation": "位于演示片区",
+      "relation": "located_in",
       "tail_id": "A05",
       "tail_type": "area",
       "evidence_id": "E14"
@@ -1755,7 +1755,7 @@
     {
       "head_id": "S14",
       "head_type": "shop",
-      "relation": "供应演示招牌",
+      "relation": "serves",
       "tail_id": "D14",
       "tail_type": "dish",
       "evidence_id": "E14"
@@ -1763,7 +1763,7 @@
     {
       "head_id": "S15",
       "head_type": "shop",
-      "relation": "位于演示片区",
+      "relation": "located_in",
       "tail_id": "A05",
       "tail_type": "area",
       "evidence_id": "E15"
@@ -1771,7 +1771,7 @@
     {
       "head_id": "S15",
       "head_type": "shop",
-      "relation": "供应演示招牌",
+      "relation": "serves",
       "tail_id": "D15",
       "tail_type": "dish",
       "evidence_id": "E15"
@@ -1779,7 +1779,7 @@
     {
       "head_id": "S16",
       "head_type": "shop",
-      "relation": "位于演示片区",
+      "relation": "located_in",
       "tail_id": "A01",
       "tail_type": "area",
       "evidence_id": "E16"
@@ -1787,7 +1787,7 @@
     {
       "head_id": "S16",
       "head_type": "shop",
-      "relation": "供应演示招牌",
+      "relation": "serves",
       "tail_id": "D16",
       "tail_type": "dish",
       "evidence_id": "E16"
@@ -1795,7 +1795,7 @@
     {
       "head_id": "S17",
       "head_type": "shop",
-      "relation": "位于演示片区",
+      "relation": "located_in",
       "tail_id": "A02",
       "tail_type": "area",
       "evidence_id": "E17"
@@ -1803,7 +1803,7 @@
     {
       "head_id": "S17",
       "head_type": "shop",
-      "relation": "供应演示招牌",
+      "relation": "serves",
       "tail_id": "D17",
       "tail_type": "dish",
       "evidence_id": "E17"
@@ -1811,7 +1811,7 @@
     {
       "head_id": "S18",
       "head_type": "shop",
-      "relation": "位于演示片区",
+      "relation": "located_in",
       "tail_id": "A03",
       "tail_type": "area",
       "evidence_id": "E18"
@@ -1819,7 +1819,7 @@
     {
       "head_id": "S18",
       "head_type": "shop",
-      "relation": "供应演示招牌",
+      "relation": "serves",
       "tail_id": "D18",
       "tail_type": "dish",
       "evidence_id": "E18"
@@ -1827,7 +1827,7 @@
     {
       "head_id": "S19",
       "head_type": "shop",
-      "relation": "位于演示片区",
+      "relation": "located_in",
       "tail_id": "A04",
       "tail_type": "area",
       "evidence_id": "E19"
@@ -1835,7 +1835,7 @@
     {
       "head_id": "S19",
       "head_type": "shop",
-      "relation": "供应演示招牌",
+      "relation": "serves",
       "tail_id": "D19",
       "tail_type": "dish",
       "evidence_id": "E19"
@@ -1843,7 +1843,7 @@
     {
       "head_id": "S20",
       "head_type": "shop",
-      "relation": "位于演示片区",
+      "relation": "located_in",
       "tail_id": "A05",
       "tail_type": "area",
       "evidence_id": "E20"
@@ -1851,7 +1851,7 @@
     {
       "head_id": "S20",
       "head_type": "shop",
-      "relation": "供应演示招牌",
+      "relation": "serves",
       "tail_id": "D20",
       "tail_type": "dish",
       "evidence_id": "E20"
@@ -1859,7 +1859,7 @@
     {
       "head_id": "S21",
       "head_type": "shop",
-      "relation": "位于演示片区",
+      "relation": "located_in",
       "tail_id": "A01",
       "tail_type": "area",
       "evidence_id": "E21"
@@ -1867,7 +1867,7 @@
     {
       "head_id": "S21",
       "head_type": "shop",
-      "relation": "供应演示招牌",
+      "relation": "serves",
       "tail_id": "D21",
       "tail_type": "dish",
       "evidence_id": "E21"
@@ -1875,7 +1875,7 @@
     {
       "head_id": "S22",
       "head_type": "shop",
-      "relation": "位于演示片区",
+      "relation": "located_in",
       "tail_id": "A02",
       "tail_type": "area",
       "evidence_id": "E22"
@@ -1883,10 +1883,11 @@
     {
       "head_id": "S22",
       "head_type": "shop",
-      "relation": "供应演示招牌",
+      "relation": "serves",
       "tail_id": "D22",
       "tail_type": "dish",
       "evidence_id": "E22"
     }
-  ]
+  ],
+  "schema_version": "1.1.0"
 }

@@ -7,6 +7,12 @@ yewuxi/data/local.sqlite3
 yewuxi/data/scope.sqlite3
 yewuxi/data/frozen.sqlite3
 
+# 高德 Web 服务密钥（只存本地）
+yewuxi/data/.amap_key
+
+# 高德 POI 原始响应：可由 fetch_amap_pois.py 重抓，且属第三方接口返回，不入库
+yewuxi/data/raw/
+
 # 数据采集 / 流水线在仓库根目录留下的中间产物
 /*.ndjson
 /*.manifest.json

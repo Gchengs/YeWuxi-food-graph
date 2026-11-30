@@ -14,8 +14,8 @@ from app.storage import COLLECTIONS, validate_dataset
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Validate the fictional demo dataset and all references")
-    parser.add_argument("path", nargs="?", type=Path, default=ROOT / "data" / "demo.json")
+    parser = argparse.ArgumentParser(description="Validate a frozen dataset, its enums and all references")
+    parser.add_argument("path", nargs="?", type=Path, default=ROOT / "data" / "frozen.json")
     args = parser.parse_args(argv)
     try:
         with args.path.open(encoding="utf-8") as handle:

@@ -173,16 +173,17 @@ export function openDataCard() {
   body.replaceChildren();
   append(
     body,
-    node('p', 'detail-disclaimer', data.disclaimer || '当前全部为虚构演示数据，不代表真实商户或实时营业状态。'),
+    node('p', 'detail-disclaimer', data.disclaimer || '当前全部为合成数据，不代表真实商户或实时营业状态。'),
+    node('p', 'detail-text', `数据契约版本：${data.schema_version || '1.0.0'} · 坐标系：${policy.coordinate_system || 'GCJ-02'} · 6 张业务表。`),
     node('h3', 'detail-heading', '数据完整度分级（A / B / C）'),
     node('p', 'detail-text', 'A 级：字段完整且有有效官方/电话证据，进入推荐列表与路线；不代表“老字号”或历史等级。'),
-    node('p', 'detail-text', 'B 级：仅在示意图上标注展示，点击可查看原因，不参与推荐与路线排序。'),
+    node('p', 'detail-text', 'B 级：仅在地图上标注展示，点击可查看原因，不参与推荐与路线排序。'),
     node('p', 'detail-text', 'C 级：信息残缺，不进入地图与主展示。'),
     node('h3', 'detail-heading', '计算口径与策略参数'),
     node(
       'p',
       'detail-text',
-      `坐标系：${policy.coordinate_system || 'WGS84'} · 步行估算：直线 × ${policy.walk_factor ?? 1.3}，按 ${policy.walk_speed_m_per_min ?? 70} 米/分钟向上取整（非真实路网导航）。`,
+      `步行估算：直线 × ${policy.walk_factor ?? 1.3}，按 ${policy.walk_speed_m_per_min ?? 70} 米/分钟向上取整（非真实路网导航）。`,
     ),
     node(
       'p',

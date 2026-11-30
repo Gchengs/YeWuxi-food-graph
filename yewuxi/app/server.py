@@ -8,6 +8,7 @@ from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
 from .domain import ALLERGENS, DEMO_AT, DISCLAIMER, POLICY, Query, plan_route, recommend
+from .schema import SCHEMA_VERSION
 from .storage import Repository
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -102,7 +103,7 @@ def make_handler(repository):
                 return
             data = repository.readonly_dataset()
             if path == '/api/bootstrap':
-                self.json_response(200, {'mode': 'demo', 'demo_at': DEMO_AT, 'disclaimer': DISCLAIMER,
+                self.json_response(200, {'mode': 'demo', 'schema_version': SCHEMA_VERSION, 'demo_at': DEMO_AT, 'disclaimer': DISCLAIMER,
                                         'areas': data['areas'], 'hotels': data['hotels'],
                                         'shops': [s for s in data['shops'] if s['data_level'] in ('A', 'B')],
                                         'categories': sorted({s['category'] for s in data['shops']}),

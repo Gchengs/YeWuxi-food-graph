@@ -58,7 +58,7 @@ class ValidationTests(unittest.TestCase):
             with self.subTest(key=key, value=value):
                 self.data = copy.deepcopy(self.original)
                 self.data["shops"][0][key] = value
-                self.assertInvalid("WGS84")
+                self.assertInvalid("GCJ-02")
 
     def test_prices_and_level(self):
         self.data["shops"][0].update(avg_price=-1, data_level="D", heritage_years=-1, stay_minutes=0)

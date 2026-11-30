@@ -4,6 +4,7 @@ from __future__ import annotations
 import copy
 import json
 import math
+import re
 import sqlite3
 import threading
 import uuid
@@ -12,9 +13,19 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import urlsplit
 
-COLLECTIONS = ("areas", "hotels", "shops", "dishes", "evidence", "relations")
-ALLERGENS = {"seafood", "peanut", "milk", "egg"}
-ENTITY_TYPES = {"area": "areas", "hotel": "hotels", "shop": "shops", "dish": "dishes"}
+from .schema import (
+    ALLERGENS,
+    COLLECTIONS,
+    COORDINATE_SYSTEM,
+    CORRECTION_FIELDS,
+    DATA_LEVELS,
+    ENTITY_TYPES,
+    EVIDENCE_FIELDS,
+    EVIDENCE_RESULTS,
+    MODES,
+    RELATION_TYPES,
+    SOURCE_TYPES,
+)
 
 
 def _number(value: Any) -> bool:
@@ -50,6 +61,11 @@ def validate_dataset(data: Any) -> list[str]:
     errors: list[str] = []
     if not isinstance(data, dict):
         return ["dataset: expected an object"]
+    version = data.get("schema_version")
+    if not isinstance(version, str) or not re.fullmatch(r"\d+\.\d+\.\d+", version):
+        errors.append("schema_version: expected semantic version such as 1.0.0")
+    if data.get("mode") not in MODES:
+        errors.append(f"mode: expected one of {', '.join(MODES)}")
     rows: dict[str, list[dict]] = {}
     index: dict[str, tuple[str, dict]] = {}
     for collection in COLLECTIONS:
@@ -112,7 +128,7 @@ def validate_dataset(data: Any) -> list[str]:
             if collection in ("areas", "hotels", "shops"):
                 for key, bound in (("lng", 180), ("lat", 90)):
                     if not _number(row.get(key)) or not -bound <= row[key] <= bound:
-                        errors.append(f"{label}.{key}: outside WGS84 range [-{bound}, {bound}]")
+                        errors.append(f"{label}.{key}: outside {COORDINATE_SYSTEM} range [-{bound}, {bound}]")
             if collection in ("hotels", "shops"):
                 ref(row.get("area_id"), "areas", f"{label}.area_id")
                 text(row, "address", label)
@@ -140,8 +156,8 @@ def validate_dataset(data: Any) -> list[str]:
                 text(row, "category", label)
                 text(row, "hours_label", label)
                 price(row, "avg_price", label)
-                if not member(row.get("data_level"), {"A", "B", "C"}):
-                    errors.append(f"{label}.data_level: expected A, B or C")
+                if not member(row.get("data_level"), set(DATA_LEVELS)):
+                    errors.append(f"{label}.data_level: expected one of {', '.join(DATA_LEVELS)}")
                 for key in ("kid_friendly", "seating", "spicy"):
                     boolean(row, key, label, nullable=True)
                 boolean(row, "temporarily_closed", label)
@@ -150,6 +166,9 @@ def validate_dataset(data: Any) -> list[str]:
                     not _number(row["heritage_years"]) or row["heritage_years"] < 0
                 )):
                     errors.append(f"{label}.heritage_years: expected null or a nonnegative number")
+                if "rating" in row and row["rating"] is not None and (
+                        not _number(row["rating"]) or not 0 <= row["rating"] <= 5):
+                    errors.append(f"{label}.rating: expected null or a number in [0, 5]")
                 if not _number(row.get("stay_minutes")) or row["stay_minutes"] <= 0:
                     errors.append(f"{label}.stay_minutes: expected positive finite minutes")
                 dishes = row.get("signature_dishes")
@@ -208,10 +227,12 @@ def validate_dataset(data: Any) -> list[str]:
         for key in ("field", "source_title", "quote"):
             text(row, key, label)
         boolean(row, "is_demo", label)
-        if not member(row.get("source_type"), {"official", "phone", "platform", "ugc"}):
-            errors.append(f"{label}.source_type: unsupported source")
-        if not member(row.get("result"), {"supports", "closed", "uncertain"}):
-            errors.append(f"{label}.result: unsupported result")
+        if not member(row.get("field"), set(EVIDENCE_FIELDS)):
+            errors.append(f"{label}.field: expected one of {', '.join(EVIDENCE_FIELDS)}")
+        if not member(row.get("source_type"), set(SOURCE_TYPES)):
+            errors.append(f"{label}.source_type: expected one of {', '.join(SOURCE_TYPES)}")
+        if not member(row.get("result"), set(EVIDENCE_RESULTS)):
+            errors.append(f"{label}.result: expected one of {', '.join(EVIDENCE_RESULTS)}")
         if "source_url" not in row:
             errors.append(f"{label}.source_url: expected null or HTTP(S) URL")
         elif row.get("is_demo") is not False:
@@ -233,7 +254,8 @@ def validate_dataset(data: Any) -> list[str]:
     relation_keys = set()
     for position, row in enumerate(rows["relations"]):
         label = f"relations[{position}]"
-        text(row, "relation", label)
+        if not member(row.get("relation"), set(RELATION_TYPES)):
+            errors.append(f"{label}.relation: expected one of {', '.join(RELATION_TYPES)}")
         for end in ("head", "tail"):
             kind = row.get(f"{end}_type")
             if not member(kind, set(ENTITY_TYPES)):
@@ -345,7 +367,7 @@ class Repository:
         with self._lock:
             if not isinstance(shop_id, str) or not self._connection.execute("SELECT 1 FROM shops WHERE id=?", (shop_id,)).fetchone():
                 raise ValueError("Unknown shop_id")
-            if not isinstance(field, str) or field not in {"hours", "price", "address", "other"}:
+            if not isinstance(field, str) or field not in CORRECTION_FIELDS:
                 raise ValueError("Invalid correction field")
             if not isinstance(message, str) or not 5 <= len(message.strip()) <= 500:
                 raise ValueError("Correction message must contain 5..500 characters")
