@@ -1,0 +1,42 @@
+name: CI
+
+# 采纳自贡献者 BlluE77 的 .github/workflows/ci.yml（原提交 0d9e08a）：
+# 保留「push / PR 必跑校验」的形式，把 PowerShell 42 项改写为仓库已有的 Python/Node 校验，
+# 不再维护第二套规则。顺序沿用原脚本：先查数据契约，再跑行为测试，最后查前端契约。
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  validate:
+    name: 数据契约 + 行为测试 + 前端契约
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      # 1. 数据契约：两份 seed 都必须合法
+      - name: 校验数据契约
+        working-directory: yewuxi
+        run: |
+          python scripts/validate_data.py data/frozen.json
+          python scripts/validate_data.py data/demo.json
+
+      # 2. 行为测试：推荐边界、SQLite 原子性、HTTP 契约、坐标转换、top10 冻结快照
+      - name: 运行单元测试
+        working-directory: yewuxi
+        run: python -m unittest discover -s tests -v
+
+      # 3. 前端契约：模块划分、ARIA/CSS 同步、XSS 出口、地图 B/C 分级
+      - name: 前端契约检查
+        working-directory: yewuxi
+        run: node scripts/check_frontend.cjs
