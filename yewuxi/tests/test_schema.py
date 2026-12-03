@@ -20,7 +20,7 @@ class SchemaFreezeTests(unittest.TestCase):
         return copy.deepcopy(source or self.demo)
 
     def test_contract_constants_are_frozen(self):
-        self.assertEqual(schema.SCHEMA_VERSION, "1.1.0")
+        self.assertEqual(schema.SCHEMA_VERSION, "2.0.0")
         self.assertEqual(schema.COLLECTIONS, ("areas", "hotels", "shops", "dishes", "evidence", "relations"))
         self.assertEqual(schema.MODES, ("demo", "real"))
         self.assertEqual(schema.DATA_LEVELS, ("A", "B", "C"))
@@ -32,7 +32,7 @@ class SchemaFreezeTests(unittest.TestCase):
             ("hours", "price", "address", "allergens", "family", "quality", "distance", "value", "heritage", "night", "other"),
         )
         self.assertEqual(schema.CORRECTION_FIELDS, ("hours", "price", "address", "other"))
-        self.assertEqual(schema.RELATION_TYPES, ("serves", "located_in", "near_hotel", "night_partner", "verified_by"))
+        self.assertEqual(schema.RELATION_TYPES, ("serves", "located_in", "near_hotel", "night_partner"))
         self.assertEqual(schema.COORDINATE_SYSTEM, "GCJ-02")
 
     def test_both_datasets_match_version_and_validate(self):

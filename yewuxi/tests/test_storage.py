@@ -106,12 +106,16 @@ class ValidationTests(unittest.TestCase):
         self.assertInvalid("exceeds 30 days")
 
     def test_relations_endpoints_types_evidence(self):
-        self.data["relations"][0].update(head_id="H01", tail_id="missing", evidence_id="E02")
+        self.data["relations"][0].update(head_id="H01", tail_id="missing", evidence_ids=["E02"])
         self.assertInvalid("unknown shops")
         self.assertInvalid("unknown areas")
         self.assertInvalid("does not match")
         self.data["relations"][0]["head_type"] = "unknown"
         self.assertInvalid("unsupported entity type")
+        self.data["relations"][1]["evidence_ids"] = []
+        self.assertInvalid("non-empty list")
+        self.data["relations"][1]["evidence_ids"] = ["E01", "E01"]
+        self.assertInvalid("duplicate E01")
 
     def test_malformed_unhashable_values_return_errors(self):
         self.data["shops"][0].update(id={}, data_level=[], allergens=[{}], evidence_ids=[[]])

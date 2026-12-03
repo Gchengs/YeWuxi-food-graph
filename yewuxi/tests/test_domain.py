@@ -166,7 +166,7 @@ class DomainTests(unittest.TestCase):
         self.assertEqual(route['stops'][0]['id'], route['stops'][-1]['id'])
         self.assertLessEqual(route['total_minutes'], self.query.duration)
         self.assertLessEqual(route['estimated_cost'], self.query.budget)
-        self.assertIn('虚构', route['share_text'])
+        self.assertIn('演示', route['share_text'])
         for stop in route['stops']:
             if stop['type'] == 'shop':
                 s = next(s for s in self.data['shops'] if s['id'] == stop['id'])

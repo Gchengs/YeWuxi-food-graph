@@ -7,6 +7,7 @@ from http.server import HTTPServer
 from pathlib import Path
 from urllib.parse import urlencode
 
+from app.assistant import Assistant
 from app.server import make_handler
 from app.storage import Repository
 
@@ -22,7 +23,7 @@ class HTTPTests(unittest.TestCase):
         def serve():
             try:
                 repo = Repository(Path(cls.temp.name) / 'test.sqlite3', ROOT / 'data/demo.json')
-                handler = make_handler(repo)
+                handler = make_handler(repo, Assistant(api_key=''))
                 handler.log_message = lambda *args: None
                 cls.server = HTTPServer(('127.0.0.1', 0), handler)
                 cls.port = cls.server.server_port
@@ -98,6 +99,13 @@ class HTTPTests(unittest.TestCase):
         self.assertEqual(len(card['nearby']), 3)
         self.assertIsNone(card['hotel']['booking_url'])
 
+    def test_content_cards(self):
+        status, data = self.request('/api/content-cards')
+        self.assertEqual(status, 200)
+        self.assertEqual(data['count'], 30)
+        self.assertEqual(data['by_type'], {'老店故事': 12, '夜食路线': 6, '短视频脚本': 6, '用户投稿': 6})
+        self.assertTrue(all(card['sources'] and card['review_status'] for card in data['cards']))
+
     def test_routes(self):
         status, data = self.request('/api/routes')
         self.assertEqual(status, 200)
@@ -126,6 +134,21 @@ class HTTPTests(unittest.TestCase):
 
     def test_malformed_json(self):
         self.assertEqual(self.request('/api/corrections', 'POST', b'{', {'Content-Type': 'application/json'})[0], 400)
+
+    def test_ask(self):
+        status, data = self.request('/api/ask', 'POST', {'text': '22:30 人均40 步行15分钟'})
+        self.assertEqual(status, 200)
+        self.assertTrue(data['answer'])
+        self.assertIn('items', data['result'])
+        self.assertEqual(data['intent']['method'], 'rules')
+        self.assertFalse(data['llm']['called'])
+        self.assertFalse(data['llm']['enabled'])
+
+    def test_ask_validation(self):
+        for body in ({}, {'text': ''}, {'text': 'x' * 201}, {'text': ['not string']}):
+            self.assertEqual(self.request('/api/ask', 'POST', body)[0], 400)
+        status, _ = self.request('/api/ask', 'POST', {'text': 'hello'}, {'Origin': 'http://other.example'})
+        self.assertEqual(status, 403)
 
     def test_cross_origin(self):
         status, _ = self.request('/api/corrections', 'POST', {}, {'Origin': 'http://other.example'})
