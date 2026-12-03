@@ -144,9 +144,10 @@ def main(argv=None):
             ev = by_ev.get(eid)
             if not ev or ev["field"] != "hours":
                 continue
-            new_quote = (f"高德 POI 刷新（{now:%Y-%m-%d %H:%M}）：营业时间 {raw_hours}；"
-                         f"电话 {cand.get('tel') if isinstance(cand.get('tel'), str) else (cand.get('tel') or ['未返回'])[0]}；"
-                         f"评分 {rating or '无'}；地址 {cand.get('address') or '未返回'}。平台快照，非实时。")
+            new_quote = (
+                        f"高德 POI 刷新（{now:%Y-%m-%d %H:%M}）：营业时间 {raw_hours}；"
+                        f"电话 {cand.get('tel') if isinstance(cand.get('tel'), str) else (cand.get('tel') or ['未返回'])[0]}；"
+                        f"评分 {rating or '无'}；地址 {cand.get('address') or '未返回'}。平台快照，非实时。")
             if ev["quote"] != new_quote:
                 changed += 1
             ev["quote"] = new_quote

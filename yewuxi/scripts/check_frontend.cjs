@@ -143,6 +143,12 @@ const combined = "'use strict';\n" + sources.map((s) => stripModuleSyntax(s.code
 vm.runInContext(combined, context);
 const run = (code) => vm.runInContext(code, context);
 
+assert.equal(
+  elements.askSuggestions.children.filter((el) => el.className === 'ask-suggestion').length,
+  5,
+  'Ask suggestions should render five items',
+);
+
 run("state.bootstrap = {demo_at:'2026-11-23T22:30:00+08:00',areas:[],hotels:[],shops:[]}; restoreFilters();");
 for (const [input, expected] of [
   ['2026-11-23T22:30', '2026-11-23T22:30:00+08:00'],
@@ -175,7 +181,7 @@ run("state.bootstrap.shops = [{id:'B1',name:'B',data_level:'B',area_id:'A01',lng
 assert.equal(elements.mapPoints.children.length, 1);
 assert.equal(elements.mapPoints.children[0].textContent, 'B');
 
-const graphSection = run("renderGraphSection({nodes:[{id:'S01',name:'一碗馄饨',type:'shop'},{id:'D01',name:'鲜肉馄饨',type:'dish'}],edges:[{source:'S01',target:'D01',type:'serves',evidence_id:'E01'}]}, 'S01', () => {})");
+const graphSection = run("renderGraphSection({nodes:[{id:'S01',name:'一碗馄饨',type:'shop'},{id:'D01',name:'鲜肉馄饨',type:'dish'}],edges:[{source:'S01',target:'D01',type:'serves',evidence_ids:['E01']}]}, 'S01', () => {})");
 assert.ok(graphSection.children.length >= 2, 'Graph section should render SVG and list');
 
 (async () => {

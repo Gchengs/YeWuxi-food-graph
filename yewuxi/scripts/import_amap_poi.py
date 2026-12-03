@@ -137,11 +137,12 @@ def convert(pois, now, ttl_days=15, prefix="S"):
             "source_url": None,
             "source_title": f"高德 POI：{poi.get('type') or ''}".strip("："),
             "observed_at": now.isoformat(), "expires_at": expires, "result": "supports",
-            "quote": f"POI 返回：营业时间 {raw_hours}；电话 {poi.get('tel') or '未返回'}；人均 {cost:g} 元；地址 {address}。平台快照，非实时。",
+            "quote": (
+                f"POI 返回：营业时间 {raw_hours}；电话 {poi.get('tel') or '未返回'}；人均 {cost:g} 元；地址 {address}。平台快照，非实时。"),
             "is_demo": False,
         })
         relations.append({"head_id": sid, "head_type": "shop", "relation": "located_in",
-                          "tail_id": area, "tail_type": "area", "evidence_id": eid})
+                          "tail_id": area, "tail_type": "area", "evidence_ids": [eid]})
     return shops, evidence, relations, skipped
 
 

@@ -139,13 +139,14 @@ def main(argv=None):
             "id": eid, "target_id": sid, "field": "hours", "source_type": "platform",
             "source_url": None, "source_title": "高德地图 POI（place/around 快照）",
             "observed_at": now.isoformat(), "expires_at": expires, "result": "supports",
-            "quote": (f"高德 POI 返回：营业时间 {((item['poi'].get('biz_ext') or {}).get('opentime2') or '未返回')}；"
-                      f"电话 {'/'.join(item['tel']) or '未返回'}；人均 {item['cost']:g} 元；"
-                      f"评分 {item['rating'] or '无'}；地址 {item['poi'].get('address') or '未返回'}。平台快照，非实时。"),
+            "quote": (
+                f"高德 POI 返回：营业时间 {((item['poi'].get('biz_ext') or {}).get('opentime2') or '未返回')}；"
+                f"电话 {'/'.join(item['tel']) or '未返回'}；人均 {item['cost']:g} 元；"
+                f"评分 {item['rating'] or '无'}；地址 {item['poi'].get('address') or '未返回'}。平台快照，非实时。"),
             "is_demo": False,
         })
         data["relations"].append({"head_id": sid, "head_type": "shop", "relation": "located_in",
-                                  "tail_id": item["area"], "tail_type": "area", "evidence_id": eid})
+                                  "tail_id": item["area"], "tail_type": "area", "evidence_ids": [eid]})
 
     errors = validate_dataset(data)
     if errors:

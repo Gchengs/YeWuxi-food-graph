@@ -241,7 +241,7 @@ def build():
             by_id[sid]["evidence_ids"].append(eid_a)
 
         relations.append({"head_id": sid, "head_type": "shop", "relation": "located_in",
-                          "tail_id": s["area"], "tail_type": "area", "evidence_id": eid_h})
+                          "tail_id": s["area"], "tail_type": "area", "evidence_ids": [eid_h]})
 
     for hid, hotel in ((h["id"], h) for h in HOTELS):
         eid = f"EV-{hid}-A"
@@ -256,13 +256,15 @@ def build():
 
     for did, name, shop_id, price, allergens in DISHES:
         relations.append({"head_id": shop_id, "head_type": "shop", "relation": "serves",
-                          "tail_id": did, "tail_type": "dish", "evidence_id": f"EV-{shop_id}-P"})
+                          "tail_id": did, "tail_type": "dish",
+                          "evidence_ids": [f"EV-{shop_id}-P", f"EV-{did}-P"]})
 
     near = [("H01", "A03"), ("H01", "A04"), ("H01", "A05"),
             ("H02", "B01"), ("H02", "B02")]
     for hid, sid in near:
         relations.append({"head_id": hid, "head_type": "hotel", "relation": "near_hotel",
-                          "tail_id": sid, "tail_type": "shop", "evidence_id": f"EV-{sid}-H"})
+                          "tail_id": sid, "tail_type": "shop",
+                          "evidence_ids": [f"EV-{hid}-A", f"EV-{sid}-H"]})
 
     hotels = [{
         "id": h["id"], "name": h["name"], "area_id": h["area"], "address": h["address"],
@@ -275,7 +277,7 @@ def build():
               for d, n, s, p, a in DISHES]
 
     return {
-        "schema_version": "1.0.0",
+        "schema_version": "2.0.0",
         "mode": "real",
         "is_demo": False,
         "disclaimer": "真实采集候选集：字段来自 2026-11-30 的公开平台/官方页面快照，营业与价格均非实时；"
