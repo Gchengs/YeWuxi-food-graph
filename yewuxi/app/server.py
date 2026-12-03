@@ -7,7 +7,9 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
+from .assistant import Assistant
 from .domain import ALLERGENS, DEMO_AT, DISCLAIMER, POLICY, Query, plan_route, recommend
+from .hotel_cards import content_cards
 from .schema import SCHEMA_VERSION
 from .storage import Repository
 
@@ -21,7 +23,9 @@ FAVICON_SVG = (
 )
 
 
-def make_handler(repository):
+def make_handler(repository, assistant=None):
+    assistant = assistant or Assistant()
+
     class Handler(BaseHTTPRequestHandler):
         server_version = 'YeWuxiDemo/1.0'
 
@@ -99,13 +103,17 @@ def make_handler(repository):
 
         def dispatch_get(self, path, params):
             if path == '/api/health':
-                self.json_response(200, {'status': 'ok', 'mode': 'demo'})
+                dataset = repository.readonly_dataset()
+                self.json_response(200, {'status': 'ok', 'mode': dataset.get('mode', 'demo')})
                 return
             data = repository.readonly_dataset()
             if path == '/api/bootstrap':
-                self.json_response(200, {'mode': 'demo', 'schema_version': SCHEMA_VERSION, 'demo_at': DEMO_AT, 'disclaimer': DISCLAIMER,
+                self.json_response(200, {'mode': data.get('mode', 'demo'), 'schema_version': SCHEMA_VERSION,
+                                        'demo_at': data.get('demo_at') or DEMO_AT,
+                                        'disclaimer': data.get('disclaimer') or DISCLAIMER,
+                                        'defaults': data.get('defaults') or {},
                                         'areas': data['areas'], 'hotels': data['hotels'],
-                                        'shops': [s for s in data['shops'] if s['data_level'] in ('A', 'B')],
+                                        'shops': [s for s in data['shops'] if s['data_level'] in ('A', 'B') and not s.get('duplicate_of')],
                                         'categories': sorted({s['category'] for s in data['shops']}),
                                         'allergens': list(ALLERGENS), 'policy': POLICY})
             elif path == '/api/recommendations':
@@ -119,7 +127,15 @@ def make_handler(repository):
                     self.error(404, 'NOT_FOUND', '店铺不存在')
                     return
                 self.json_response(200, {'shop': shop, 'evidence': [e for e in data['evidence'] if e['target_id'] == id_],
-                                        'relations': [r for r in data['relations'] if r['head_id'] == id_ or r['tail_id'] == id_], 'mode': 'demo'})
+                                        'relations': [r for r in data['relations'] if r['head_id'] == id_ or r['tail_id'] == id_], 'mode': data.get('mode', 'demo')})
+            elif path == '/api/hotel-cards':
+                self.json_response(200, content_cards())
+            elif path == '/api/content-cards':
+                cards_path = ROOT / 'data' / 'content_cards.json'
+                if not cards_path.is_file():
+                    self.error(404, 'NOT_FOUND', '内容卡数据尚未生成')
+                    return
+                self.json_response(200, json.loads(cards_path.read_text(encoding='utf-8')))
             elif path.startswith('/api/hotels/'):
                 id_ = path.removeprefix('/api/hotels/')
                 hotel = next((h for h in data['hotels'] if h['id'] == id_), None)
@@ -128,7 +144,8 @@ def make_handler(repository):
                     return
                 query = Query.from_params({**params, 'hotel_id': id_, 'limit': '3'}, data)
                 result = recommend(data, query, max_walk_m=1000)
-                self.json_response(200, {'hotel': hotel, 'nearby': result['items'], 'disclaimer': DISCLAIMER, 'mode': 'demo'})
+                self.json_response(200, {'hotel': hotel, 'nearby': result['items'],
+                                        'disclaimer': data.get('disclaimer') or DISCLAIMER, 'mode': data.get('mode', 'demo')})
             elif path == '/api/graph':
                 if set(params) - {'shop_id'}:
                     raise ValueError('图谱参数仅支持 shop_id')
@@ -136,13 +153,13 @@ def make_handler(repository):
                 if not any(s['id'] == id_ for s in data['shops']):
                     self.error(404, 'NOT_FOUND', '店铺不存在')
                     return
-                edges = [{'source': r['head_id'], 'target': r['tail_id'], 'type': r['relation'], 'evidence_id': r['evidence_id']}
+                edges = [{'source': r['head_id'], 'target': r['tail_id'], 'type': r['relation'], 'evidence_ids': r['evidence_ids']}
                          for r in data['relations'] if r['head_id'] == id_ or r['tail_id'] == id_]
                 ids = {id_} | {e[k] for e in edges for k in ('source', 'target')}
                 nodes = [{'id': e['id'], 'name': e['name'], 'type': kind}
                          for table, kind in (('shops', 'shop'), ('dishes', 'dish'), ('hotels', 'hotel'), ('areas', 'area'))
                          for e in data[table] if e['id'] in ids]
-                self.json_response(200, {'nodes': nodes, 'edges': edges, 'mode': 'demo'})
+                self.json_response(200, {'nodes': nodes, 'edges': edges, 'mode': data.get('mode', 'demo')})
             elif path == '/api/corrections':
                 if set(params) - {'shop_id', 'limit'}:
                     raise ValueError('纠错查询仅支持 shop_id 与 limit')
@@ -157,9 +174,17 @@ def make_handler(repository):
                     self.error(404, 'NOT_FOUND', '店铺不存在')
                     return
                 items = repository.list_corrections(shop_id=shop_id, limit=limit)
-                self.json_response(200, {'items': items, 'total': len(items), 'mode': 'demo'})
+                self.json_response(200, {'items': items, 'total': len(items), 'mode': data.get('mode', 'demo')})
             else:
                 self.error(404, 'NOT_FOUND', '接口不存在')
+
+        def read_json(self, limit):
+            length = int(self.headers.get('Content-Length', '0'))
+            if not 1 <= length <= limit:
+                raise ValueError(f'提交内容须为1至{limit}字节')
+            if self.headers.get('Content-Type', '').split(';')[0].strip().lower() != 'application/json':
+                raise ValueError('请提交 application/json')
+            return json.loads(self.rfile.read(length))
 
         def do_POST(self):
             if not self.valid_host():
@@ -169,16 +194,21 @@ def make_handler(repository):
             if origin and origin != 'http://' + self.headers['Host']:
                 self.error(403, 'ORIGIN_DENIED', '仅接受同源提交')
                 return
-            if urlsplit(self.path).path != '/api/corrections':
+            path = urlsplit(self.path).path
+            if path not in ('/api/corrections', '/api/ask'):
                 self.error(404, 'NOT_FOUND', '接口不存在')
                 return
+            if path == '/api/ask':
+                try:
+                    body = self.read_json(2048)
+                    if not isinstance(body, dict) or set(body) != {'text'} or not isinstance(body['text'], str):
+                        raise ValueError('请提交 {"text": "一句话描述"}')
+                    self.json_response(200, assistant.ask(body['text'], repository.readonly_dataset()))
+                except (ValueError, UnicodeDecodeError) as exc:
+                    self.error(400, 'INVALID_BODY', str(exc))
+                return
             try:
-                length = int(self.headers.get('Content-Length', '0'))
-                if not 1 <= length <= 4096:
-                    raise ValueError('提交内容须为1至4096字节')
-                if self.headers.get('Content-Type', '').split(';')[0].strip().lower() != 'application/json':
-                    raise ValueError('请提交 application/json')
-                body = json.loads(self.rfile.read(length))
+                body = self.read_json(4096)
                 if not isinstance(body, dict) or set(body) != {'shop_id', 'field', 'message'}:
                     raise ValueError('请填写 shop_id、field、message')
                 if not all(isinstance(v, str) for v in body.values()):
@@ -200,9 +230,9 @@ def make_handler(repository):
 def main():
     parser = argparse.ArgumentParser(description='夜无锡本地演示服务')
     parser.add_argument('--port', type=int, default=8000)
-    parser.add_argument('--db', type=Path, default=ROOT / 'data' / 'scope.sqlite3')
+    parser.add_argument('--db', type=Path, default=ROOT / 'data' / 'scope_candidates.sqlite3')
     args = parser.parse_args()
-    repository = Repository(args.db, ROOT / 'data' / 'frozen.json')
+    repository = Repository(args.db, ROOT / 'data' / 'candidates.json')
     server = HTTPServer(('127.0.0.1', args.port), make_handler(repository))
     print(f'夜无锡 DEMO: http://127.0.0.1:{args.port} （Ctrl+C 停止）', flush=True)
     try:

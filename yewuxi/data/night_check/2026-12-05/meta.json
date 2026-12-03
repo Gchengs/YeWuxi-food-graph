@@ -1,0 +1,18 @@
+{
+  "date": "2026-12-05",
+  "weekday": 5,
+  "at": "22:30",
+  "limit": 40,
+  "rows": 40,
+  "generated_at": "2026-12-03T22:03:59+08:00",
+  "source": "C:\\Users\\gcs20\\Desktop\\ai agent\\yewuxi\\data\\candidates.json",
+  "method": "platform_hours",
+  "excluded_from": "data\\night_check\\2026-12-04\\night_check.csv",
+  "excluded_shops": 20,
+  "note": "按高德公示时段自动推算；result=营业 仅代表公示口径，不证明当晚真实开门。",
+  "evidence_note": "evidence_id 复用现有 hours 证据（field=hours）；未新增 field=night 记录。",
+  "spot_checks": [
+    "S-A155",
+    "S-B106"
+  ]
+}

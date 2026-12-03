@@ -1,0 +1,56 @@
+{
+  "generated_at": "2026-12-03T20:15:07+08:00",
+  "a_total": 34,
+  "attribute_cells": 170,
+  "filled_cells": 170,
+  "inferred_cells": 75,
+  "verified_cells": 95,
+  "remaining_cells": 0,
+  "applied_this_run": 167,
+  "manual_values": 0,
+  "by_attribute": {
+    "kid_friendly": {
+      "filled": 34,
+      "inferred": 23,
+      "verified": 11,
+      "null": 0,
+      "total": 34
+    },
+    "seating": {
+      "filled": 34,
+      "inferred": 1,
+      "verified": 33,
+      "null": 0,
+      "total": 34
+    },
+    "spicy": {
+      "filled": 34,
+      "inferred": 25,
+      "verified": 9,
+      "null": 0,
+      "total": 34
+    },
+    "allergens": {
+      "filled": 34,
+      "inferred": 12,
+      "verified": 22,
+      "null": 0,
+      "total": 34
+    },
+    "heritage_years": {
+      "filled": 34,
+      "inferred": 14,
+      "verified": 20,
+      "null": 0,
+      "total": 34
+    }
+  },
+  "by_source_type": {
+    "platform": 84,
+    "ugc": 8,
+    "推定": 75
+  },
+  "core_fields_total": 510,
+  "core_fields_known": 510,
+  "known_value_rate": 1.0
+}

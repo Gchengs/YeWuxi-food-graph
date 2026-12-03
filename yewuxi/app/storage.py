@@ -24,6 +24,7 @@ from .schema import (
     EVIDENCE_RESULTS,
     MODES,
     RELATION_TYPES,
+    SCHEMA_VERSION,
     SOURCE_TYPES,
 )
 
@@ -262,10 +263,18 @@ def validate_dataset(data: Any) -> list[str]:
                 errors.append(f"{label}.{end}_type: unsupported entity type")
             else:
                 ref(row.get(f"{end}_id"), ENTITY_TYPES[kind], f"{label}.{end}_id")
-        eid = row.get("evidence_id")
-        if ref(eid, "evidence", f"{label}.evidence_id"):
-            if index[eid][1].get("target_id") not in (row.get("head_id"), row.get("tail_id")):
-                errors.append(f"{label}.evidence_id: evidence does not match either endpoint")
+        evidence_ids = row.get("evidence_ids")
+        if not isinstance(evidence_ids, list) or not evidence_ids:
+            errors.append(f"{label}.evidence_ids: expected a non-empty list")
+        else:
+            seen = set()
+            for eid in evidence_ids:
+                if ref(eid, "evidence", f"{label}.evidence_ids"):
+                    if eid in seen:
+                        errors.append(f"{label}.evidence_ids: duplicate {eid}")
+                    seen.add(eid)
+                    if index[eid][1].get("target_id") not in (row.get("head_id"), row.get("tail_id")):
+                        errors.append(f"{label}.evidence_ids: {eid} does not match either endpoint")
         key = json.dumps(row, sort_keys=True, ensure_ascii=False)
         if key in relation_keys:
             errors.append(f"{label}: duplicate relation")
@@ -284,7 +293,7 @@ CREATE TABLE IF NOT EXISTS shops (id TEXT PRIMARY KEY REFERENCES entities(id), a
 CREATE TABLE IF NOT EXISTS dishes (id TEXT PRIMARY KEY REFERENCES entities(id), shop_id TEXT NOT NULL REFERENCES shops(id), payload TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS evidence (id TEXT PRIMARY KEY, target_id TEXT NOT NULL REFERENCES entities(id), payload TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS shop_evidence (shop_id TEXT NOT NULL REFERENCES shops(id), evidence_id TEXT NOT NULL REFERENCES evidence(id), PRIMARY KEY(shop_id,evidence_id));
-CREATE TABLE IF NOT EXISTS relations (id INTEGER PRIMARY KEY, head_id TEXT NOT NULL REFERENCES entities(id), tail_id TEXT NOT NULL REFERENCES entities(id), evidence_id TEXT NOT NULL REFERENCES evidence(id), payload TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS relations (id INTEGER PRIMARY KEY, head_id TEXT NOT NULL REFERENCES entities(id), tail_id TEXT NOT NULL REFERENCES entities(id), evidence_ids TEXT NOT NULL, payload TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS corrections (id TEXT PRIMARY KEY, shop_id TEXT NOT NULL REFERENCES shops(id), field TEXT NOT NULL CHECK(field IN ('hours','price','address','other')), message TEXT NOT NULL CHECK(length(message) BETWEEN 5 AND 500), status TEXT NOT NULL DEFAULT 'pending' CHECK(status='pending'), created_at TEXT NOT NULL);
 """
 
@@ -307,6 +316,7 @@ class Repository:
             self._connection.executescript(_SCHEMA)
             with self._connection:
                 self._connection.execute("BEGIN IMMEDIATE")
+                self._migrate()
                 occupied = any(self._connection.execute(f"SELECT 1 FROM {table} LIMIT 1").fetchone() for table in (*COLLECTIONS, "metadata", "corrections", "entities"))
                 if not occupied:
                     path = Path(seed_path) if seed_path is not None else Path(__file__).resolve().parents[1] / "data" / "demo.json"
@@ -326,6 +336,31 @@ class Repository:
                 self._connection.close()
             raise
 
+    def _migrate(self) -> None:
+        """就地迁移 1.x 的单证据关系，避免旧 SQLite 文件失效。"""
+        encode = lambda value: json.dumps(value, ensure_ascii=False, allow_nan=False)
+        columns = {row[1] for row in self._connection.execute("PRAGMA table_info(relations)")}
+        if "evidence_id" in columns:
+            self._connection.execute("ALTER TABLE relations RENAME TO relations_legacy")
+            self._connection.execute(
+                "CREATE TABLE relations (id INTEGER PRIMARY KEY, head_id TEXT NOT NULL REFERENCES entities(id), "
+                "tail_id TEXT NOT NULL REFERENCES entities(id), evidence_ids TEXT NOT NULL, payload TEXT NOT NULL)"
+            )
+            rows = self._connection.execute(
+                "SELECT id,head_id,tail_id,evidence_id,payload FROM relations_legacy").fetchall()
+            for rowid, head_id, tail_id, eid, payload in rows:
+                row = json.loads(payload)
+                row.pop("evidence_id", None)
+                ids = row.pop("evidence_ids", None) or ([eid] if eid else [])
+                row["evidence_ids"] = ids
+                self._connection.execute(
+                    "INSERT INTO relations(id,head_id,tail_id,evidence_ids,payload) VALUES (?,?,?,?,?)",
+                    (rowid, head_id, tail_id, encode(ids), encode(row)),
+                )
+            self._connection.execute("DROP TABLE relations_legacy")
+        if self._connection.execute("SELECT 1 FROM metadata WHERE key='schema_version'").fetchone():
+            self._connection.execute("UPDATE metadata SET payload=? WHERE key='schema_version'", (encode(SCHEMA_VERSION),))
+
     def _seed(self, data: dict) -> None:
         encode = lambda value: json.dumps(value, ensure_ascii=False, allow_nan=False)
         for key, value in data.items():
@@ -344,7 +379,7 @@ class Repository:
         for shop in data["shops"]:
             self._connection.executemany("INSERT INTO shop_evidence VALUES (?,?)", [(shop["id"], eid) for eid in shop["evidence_ids"]])
         for row in data["relations"]:
-            self._connection.execute("INSERT INTO relations(head_id,tail_id,evidence_id,payload) VALUES (?,?,?,?)", (row["head_id"], row["tail_id"], row["evidence_id"], encode(row)))
+            self._connection.execute("INSERT INTO relations(head_id,tail_id,evidence_ids,payload) VALUES (?,?,?,?)", (row["head_id"], row["tail_id"], encode(row["evidence_ids"]), encode(row)))
         self._cached_dataset = copy.deepcopy(data)
 
     def _load_dataset(self) -> dict:

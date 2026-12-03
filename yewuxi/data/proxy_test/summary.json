@@ -1,0 +1,19 @@
+{
+  "executed": 12,
+  "passed": 12,
+  "failed": 0,
+  "method": "12 个代理画像，由自动化脚本扮演；Edge headless 渲染 + 本地 HTTP API",
+  "not_real_user_study": true,
+  "sample_note": "方案计划 30 人，本轮执行 12 个代理画像；样本不足，不能外推为真实用户结论。",
+  "api_ms_avg": 20.9,
+  "api_ms_max": 73,
+  "browser_ms_avg": 2184.5,
+  "browser_ms_max": 3085,
+  "blockers_total": 0,
+  "blockers_unique": [],
+  "service": {
+    "status": "ok",
+    "mode": "real"
+  },
+  "generated_at": "2026-12-03T22:56:43+08:00"
+}

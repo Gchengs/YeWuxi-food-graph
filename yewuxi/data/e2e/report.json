@@ -1,0 +1,741 @@
+{
+  "generated_at": "2026-12-03T23:37:58+08:00",
+  "dataset": "data/candidates.json",
+  "schema_version": "2.0.0",
+  "dataset_sha256": "b3ec39f5c9bd1e37431d2b06efc251ad0fc54cf486355d862b9628bf17b2cc18",
+  "scenario_count": 3,
+  "checks": [
+    {
+      "check": "健康检查返回 ok",
+      "passed": true
+    },
+    {
+      "check": "健康检查模式与数据集一致",
+      "passed": true
+    },
+    {
+      "check": "数据契约版本一致（2.0.0）",
+      "passed": true
+    },
+    {
+      "check": "bootstrap 店铺数与数据集一致",
+      "passed": true
+    },
+    {
+      "check": "bootstrap 酒店数与数据集一致",
+      "passed": true
+    },
+    {
+      "check": "数据集 mode=real",
+      "passed": true
+    },
+    {
+      "check": "地图可展示店铺 97 家（100 家候选，A/B 98 家，1 家重复标记）（实际 97）",
+      "passed": true
+    },
+    {
+      "check": "地图店铺坐标均为数值",
+      "passed": true
+    },
+    {
+      "check": "重复门店不进入地图",
+      "passed": true
+    },
+    {
+      "check": "C 级不进入地图",
+      "passed": true
+    },
+    {
+      "check": "默认夜宵 · 清名桥 全部检查通过",
+      "passed": true
+    },
+    {
+      "check": "崇安寺片区 · 深夜到店 全部检查通过",
+      "passed": true
+    },
+    {
+      "check": "亲子 · 面食 全部检查通过",
+      "passed": true
+    }
+  ],
+  "scenarios": [
+    {
+      "name": "默认夜宵 · 清名桥",
+      "params": {
+        "hotel_id": "H01",
+        "at": "2026-12-03T22:30:00+08:00",
+        "budget": "120",
+        "max_walk_minutes": "20",
+        "limit": "50",
+        "duration": "120"
+      },
+      "recommendation_total": 7,
+      "top5": [
+        {
+          "id": "A01",
+          "name": "新万鑫银丝面·蟹宴馆（南长街店）",
+          "score": 68.03
+        },
+        {
+          "id": "S-A156",
+          "name": "一缕炊烟(南长街店)",
+          "score": 59.45
+        },
+        {
+          "id": "S-A119",
+          "name": "倒倒满·烧烤酒馆(南下塘店)",
+          "score": 57.28
+        },
+        {
+          "id": "S-A136",
+          "name": "97LIVE HOUSE旗舰店",
+          "score": 54.65
+        },
+        {
+          "id": "S-A128",
+          "name": "路边摊串烧酒场炭炉鸡煲",
+          "score": 51.43
+        }
+      ],
+      "route": {
+        "stops": [
+          "无锡清名桥英迪格酒店（Hotel Indigo）",
+          "一缕炊烟(南长街店)",
+          "倒倒满·烧烤酒馆(南下塘店)",
+          "无锡清名桥英迪格酒店（Hotel Indigo）"
+        ],
+        "total_minutes": 109,
+        "estimated_cost": 119.0
+      },
+      "checks": [
+        {
+          "check": "推荐接口返回 real 数据",
+          "passed": true
+        },
+        {
+          "check": "查询返回至少 1 家店",
+          "passed": true
+        },
+        {
+          "check": "推荐结果无重复店铺",
+          "passed": true
+        },
+        {
+          "check": "推荐顺序与规则引擎逐条一致",
+          "passed": true
+        },
+        {
+          "check": "推荐分数与规则引擎逐条一致",
+          "passed": true
+        },
+        {
+          "check": "A01 存在于候选数据集",
+          "passed": true
+        },
+        {
+          "check": "A01 为 A 级",
+          "passed": true
+        },
+        {
+          "check": "A01 非重复门店",
+          "passed": true
+        },
+        {
+          "check": "A01 未超预算",
+          "passed": true
+        },
+        {
+          "check": "A01 未超步行上限",
+          "passed": true
+        },
+        {
+          "check": "A01 带营业证据",
+          "passed": true
+        },
+        {
+          "check": "A01 带字段级推荐理由",
+          "passed": true
+        },
+        {
+          "check": "A01 未泄露内部字段",
+          "passed": true
+        },
+        {
+          "check": "S-A156 存在于候选数据集",
+          "passed": true
+        },
+        {
+          "check": "S-A156 为 A 级",
+          "passed": true
+        },
+        {
+          "check": "S-A156 非重复门店",
+          "passed": true
+        },
+        {
+          "check": "S-A156 未超预算",
+          "passed": true
+        },
+        {
+          "check": "S-A156 未超步行上限",
+          "passed": true
+        },
+        {
+          "check": "S-A156 带营业证据",
+          "passed": true
+        },
+        {
+          "check": "S-A156 带字段级推荐理由",
+          "passed": true
+        },
+        {
+          "check": "S-A156 未泄露内部字段",
+          "passed": true
+        },
+        {
+          "check": "S-A119 存在于候选数据集",
+          "passed": true
+        },
+        {
+          "check": "S-A119 为 A 级",
+          "passed": true
+        },
+        {
+          "check": "S-A119 非重复门店",
+          "passed": true
+        },
+        {
+          "check": "S-A119 未超预算",
+          "passed": true
+        },
+        {
+          "check": "S-A119 未超步行上限",
+          "passed": true
+        },
+        {
+          "check": "S-A119 带营业证据",
+          "passed": true
+        },
+        {
+          "check": "S-A119 带字段级推荐理由",
+          "passed": true
+        },
+        {
+          "check": "S-A119 未泄露内部字段",
+          "passed": true
+        },
+        {
+          "check": "S-A136 存在于候选数据集",
+          "passed": true
+        },
+        {
+          "check": "S-A136 为 A 级",
+          "passed": true
+        },
+        {
+          "check": "S-A136 非重复门店",
+          "passed": true
+        },
+        {
+          "check": "S-A136 未超预算",
+          "passed": true
+        },
+        {
+          "check": "S-A136 未超步行上限",
+          "passed": true
+        },
+        {
+          "check": "S-A136 带营业证据",
+          "passed": true
+        },
+        {
+          "check": "S-A136 带字段级推荐理由",
+          "passed": true
+        },
+        {
+          "check": "S-A136 未泄露内部字段",
+          "passed": true
+        },
+        {
+          "check": "S-A128 存在于候选数据集",
+          "passed": true
+        },
+        {
+          "check": "S-A128 为 A 级",
+          "passed": true
+        },
+        {
+          "check": "S-A128 非重复门店",
+          "passed": true
+        },
+        {
+          "check": "S-A128 未超预算",
+          "passed": true
+        },
+        {
+          "check": "S-A128 未超步行上限",
+          "passed": true
+        },
+        {
+          "check": "S-A128 带营业证据",
+          "passed": true
+        },
+        {
+          "check": "S-A128 带字段级推荐理由",
+          "passed": true
+        },
+        {
+          "check": "S-A128 未泄露内部字段",
+          "passed": true
+        },
+        {
+          "check": "S-A148 存在于候选数据集",
+          "passed": true
+        },
+        {
+          "check": "S-A148 为 A 级",
+          "passed": true
+        },
+        {
+          "check": "S-A148 非重复门店",
+          "passed": true
+        },
+        {
+          "check": "S-A148 未超预算",
+          "passed": true
+        },
+        {
+          "check": "S-A148 未超步行上限",
+          "passed": true
+        },
+        {
+          "check": "S-A148 带营业证据",
+          "passed": true
+        },
+        {
+          "check": "S-A148 带字段级推荐理由",
+          "passed": true
+        },
+        {
+          "check": "S-A148 未泄露内部字段",
+          "passed": true
+        },
+        {
+          "check": "S-A149 存在于候选数据集",
+          "passed": true
+        },
+        {
+          "check": "S-A149 为 A 级",
+          "passed": true
+        },
+        {
+          "check": "S-A149 非重复门店",
+          "passed": true
+        },
+        {
+          "check": "S-A149 未超预算",
+          "passed": true
+        },
+        {
+          "check": "S-A149 未超步行上限",
+          "passed": true
+        },
+        {
+          "check": "S-A149 带营业证据",
+          "passed": true
+        },
+        {
+          "check": "S-A149 带字段级推荐理由",
+          "passed": true
+        },
+        {
+          "check": "S-A149 未泄露内部字段",
+          "passed": true
+        },
+        {
+          "check": "推荐按综合分降序",
+          "passed": true
+        },
+        {
+          "check": "回显查询酒店一致",
+          "passed": true
+        },
+        {
+          "check": "地图 A 点与 B 点不重复",
+          "passed": true
+        },
+        {
+          "check": "地图 A 点数与推荐结果一致",
+          "passed": true
+        },
+        {
+          "check": "地图 B 点数与数据集一致（63）",
+          "passed": true
+        },
+        {
+          "check": "地图点位 ID 唯一",
+          "passed": true
+        },
+        {
+          "check": "地图点位均可从 bootstrap 解析",
+          "passed": true
+        },
+        {
+          "check": "路线接口返回可用路线",
+          "passed": true
+        },
+        {
+          "check": "路线至少包含出发、用餐与返程",
+          "passed": true
+        },
+        {
+          "check": "路线起终点均为酒店",
+          "passed": true
+        },
+        {
+          "check": "路线回到所选酒店",
+          "passed": true
+        },
+        {
+          "check": "路线 S-A156 为 A 级",
+          "passed": true
+        },
+        {
+          "check": "路线 S-A156 单段步行未超限",
+          "passed": true
+        },
+        {
+          "check": "路线 S-A119 为 A 级",
+          "passed": true
+        },
+        {
+          "check": "路线 S-A119 单段步行未超限",
+          "passed": true
+        },
+        {
+          "check": "路线总时长未超预算",
+          "passed": true
+        },
+        {
+          "check": "路线人均未超预算",
+          "passed": true
+        },
+        {
+          "check": "路线带分享文案与降级说明",
+          "passed": true
+        }
+      ],
+      "passed": true
+    },
+    {
+      "name": "崇安寺片区 · 深夜到店",
+      "params": {
+        "hotel_id": "H02",
+        "at": "2026-12-04T23:00:00+08:00",
+        "budget": "120",
+        "max_walk_minutes": "20",
+        "area_id": "B",
+        "limit": "50",
+        "duration": "120"
+      },
+      "recommendation_total": 1,
+      "top5": [
+        {
+          "id": "S-B109",
+          "name": "欢喜巷·龙虾·醉蟹(欢喜巷总店)",
+          "score": 77.35
+        }
+      ],
+      "route": {
+        "stops": [
+          "无锡苏宁银河国际酒店（原苏宁凯悦）",
+          "欢喜巷·龙虾·醉蟹(欢喜巷总店)",
+          "无锡苏宁银河国际酒店（原苏宁凯悦）"
+        ],
+        "total_minutes": 54,
+        "estimated_cost": 27.0
+      },
+      "checks": [
+        {
+          "check": "推荐接口返回 real 数据",
+          "passed": true
+        },
+        {
+          "check": "查询返回至少 1 家店",
+          "passed": true
+        },
+        {
+          "check": "推荐结果无重复店铺",
+          "passed": true
+        },
+        {
+          "check": "推荐顺序与规则引擎逐条一致",
+          "passed": true
+        },
+        {
+          "check": "推荐分数与规则引擎逐条一致",
+          "passed": true
+        },
+        {
+          "check": "S-B109 存在于候选数据集",
+          "passed": true
+        },
+        {
+          "check": "S-B109 为 A 级",
+          "passed": true
+        },
+        {
+          "check": "S-B109 非重复门店",
+          "passed": true
+        },
+        {
+          "check": "S-B109 未超预算",
+          "passed": true
+        },
+        {
+          "check": "S-B109 未超步行上限",
+          "passed": true
+        },
+        {
+          "check": "S-B109 属于所选片区",
+          "passed": true
+        },
+        {
+          "check": "S-B109 带营业证据",
+          "passed": true
+        },
+        {
+          "check": "S-B109 带字段级推荐理由",
+          "passed": true
+        },
+        {
+          "check": "S-B109 未泄露内部字段",
+          "passed": true
+        },
+        {
+          "check": "推荐按综合分降序",
+          "passed": true
+        },
+        {
+          "check": "回显查询酒店一致",
+          "passed": true
+        },
+        {
+          "check": "地图 A 点与 B 点不重复",
+          "passed": true
+        },
+        {
+          "check": "地图 A 点数与推荐结果一致",
+          "passed": true
+        },
+        {
+          "check": "地图 B 点数与数据集一致（25）",
+          "passed": true
+        },
+        {
+          "check": "地图点位 ID 唯一",
+          "passed": true
+        },
+        {
+          "check": "地图点位均可从 bootstrap 解析",
+          "passed": true
+        },
+        {
+          "check": "路线接口返回可用路线",
+          "passed": true
+        },
+        {
+          "check": "路线至少包含出发、用餐与返程",
+          "passed": true
+        },
+        {
+          "check": "路线起终点均为酒店",
+          "passed": true
+        },
+        {
+          "check": "路线回到所选酒店",
+          "passed": true
+        },
+        {
+          "check": "路线 S-B109 为 A 级",
+          "passed": true
+        },
+        {
+          "check": "路线 S-B109 单段步行未超限",
+          "passed": true
+        },
+        {
+          "check": "路线总时长未超预算",
+          "passed": true
+        },
+        {
+          "check": "路线人均未超预算",
+          "passed": true
+        },
+        {
+          "check": "路线带分享文案与降级说明",
+          "passed": true
+        }
+      ],
+      "passed": true
+    },
+    {
+      "name": "亲子 · 面食",
+      "params": {
+        "hotel_id": "H03",
+        "at": "2026-12-04T22:30:00+08:00",
+        "budget": "150",
+        "max_walk_minutes": "25",
+        "family": "true",
+        "category": "面食",
+        "limit": "50",
+        "duration": "120"
+      },
+      "recommendation_total": 1,
+      "top5": [
+        {
+          "id": "A01",
+          "name": "新万鑫银丝面·蟹宴馆（南长街店）",
+          "score": 80.35
+        }
+      ],
+      "route": {
+        "stops": [
+          "无锡南长街太湖广场亚朵S酒店",
+          "新万鑫银丝面·蟹宴馆（南长街店）",
+          "无锡南长街太湖广场亚朵S酒店"
+        ],
+        "total_minutes": 44,
+        "estimated_cost": 44
+      },
+      "checks": [
+        {
+          "check": "推荐接口返回 real 数据",
+          "passed": true
+        },
+        {
+          "check": "查询返回至少 1 家店",
+          "passed": true
+        },
+        {
+          "check": "推荐结果无重复店铺",
+          "passed": true
+        },
+        {
+          "check": "推荐顺序与规则引擎逐条一致",
+          "passed": true
+        },
+        {
+          "check": "推荐分数与规则引擎逐条一致",
+          "passed": true
+        },
+        {
+          "check": "A01 存在于候选数据集",
+          "passed": true
+        },
+        {
+          "check": "A01 为 A 级",
+          "passed": true
+        },
+        {
+          "check": "A01 非重复门店",
+          "passed": true
+        },
+        {
+          "check": "A01 未超预算",
+          "passed": true
+        },
+        {
+          "check": "A01 未超步行上限",
+          "passed": true
+        },
+        {
+          "check": "A01 类别匹配",
+          "passed": true
+        },
+        {
+          "check": "A01 满足亲子条件",
+          "passed": true
+        },
+        {
+          "check": "A01 带营业证据",
+          "passed": true
+        },
+        {
+          "check": "A01 带字段级推荐理由",
+          "passed": true
+        },
+        {
+          "check": "A01 未泄露内部字段",
+          "passed": true
+        },
+        {
+          "check": "推荐按综合分降序",
+          "passed": true
+        },
+        {
+          "check": "回显查询酒店一致",
+          "passed": true
+        },
+        {
+          "check": "地图 A 点与 B 点不重复",
+          "passed": true
+        },
+        {
+          "check": "地图 A 点数与推荐结果一致",
+          "passed": true
+        },
+        {
+          "check": "地图 B 点数与数据集一致（63）",
+          "passed": true
+        },
+        {
+          "check": "地图点位 ID 唯一",
+          "passed": true
+        },
+        {
+          "check": "地图点位均可从 bootstrap 解析",
+          "passed": true
+        },
+        {
+          "check": "路线接口返回可用路线",
+          "passed": true
+        },
+        {
+          "check": "路线至少包含出发、用餐与返程",
+          "passed": true
+        },
+        {
+          "check": "路线起终点均为酒店",
+          "passed": true
+        },
+        {
+          "check": "路线回到所选酒店",
+          "passed": true
+        },
+        {
+          "check": "路线 A01 为 A 级",
+          "passed": true
+        },
+        {
+          "check": "路线 A01 单段步行未超限",
+          "passed": true
+        },
+        {
+          "check": "路线总时长未超预算",
+          "passed": true
+        },
+        {
+          "check": "路线人均未超预算",
+          "passed": true
+        },
+        {
+          "check": "路线带分享文案与降级说明",
+          "passed": true
+        }
+      ],
+      "passed": true
+    }
+  ],
+  "passed": true
+}

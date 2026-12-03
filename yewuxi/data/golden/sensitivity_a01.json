@@ -1,0 +1,223 @@
+{
+  "scenario": "仅在内存把 A01 hours 改为 10:00—21:00，不写回数据文件",
+  "baseline": {
+    "hit_rate_at_5": {
+      "value": 1.0,
+      "hits": 16,
+      "denominator": 16
+    },
+    "ndcg_at_5": {
+      "value": 0.9737,
+      "queries": 16
+    },
+    "hard_constraint_violation_rate": {
+      "value": 0.0,
+      "violations": 0,
+      "returned_items": 43
+    },
+    "empty_answer_accuracy": {
+      "value": 1.0,
+      "correct": 11,
+      "denominator": 11
+    },
+    "failed_queries": [],
+    "per_query_ndcg": {
+      "Q01": 0.8851,
+      "Q02": 1.0,
+      "Q03": 1.0,
+      "Q04": 1.0,
+      "Q05": 1.0,
+      "Q06": 1.0,
+      "Q07": 1.0,
+      "Q08": 1.0,
+      "Q09": 1.0,
+      "Q10": null,
+      "Q11": 0.8595,
+      "Q12": null,
+      "Q13": null,
+      "Q14": null,
+      "Q15": 1.0,
+      "Q16": 0.8851,
+      "Q17": 1.0,
+      "Q18": 1.0,
+      "Q19": null,
+      "Q20": null,
+      "Q21": null,
+      "Q22": 0.9489,
+      "Q23": null,
+      "Q24": null,
+      "Q25": null,
+      "Q26": null,
+      "Q27": null,
+      "Q28": 1.0,
+      "Q29": null,
+      "Q30": null
+    },
+    "per_query_count": {
+      "Q01": 7,
+      "Q02": 1,
+      "Q03": 1,
+      "Q04": 1,
+      "Q05": 3,
+      "Q06": 1,
+      "Q07": 4,
+      "Q08": 2,
+      "Q09": 3,
+      "Q10": 2,
+      "Q11": 4,
+      "Q12": 0,
+      "Q13": 0,
+      "Q14": 0,
+      "Q15": 1,
+      "Q16": 7,
+      "Q17": 1,
+      "Q18": 1,
+      "Q19": 0,
+      "Q20": 0,
+      "Q21": 0,
+      "Q22": 5,
+      "Q23": 0,
+      "Q24": 0,
+      "Q25": 0,
+      "Q26": 0,
+      "Q27": 0,
+      "Q28": 1,
+      "Q29": 2,
+      "Q30": 0
+    }
+  },
+  "after_a01_fix": {
+    "hit_rate_at_5": {
+      "value": 0.8125,
+      "hits": 13,
+      "denominator": 16
+    },
+    "ndcg_at_5": {
+      "value": 0.8043,
+      "queries": 16
+    },
+    "hard_constraint_violation_rate": {
+      "value": 0.0,
+      "violations": 0,
+      "returned_items": 37
+    },
+    "empty_answer_accuracy": {
+      "value": 1.0,
+      "correct": 11,
+      "denominator": 11
+    },
+    "failed_queries": [
+      "Q02",
+      "Q06",
+      "Q18"
+    ],
+    "per_query_ndcg": {
+      "Q01": 1.0,
+      "Q02": 0.0,
+      "Q03": 1.0,
+      "Q04": 1.0,
+      "Q05": 1.0,
+      "Q06": 0.0,
+      "Q07": 1.0,
+      "Q08": 1.0,
+      "Q09": 1.0,
+      "Q10": null,
+      "Q11": 0.9203,
+      "Q12": null,
+      "Q13": null,
+      "Q14": null,
+      "Q15": 1.0,
+      "Q16": 1.0,
+      "Q17": 1.0,
+      "Q18": 0.0,
+      "Q19": null,
+      "Q20": null,
+      "Q21": null,
+      "Q22": 0.9489,
+      "Q23": null,
+      "Q24": null,
+      "Q25": null,
+      "Q26": null,
+      "Q27": null,
+      "Q28": 1.0,
+      "Q29": null,
+      "Q30": null
+    },
+    "per_query_count": {
+      "Q01": 6,
+      "Q02": 0,
+      "Q03": 1,
+      "Q04": 1,
+      "Q05": 3,
+      "Q06": 0,
+      "Q07": 4,
+      "Q08": 2,
+      "Q09": 3,
+      "Q10": 2,
+      "Q11": 3,
+      "Q12": 0,
+      "Q13": 0,
+      "Q14": 0,
+      "Q15": 1,
+      "Q16": 6,
+      "Q17": 1,
+      "Q18": 0,
+      "Q19": 0,
+      "Q20": 0,
+      "Q21": 0,
+      "Q22": 5,
+      "Q23": 0,
+      "Q24": 0,
+      "Q25": 0,
+      "Q26": 0,
+      "Q27": 0,
+      "Q28": 1,
+      "Q29": 2,
+      "Q30": 0
+    }
+  },
+  "changed_queries": {
+    "Q01": {
+      "before_count": 7,
+      "after_count": 6,
+      "before_ndcg": 0.8851,
+      "after_ndcg": 1.0
+    },
+    "Q02": {
+      "before_count": 1,
+      "after_count": 0,
+      "before_ndcg": 1.0,
+      "after_ndcg": 0.0
+    },
+    "Q06": {
+      "before_count": 1,
+      "after_count": 0,
+      "before_ndcg": 1.0,
+      "after_ndcg": 0.0
+    },
+    "Q11": {
+      "before_count": 4,
+      "after_count": 3,
+      "before_ndcg": 0.8595,
+      "after_ndcg": 0.9203
+    },
+    "Q16": {
+      "before_count": 7,
+      "after_count": 6,
+      "before_ndcg": 0.8851,
+      "after_ndcg": 1.0
+    },
+    "Q18": {
+      "before_count": 1,
+      "after_count": 0,
+      "before_ndcg": 1.0,
+      "after_ndcg": 0.0
+    }
+  },
+  "newly_failed": [
+    "Q02",
+    "Q06",
+    "Q18"
+  ],
+  "note": "若出现新失败，说明当前 1.0 指标依赖 A01 与证据冲突的 24 小时营业字段；T40 数据 v3 修正后必须重跑并重标 Golden Query。"
+}

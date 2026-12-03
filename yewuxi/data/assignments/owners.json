@@ -1,0 +1,26 @@
+{
+  "generated_at": "2026-12-03",
+  "modules": [
+    {"module": "项目管理", "owner": "高铖省", "backup": null, "scope": "范围/进度/报告/交付清单", "tasks": "T01/T02/T11/T29/T41/T42/T44/T45/T47"},
+    {"module": "数据采集", "owner": "李子妤", "backup": "郑睿翔", "scope": "S001—S050 及其全部证据；合并与提交", "tasks": "T04/T05/T08/T09/T12/T13/T15/T21/T22/T23/T28/T33/T40"},
+    {"module": "图谱与推荐", "owner": "罗皖生", "backup": null, "scope": "实体归一/关系/排序/路线", "tasks": "T03/T16/T17/T24/T25/T49—T51/T56/T57/T62/T43/T46"},
+    {"module": "前端与可视化", "owner": "高铖省", "backup": null, "scope": "地图/列表/路线/移动端", "tasks": "T10/T18/T27/T31/T37/T39/T52/T58"},
+    {"module": "内容与设计", "owner": "陈瀚轩", "backup": null, "scope": "30 道菜/老店文案/酒店卡/路线解释", "tasks": "T06/T14/T20/T30/T36/T60"},
+    {"module": "验证与合规", "owner": "赵翔", "backup": "覃善武", "scope": "问卷/代理测试；Golden Query/数据审计/合规清单", "tasks": "T07/T19/T26/T32/T34/T35/T38/T53/T54/T59"}
+  ],
+  "people": [
+    {"name": "李子妤", "module": "数据采集", "role": "数据-A", "segment": "S001—S050", "evidence": "随 S001—S050 全部证据", "a_level": "10 家主录", "daily_report": true},
+    {"name": "郑睿翔", "module": "数据采集", "role": "数据-B", "segment": "S051—S100", "evidence": "随 S051—S100 全部证据", "a_level": "10 家主录", "daily_report": true},
+    {"name": "陈瀚轩", "module": "内容与设计", "role": "内容", "segment": null, "evidence": null, "a_level": "10 家主录", "daily_report": true},
+    {"name": "罗皖生", "module": "图谱与推荐", "role": "图谱", "segment": null, "evidence": null, "a_level": null, "daily_report": true},
+    {"name": "高铖省", "module": "项目管理 / 前端与可视化", "role": "PM / 前端", "segment": null, "evidence": null, "a_level": "机动 4 家", "daily_report": true},
+    {"name": "赵翔", "module": "验证与合规", "role": "评测-A", "segment": null, "evidence": null, "a_level": null, "daily_report": true},
+    {"name": "覃善武", "module": "验证与合规", "role": "评测-B", "segment": null, "evidence": null, "a_level": "独立复核", "daily_report": true}
+  ],
+  "notes": [
+    "实名 7 人；第 8 席留作机动/替补，不阻塞 T11。",
+    "S001—S050 归李子妤，S051—S100 归郑睿翔；按 candidates.json 当前数组顺序生成。",
+    "A 级 30 家主录由李子妤、郑睿翔、陈瀚轩各 10 家；4 家机动由高铖省兜底；覃善武独立复核，不参与录入。",
+    "图谱/前端/评测人员不占店铺号段，按模块任务协作；号段是数据主责，不是排他访问权。"
+  ]
+}

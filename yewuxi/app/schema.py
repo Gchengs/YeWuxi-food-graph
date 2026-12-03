@@ -4,7 +4,7 @@
 都必须先升版本、补迁移与 fixture，再改 API/前端；不得静默漂移。
 """
 
-SCHEMA_VERSION = "1.1.0"
+SCHEMA_VERSION = "2.0.0"
 
 # 只冻结 6 张业务表；entities、metadata、shop_evidence、corrections 属于内部存储。
 COLLECTIONS = ("areas", "hotels", "shops", "dishes", "evidence", "relations")
@@ -17,8 +17,10 @@ SOURCE_TYPES = ("official", "phone", "platform", "ugc")
 EVIDENCE_RESULTS = ("supports", "closed", "uncertain")
 EVIDENCE_FIELDS = ("hours", "price", "address", "allergens", "family", "quality", "distance", "value", "heritage", "night", "other")
 CORRECTION_FIELDS = ("hours", "price", "address", "other")
-RELATION_TYPES = ("serves", "located_in", "near_hotel", "night_partner", "verified_by")
+RELATION_TYPES = ("serves", "located_in", "near_hotel", "night_partner")
 
+# 2.0.0（major）：relations.evidence_id（单条）改为 evidence_ids（数组），
+# 关系两端各自的证据都可挂在同一条关系上；移除永不会被使用的 verified_by。
 # 1.1.0（minor）：shops 新增可选字段 rating（0-5，口碑分，来自平台 POI 评分）。
 # 旧数据不含该字段仍然合法；缺失即未知，参与排序时按中性值处理。
 RATING_RANGE = (0.0, 5.0)

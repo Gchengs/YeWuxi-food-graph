@@ -1,0 +1,17 @@
+{
+  "generated_at": "2026-12-03T22:39:43+08:00",
+  "data": "data\\candidates.json",
+  "data_sha256": "b3ec39f5c9bd1e37431d2b06efc251ad0fc54cf486355d862b9628bf17b2cc18",
+  "ok": true,
+  "issues": [
+    {
+      "kind": "same_name",
+      "name": "清名桥面馆",
+      "shop_ids": [
+        "A04",
+        "S-A162"
+      ],
+      "detail": "规范化后同名，需核对分店/重复"
+    }
+  ]
+}

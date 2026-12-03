@@ -70,6 +70,8 @@ class Query:
         allowed = {'hotel_id', 'at', 'budget', 'max_walk_minutes', 'family', 'avoid', 'category', 'q', 'area_id', 'limit', 'duration'}
         if set(params) - allowed:
             raise ValueError('存在未知筛选参数')
+        # 数据集可在顶层声明自己的默认预算/步行/时长；旧 demo/frozen 无此字段时沿用 40/15/60。
+        defaults = data.get('defaults') if isinstance(data.get('defaults'), dict) else {}
         def number(key, default, low, high, integer=False):
             try:
                 v = int(params.get(key, default)) if integer else float(params.get(key, default))
@@ -95,12 +97,13 @@ class Query:
             raise ValueError('类别不存在')
         if len(params.get('q', '')) > 100:
             raise ValueError('搜索词至多100字')
-        return cls(hotel_id=hotel_id, at=parse_at(params.get('at', DEMO_AT)),
-                   budget=number('budget', 40, 1, 1000),
-                   max_walk_minutes=number('max_walk_minutes', 15, 1, 60, True),
+        return cls(hotel_id=hotel_id, at=parse_at(params.get('at') or data.get('demo_at') or DEMO_AT),
+                   budget=number('budget', defaults.get('budget', 40), 1, 1000),
+                   max_walk_minutes=number('max_walk_minutes', defaults.get('max_walk_minutes', 15), 1, 60, True),
                    family=family == 'true', avoid=avoid, category=category,
                    q=params.get('q', '').strip(), area_id=area,
-                   limit=number('limit', 10, 1, 50, True), duration=number('duration', 60, 20, 120, True))
+                   limit=number('limit', 10, 1, 50, True),
+                   duration=number('duration', defaults.get('duration', 60), 20, 120, True))
 
     def public(self):
         return {**self.__dict__, 'at': self.at.isoformat(), 'avoid': list(self.avoid)}
@@ -218,9 +221,37 @@ def eligible(data, shop, query, origin=None, departure=None):
             'reasons': reasons, 'evidence_ids': evidence_ids, 'fresh_until': fresh_until.isoformat()}, None
 
 
-def recommend(data, query, max_walk_m=None):
+EMPTY_HINTS = {
+    '步行时间超限': '附近步行范围内没有符合项；可放宽步行分钟或更换酒店。',
+    '到店或用餐时段不营业': '该时段可完成用餐的店不足；可提前或延后到店时间。',
+    '预算不符或未知': '该预算内没有符合条件的 A 级店；可提高预算或减少人数。',
+    '类别不符': '该片区没有所选品类的 A 级店；可换品类或不限品类。',
+    '亲子条件不符或未知': '亲子/座位/辣度字段未核验或不满足；可取消亲子筛选。',
+    '忌口冲突或信息未知': '忌口字段未知或冲突；可取消忌口或向商家确认。',
+    '营业证据缺失过期或冲突': '营业证据不足或已过期；可换查询时间。',
+    '关键词不符': '没有匹配该关键词的店；可换店名或菜名。',
+    '片区不符': '该片区没有符合条件的店；可切换片区或不限片区。',
+    '暂停营业': '符合条件的店暂停营业；可换时间或其他店。',
+}
+
+
+def empty_reason(excluded):
+    """用最主要的可操作排除原因替换固定句；不把“非A级数据”当作用户问题。"""
+    relevant = {k: v for k, v in excluded.items() if k != '非A级数据'}
+    if not relevant:
+        return '没有符合全部条件且营业证据有效的店铺；可调整时间、预算或距离。'
+    reason, count = max(relevant.items(), key=lambda item: item[1])
+    hint = EMPTY_HINTS.get(reason)
+    if not hint:
+        return '没有符合全部条件且营业证据有效的店铺；可调整时间、预算或距离。'
+    return f'没有符合全部条件的店铺（主要排除原因：{reason}，{count} 家）；{hint}'
+
+
+def recommend(data, query, max_walk_m=None, candidate_ids=None):
     items, excluded = [], {}
     for shop in data['shops']:
+        if candidate_ids is not None and shop['id'] not in candidate_ids:
+            continue
         item, reason = eligible(data, shop, query)
         if item and max_walk_m is not None and item['estimated_walk_m'] > max_walk_m:
             item, reason = None, '超出酒店周边1公里估算步行距离'
@@ -230,7 +261,7 @@ def recommend(data, query, max_walk_m=None):
             excluded[reason] = excluded.get(reason, 0) + 1
     items.sort(key=lambda item: (-item['score'], item['shop']['id']))
     return {'items': items[:query.limit], 'total': len(items), 'excluded': excluded,
-            'query': query.public(), 'empty_reason': None if items else '没有符合全部条件且营业证据有效的店铺；可调整时间、预算或距离。', 'mode': 'demo'}
+            'query': query.public(), 'empty_reason': None if items else empty_reason(excluded), 'mode': data.get('mode', 'demo')}
 
 
 def plan_route(data, query):
@@ -265,7 +296,7 @@ def plan_route(data, query):
             if best is None or key > best[0]:
                 best = (key, path, total, return_m, return_minutes, finish)
     if best is None:
-        return {'route': None, 'empty_reason': '没有能在时限和总预算内完成用餐并返回酒店的路线。', 'mode': 'demo'}
+        return {'route': None, 'empty_reason': '没有能在时限和总预算内完成用餐并返回酒店的路线。', 'mode': data.get('mode', 'demo')}
     _, path, total, return_m, return_minutes, finish = best
     def stop(entity, type_, arrival, departure, walk_minutes, stay):
         return {'type': type_, 'id': entity['id'], 'name': entity['name'], 'lng': entity['lng'], 'lat': entity['lat'],
@@ -277,13 +308,13 @@ def plan_route(data, query):
     stops.append(stop(hotel, 'hotel', finish.isoformat(), finish.isoformat(), return_minutes, 0))
     cost = sum(p['shop']['avg_price'] for p in path)
     title = '放下行李，去吃一口夜无锡'
-    text = f'【夜无锡·虚构演示路线】{query.at:%Y-%m-%d %H:%M}\n' + '\n'.join(
+    text = f'【夜无锡·演示路线】{query.at:%Y-%m-%d %H:%M}\n' + '\n'.join(
         f'{parse_at(s["arrival_at"]):%H:%M} {s["name"]}（步行约{s["walk_minutes"]}分钟，停留{s["stay_minutes"]}分钟）' for s in stops)
     text += f'\n全程约{total}分钟，人均合计约{cost:g}元。步行估算非导航，营业非实时。'
     route = {'id': 'route-' + '-'.join(p['shop']['id'] for p in path), 'title': title, 'hotel_id': hotel['id'],
              'stops': stops, 'total_minutes': total,
              'total_estimated_walk_m': sum(p['estimated_walk_m'] for p in path) + return_m,
              'estimated_cost': cost, 'return_at': finish.isoformat(), 'share_text': text,
-             'warnings': ['虚构样本仅供功能演示', '距离按直线×1.3估算，桥梁、路网、过街等待未计入；非导航',
+             'warnings': ['演示路线仅供功能参考', '距离按直线×1.3估算，桥梁、路网、过街等待未计入；非导航',
                           '预算按人均字段累加，不含住宿交通；实际营业与菜品情况需再次确认']}
-    return {'route': route, 'empty_reason': None, 'mode': 'demo'}
+    return {'route': route, 'empty_reason': None, 'mode': data.get('mode', 'demo')}

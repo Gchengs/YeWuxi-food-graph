@@ -1,0 +1,2 @@
+﻿old_id,new_id,action,reason,reviewer_1,reviewer_2,effective_date,note
+S-A162,A04,logical_merge,A04 与 S-A162 同名/同址/同 POI，距离 16.4m,执行人（自选）,复核人（自选）,2026-12-03,逻辑合并：保留旧记录与证据，仅标记 duplicate_of；不物理删除

@@ -1,0 +1,1821 @@
+{
+  "version": "1.0.0",
+  "generated_at": "2026-12-03T23:19:26+08:00",
+  "dataset": "data/candidates.json",
+  "schema_version": "2.0.0",
+  "count": 30,
+  "by_type": {
+    "老店故事": 12,
+    "夜食路线": 6,
+    "短视频脚本": 6,
+    "用户投稿": 6
+  },
+  "review_policy": "终稿指文案结构与来源已补齐，不代表已发布；review_status 明确标注待复核/已复核。「老店故事」栏目只写有来源的年限；没有年限或确为新店时，正文直接写新店/未取得年份，不用栏目名替代老店认证。",
+  "cards": [
+    {
+      "id": "C-STORY-01",
+      "type": "老店故事",
+      "title": "老店故事 · 新万鑫银丝面·蟹宴馆（南长街店）",
+      "district": "清名桥—南长街",
+      "body": "【新万鑫银丝面·蟹宴馆（南长街店）】位于清名桥—南长街，地址是梁溪区南禅寺街道南长街贺弄1号。招牌有鸡汤银丝面、蟹粉银丝面。平台快照记录 每日 00:00—24:00 营业，人均约 ¥44。新浪探店文称其始于 1930 年，但未取得官方认定文件，本稿按「公开资料称」表述。信息为平台快照，非实时，也不做绝对排名。",
+      "related": {
+        "shops": [
+          "A01"
+        ],
+        "dishes": [
+          "鸡汤银丝面",
+          "蟹粉银丝面",
+          "响油鳝糊面"
+        ],
+        "hotels": []
+      },
+      "heritage": {
+        "claim": "新浪探店文称其始于 1930 年，但未取得官方认定文件，本稿按「公开资料称」表述。",
+        "strength": "中（媒体/平台/工商）",
+        "evidence_ids": [
+          "EV-A01-G",
+          "EV-A01-H",
+          "EV-A01-P",
+          "EV-A01-A"
+        ]
+      },
+      "sources": [
+        {
+          "kind": "ugc",
+          "label": "新浪·新万鑫百年老字号探店",
+          "url": "https://www.sina.cn/news/detail/5285059045362199.html",
+          "evidence_id": "EV-A01-G",
+          "observed_at": "2026-11-30T08:40:00+08:00",
+          "quote": "自媒体探店文称「始于 1930 年的百年老字号，无锡非遗美食的代表」，未取得官方认定文件。"
+        },
+        {
+          "kind": "platform",
+          "label": "高德地图 POI（place/around 快照）",
+          "url": "https://www.amap.com/place/B0L19LIAFZ",
+          "evidence_id": "EV-A01-H",
+          "observed_at": "2026-12-03T17:44:51+08:00",
+          "quote": "高德 POI 刷新（2026-12-03 17:44）：营业时间 周一至周日 10:00-21:00；电话 0510-83921717;18921223097；评分 4.6；地址 南长街贺弄1号。平台快照，非实时。"
+        },
+        {
+          "kind": "platform",
+          "label": "高德地图 POI（place/around 快照）",
+          "url": "https://www.amap.com/place/B0L19LIAFZ",
+          "evidence_id": "EV-A01-P",
+          "observed_at": "2026-11-30T08:40:00+08:00",
+          "quote": "腾讯地图 POI 标价人均 44 元；探店文记人均 49-50 元，存在口径差。"
+        },
+        {
+          "kind": "platform",
+          "label": "高德地图 POI（place/around 快照）",
+          "url": "https://www.amap.com/place/B0L19LIAFZ",
+          "evidence_id": "EV-A01-A",
+          "observed_at": "2026-12-03T18:21:49+08:00",
+          "quote": "高德 POI 快照（2026-12-03 18:21）：地址 南长街贺弄1号；坐标 120.313679,31.559132。平台快照，非实时。"
+        }
+      ],
+      "review_status": "终稿·待复核（媒体/平台来源，发布前需再次打开链接）",
+      "compliance_tags": [
+        "不做绝对排名",
+        "年份有来源才写",
+        "营业非实时",
+        "A/B 级口径一致"
+      ],
+      "author": "内容组",
+      "created_at": "2026-12-03",
+      "updated_at": "2026-12-03",
+      "notes": "新增；v2 无同一门店可挂接。"
+    },
+    {
+      "id": "C-STORY-02",
+      "type": "老店故事",
+      "title": "老店故事 · 货德转重庆江湖菜(南长街店)",
+      "district": "清名桥—南长街",
+      "body": "【货德转重庆江湖菜(南长街店)】位于清名桥—南长街，地址是N1955南下塘文化创意园东北门西北480米。招牌有川菜。平台快照记录 每日 10:30—22:00、10:30—21:00 营业，人均约 ¥69。2024 年 5 月的平台点评仍称其处于试营业，属新店。信息为平台快照，非实时，也不做绝对排名。",
+      "related": {
+        "shops": [
+          "S-A106"
+        ],
+        "dishes": [
+          "川菜"
+        ],
+        "hotels": []
+      },
+      "heritage": {
+        "claim": "2024 年 5 月的平台点评仍称其处于试营业，属新店。",
+        "strength": "中（媒体/平台/工商）",
+        "evidence_ids": [
+          "EV-S-A106-Y",
+          "EV-S-A106-H",
+          "EV-S-A106-P",
+          "EV-S-A106-A"
+        ]
+      },
+      "sources": [
+        {
+          "kind": "platform",
+          "label": "高德 POI·货德转重庆江湖菜",
+          "url": "https://www.amap.com/place/B0KDFZ2ZFD",
+          "evidence_id": "EV-S-A106-Y",
+          "observed_at": "2026-12-03T20:15:07+08:00",
+          "quote": "2024-05-29 点评：试营业期间"
+        },
+        {
+          "kind": "platform",
+          "label": "高德地图 POI（place/around 快照）",
+          "url": "https://www.amap.com/place/B0KDFZ2ZFD",
+          "evidence_id": "EV-S-A106-H",
+          "observed_at": "2026-12-03T17:44:51+08:00",
+          "quote": "高德 POI 刷新（2026-12-03 17:44）：营业时间 周一至周日 10:30-22:00 2026-02-16至2026-02-23 周一至周日 10:30-21:00；电话 15692195777；评分 4.6；地址 N1955南下塘文化创意园东北门西北480米。平台快照，非实时。"
+        },
+        {
+          "kind": "platform",
+          "label": "高德地图 POI（place/around 快照）",
+          "url": "https://www.amap.com/place/B0KDFZ2ZFD",
+          "evidence_id": "EV-S-A106-P",
+          "observed_at": "2026-12-03T18:21:49+08:00",
+          "quote": "高德 POI 快照（2026-12-03 18:21）：平台标价人均 69 元；评分 4.6。平台快照，非实时。"
+        },
+        {
+          "kind": "platform",
+          "label": "高德地图 POI（place/around 快照）",
+          "url": "https://www.amap.com/place/B0KDFZ2ZFD",
+          "evidence_id": "EV-S-A106-A",
+          "observed_at": "2026-12-03T18:21:49+08:00",
+          "quote": "高德 POI 快照（2026-12-03 18:21）：地址 N1955南下塘文化创意园东北门西北480米；坐标 120.315382,31.560997。平台快照，非实时。"
+        }
+      ],
+      "review_status": "终稿·待复核（媒体/平台来源，发布前需再次打开链接）",
+      "compliance_tags": [
+        "不做绝对排名",
+        "年份有来源才写",
+        "营业非实时",
+        "A/B 级口径一致"
+      ],
+      "author": "内容组",
+      "created_at": "2026-12-03",
+      "updated_at": "2026-12-03",
+      "notes": "新增；80 家覆盖；年限来源显示为新店，文案不作老店表述。"
+    },
+    {
+      "id": "C-STORY-03",
+      "type": "老店故事",
+      "title": "老店故事 · 江南米香小酒馆(南下塘店)",
+      "district": "清名桥—南长街",
+      "body": "【江南米香小酒馆(南下塘店)】位于清名桥—南长街，地址是梁溪区清扬路南下塘202-2号(清名桥古运河景区)。招牌有江浙菜。平台快照记录 每日 09:00—13:00 营业，人均约 ¥184。公开工商信息显示其成立于 2019 年 5 月。信息为平台快照，非实时，也不做绝对排名。",
+      "related": {
+        "shops": [
+          "S-A112"
+        ],
+        "dishes": [
+          "江浙菜"
+        ],
+        "hotels": []
+      },
+      "heritage": {
+        "claim": "公开工商信息显示其成立于 2019 年 5 月。",
+        "strength": "中（媒体/平台/工商）",
+        "evidence_ids": [
+          "EV-S-A112-Y",
+          "EV-S-A112-H",
+          "EV-S-A112-P",
+          "EV-S-A112-A"
+        ]
+      },
+      "sources": [
+        {
+          "kind": "platform",
+          "label": "店长直聘·江南米香",
+          "url": "https://b.dianzhangzhipin.com/company/0HVz3t26.html",
+          "evidence_id": "EV-S-A112-Y",
+          "observed_at": "2026-12-03T20:15:07+08:00",
+          "quote": "成立于 2019-05-08"
+        },
+        {
+          "kind": "platform",
+          "label": "高德地图 POI（place/around 快照）",
+          "url": "https://www.amap.com/place/B0FFKONMK2",
+          "evidence_id": "EV-S-A112-H",
+          "observed_at": "2026-12-03T17:44:51+08:00",
+          "quote": "高德 POI 刷新（2026-12-03 17:44）：营业时间 周一至周日 09:00-13:00,16:00-21:00；电话 13812005959；评分 4.5；地址 梁溪区清扬路南下塘202-2号(清名桥古运河景区)。平台快照，非实时。"
+        },
+        {
+          "kind": "platform",
+          "label": "高德地图 POI（place/around 快照）",
+          "url": "https://www.amap.com/place/B0FFKONMK2",
+          "evidence_id": "EV-S-A112-P",
+          "observed_at": "2026-12-03T18:21:49+08:00",
+          "quote": "高德 POI 快照（2026-12-03 18:21）：平台标价人均 184 元；评分 4.5。平台快照，非实时。"
+        },
+        {
+          "kind": "platform",
+          "label": "高德地图 POI（place/around 快照）",
+          "url": "https://www.amap.com/place/B0FFKONMK2",
+          "evidence_id": "EV-S-A112-A",
+          "observed_at": "2026-12-03T18:21:49+08:00",
+          "quote": "高德 POI 快照（2026-12-03 18:21）：地址 梁溪区清扬路南下塘202-2号(清名桥古运河景区)；坐标 120.316400,31.557468。平台快照，非实时。"
+        }
+      ],
+      "review_status": "终稿·待复核（媒体/平台来源，发布前需再次打开链接）",
+      "compliance_tags": [
+        "不做绝对排名",
+        "年份有来源才写",
+        "营业非实时",
+        "A/B 级口径一致"
+      ],
+      "author": "内容组",
+      "created_at": "2026-12-03",
+      "updated_at": "2026-12-03",
+      "notes": "新增；80 家覆盖；年限来源已标注，未换算未公开的月日。"
+    },
+    {
+      "id": "C-STORY-04",
+      "type": "老店故事",
+      "title": "老店故事 · 月半弄·无锡菜•江湖菜(南下塘店)",
+      "district": "清名桥—南长街",
+      "body": "【月半弄·无锡菜•江湖菜(南下塘店)】位于清名桥—南长街，地址是太湖大道南下塘186号。招牌有无锡菜。平台快照记录 每日 11:00—13:30 营业，人均约 ¥76。网易 2020 年 8 月报道称其开业 2 年，据此推算约 2018 年开业。信息为平台快照，非实时，也不做绝对排名。",
+      "related": {
+        "shops": [
+          "S-A113"
+        ],
+        "dishes": [
+          "无锡菜"
+        ],
+        "hotels": []
+      },
+      "heritage": {
+        "claim": "网易 2020 年 8 月报道称其开业 2 年，据此推算约 2018 年开业。",
+        "strength": "中（媒体/平台/工商）",
+        "evidence_ids": [
+          "EV-S-A113-Y",
+          "EV-S-A113-H",
+          "EV-S-A113-P",
+          "EV-S-A113-A"
+        ]
+      },
+      "sources": [
+        {
+          "kind": "platform",
+          "label": "网易·月半弄",
+          "url": "https://c.m.163.com/news/a/FKT7VURG0522BCFL.html",
+          "evidence_id": "EV-S-A113-Y",
+          "observed_at": "2026-12-03T20:15:07+08:00",
+          "quote": "2020-08 报道：开业 2 年"
+        },
+        {
+          "kind": "platform",
+          "label": "高德地图 POI（place/around 快照）",
+          "url": "https://www.amap.com/place/B0GDVK66PJ",
+          "evidence_id": "EV-S-A113-H",
+          "observed_at": "2026-12-03T17:44:51+08:00",
+          "quote": "高德 POI 刷新（2026-12-03 17:44）：营业时间 周一至周日 11:00-13:30,17:00-21:00 2026-02-16至2026-02-23 周一至周日 11:00-13:30,17:00-21:00；电话 13814297026；评分 4.5；地址 太湖大道南下塘186号。平台快照，非实时。"
+        },
+        {
+          "kind": "platform",
+          "label": "高德地图 POI（place/around 快照）",
+          "url": "https://www.amap.com/place/B0GDVK66PJ",
+          "evidence_id": "EV-S-A113-P",
+          "observed_at": "2026-12-03T18:21:49+08:00",
+          "quote": "高德 POI 快照（2026-12-03 18:21）：平台标价人均 76 元；评分 4.5。平台快照，非实时。"
+        },
+        {
+          "kind": "platform",
+          "label": "高德地图 POI（place/around 快照）",
+          "url": "https://www.amap.com/place/B0GDVK66PJ",
+          "evidence_id": "EV-S-A113-A",
+          "observed_at": "2026-12-03T18:21:49+08:00",
+          "quote": "高德 POI 快照（2026-12-03 18:21）：地址 太湖大道南下塘186号；坐标 120.316110,31.557813。平台快照，非实时。"
+        }
+      ],
+      "review_status": "终稿·待复核（媒体/平台来源，发布前需再次打开链接）",
+      "compliance_tags": [
+        "不做绝对排名",
+        "年份有来源才写",
+        "营业非实时",
+        "A/B 级口径一致"
+      ],
+      "author": "内容组",
+      "created_at": "2026-12-03",
+      "updated_at": "2026-12-03",
+      "notes": "新增；80 家覆盖；年限来源已标注，未换算未公开的月日。"
+    },
+    {
+      "id": "C-STORY-05",
+      "type": "老店故事",
+      "title": "老店故事 · 乾堂里·无锡老八鲜(南长街店)",
+      "district": "清名桥—南长街",
+      "body": "【乾堂里·无锡老八鲜(南长街店)】位于清名桥—南长街，地址是梁溪区南长街450号。招牌有江浙菜。平台快照记录 每日 11:00—23:00 营业，人均约 ¥72。公开工商信息显示其成立于 2023 年 9 月；店名里的「老八鲜」不作年限依据。信息为平台快照，非实时，也不做绝对排名。",
+      "related": {
+        "shops": [
+          "S-A130"
+        ],
+        "dishes": [
+          "江浙菜"
+        ],
+        "hotels": []
+      },
+      "heritage": {
+        "claim": "公开工商信息显示其成立于 2023 年 9 月；店名里的「老八鲜」不作年限依据。",
+        "strength": "中（媒体/平台/工商）",
+        "evidence_ids": [
+          "EV-S-A130-Y",
+          "EV-S-A130-H",
+          "EV-S-A130-P",
+          "EV-S-A130-A"
+        ]
+      },
+      "sources": [
+        {
+          "kind": "platform",
+          "label": "企查查·乾堂吴韵餐饮店",
+          "url": "https://m.qcc.com/firm/5af20f6a854385ca816bdb409ac1255b.html",
+          "evidence_id": "EV-S-A130-Y",
+          "observed_at": "2026-12-03T20:15:07+08:00",
+          "quote": "成立日期 2023-09-18"
+        },
+        {
+          "kind": "platform",
+          "label": "高德地图 POI（place/around 快照）",
+          "url": "https://www.amap.com/place/B0J23RWK97",
+          "evidence_id": "EV-S-A130-H",
+          "observed_at": "2026-12-03T17:44:51+08:00",
+          "quote": "高德 POI 刷新（2026-12-03 17:44）：营业时间 周一至周日 11:00-23:00；电话 0510-81080377；评分 4.7；地址 梁溪区南长街450号。平台快照，非实时。"
+        },
+        {
+          "kind": "platform",
+          "label": "高德地图 POI（place/around 快照）",
+          "url": "https://www.amap.com/place/B0J23RWK97",
+          "evidence_id": "EV-S-A130-P",
+          "observed_at": "2026-12-03T18:21:49+08:00",
+          "quote": "高德 POI 快照（2026-12-03 18:21）：平台标价人均 72 元；评分 4.7。平台快照，非实时。"
+        },
+        {
+          "kind": "platform",
+          "label": "高德地图 POI（place/around 快照）",
+          "url": "https://www.amap.com/place/B0J23RWK97",
+          "evidence_id": "EV-S-A130-A",
+          "observed_at": "2026-12-03T18:21:49+08:00",
+          "quote": "高德 POI 快照（2026-12-03 18:21）：地址 梁溪区南长街450号；坐标 120.316601,31.556556。平台快照，非实时。"
+        }
+      ],
+      "review_status": "终稿·待复核（媒体/平台来源，发布前需再次打开链接）",
+      "compliance_tags": [
+        "不做绝对排名",
+        "年份有来源才写",
+        "营业非实时",
+        "A/B 级口径一致"
+      ],
+      "author": "内容组",
+      "created_at": "2026-12-03",
+      "updated_at": "2026-12-03",
+      "notes": "新增；80 家覆盖；年限来源显示为新店，文案不作老店表述。"
+    },
+    {
+      "id": "C-STORY-06",
+      "type": "老店故事",
+      "title": "老店故事 · 方文泉鲜活牛肉店·夜宵",
+      "district": "清名桥—南长街",
+      "body": "【方文泉鲜活牛肉店·夜宵】位于清名桥—南长街，地址是南下塘N1955园区10号楼-1。招牌有火锅。平台快照记录 每日 10:00—24:00 营业，人均约 ¥90。公开工商信息显示其成立于 2023 年 12 月，属新店。信息为平台快照，非实时，也不做绝对排名。",
+      "related": {
+        "shops": [
+          "S-A149"
+        ],
+        "dishes": [
+          "火锅"
+        ],
+        "hotels": []
+      },
+      "heritage": {
+        "claim": "公开工商信息显示其成立于 2023 年 12 月，属新店。",
+        "strength": "中（媒体/平台/工商）",
+        "evidence_ids": [
+          "EV-S-A149-Y",
+          "EV-S-A149-H",
+          "EV-S-A149-P",
+          "EV-S-A149-A"
+        ]
+      },
+      "sources": [
+        {
+          "kind": "platform",
+          "label": "BOSS直聘·方文泉",
+          "url": "https://m.zhipin.com/gongsi/eed78181ee983c7b1HZ52tq5EFI~.html",
+          "evidence_id": "EV-S-A149-Y",
+          "observed_at": "2026-12-03T20:15:07+08:00",
+          "quote": "成立 2023-12-28"
+        },
+        {
+          "kind": "platform",
+          "label": "高德地图 POI（place/around 快照）",
+          "url": "https://www.amap.com/place/B0K65SJR1Q",
+          "evidence_id": "EV-S-A149-H",
+          "observed_at": "2026-12-03T17:44:51+08:00",
+          "quote": "高德 POI 刷新（2026-12-03 17:44）：营业时间 周一至周日 10:00-24:00；电话 18921502519；评分 4.6；地址 南下塘N1955园区10号楼-1。平台快照，非实时。"
+        },
+        {
+          "kind": "platform",
+          "label": "高德地图 POI（place/around 快照）",
+          "url": "https://www.amap.com/place/B0K65SJR1Q",
+          "evidence_id": "EV-S-A149-P",
+          "observed_at": "2026-12-03T18:21:49+08:00",
+          "quote": "高德 POI 快照（2026-12-03 18:21）：平台标价人均 90 元；评分 4.6。平台快照，非实时。"
+        },
+        {
+          "kind": "platform",
+          "label": "高德地图 POI（place/around 快照）",
+          "url": "https://www.amap.com/place/B0K65SJR1Q",
+          "evidence_id": "EV-S-A149-A",
+          "observed_at": "2026-12-03T18:21:49+08:00",
+          "quote": "高德 POI 快照（2026-12-03 18:21）：地址 南下塘N1955园区10号楼-1；坐标 120.317688,31.557640。平台快照，非实时。"
+        }
+      ],
+      "review_status": "终稿·待复核（媒体/平台来源，发布前需再次打开链接）",
+      "compliance_tags": [
+        "不做绝对排名",
+        "年份有来源才写",
+        "营业非实时",
+        "A/B 级口径一致"
+      ],
+      "author": "内容组",
+      "created_at": "2026-12-03",
+      "updated_at": "2026-12-03",
+      "notes": "新增；80 家覆盖；年限来源显示为新店，文案不作老店表述。"
+    },
+    {
+      "id": "C-STORY-07",
+      "type": "老店故事",
+      "title": "老店故事 · 王兴记（中山路总店）",
+      "district": "崇安寺—南禅寺",
+      "body": "【王兴记（中山路总店）】位于崇安寺—南禅寺，地址是梁溪区崇安寺街道中山路223号。招牌有无锡小笼包、三鲜馄饨。平台快照记录 每日 07:00—19:30 营业，人均约 ¥28。无锡市商务局 2013 年答问将其列入商务部评定的中华老字号；具体创立年份本稿不写。信息为平台快照，非实时，也不做绝对排名。",
+      "related": {
+        "shops": [
+          "B01"
+        ],
+        "dishes": [
+          "无锡小笼包",
+          "三鲜馄饨",
+          "蟹粉小笼"
+        ],
+        "hotels": []
+      },
+      "heritage": {
+        "claim": "无锡市商务局 2013 年答问将其列入商务部评定的中华老字号；具体创立年份本稿不写。",
+        "strength": "强（官方老字号名录）",
+        "evidence_ids": [
+          "EV-B01-G",
+          "EV-B01-H",
+          "EV-B01-P",
+          "EV-B01-A"
+        ]
+      },
+      "sources": [
+        {
+          "kind": "official",
+          "label": "无锡市商务局答问：无锡 9 家中华老字号名单（新吴区政府网站）",
+          "url": "https://www.wnd.gov.cn/zmhd/ftzb/ftzb1/index.shtml?subjectId=1184",
+          "evidence_id": "EV-B01-G",
+          "observed_at": "2026-11-30T08:40:00+08:00",
+          "quote": "无锡市商务局答问（2013-12-03）：「无锡拥有商务部评定的中华老字号企业 9 家，它们分别是三凤桥、王兴记、真正老陆稿荐、穆桂英、玉祁酒业、惠山泥人、世泰盛、聚丰园、致和堂。」"
+        },
+        {
+          "kind": "platform",
+          "label": "高德地图 POI（place/around 快照）",
+          "url": "https://www.amap.com/place/B01FE02BXY",
+          "evidence_id": "EV-B01-H",
+          "observed_at": "2026-12-03T17:44:51+08:00",
+          "quote": "高德 POI 刷新（2026-12-03 17:44）：营业时间 周一至周日 07:00-19:30；电话 0510-82751777；评分 4.6；地址 梁溪区中山路223号(南禅寺地铁站1号口步行380米)。平台快照，非实时。"
+        },
+        {
+          "kind": "platform",
+          "label": "高德地图 POI（place/around 快照）",
+          "url": "https://www.amap.com/place/B01FE02BXY",
+          "evidence_id": "EV-B01-P",
+          "observed_at": "2026-11-30T08:40:00+08:00",
+          "quote": "腾讯地图 POI 标价人均 28 元；第三方榜单记 28-35 元。"
+        },
+        {
+          "kind": "platform",
+          "label": "高德地图 POI（place/around 快照）",
+          "url": "https://www.amap.com/place/B01FE02BXY",
+          "evidence_id": "EV-B01-A",
+          "observed_at": "2026-12-03T18:21:49+08:00",
+          "quote": "高德 POI 快照（2026-12-03 18:21）：地址 梁溪区中山路223号(南禅寺地铁站1号口步行380米)；坐标 120.301960,31.571120。平台快照，非实时。"
+        }
+      ],
+      "review_status": "终稿·待复核（官方名录来源，发布前需再次打开链接）",
+      "compliance_tags": [
+        "不做绝对排名",
+        "年份有来源才写",
+        "营业非实时",
+        "A/B 级口径一致"
+      ],
+      "author": "内容组",
+      "created_at": "2026-12-03",
+      "updated_at": "2026-12-03",
+      "notes": "改写 v2 c_story_02/c_story_07（王兴记）；v2 的南长街店、崇安寺总店不在主数据，统一挂 B01 总店，不写 1913。"
+    },
+    {
+      "id": "C-STORY-08",
+      "type": "老店故事",
+      "title": "老店故事 · 三凤桥（中山路店）",
+      "district": "崇安寺—南禅寺",
+      "body": "【三凤桥（中山路店）】位于崇安寺—南禅寺，地址是梁溪区崇安寺街道中山路240号。招牌有无锡酱排骨、梁溪脆鳝。平台快照记录 每日 10:30—14:00、16:30—20:00 营业，人均约 ¥70。无锡市商务局答问载明其创建于 1927 年。信息为平台快照，非实时，也不做绝对排名。",
+      "related": {
+        "shops": [
+          "B02"
+        ],
+        "dishes": [
+          "无锡酱排骨",
+          "梁溪脆鳝",
+          "油面筋塞肉"
+        ],
+        "hotels": []
+      },
+      "heritage": {
+        "claim": "无锡市商务局答问载明其创建于 1927 年。",
+        "strength": "强（官方老字号名录）",
+        "evidence_ids": [
+          "EV-B02-G",
+          "EV-B02-H",
+          "EV-B02-P",
+          "EV-B02-A"
+        ]
+      },
+      "sources": [
+        {
+          "kind": "official",
+          "label": "无锡市商务局答问：无锡 9 家中华老字号名单（新吴区政府网站）",
+          "url": "https://www.wnd.gov.cn/zmhd/ftzb/ftzb1/index.shtml?subjectId=1184",
+          "evidence_id": "EV-B02-G",
+          "observed_at": "2026-11-30T08:40:00+08:00",
+          "quote": "无锡市商务局答问（2013-12-03）：「无锡拥有商务部评定的中华老字号企业 9 家，它们分别是三凤桥、王兴记……」；另载三凤桥创建于 1927 年。"
+        },
+        {
+          "kind": "platform",
+          "label": "途牛·三凤桥(三凤酒家)（公开页）",
+          "url": "https://m.tuniu.com/restaurant/1800719",
+          "evidence_id": "EV-B02-H",
+          "observed_at": "2026-11-30T08:40:00+08:00",
+          "quote": "腾讯地图 POI：营业时间 10:30-14:00、16:30-20:00；电话 0510-82725132；人均 70 元；评分 4.4。"
+        },
+        {
+          "kind": "platform",
+          "label": "途牛·三凤桥(三凤酒家)（公开页）",
+          "url": "https://m.tuniu.com/restaurant/1800719",
+          "evidence_id": "EV-B02-P",
+          "observed_at": "2026-11-30T08:40:00+08:00",
+          "quote": "腾讯地图 POI 标价人均 70 元；第三方榜单记 89-94 元（三凤酒家正餐口径）。"
+        },
+        {
+          "kind": "ugc",
+          "label": "头条·无锡本地人常去的 6 家老店",
+          "url": "http://m.toutiao.com/group/7709142894104068617/?upstream_biz=VolcEngine",
+          "evidence_id": "EV-B02-A",
+          "observed_at": "2026-11-30T08:40:00+08:00",
+          "quote": "自媒体 2026 年文章称「因地铁 6 号线建设从中山路 240 号迁至中山路 309 号-7」，与地图 POI 不一致，须电话核实。"
+        }
+      ],
+      "review_status": "终稿·待复核（官方名录来源，发布前需再次打开链接）",
+      "compliance_tags": [
+        "不做绝对排名",
+        "年份有来源才写",
+        "营业非实时",
+        "A/B 级口径一致"
+      ],
+      "author": "内容组",
+      "created_at": "2026-12-03",
+      "updated_at": "2026-12-03",
+      "notes": "改写 v2 c_story_04/c_story_09（三凤桥）；v2 两分店不在主数据，统一挂 B02；迁址说法待电话核。"
+    },
+    {
+      "id": "C-STORY-09",
+      "type": "老店故事",
+      "title": "老店故事 · 熙盛源（南禅寺店）",
+      "district": "崇安寺—南禅寺",
+      "body": "【熙盛源（南禅寺店）】位于崇安寺—南禅寺，地址是梁溪区南禅寺街道南禅寺商城112-5号。招牌有无锡小笼包、开洋馄饨。平台快照记录 每日 08:00—19:00 营业，人均约 ¥29。品牌方公开说明创立于 2001 年，并否认了 1913 年、1962 年两种流传说法。信息为平台快照，非实时，也不做绝对排名。",
+      "related": {
+        "shops": [
+          "B03"
+        ],
+        "dishes": [
+          "无锡小笼包",
+          "开洋馄饨",
+          "红汤辣馄饨"
+        ],
+        "hotels": []
+      },
+      "heritage": {
+        "claim": "品牌方公开说明创立于 2001 年，并否认了 1913 年、1962 年两种流传说法。",
+        "strength": "中（媒体/平台/工商）",
+        "evidence_ids": [
+          "EV-B03-G",
+          "EV-B03-H",
+          "EV-B03-P"
+        ]
+      },
+      "sources": [
+        {
+          "kind": "platform",
+          "label": "百度百科/品牌推文",
+          "url": "http://mp.weixin.qq.com/s?__biz=MzkwNzc1NjIxNQ==&mid=2247506480&idx=1&sn=276a4f4e0caf4ddfc030091210f830fc",
+          "evidence_id": "EV-B03-G",
+          "observed_at": "2026-11-30T08:40:00+08:00",
+          "quote": "品牌方推文承认「并非始于 1913 年或 1962 年，实际上创立于 2001 年」；另一探店文称营业 06:30-20:00，与平台时段冲突。"
+        },
+        {
+          "kind": "platform",
+          "label": "城市吧·熙盛源(南禅寺店)（公开页）",
+          "url": "https://wuxi.city8.com/cater/8c6r6v79c8v1b2c0bd",
+          "evidence_id": "EV-B03-H",
+          "observed_at": "2026-11-30T08:40:00+08:00",
+          "quote": "腾讯地图 POI：营业时间 08:00-19:00；电话 0510-85552707 / 0510-82230037；人均 29 元；评分 4.3。百度百科同口径。"
+        },
+        {
+          "kind": "platform",
+          "label": "城市吧·熙盛源(南禅寺店)（公开页）",
+          "url": "https://wuxi.city8.com/cater/8c6r6v79c8v1b2c0bd",
+          "evidence_id": "EV-B03-P",
+          "observed_at": "2026-11-30T08:40:00+08:00",
+          "quote": "腾讯地图 POI 标价人均 29 元；百度百科记 25 元。"
+        }
+      ],
+      "review_status": "终稿·待复核（媒体/平台来源，发布前需再次打开链接）",
+      "compliance_tags": [
+        "不做绝对排名",
+        "年份有来源才写",
+        "营业非实时",
+        "A/B 级口径一致"
+      ],
+      "author": "内容组",
+      "created_at": "2026-12-03",
+      "updated_at": "2026-12-03",
+      "notes": "改写 v2 c_story_01/c_story_08（熙盛源）；v2 的南长街/崇安寺店不在主数据，挂 B03 南禅寺店，删去无来源的「百年传承」。"
+    },
+    {
+      "id": "C-STORY-10",
+      "type": "老店故事",
+      "title": "老店故事 · 穆桂英美食（南禅寺店）",
+      "district": "崇安寺—南禅寺",
+      "body": "【穆桂英美食（南禅寺店）】位于崇安寺—南禅寺，地址是梁溪区南禅寺街道南禅寺景区向阳路32号。招牌有玉兰饼、三鲜馄饨。平台快照记录 每日 07:30—20:00 营业，人均约 ¥29。无锡市商务局将其列入中华老字号名单；另有资料称其前身为 1946 年南长街小吃铺。信息为平台快照，非实时，也不做绝对排名。",
+      "related": {
+        "shops": [
+          "B04"
+        ],
+        "dishes": [
+          "玉兰饼",
+          "三鲜馄饨",
+          "糖芋头"
+        ],
+        "hotels": []
+      },
+      "heritage": {
+        "claim": "无锡市商务局将其列入中华老字号名单；另有资料称其前身为 1946 年南长街小吃铺。",
+        "strength": "强（官方老字号名录）",
+        "evidence_ids": [
+          "EV-B04-G",
+          "EV-B04-H",
+          "EV-B04-P"
+        ]
+      },
+      "sources": [
+        {
+          "kind": "official",
+          "label": "无锡市商务局答问：无锡 9 家中华老字号名单（新吴区政府网站）",
+          "url": "https://www.wnd.gov.cn/zmhd/ftzb/ftzb1/index.shtml?subjectId=1184",
+          "evidence_id": "EV-B04-G",
+          "observed_at": "2026-11-30T08:40:00+08:00",
+          "quote": "无锡市商务局答问（2013-12-03）将穆桂英列入无锡 9 家中华老字号；另有资料记其前身为 1946 年南长街黄泥桥堍小吃铺。"
+        },
+        {
+          "kind": "platform",
+          "label": "Trip.com·穆桂英美食(南禅寺店)",
+          "url": "https://hk.trip.com/travel-guide/foods/wuxi-10-restaurant/city-11269560",
+          "evidence_id": "EV-B04-H",
+          "observed_at": "2026-11-30T08:40:00+08:00",
+          "quote": "腾讯地图 POI：营业时间 07:30-20:00；电话 0510-82827768 / 82822358 / 82820834 / 82827088；人均 29 元；评分 4.3。"
+        },
+        {
+          "kind": "platform",
+          "label": "城市吧·穆桂英美食(总店)（公开页）",
+          "url": "https://wuxi.city8.com/cater/8c6sia79c914b46428",
+          "evidence_id": "EV-B04-P",
+          "observed_at": "2026-11-30T08:40:00+08:00",
+          "quote": "腾讯地图 POI 标价人均 29 元；第三方榜单记 20-33 元。"
+        }
+      ],
+      "review_status": "终稿·待复核（官方名录来源，发布前需再次打开链接）",
+      "compliance_tags": [
+        "不做绝对排名",
+        "年份有来源才写",
+        "营业非实时",
+        "A/B 级口径一致"
+      ],
+      "author": "内容组",
+      "created_at": "2026-12-03",
+      "updated_at": "2026-12-03",
+      "notes": "改写 v2 c_story_03/c_story_10（穆桂英）；v2 的南长街/崇安寺店不在主数据，挂 B04 南禅寺店。"
+    },
+    {
+      "id": "C-STORY-11",
+      "type": "老店故事",
+      "title": "老店故事 · 三皇街鸿运大包后西溪总店",
+      "district": "崇安寺—南禅寺",
+      "body": "【三皇街鸿运大包后西溪总店】位于崇安寺—南禅寺，地址是梁溪区后西溪8号-1。招牌有小吃快餐。平台快照记录 每日 06:00—19:00、06:00—19:00 营业，人均约 ¥5。企查查显示相关经营主体成立于 2016 年 9 月，约十年。信息为平台快照，非实时，也不做绝对排名。",
+      "related": {
+        "shops": [
+          "S-B108"
+        ],
+        "dishes": [
+          "小吃快餐"
+        ],
+        "hotels": []
+      },
+      "heritage": {
+        "claim": "企查查显示相关经营主体成立于 2016 年 9 月，约十年。",
+        "strength": "中（媒体/平台/工商）",
+        "evidence_ids": [
+          "EV-S-B108-Y",
+          "EV-S-B108-H",
+          "EV-S-B108-P",
+          "EV-S-B108-A"
+        ]
+      },
+      "sources": [
+        {
+          "kind": "platform",
+          "label": "企查查·三皇街鸿运大包",
+          "url": "https://www.qixin.com/ability/fd876a97-4316-4b50-8da1-1da6ef48b00c",
+          "evidence_id": "EV-S-B108-Y",
+          "observed_at": "2026-12-03T20:15:07+08:00",
+          "quote": "成立日期 2016-09-02"
+        },
+        {
+          "kind": "platform",
+          "label": "高德地图 POI（place/around 快照）",
+          "url": "https://www.amap.com/place/B0FFG08LQ0",
+          "evidence_id": "EV-S-B108-H",
+          "observed_at": "2026-12-03T17:44:51+08:00",
+          "quote": "高德 POI 刷新（2026-12-03 17:44）：营业时间 周一至周日 06:00-19:00 2026-05-01至2026-05-05 周一至周日 06:00-19:00；电话 13506158999；评分 4.6；地址 梁溪区后西溪8号-1。平台快照，非实时。"
+        },
+        {
+          "kind": "platform",
+          "label": "高德地图 POI（place/around 快照）",
+          "url": "https://www.amap.com/place/B0FFG08LQ0",
+          "evidence_id": "EV-S-B108-P",
+          "observed_at": "2026-12-03T18:21:49+08:00",
+          "quote": "高德 POI 快照（2026-12-03 18:21）：平台标价人均 5 元；评分 4.6。平台快照，非实时。"
+        },
+        {
+          "kind": "platform",
+          "label": "高德地图 POI（place/around 快照）",
+          "url": "https://www.amap.com/place/B0FFG08LQ0",
+          "evidence_id": "EV-S-B108-A",
+          "observed_at": "2026-12-03T18:21:49+08:00",
+          "quote": "高德 POI 快照（2026-12-03 18:21）：地址 梁溪区后西溪8号-1；坐标 120.299085,31.573614。平台快照，非实时。"
+        }
+      ],
+      "review_status": "终稿·待复核（媒体/平台来源，发布前需再次打开链接）",
+      "compliance_tags": [
+        "不做绝对排名",
+        "年份有来源才写",
+        "营业非实时",
+        "A/B 级口径一致"
+      ],
+      "author": "内容组",
+      "created_at": "2026-12-03",
+      "updated_at": "2026-12-03",
+      "notes": "新增；80 家覆盖；年限来源已标注，未换算未公开的月日。"
+    },
+    {
+      "id": "C-STORY-12",
+      "type": "老店故事",
+      "title": "老店故事 · 廿一馄饨担(崇宁路店)",
+      "district": "崇安寺—南禅寺",
+      "body": "【廿一馄饨担(崇宁路店)】位于崇安寺—南禅寺，地址是崇宁路53号(公安局对面)。招牌有小吃快餐。平台快照记录 每日 08:30—21:00 营业，人均约 ¥19。搜狐 2018 年 1 月报道称其「去年 3 月开业」，据此推算约 2017 年。信息为平台快照，非实时，也不做绝对排名。",
+      "related": {
+        "shops": [
+          "S-B114"
+        ],
+        "dishes": [
+          "小吃快餐"
+        ],
+        "hotels": []
+      },
+      "heritage": {
+        "claim": "搜狐 2018 年 1 月报道称其「去年 3 月开业」，据此推算约 2017 年。",
+        "strength": "中（媒体/平台/工商）",
+        "evidence_ids": [
+          "EV-S-B114-Y",
+          "EV-S-B114-H",
+          "EV-S-B114-P",
+          "EV-S-B114-A"
+        ]
+      },
+      "sources": [
+        {
+          "kind": "platform",
+          "label": "搜狐·廿一馄饨担",
+          "url": "http://www.sohu.com/a/215444272_579035",
+          "evidence_id": "EV-S-B114-Y",
+          "observed_at": "2026-12-03T20:15:07+08:00",
+          "quote": "2018-01 报道：去年 3 月开业"
+        },
+        {
+          "kind": "platform",
+          "label": "高德地图 POI（place/around 快照）",
+          "url": "https://www.amap.com/place/B0FFHQFAO5",
+          "evidence_id": "EV-S-B114-H",
+          "observed_at": "2026-12-03T17:44:51+08:00",
+          "quote": "高德 POI 刷新（2026-12-03 17:44）：营业时间 周一至周日 08:30-21:00；电话 18800581212；评分 4.6；地址 崇宁路53号(公安局对面)。平台快照，非实时。"
+        },
+        {
+          "kind": "platform",
+          "label": "高德地图 POI（place/around 快照）",
+          "url": "https://www.amap.com/place/B0FFHQFAO5",
+          "evidence_id": "EV-S-B114-P",
+          "observed_at": "2026-12-03T18:21:49+08:00",
+          "quote": "高德 POI 快照（2026-12-03 18:21）：平台标价人均 19 元；评分 4.6。平台快照，非实时。"
+        },
+        {
+          "kind": "platform",
+          "label": "高德地图 POI（place/around 快照）",
+          "url": "https://www.amap.com/place/B0FFHQFAO5",
+          "evidence_id": "EV-S-B114-A",
+          "observed_at": "2026-12-03T18:21:49+08:00",
+          "quote": "高德 POI 快照（2026-12-03 18:21）：地址 崇宁路53号(公安局对面)；坐标 120.304304,31.573840。平台快照，非实时。"
+        }
+      ],
+      "review_status": "终稿·待复核（媒体/平台来源，发布前需再次打开链接）",
+      "compliance_tags": [
+        "不做绝对排名",
+        "年份有来源才写",
+        "营业非实时",
+        "A/B 级口径一致"
+      ],
+      "author": "内容组",
+      "created_at": "2026-12-03",
+      "updated_at": "2026-12-03",
+      "notes": "新增；80 家覆盖；年限来源已标注，未换算未公开的月日。"
+    },
+    {
+      "id": "C-ROUTE-01",
+      "type": "夜食路线",
+      "title": "夜食路线 · 清名桥—南长街 · 深夜到达线",
+      "district": "清名桥—南长街",
+      "body": "【清名桥—南长街 · 深夜到达线】从 无锡清名桥英迪格酒店（Hotel Indigo） 出发，按 22:30 出发、120 分钟与每人 ¥120 预算估算。\n22:41 一缕炊烟(南长街店)：步行约 11 分钟，停留 40 分钟。\n23:25 倒倒满·烧烤酒馆(南下塘店)：步行约 4 分钟，停留 40 分钟。\n预计 00:19 回到酒店，全程约 109 分钟，人均约 ¥119。\n路线由规则引擎按直线距离×1.3 估算，非导航；营业与价格非实时，出发前请再次确认。",
+      "related": {
+        "shops": [
+          "S-A156",
+          "S-A119"
+        ],
+        "dishes": [],
+        "hotels": [
+          "H01"
+        ]
+      },
+      "route": {
+        "stops": [
+          {
+            "seq": 0,
+            "id": "H01",
+            "name": "无锡清名桥英迪格酒店（Hotel Indigo）",
+            "type": "hotel",
+            "arrival_at": "2026-12-03T22:30:00+08:00",
+            "walk_minutes": 0,
+            "stay_minutes": 0
+          },
+          {
+            "seq": 1,
+            "id": "S-A156",
+            "name": "一缕炊烟(南长街店)",
+            "type": "shop",
+            "arrival_at": "2026-12-03T22:41:00+08:00",
+            "walk_minutes": 11,
+            "stay_minutes": 40
+          },
+          {
+            "seq": 2,
+            "id": "S-A119",
+            "name": "倒倒满·烧烤酒馆(南下塘店)",
+            "type": "shop",
+            "arrival_at": "2026-12-03T23:25:00+08:00",
+            "walk_minutes": 4,
+            "stay_minutes": 40
+          },
+          {
+            "seq": 3,
+            "id": "H01",
+            "name": "无锡清名桥英迪格酒店（Hotel Indigo）",
+            "type": "hotel",
+            "arrival_at": "2026-12-04T00:19:00+08:00",
+            "walk_minutes": 14,
+            "stay_minutes": 0
+          }
+        ],
+        "total_minutes": 109,
+        "estimated_cost": 119.0,
+        "generated_from": "app/domain.py:plan_route"
+      },
+      "sources": [
+        {
+          "kind": "platform",
+          "label": "高德地图 POI（place/around 快照）",
+          "url": "https://www.amap.com/place/B0FFH1CAG7",
+          "evidence_id": "EV-S-A156-H",
+          "observed_at": "2026-12-03T17:44:51+08:00",
+          "quote": "高德 POI 刷新（2026-12-03 17:44）：营业时间 周一至周日 11:00-24:00；电话 0510-68186660;15006156225；评分 4.6；地址 南长街533-539号。平台快照，非实时。"
+        },
+        {
+          "kind": "platform",
+          "label": "高德地图 POI（place/around 快照）",
+          "url": "https://www.amap.com/place/B0L1SUQKYW",
+          "evidence_id": "EV-S-A119-H",
+          "observed_at": "2026-12-03T17:44:51+08:00",
+          "quote": "高德 POI 刷新（2026-12-03 17:44）：营业时间 周一至周日 19:00-03:00；电话 15365230999；评分 4.6；地址 南下塘N1955创意产业园8号楼。平台快照，非实时。"
+        }
+      ],
+      "review_status": "终稿·待复核（规则生成，需人工复核路线可读性）",
+      "compliance_tags": [
+        "非导航",
+        "营业非实时",
+        "必然返程",
+        "最多两店"
+      ],
+      "author": "内容组",
+      "created_at": "2026-12-03",
+      "updated_at": "2026-12-03",
+      "notes": "路线按 2026-12-03 数据快照由规则引擎生成，不是人工踩线。"
+    },
+    {
+      "id": "C-ROUTE-02",
+      "type": "夜食路线",
+      "title": "夜食路线 · 清名桥—南长街 · 夜宵收尾线",
+      "district": "清名桥—南长街",
+      "body": "【清名桥—南长街 · 夜宵收尾线】从 无锡南长街太湖广场亚朵S酒店 出发，按 22:30 出发、120 分钟与每人 ¥120 预算估算。\n22:32 新万鑫银丝面·蟹宴馆（南长街店）：步行约 2 分钟，停留 40 分钟。\n23:19 倒倒满·烧烤酒馆(南下塘店)：步行约 7 分钟，停留 40 分钟。\n预计 00:06 回到酒店，全程约 96 分钟，人均约 ¥109。\n路线由规则引擎按直线距离×1.3 估算，非导航；营业与价格非实时，出发前请再次确认。",
+      "related": {
+        "shops": [
+          "A01",
+          "S-A119"
+        ],
+        "dishes": [],
+        "hotels": [
+          "H03"
+        ]
+      },
+      "route": {
+        "stops": [
+          {
+            "seq": 0,
+            "id": "H03",
+            "name": "无锡南长街太湖广场亚朵S酒店",
+            "type": "hotel",
+            "arrival_at": "2026-12-03T22:30:00+08:00",
+            "walk_minutes": 0,
+            "stay_minutes": 0
+          },
+          {
+            "seq": 1,
+            "id": "A01",
+            "name": "新万鑫银丝面·蟹宴馆（南长街店）",
+            "type": "shop",
+            "arrival_at": "2026-12-03T22:32:00+08:00",
+            "walk_minutes": 2,
+            "stay_minutes": 40
+          },
+          {
+            "seq": 2,
+            "id": "S-A119",
+            "name": "倒倒满·烧烤酒馆(南下塘店)",
+            "type": "shop",
+            "arrival_at": "2026-12-03T23:19:00+08:00",
+            "walk_minutes": 7,
+            "stay_minutes": 40
+          },
+          {
+            "seq": 3,
+            "id": "H03",
+            "name": "无锡南长街太湖广场亚朵S酒店",
+            "type": "hotel",
+            "arrival_at": "2026-12-04T00:06:00+08:00",
+            "walk_minutes": 7,
+            "stay_minutes": 0
+          }
+        ],
+        "total_minutes": 96,
+        "estimated_cost": 109.0,
+        "generated_from": "app/domain.py:plan_route"
+      },
+      "sources": [
+        {
+          "kind": "platform",
+          "label": "高德地图 POI（place/around 快照）",
+          "url": "https://www.amap.com/place/B0L19LIAFZ",
+          "evidence_id": "EV-A01-H",
+          "observed_at": "2026-12-03T17:44:51+08:00",
+          "quote": "高德 POI 刷新（2026-12-03 17:44）：营业时间 周一至周日 10:00-21:00；电话 0510-83921717;18921223097；评分 4.6；地址 南长街贺弄1号。平台快照，非实时。"
+        },
+        {
+          "kind": "platform",
+          "label": "高德地图 POI（place/around 快照）",
+          "url": "https://www.amap.com/place/B0L1SUQKYW",
+          "evidence_id": "EV-S-A119-H",
+          "observed_at": "2026-12-03T17:44:51+08:00",
+          "quote": "高德 POI 刷新（2026-12-03 17:44）：营业时间 周一至周日 19:00-03:00；电话 15365230999；评分 4.6；地址 南下塘N1955创意产业园8号楼。平台快照，非实时。"
+        }
+      ],
+      "review_status": "终稿·待复核（规则生成，需人工复核路线可读性）",
+      "compliance_tags": [
+        "非导航",
+        "营业非实时",
+        "必然返程",
+        "最多两店"
+      ],
+      "author": "内容组",
+      "created_at": "2026-12-03",
+      "updated_at": "2026-12-03",
+      "notes": "路线按 2026-12-03 数据快照由规则引擎生成，不是人工踩线。"
+    },
+    {
+      "id": "C-ROUTE-03",
+      "type": "夜食路线",
+      "title": "夜食路线 · 清名桥—南长街 · 两人小酌线",
+      "district": "清名桥—南长街",
+      "body": "【清名桥—南长街 · 两人小酌线】从 无锡南长古韵漫心府 出发，按 22:30 出发、120 分钟与每人 ¥120 预算估算。\n22:39 新万鑫银丝面·蟹宴馆（南长街店）：步行约 9 分钟，停留 40 分钟。\n23:26 倒倒满·烧烤酒馆(南下塘店)：步行约 7 分钟，停留 40 分钟。\n预计 00:09 回到酒店，全程约 99 分钟，人均约 ¥109。\n路线由规则引擎按直线距离×1.3 估算，非导航；营业与价格非实时，出发前请再次确认。",
+      "related": {
+        "shops": [
+          "A01",
+          "S-A119"
+        ],
+        "dishes": [],
+        "hotels": [
+          "H04"
+        ]
+      },
+      "route": {
+        "stops": [
+          {
+            "seq": 0,
+            "id": "H04",
+            "name": "无锡南长古韵漫心府",
+            "type": "hotel",
+            "arrival_at": "2026-12-03T22:30:00+08:00",
+            "walk_minutes": 0,
+            "stay_minutes": 0
+          },
+          {
+            "seq": 1,
+            "id": "A01",
+            "name": "新万鑫银丝面·蟹宴馆（南长街店）",
+            "type": "shop",
+            "arrival_at": "2026-12-03T22:39:00+08:00",
+            "walk_minutes": 9,
+            "stay_minutes": 40
+          },
+          {
+            "seq": 2,
+            "id": "S-A119",
+            "name": "倒倒满·烧烤酒馆(南下塘店)",
+            "type": "shop",
+            "arrival_at": "2026-12-03T23:26:00+08:00",
+            "walk_minutes": 7,
+            "stay_minutes": 40
+          },
+          {
+            "seq": 3,
+            "id": "H04",
+            "name": "无锡南长古韵漫心府",
+            "type": "hotel",
+            "arrival_at": "2026-12-04T00:09:00+08:00",
+            "walk_minutes": 3,
+            "stay_minutes": 0
+          }
+        ],
+        "total_minutes": 99,
+        "estimated_cost": 109.0,
+        "generated_from": "app/domain.py:plan_route"
+      },
+      "sources": [
+        {
+          "kind": "platform",
+          "label": "高德地图 POI（place/around 快照）",
+          "url": "https://www.amap.com/place/B0L19LIAFZ",
+          "evidence_id": "EV-A01-H",
+          "observed_at": "2026-12-03T17:44:51+08:00",
+          "quote": "高德 POI 刷新（2026-12-03 17:44）：营业时间 周一至周日 10:00-21:00；电话 0510-83921717;18921223097；评分 4.6；地址 南长街贺弄1号。平台快照，非实时。"
+        },
+        {
+          "kind": "platform",
+          "label": "高德地图 POI（place/around 快照）",
+          "url": "https://www.amap.com/place/B0L1SUQKYW",
+          "evidence_id": "EV-S-A119-H",
+          "observed_at": "2026-12-03T17:44:51+08:00",
+          "quote": "高德 POI 刷新（2026-12-03 17:44）：营业时间 周一至周日 19:00-03:00；电话 15365230999；评分 4.6；地址 南下塘N1955创意产业园8号楼。平台快照，非实时。"
+        }
+      ],
+      "review_status": "终稿·待复核（规则生成，需人工复核路线可读性）",
+      "compliance_tags": [
+        "非导航",
+        "营业非实时",
+        "必然返程",
+        "最多两店"
+      ],
+      "author": "内容组",
+      "created_at": "2026-12-03",
+      "updated_at": "2026-12-03",
+      "notes": "路线按 2026-12-03 数据快照由规则引擎生成，不是人工踩线。"
+    },
+    {
+      "id": "C-ROUTE-04",
+      "type": "夜食路线",
+      "title": "夜食路线 · 崇安寺—南禅寺 · 深夜到达线",
+      "district": "崇安寺—南禅寺",
+      "body": "【崇安寺—南禅寺 · 深夜到达线】从 无锡苏宁银河国际酒店（原苏宁凯悦） 出发，按 22:30 出发、120 分钟与每人 ¥120 预算估算。\n22:37 欢喜巷·龙虾·醉蟹(欢喜巷总店)：步行约 7 分钟，停留 40 分钟。\n预计 23:24 回到酒店，全程约 54 分钟，人均约 ¥27。\n路线由规则引擎按直线距离×1.3 估算，非导航；营业与价格非实时，出发前请再次确认。",
+      "related": {
+        "shops": [
+          "S-B109"
+        ],
+        "dishes": [],
+        "hotels": [
+          "H02"
+        ]
+      },
+      "route": {
+        "stops": [
+          {
+            "seq": 0,
+            "id": "H02",
+            "name": "无锡苏宁银河国际酒店（原苏宁凯悦）",
+            "type": "hotel",
+            "arrival_at": "2026-12-03T22:30:00+08:00",
+            "walk_minutes": 0,
+            "stay_minutes": 0
+          },
+          {
+            "seq": 1,
+            "id": "S-B109",
+            "name": "欢喜巷·龙虾·醉蟹(欢喜巷总店)",
+            "type": "shop",
+            "arrival_at": "2026-12-03T22:37:00+08:00",
+            "walk_minutes": 7,
+            "stay_minutes": 40
+          },
+          {
+            "seq": 2,
+            "id": "H02",
+            "name": "无锡苏宁银河国际酒店（原苏宁凯悦）",
+            "type": "hotel",
+            "arrival_at": "2026-12-03T23:24:00+08:00",
+            "walk_minutes": 7,
+            "stay_minutes": 0
+          }
+        ],
+        "total_minutes": 54,
+        "estimated_cost": 27.0,
+        "generated_from": "app/domain.py:plan_route"
+      },
+      "sources": [
+        {
+          "kind": "platform",
+          "label": "高德地图 POI（place/around 快照）",
+          "url": "https://www.amap.com/place/B0FFI5F81Z",
+          "evidence_id": "EV-S-B109-H",
+          "observed_at": "2026-12-03T17:44:51+08:00",
+          "quote": "高德 POI 刷新（2026-12-03 17:44）：营业时间 周一至周日 09:00-02:00；电话 13057329277；评分 4.6；地址 欢喜巷2-1(三阳广场地铁站20B口步行440米)。平台快照，非实时。"
+        }
+      ],
+      "review_status": "终稿·待复核（规则生成，需人工复核路线可读性）",
+      "compliance_tags": [
+        "非导航",
+        "营业非实时",
+        "必然返程",
+        "最多两店"
+      ],
+      "author": "内容组",
+      "created_at": "2026-12-03",
+      "updated_at": "2026-12-03",
+      "notes": "路线按 2026-12-03 数据快照由规则引擎生成，不是人工踩线。"
+    },
+    {
+      "id": "C-ROUTE-05",
+      "type": "夜食路线",
+      "title": "夜食路线 · 清名桥—南长街 · 雨天就近线",
+      "district": "清名桥—南长街",
+      "body": "【清名桥—南长街 · 雨天就近线】从 无锡日航饭店 出发，按 22:30 出发、120 分钟与每人 ¥120 预算估算。\n22:40 新万鑫银丝面·蟹宴馆（南长街店）：步行约 10 分钟，停留 40 分钟。\n23:27 倒倒满·烧烤酒馆(南下塘店)：步行约 7 分钟，停留 40 分钟。\n预计 00:22 回到酒店，全程约 112 分钟，人均约 ¥109。\n路线由规则引擎按直线距离×1.3 估算，非导航；营业与价格非实时，出发前请再次确认。",
+      "related": {
+        "shops": [
+          "A01",
+          "S-A119"
+        ],
+        "dishes": [],
+        "hotels": [
+          "H05"
+        ]
+      },
+      "route": {
+        "stops": [
+          {
+            "seq": 0,
+            "id": "H05",
+            "name": "无锡日航饭店",
+            "type": "hotel",
+            "arrival_at": "2026-12-03T22:30:00+08:00",
+            "walk_minutes": 0,
+            "stay_minutes": 0
+          },
+          {
+            "seq": 1,
+            "id": "A01",
+            "name": "新万鑫银丝面·蟹宴馆（南长街店）",
+            "type": "shop",
+            "arrival_at": "2026-12-03T22:40:00+08:00",
+            "walk_minutes": 10,
+            "stay_minutes": 40
+          },
+          {
+            "seq": 2,
+            "id": "S-A119",
+            "name": "倒倒满·烧烤酒馆(南下塘店)",
+            "type": "shop",
+            "arrival_at": "2026-12-03T23:27:00+08:00",
+            "walk_minutes": 7,
+            "stay_minutes": 40
+          },
+          {
+            "seq": 3,
+            "id": "H05",
+            "name": "无锡日航饭店",
+            "type": "hotel",
+            "arrival_at": "2026-12-04T00:22:00+08:00",
+            "walk_minutes": 15,
+            "stay_minutes": 0
+          }
+        ],
+        "total_minutes": 112,
+        "estimated_cost": 109.0,
+        "generated_from": "app/domain.py:plan_route"
+      },
+      "sources": [
+        {
+          "kind": "platform",
+          "label": "高德地图 POI（place/around 快照）",
+          "url": "https://www.amap.com/place/B0L19LIAFZ",
+          "evidence_id": "EV-A01-H",
+          "observed_at": "2026-12-03T17:44:51+08:00",
+          "quote": "高德 POI 刷新（2026-12-03 17:44）：营业时间 周一至周日 10:00-21:00；电话 0510-83921717;18921223097；评分 4.6；地址 南长街贺弄1号。平台快照，非实时。"
+        },
+        {
+          "kind": "platform",
+          "label": "高德地图 POI（place/around 快照）",
+          "url": "https://www.amap.com/place/B0L1SUQKYW",
+          "evidence_id": "EV-S-A119-H",
+          "observed_at": "2026-12-03T17:44:51+08:00",
+          "quote": "高德 POI 刷新（2026-12-03 17:44）：营业时间 周一至周日 19:00-03:00；电话 15365230999；评分 4.6；地址 南下塘N1955创意产业园8号楼。平台快照，非实时。"
+        }
+      ],
+      "review_status": "终稿·待复核（规则生成，需人工复核路线可读性）",
+      "compliance_tags": [
+        "非导航",
+        "营业非实时",
+        "必然返程",
+        "最多两店"
+      ],
+      "author": "内容组",
+      "created_at": "2026-12-03",
+      "updated_at": "2026-12-03",
+      "notes": "路线按 2026-12-03 数据快照由规则引擎生成，不是人工踩线。"
+    },
+    {
+      "id": "C-ROUTE-06",
+      "type": "夜食路线",
+      "title": "夜食路线 · 崇安寺—南禅寺 · 周末夜逛线",
+      "district": "崇安寺—南禅寺",
+      "body": "【崇安寺—南禅寺 · 周末夜逛线】从 云际·高空观景美宿（三阳广场崇安寺店） 出发，按 22:30 出发、120 分钟与每人 ¥120 预算估算。\n22:37 欢喜巷·龙虾·醉蟹(欢喜巷总店)：步行约 7 分钟，停留 40 分钟。\n预计 23:24 回到酒店，全程约 54 分钟，人均约 ¥27。\n路线由规则引擎按直线距离×1.3 估算，非导航；营业与价格非实时，出发前请再次确认。",
+      "related": {
+        "shops": [
+          "S-B109"
+        ],
+        "dishes": [],
+        "hotels": [
+          "H06"
+        ]
+      },
+      "route": {
+        "stops": [
+          {
+            "seq": 0,
+            "id": "H06",
+            "name": "云际·高空观景美宿（三阳广场崇安寺店）",
+            "type": "hotel",
+            "arrival_at": "2026-12-03T22:30:00+08:00",
+            "walk_minutes": 0,
+            "stay_minutes": 0
+          },
+          {
+            "seq": 1,
+            "id": "S-B109",
+            "name": "欢喜巷·龙虾·醉蟹(欢喜巷总店)",
+            "type": "shop",
+            "arrival_at": "2026-12-03T22:37:00+08:00",
+            "walk_minutes": 7,
+            "stay_minutes": 40
+          },
+          {
+            "seq": 2,
+            "id": "H06",
+            "name": "云际·高空观景美宿（三阳广场崇安寺店）",
+            "type": "hotel",
+            "arrival_at": "2026-12-03T23:24:00+08:00",
+            "walk_minutes": 7,
+            "stay_minutes": 0
+          }
+        ],
+        "total_minutes": 54,
+        "estimated_cost": 27.0,
+        "generated_from": "app/domain.py:plan_route"
+      },
+      "sources": [
+        {
+          "kind": "platform",
+          "label": "高德地图 POI（place/around 快照）",
+          "url": "https://www.amap.com/place/B0FFI5F81Z",
+          "evidence_id": "EV-S-B109-H",
+          "observed_at": "2026-12-03T17:44:51+08:00",
+          "quote": "高德 POI 刷新（2026-12-03 17:44）：营业时间 周一至周日 09:00-02:00；电话 13057329277；评分 4.6；地址 欢喜巷2-1(三阳广场地铁站20B口步行440米)。平台快照，非实时。"
+        }
+      ],
+      "review_status": "终稿·待复核（规则生成，需人工复核路线可读性）",
+      "compliance_tags": [
+        "非导航",
+        "营业非实时",
+        "必然返程",
+        "最多两店"
+      ],
+      "author": "内容组",
+      "created_at": "2026-12-03",
+      "updated_at": "2026-12-03",
+      "notes": "路线按 2026-12-03 数据快照由规则引擎生成，不是人工踩线。"
+    },
+    {
+      "id": "C-VIDEO-01",
+      "type": "短视频脚本",
+      "title": "短视频脚本 · 新万鑫银丝面·蟹宴馆（南长街店）",
+      "district": "清名桥—南长街",
+      "body": "【短视频脚本 · 新万鑫银丝面·蟹宴馆（南长街店）】\n0—3 秒｜开场：夜色里的店招，字幕「新万鑫银丝面·蟹宴馆（南长街店） · 面食」。\n4—10 秒｜镜头：招牌菜 鸡汤银丝面、蟹粉银丝面 特写，配一句「¥44/人，每日 00:00—24:00（平台快照，非实时）」。\n10—20 秒｜口播：只讲公开可核的信息，不写「本地人最爱」「必吃第一」；到店前请以门店当日公示为准。\n20—30 秒｜收尾：出现 A/B 级标识与「营业非实时」字幕，画面停在店名与地址。\n边界：脚本不含真实拍摄素材；菜单、价格与营业时间需拍摄当天再次确认。",
+      "related": {
+        "shops": [
+          "A01"
+        ],
+        "dishes": [
+          "鸡汤银丝面",
+          "蟹粉银丝面"
+        ],
+        "hotels": []
+      },
+      "sources": [
+        {
+          "kind": "platform",
+          "label": "高德地图 POI（place/around 快照）",
+          "url": "https://www.amap.com/place/B0L19LIAFZ",
+          "evidence_id": "EV-A01-H",
+          "observed_at": "2026-12-03T17:44:51+08:00",
+          "quote": "高德 POI 刷新（2026-12-03 17:44）：营业时间 周一至周日 10:00-21:00；电话 0510-83921717;18921223097；评分 4.6；地址 南长街贺弄1号。平台快照，非实时。"
+        },
+        {
+          "kind": "platform",
+          "label": "高德地图 POI（place/around 快照）",
+          "url": "https://www.amap.com/place/B0L19LIAFZ",
+          "evidence_id": "EV-A01-P",
+          "observed_at": "2026-11-30T08:40:00+08:00",
+          "quote": "腾讯地图 POI 标价人均 44 元；探店文记人均 49-50 元，存在口径差。"
+        }
+      ],
+      "review_status": "终稿·待复核（脚本未实拍，需拍摄当天复核）",
+      "compliance_tags": [
+        "不虚构体验",
+        "不做绝对排名",
+        "营业非实时",
+        "披露 A/B 级"
+      ],
+      "author": "内容组",
+      "created_at": "2026-12-03",
+      "updated_at": "2026-12-03",
+      "notes": "拍摄清单与口播稿；不得把脚本画面描述成已发生的探店体验。"
+    },
+    {
+      "id": "C-VIDEO-02",
+      "type": "短视频脚本",
+      "title": "短视频脚本 · 倒倒满·烧烤酒馆(南下塘店)",
+      "district": "清名桥—南长街",
+      "body": "【短视频脚本 · 倒倒满·烧烤酒馆(南下塘店)】\n0—3 秒｜开场：夜色里的店招，字幕「倒倒满·烧烤酒馆(南下塘店) · 中餐厅」。\n4—10 秒｜镜头：招牌菜 烧烤 特写，配一句「¥65/人，公示时段见 hours（高德快照，非实时）」。\n10—20 秒｜口播：只讲公开可核的信息，不写「本地人最爱」「必吃第一」；到店前请以门店当日公示为准。\n20—30 秒｜收尾：出现 A/B 级标识与「营业非实时」字幕，画面停在店名与地址。\n边界：脚本不含真实拍摄素材；菜单、价格与营业时间需拍摄当天再次确认。",
+      "related": {
+        "shops": [
+          "S-A119"
+        ],
+        "dishes": [
+          "烧烤"
+        ],
+        "hotels": []
+      },
+      "sources": [
+        {
+          "kind": "platform",
+          "label": "高德地图 POI（place/around 快照）",
+          "url": "https://www.amap.com/place/B0L1SUQKYW",
+          "evidence_id": "EV-S-A119-H",
+          "observed_at": "2026-12-03T17:44:51+08:00",
+          "quote": "高德 POI 刷新（2026-12-03 17:44）：营业时间 周一至周日 19:00-03:00；电话 15365230999；评分 4.6；地址 南下塘N1955创意产业园8号楼。平台快照，非实时。"
+        },
+        {
+          "kind": "platform",
+          "label": "高德地图 POI（place/around 快照）",
+          "url": "https://www.amap.com/place/B0L1SUQKYW",
+          "evidence_id": "EV-S-A119-P",
+          "observed_at": "2026-12-03T18:21:49+08:00",
+          "quote": "高德 POI 快照（2026-12-03 18:21）：平台标价人均 65 元；评分 4.6。平台快照，非实时。"
+        }
+      ],
+      "review_status": "终稿·待复核（脚本未实拍，需拍摄当天复核）",
+      "compliance_tags": [
+        "不虚构体验",
+        "不做绝对排名",
+        "营业非实时",
+        "披露 A/B 级"
+      ],
+      "author": "内容组",
+      "created_at": "2026-12-03",
+      "updated_at": "2026-12-03",
+      "notes": "拍摄清单与口播稿；不得把脚本画面描述成已发生的探店体验。"
+    },
+    {
+      "id": "C-VIDEO-03",
+      "type": "短视频脚本",
+      "title": "短视频脚本 · 一缕炊烟(南长街店)",
+      "district": "清名桥—南长街",
+      "body": "【短视频脚本 · 一缕炊烟(南长街店)】\n0—3 秒｜开场：夜色里的店招，字幕「一缕炊烟(南长街店) · 休闲餐饮场所」。\n4—10 秒｜镜头：招牌菜 夜宵 特写，配一句「¥54/人，公示时段见 hours（高德快照，非实时）」。\n10—20 秒｜口播：只讲公开可核的信息，不写「本地人最爱」「必吃第一」；到店前请以门店当日公示为准。\n20—30 秒｜收尾：出现 A/B 级标识与「营业非实时」字幕，画面停在店名与地址。\n边界：脚本不含真实拍摄素材；菜单、价格与营业时间需拍摄当天再次确认。",
+      "related": {
+        "shops": [
+          "S-A156"
+        ],
+        "dishes": [
+          "夜宵"
+        ],
+        "hotels": []
+      },
+      "sources": [
+        {
+          "kind": "platform",
+          "label": "高德地图 POI（place/around 快照）",
+          "url": "https://www.amap.com/place/B0FFH1CAG7",
+          "evidence_id": "EV-S-A156-H",
+          "observed_at": "2026-12-03T17:44:51+08:00",
+          "quote": "高德 POI 刷新（2026-12-03 17:44）：营业时间 周一至周日 11:00-24:00；电话 0510-68186660;15006156225；评分 4.6；地址 南长街533-539号。平台快照，非实时。"
+        },
+        {
+          "kind": "platform",
+          "label": "高德地图 POI（place/around 快照）",
+          "url": "https://www.amap.com/place/B0FFH1CAG7",
+          "evidence_id": "EV-S-A156-P",
+          "observed_at": "2026-12-03T18:21:49+08:00",
+          "quote": "高德 POI 快照（2026-12-03 18:21）：平台标价人均 54 元；评分 4.6。平台快照，非实时。"
+        }
+      ],
+      "review_status": "终稿·待复核（脚本未实拍，需拍摄当天复核）",
+      "compliance_tags": [
+        "不虚构体验",
+        "不做绝对排名",
+        "营业非实时",
+        "披露 A/B 级"
+      ],
+      "author": "内容组",
+      "created_at": "2026-12-03",
+      "updated_at": "2026-12-03",
+      "notes": "拍摄清单与口播稿；不得把脚本画面描述成已发生的探店体验。"
+    },
+    {
+      "id": "C-VIDEO-04",
+      "type": "短视频脚本",
+      "title": "短视频脚本 · 欢喜巷·龙虾·醉蟹(欢喜巷总店)",
+      "district": "崇安寺—南禅寺",
+      "body": "【短视频脚本 · 欢喜巷·龙虾·醉蟹(欢喜巷总店)】\n0—3 秒｜开场：夜色里的店招，字幕「欢喜巷·龙虾·醉蟹(欢喜巷总店) · 特色/地方风味餐厅」。\n4—10 秒｜镜头：招牌菜 江浙菜 特写，配一句「¥27/人，公示时段见 hours（高德快照，非实时）」。\n10—20 秒｜口播：只讲公开可核的信息，不写「本地人最爱」「必吃第一」；到店前请以门店当日公示为准。\n20—30 秒｜收尾：出现 A/B 级标识与「营业非实时」字幕，画面停在店名与地址。\n边界：脚本不含真实拍摄素材；菜单、价格与营业时间需拍摄当天再次确认。",
+      "related": {
+        "shops": [
+          "S-B109"
+        ],
+        "dishes": [
+          "江浙菜"
+        ],
+        "hotels": []
+      },
+      "sources": [
+        {
+          "kind": "platform",
+          "label": "高德地图 POI（place/around 快照）",
+          "url": "https://www.amap.com/place/B0FFI5F81Z",
+          "evidence_id": "EV-S-B109-H",
+          "observed_at": "2026-12-03T17:44:51+08:00",
+          "quote": "高德 POI 刷新（2026-12-03 17:44）：营业时间 周一至周日 09:00-02:00；电话 13057329277；评分 4.6；地址 欢喜巷2-1(三阳广场地铁站20B口步行440米)。平台快照，非实时。"
+        },
+        {
+          "kind": "platform",
+          "label": "高德地图 POI（place/around 快照）",
+          "url": "https://www.amap.com/place/B0FFI5F81Z",
+          "evidence_id": "EV-S-B109-P",
+          "observed_at": "2026-12-03T18:21:49+08:00",
+          "quote": "高德 POI 快照（2026-12-03 18:21）：平台标价人均 27 元；评分 4.6。平台快照，非实时。"
+        }
+      ],
+      "review_status": "终稿·待复核（脚本未实拍，需拍摄当天复核）",
+      "compliance_tags": [
+        "不虚构体验",
+        "不做绝对排名",
+        "营业非实时",
+        "披露 A/B 级"
+      ],
+      "author": "内容组",
+      "created_at": "2026-12-03",
+      "updated_at": "2026-12-03",
+      "notes": "拍摄清单与口播稿；不得把脚本画面描述成已发生的探店体验。"
+    },
+    {
+      "id": "C-VIDEO-05",
+      "type": "短视频脚本",
+      "title": "短视频脚本 · 乾堂里·无锡老八鲜(南长街店)",
+      "district": "清名桥—南长街",
+      "body": "【短视频脚本 · 乾堂里·无锡老八鲜(南长街店)】\n0—3 秒｜开场：夜色里的店招，字幕「乾堂里·无锡老八鲜(南长街店) · 中餐厅」。\n4—10 秒｜镜头：招牌菜 江浙菜 特写，配一句「¥72/人，公示时段见 hours（高德快照，非实时）」。\n10—20 秒｜口播：只讲公开可核的信息，不写「本地人最爱」「必吃第一」；到店前请以门店当日公示为准。\n20—30 秒｜收尾：出现 A/B 级标识与「营业非实时」字幕，画面停在店名与地址。\n边界：脚本不含真实拍摄素材；菜单、价格与营业时间需拍摄当天再次确认。",
+      "related": {
+        "shops": [
+          "S-A130"
+        ],
+        "dishes": [
+          "江浙菜"
+        ],
+        "hotels": []
+      },
+      "sources": [
+        {
+          "kind": "platform",
+          "label": "高德地图 POI（place/around 快照）",
+          "url": "https://www.amap.com/place/B0J23RWK97",
+          "evidence_id": "EV-S-A130-H",
+          "observed_at": "2026-12-03T17:44:51+08:00",
+          "quote": "高德 POI 刷新（2026-12-03 17:44）：营业时间 周一至周日 11:00-23:00；电话 0510-81080377；评分 4.7；地址 梁溪区南长街450号。平台快照，非实时。"
+        },
+        {
+          "kind": "platform",
+          "label": "高德地图 POI（place/around 快照）",
+          "url": "https://www.amap.com/place/B0J23RWK97",
+          "evidence_id": "EV-S-A130-P",
+          "observed_at": "2026-12-03T18:21:49+08:00",
+          "quote": "高德 POI 快照（2026-12-03 18:21）：平台标价人均 72 元；评分 4.7。平台快照，非实时。"
+        }
+      ],
+      "review_status": "终稿·待复核（脚本未实拍，需拍摄当天复核）",
+      "compliance_tags": [
+        "不虚构体验",
+        "不做绝对排名",
+        "营业非实时",
+        "披露 A/B 级"
+      ],
+      "author": "内容组",
+      "created_at": "2026-12-03",
+      "updated_at": "2026-12-03",
+      "notes": "拍摄清单与口播稿；不得把脚本画面描述成已发生的探店体验。"
+    },
+    {
+      "id": "C-VIDEO-06",
+      "type": "短视频脚本",
+      "title": "短视频脚本 · 方文泉鲜活牛肉店·夜宵",
+      "district": "清名桥—南长街",
+      "body": "【短视频脚本 · 方文泉鲜活牛肉店·夜宵】\n0—3 秒｜开场：夜色里的店招，字幕「方文泉鲜活牛肉店·夜宵 · 火锅店」。\n4—10 秒｜镜头：招牌菜 火锅 特写，配一句「¥90/人，公示时段见 hours（高德快照，非实时）」。\n10—20 秒｜口播：只讲公开可核的信息，不写「本地人最爱」「必吃第一」；到店前请以门店当日公示为准。\n20—30 秒｜收尾：出现 A/B 级标识与「营业非实时」字幕，画面停在店名与地址。\n边界：脚本不含真实拍摄素材；菜单、价格与营业时间需拍摄当天再次确认。",
+      "related": {
+        "shops": [
+          "S-A149"
+        ],
+        "dishes": [
+          "火锅"
+        ],
+        "hotels": []
+      },
+      "sources": [
+        {
+          "kind": "platform",
+          "label": "高德地图 POI（place/around 快照）",
+          "url": "https://www.amap.com/place/B0K65SJR1Q",
+          "evidence_id": "EV-S-A149-H",
+          "observed_at": "2026-12-03T17:44:51+08:00",
+          "quote": "高德 POI 刷新（2026-12-03 17:44）：营业时间 周一至周日 10:00-24:00；电话 18921502519；评分 4.6；地址 南下塘N1955园区10号楼-1。平台快照，非实时。"
+        },
+        {
+          "kind": "platform",
+          "label": "高德地图 POI（place/around 快照）",
+          "url": "https://www.amap.com/place/B0K65SJR1Q",
+          "evidence_id": "EV-S-A149-P",
+          "observed_at": "2026-12-03T18:21:49+08:00",
+          "quote": "高德 POI 快照（2026-12-03 18:21）：平台标价人均 90 元；评分 4.6。平台快照，非实时。"
+        }
+      ],
+      "review_status": "终稿·待复核（脚本未实拍，需拍摄当天复核）",
+      "compliance_tags": [
+        "不虚构体验",
+        "不做绝对排名",
+        "营业非实时",
+        "披露 A/B 级"
+      ],
+      "author": "内容组",
+      "created_at": "2026-12-03",
+      "updated_at": "2026-12-03",
+      "notes": "拍摄清单与口播稿；不得把脚本画面描述成已发生的探店体验。"
+    },
+    {
+      "id": "C-UGC-01",
+      "type": "用户投稿",
+      "title": "用户投稿样例 · 深夜那碗馄饨",
+      "district": "清名桥—南长街",
+      "body": "【投稿结构示例 · 非真实用户】\n时间：22:40 左右。\n场景：一个人，想找一碗热汤。\n结构：先写当时的位置与时间，再写店名与点了什么，最后写步行距离与是否需要排队。\n边界：本卡只演示投稿格式，未采用任何真实用户内容，也不对店铺作评价。",
+      "related": {
+        "shops": [],
+        "dishes": [],
+        "hotels": []
+      },
+      "sources": [
+        {
+          "kind": "internal",
+          "label": "评论数据流水线（投稿字段与脱敏规则）",
+          "url": "docs/评论数据流水线.md",
+          "evidence_id": null,
+          "observed_at": null,
+          "quote": null
+        }
+      ],
+      "review_status": "终稿·待复核（示例文案，未采集真实用户）",
+      "compliance_tags": [
+        "非真实用户",
+        "脱敏示例",
+        "不评价店铺"
+      ],
+      "author": "内容组",
+      "created_at": "2026-12-03",
+      "updated_at": "2026-12-03",
+      "notes": "投稿入口上线后，需替换为经授权、脱敏的真实投稿。"
+    },
+    {
+      "id": "C-UGC-02",
+      "type": "用户投稿",
+      "title": "用户投稿样例 · 带娃吃小笼",
+      "district": "崇安寺—南禅寺",
+      "body": "【投稿结构示例 · 非真实用户】\n条件：两大一小，22:00 前到店，需要座位、不辣。\n结构：先写同行人与时间，再写店内座位与忌口确认，最后写返程方式。\n边界：本卡只演示亲子投稿字段，未采用真实用户内容；过敏原与交叉接触须向商家确认。",
+      "related": {
+        "shops": [],
+        "dishes": [],
+        "hotels": []
+      },
+      "sources": [
+        {
+          "kind": "internal",
+          "label": "评论数据流水线（投稿字段与脱敏规则）",
+          "url": "docs/评论数据流水线.md",
+          "evidence_id": null,
+          "observed_at": null,
+          "quote": null
+        }
+      ],
+      "review_status": "终稿·待复核（示例文案，未采集真实用户）",
+      "compliance_tags": [
+        "非真实用户",
+        "脱敏示例",
+        "忌口需商家确认"
+      ],
+      "author": "内容组",
+      "created_at": "2026-12-03",
+      "updated_at": "2026-12-03",
+      "notes": "亲子字段口径见 docs/CONTRACT.md。"
+    },
+    {
+      "id": "C-UGC-03",
+      "type": "用户投稿",
+      "title": "合规文案 · 关于排名",
+      "district": "全站",
+      "body": "本页不做绝对排名。推荐分数由品质、距离、性价比、传承与夜间余量五项按固定权重计算，用于演示排序逻辑，不代表用户口碑实验结论，也不存在付费排名。",
+      "related": {
+        "shops": [],
+        "dishes": [],
+        "hotels": []
+      },
+      "sources": [
+        {
+          "kind": "internal",
+          "label": "项目契约 · 关于排名",
+          "url": "docs/CONTRACT.md#2-推荐与排序",
+          "evidence_id": null,
+          "observed_at": null,
+          "quote": null
+        }
+      ],
+      "review_status": "终稿·已复核（合规口径，随产品规则变更复核）",
+      "compliance_tags": [
+        "合规口径",
+        "可复用文案",
+        "不做绝对排名"
+      ],
+      "author": "内容组",
+      "created_at": "2026-12-03",
+      "updated_at": "2026-12-03",
+      "notes": "用于页面说明、客服话术与分享卡脚注。"
+    },
+    {
+      "id": "C-UGC-04",
+      "type": "用户投稿",
+      "title": "合规文案 · 关于价格与房态",
+      "district": "全站",
+      "body": "酒店价格是观察日的公开「起价」，不是实时房态、最低价或可订承诺；餐饮人均是平台快照，可能随季节与门店调整。下单前请以预订页与门店公示为准。",
+      "related": {
+        "shops": [],
+        "dishes": [],
+        "hotels": []
+      },
+      "sources": [
+        {
+          "kind": "internal",
+          "label": "项目契约 · 关于价格与房态",
+          "url": "docs/CONTRACT.md#3-酒店与周边",
+          "evidence_id": null,
+          "observed_at": null,
+          "quote": null
+        }
+      ],
+      "review_status": "终稿·已复核（合规口径，随产品规则变更复核）",
+      "compliance_tags": [
+        "合规口径",
+        "可复用文案",
+        "不做绝对排名"
+      ],
+      "author": "内容组",
+      "created_at": "2026-12-03",
+      "updated_at": "2026-12-03",
+      "notes": "用于页面说明、客服话术与分享卡脚注。"
+    },
+    {
+      "id": "C-UGC-05",
+      "type": "用户投稿",
+      "title": "合规文案 · 关于店铺核验",
+      "district": "全站",
+      "body": "A 级只表示字段完整、有可用营业证据，不等于电话核验、卫生认证或「老字号」认定；B 级仅在地图展示，不进入推荐与路线。",
+      "related": {
+        "shops": [],
+        "dishes": [],
+        "hotels": []
+      },
+      "sources": [
+        {
+          "kind": "internal",
+          "label": "项目契约 · 关于店铺核验",
+          "url": "docs/SCHEMA.md#3-数据完整度",
+          "evidence_id": null,
+          "observed_at": null,
+          "quote": null
+        }
+      ],
+      "review_status": "终稿·已复核（合规口径，随产品规则变更复核）",
+      "compliance_tags": [
+        "合规口径",
+        "可复用文案",
+        "不做绝对排名"
+      ],
+      "author": "内容组",
+      "created_at": "2026-12-03",
+      "updated_at": "2026-12-03",
+      "notes": "用于页面说明、客服话术与分享卡脚注。"
+    },
+    {
+      "id": "C-UGC-06",
+      "type": "用户投稿",
+      "title": "合规文案 · 关于无结果",
+      "district": "全站",
+      "body": "当时间、预算、步行、忌口或亲子条件无法同时满足时，页面会直接说明没有合适结果，不会用补零、虚构门店或放宽硬约束来凑数。",
+      "related": {
+        "shops": [],
+        "dishes": [],
+        "hotels": []
+      },
+      "sources": [
+        {
+          "kind": "internal",
+          "label": "项目契约 · 关于无结果",
+          "url": "docs/CONTRACT.md#4-空态与降级",
+          "evidence_id": null,
+          "observed_at": null,
+          "quote": null
+        }
+      ],
+      "review_status": "终稿·已复核（合规口径，随产品规则变更复核）",
+      "compliance_tags": [
+        "合规口径",
+        "可复用文案",
+        "不做绝对排名"
+      ],
+      "author": "内容组",
+      "created_at": "2026-12-03",
+      "updated_at": "2026-12-03",
+      "notes": "用于页面说明、客服话术与分享卡脚注。"
+    }
+  ]
+}

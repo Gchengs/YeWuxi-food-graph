@@ -1,0 +1,70 @@
+{
+  "audit_at": "2026-12-03T23:10:00+08:00",
+  "data_path": "data/candidates.json",
+  "data_sha256": "b3ec39f5c9bd1e37431d2b06efc251ad0fc54cf486355d862b9628bf17b2cc18",
+  "shops_total": 100,
+  "sample_total": 47,
+  "a_total": 34,
+  "b_total": 64,
+  "b_sampled": 13,
+  "b_ratio": 0.2031,
+  "seed": 20261203,
+  "fields": {
+    "address": {
+      "label": "地址",
+      "一致": 45,
+      "部分一致": 0,
+      "不一致": 2,
+      "不可核验": 0,
+      "checked": 47,
+      "strict_accuracy": 0.9574,
+      "inclusive_accuracy": 0.9574,
+      "coverage": 1.0
+    },
+    "hours": {
+      "label": "营业",
+      "一致": 30,
+      "部分一致": 16,
+      "不一致": 1,
+      "不可核验": 0,
+      "checked": 47,
+      "strict_accuracy": 0.6383,
+      "inclusive_accuracy": 0.9787,
+      "coverage": 1.0
+    },
+    "signature": {
+      "label": "招牌",
+      "一致": 29,
+      "部分一致": 2,
+      "不一致": 0,
+      "不可核验": 16,
+      "checked": 31,
+      "strict_accuracy": 0.9355,
+      "inclusive_accuracy": 1.0,
+      "coverage": 0.6596
+    },
+    "price": {
+      "label": "人均",
+      "一致": 47,
+      "部分一致": 0,
+      "不一致": 0,
+      "不可核验": 0,
+      "checked": 47,
+      "strict_accuracy": 1.0,
+      "inclusive_accuracy": 1.0,
+      "coverage": 1.0
+    }
+  },
+  "shop_level": {
+    "A": {
+      "shops": 34,
+      "four_fields_strict_ok": 19,
+      "no_contradiction": 31
+    },
+    "B": {
+      "shops": 13,
+      "four_fields_strict_ok": 0,
+      "no_contradiction": 13
+    }
+  }
+}

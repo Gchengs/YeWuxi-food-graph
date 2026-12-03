@@ -1,0 +1,35 @@
+{
+  "generated_at": "2026-12-03T20:15:38+08:00",
+  "modules": 6,
+  "people": 7,
+  "shops": 100,
+  "segments": {
+    "S001—S050": "李子妤",
+    "S051—S100": "郑睿翔"
+  },
+  "segment_counts": {
+    "李子妤": 50,
+    "郑睿翔": 50
+  },
+  "a_level": {
+    "primary": 30,
+    "buffer": 4,
+    "primary_owners": {
+      "李子妤": 10,
+      "郑睿翔": 10,
+      "陈瀚轩": 10
+    }
+  },
+  "daily_report_rows": 7,
+  "checks": {
+    "module_count_6": true,
+    "all_modules_have_owner": true,
+    "people_7": true,
+    "daily_report_rows_7": true,
+    "segments_100_unique": true,
+    "segment_50_50": true,
+    "a_primary_30": true,
+    "a_buffer_4": true,
+    "a_owner_10_each": true
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "generated_at": "2026-12-03T20:25:42+08:00",
+  "data_version": "1.1.0",
+  "a_total": 34,
+  "primary_30": 30,
+  "buffer_4": 4,
+  "per_person": {
+    "李子妤": 10,
+    "郑睿翔": 10,
+    "陈瀚轩": 10
+  },
+  "buffer_ids": [
+    "S-A121",
+    "S-A127",
+    "S-A128",
+    "S-A136"
+  ],
+  "structure_completeness": 1.0,
+  "known_value_rate": 1.0,
+  "known_value_note": "510/510 有值；其中 75 个为推定 low，95 个有公开来源或核验。",
+  "attribute_cells": 170,
+  "inferred_cells": 75,
+  "verified_cells": 95,
+  "attr_null_counts": {
+    "kid_friendly": 0,
+    "seating": 0,
+    "spicy": 0,
+    "allergens": 0,
+    "heritage_years": 0
+  },
+  "evidence_total": 367,
+  "support_evidence_by_field": {
+    "hours": 98,
+    "address": 54,
+    "price": 39,
+    "family": 34,
+    "other": 68,
+    "allergens": 34,
+    "heritage": 37
+  },
+  "a_min_evidence": 8,
+  "a_shops_with_ge2_evidence": 34,
+  "added_this_run": {
+    "address": 0,
+    "price": 0
+  },
+  "matched_pois": 33,
+  "unmatched_shop_ids": [
+    "A03"
+  ],
+  "source_url_rule": "新增 address/price 证据使用 https://www.amap.com/place/{poi_id}"
+}
