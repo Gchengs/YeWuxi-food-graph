@@ -28,6 +28,7 @@ jobs:
       - name: 校验数据契约
         working-directory: yewuxi
         run: |
+          python scripts/validate_data.py data/candidates.json
           python scripts/validate_data.py data/frozen.json
           python scripts/validate_data.py data/demo.json
 
@@ -40,3 +41,13 @@ jobs:
       - name: 前端契约检查
         working-directory: yewuxi
         run: node scripts/check_frontend.cjs
+
+      # 4. 密钥检查：API key / token / 私钥不得进入公开仓库（业务数据不受限）
+      - name: 密钥检查
+        working-directory: yewuxi
+        run: python scripts/scan_secrets.py
+
+      # 5. 全链路联调：三条查询的地图点位、排序与数据版本一致
+      - name: 全链路联调
+        working-directory: yewuxi
+        run: python scripts/e2e_check.py

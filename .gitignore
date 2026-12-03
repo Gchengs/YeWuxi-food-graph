@@ -2,13 +2,21 @@
 __pycache__/
 *.py[cod]
 
-# 本地运行时生成的 SQLite（由 data/frozen.json 重新初始化，不入库）
+# 本地运行时生成的 SQLite（由 data/candidates.json 重新初始化，不入库）
 yewuxi/data/local.sqlite3
 yewuxi/data/scope.sqlite3
+yewuxi/data/scope_candidates.sqlite3
+yewuxi/data/scope.frozen.bak.sqlite3
 yewuxi/data/frozen.sqlite3
 
 # 高德 Web 服务密钥（只存本地）
 yewuxi/data/.amap_key
+
+# 可选的 LLM 网关密钥（只存本地；缺省时自然语言入口退化为规则解析）
+yewuxi/data/.llm_key
+
+# RAG 文本块与向量索引（由 scripts/build_rag_* 重建，不入库）
+yewuxi/data/rag/
 
 # 高德 POI 原始响应：可由 fetch_amap_pois.py 重抓，且属第三方接口返回，不入库
 yewuxi/data/raw/
@@ -19,6 +27,10 @@ yewuxi/tools/survey/data/
 # 数据采集 / 流水线在仓库根目录留下的中间产物
 /*.ndjson
 /*.manifest.json
+
+# 审计/代理测试运行时日志与高德查询缓存（缓存可由 audit_data.py 重抓）
+yewuxi/data/audit/amap_cache.json
+yewuxi/data/server.*.log
 
 # 截图与调试产物
 .screenshots/
