@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>夜无锡 · 酒店夜宵 Mock · 手机竖屏三屏</title>
+<style>
+  :root{
+    --bg:#f4efe6; --surface:#fcfaf5; --surface-muted:#efe8da;
+    --ink:#1c2421; --muted:#4a5752; --subtle:#5d6a64;
+    --line:#d4cab8; --line-strong:#b4a58d;
+    --accent:#a63d1e; --accent-soft:#f7e6df;
+    --teal:#176663; --teal-soft:#e2f0ee;
+    --amber:#8a5600; --amber-soft:#f6ebd5;
+    --font-sans:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+    --font-serif:Georgia,"Songti SC","Noto Serif SC",serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:#ded7c9;color:var(--ink);font-family:var(--font-sans);-webkit-font-smoothing:antialiased}
+  body{display:flex;justify-content:center;padding:26px 0}
+  .board{width:1262px;background:var(--bg);padding:26px 28px 24px;position:relative;box-shadow:0 18px 60px rgba(28,36,33,.18)}
+  .board::before{content:"";position:absolute;inset:9px;border:1px solid rgba(180,165,141,.45);pointer-events:none}
+  .head{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:18px}
+  .eyebrow{font-size:9px;letter-spacing:.22em;color:var(--accent);font-weight:700}
+  .head h1{font-family:var(--font-serif);font-size:23px;font-weight:600;margin-top:5px}
+  .head h1 em{font-style:normal;color:var(--accent)}
+  .head p{font-size:10.5px;color:var(--subtle);margin-top:5px}
+  .head .tag{font-size:9px;letter-spacing:.12em;border:1px solid var(--ink);padding:4px 8px;border-radius:3px;font-weight:700;white-space:nowrap}
+  .screens{display:flex;gap:20px;align-items:flex-start}
+  .frame-wrap{display:flex;flex-direction:column;align-items:center;gap:7px}
+  .frame-label{font-size:9px;letter-spacing:.12em;color:var(--subtle);font-weight:700}
+  .frame-label b{color:var(--accent)}
+  .phone{width:390px;height:844px;border-radius:38px;background:var(--ink);padding:10px;box-shadow:0 14px 34px rgba(28,36,33,.22);position:relative}
+  .screen{width:370px;height:824px;border-radius:29px;background:var(--bg);overflow:hidden;position:relative}
+  .notch{position:absolute;left:50%;top:8px;transform:translateX(-50%);width:104px;height:20px;background:var(--ink);border-radius:0 0 13px 13px;z-index:5}
+  .nav{height:34px;display:flex;align-items:flex-end;justify-content:space-between;padding:0 16px 2px;font-size:9px;font-weight:700;color:var(--ink)}
+  .nav .right{display:flex;gap:5px;align-items:center;color:var(--subtle);font-weight:500}
+  .bar{display:flex;align-items:center;justify-content:space-between;padding:9px 16px;border-bottom:1px solid var(--line);background:rgba(252,250,245,.7)}
+  .bar .brand{display:flex;align-items:center;gap:7px;font-size:11px;font-weight:700}
+  .bar .mark{width:19px;height:19px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-family:var(--font-serif);font-size:10px}
+  .bar .area{font-size:8.5px;color:var(--subtle)}
+  .back{font-size:14px;line-height:1;color:var(--ink)}
+  .screen-body{padding:14px 16px 80px;height:calc(824px - 34px - 38px);overflow:hidden}
+  .s-title{font-family:var(--font-serif);font-size:23px;line-height:1.3;font-weight:600}
+  .s-title em{font-style:normal;color:var(--accent)}
+  .s-sub{font-size:9.5px;color:var(--subtle);line-height:1.6;margin-top:5px}
+  .kicker{font-size:8px;letter-spacing:.16em;color:var(--accent);font-weight:700}
+
+  /* hotel */
+  .hotel{margin-top:13px;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  .ph{height:104px;background:repeating-linear-gradient(45deg,#e8dfcd 0 8px,#efe8da 8px 16px);border-bottom:1px dashed var(--line-strong);display:grid;place-items:center;position:relative}
+  .ph span{font-size:8.5px;letter-spacing:.12em;color:#9b8a6e;background:rgba(252,250,245,.85);padding:3px 7px;border-radius:3px}
+  .ph .pin{position:absolute;left:9px;top:8px;font-size:7.5px;letter-spacing:.1em;color:var(--accent);background:var(--surface);padding:2px 5px;border:1px solid var(--accent);border-radius:2px}
+  .hotel-body{padding:11px 12px 12px}
+  .hotel-body h3{font-family:var(--font-serif);font-size:16px;font-weight:600}
+  .hotel-sub{font-size:8.5px;color:var(--subtle);margin-top:3px}
+  .chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
+  .chip{font-size:8px;border:1px solid var(--line-strong);color:var(--muted);padding:1.5px 6px;border-radius:99px}
+  .chip.hot{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+  .facts{margin-top:9px;border-top:1px solid var(--line);padding-top:8px;display:grid;gap:5px}
+  .fact{display:flex;justify-content:space-between;font-size:8.5px;color:var(--muted)}
+  .fact b{color:var(--ink);font-weight:600}
+  .note{font-size:7.5px;line-height:1.6;color:var(--subtle);background:var(--surface-muted);padding:6px 7px;border-left:2px solid var(--line-strong);margin-top:8px}
+
+  .filter{margin-top:11px;border:1px dashed var(--line-strong);background:rgba(252,250,245,.55);padding:9px 10px;border-radius:8px}
+  .filter .f-head{font-size:7.5px;letter-spacing:.12em;color:var(--subtle);font-weight:700;margin-bottom:6px}
+  .filter .row{display:flex;gap:4px;flex-wrap:wrap}
+  .cta{margin-top:11px;width:100%;height:40px;border:0;border-radius:99px;background:var(--accent);color:#fff;font-size:11px;font-weight:700;letter-spacing:.04em;font-family:var(--font-sans)}
+  .cta.ghost{background:var(--ink)}
+  .tiny-note{font-size:7.5px;color:var(--subtle);text-align:center;margin-top:7px}
+
+  /* mini map */
+  .mini-map{margin-top:11px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--surface)}
+  .mm-head{display:flex;justify-content:space-between;align-items:center;padding:7px 9px 0;font-size:7.5px;letter-spacing:.1em;color:var(--subtle);font-weight:700}
+  .mm-head span{font-weight:400;letter-spacing:0}
+  .mm-canvas{position:relative;height:96px;margin:5px 9px 0;background:
+      linear-gradient(90deg,transparent 49.6%,#e4dac7 49.6% 50.4%,transparent 50.4%),
+      linear-gradient(0deg,transparent 49.6%,#e4dac7 49.6% 50.4%,transparent 50.4%),
+      repeating-linear-gradient(45deg,#f0e9db 0 12px,#f5efe3 12px 24px);
+      border-radius:5px;border:1px dashed var(--line)}
+  .mm-path{position:absolute;inset:0}
+  .mm-path svg{width:100%;height:100%}
+  .mm-dot{position:absolute;width:7px;height:7px;border-radius:50%;transform:translate(-50%,-50%);border:1.5px solid var(--surface)}
+  .mm-dot.hotel{width:11px;height:11px;background:var(--accent);border-color:#fff;box-shadow:0 0 0 2px rgba(166,61,30,.16)}
+  .mm-dot.shop{background:var(--teal)}
+  .mm-label{position:absolute;transform:translate(-50%,-140%);font-size:6.5px;color:var(--subtle);white-space:nowrap;background:rgba(252,250,245,.8);padding:0 2px;border-radius:2px}
+  .mm-legend{display:flex;gap:10px;padding:5px 9px 7px;font-size:6.5px;color:var(--subtle)}
+  .mm-legend i{display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:3px;vertical-align:middle}
+  .mm-legend .h{background:var(--accent)}
+  .mm-legend .s{background:var(--teal)}
+
+  /* route mini */
+  .route-mini{margin-top:9px;border:1px dashed var(--line-strong);background:rgba(252,250,245,.6);border-radius:8px;padding:8px 9px}
+  .rm-head{display:flex;justify-content:space-between;font-size:7.5px;letter-spacing:.1em;color:var(--subtle);font-weight:700}
+  .rm-head span{font-weight:400;letter-spacing:0;color:var(--accent)}
+  .rm-line{font-size:8.5px;color:var(--ink);font-weight:600;line-height:1.6;margin-top:4px}
+  .rm-line b{color:var(--accent);font-weight:700}
+  .rm-meta{font-size:7px;color:var(--subtle);margin-top:3px}
+
+  /* night summary */
+  .night-sum{margin-top:9px;display:flex;border:1px solid var(--line);background:var(--surface-muted);border-radius:8px;overflow:hidden}
+  .night-sum div{flex:1;padding:7px 2px;text-align:center;border-right:1px solid var(--line)}
+  .night-sum div:last-child{border-right:0}
+  .night-sum b{display:block;font-size:13px;line-height:1.2}
+  .night-sum span{font-size:6.5px;color:var(--subtle)}
+
+  /* shops */
+  .sum{margin-top:10px;display:flex;border:1px solid var(--line);background:var(--surface-muted);border-radius:8px;overflow:hidden}
+  .sum div{flex:1;padding:6px 4px;text-align:center;border-right:1px solid var(--line)}
+  .sum div:last-child{border-right:0}
+  .sum dt{font-size:7px;letter-spacing:.08em;color:var(--subtle)}
+  .sum dd{font-size:11px;font-weight:700;margin-top:1px}
+  .sum dd i{font-style:normal;font-size:7px;font-weight:400;color:var(--subtle)}
+  .shop{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:9px 10px;margin-top:8px}
+  .shop-top{display:flex;gap:8px}
+  .thumb{width:46px;height:46px;flex:none;border:1px dashed var(--line-strong);border-radius:5px;background:repeating-linear-gradient(45deg,#e8dfcd 0 6px,#efe8da 6px 12px);display:grid;place-items:center}
+  .thumb span{font-size:6.5px;color:#9b8a6e;background:rgba(252,250,245,.85);padding:1px 3px;border-radius:2px}
+  .shop-main{flex:1;min-width:0}
+  .shop-title{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+  .shop-title h4{font-size:11.5px;font-weight:700}
+  .badge{font-size:6.5px;font-weight:700;padding:1px 4px;border-radius:2px;white-space:nowrap}
+  .badge.a{background:var(--teal-soft);color:var(--teal)}
+  .badge.b{background:var(--amber-soft);color:var(--amber)}
+  .badge.late{background:var(--accent-soft);color:var(--accent)}
+  .shop-meta{margin-top:3px;font-size:7.5px;color:var(--subtle);display:flex;flex-wrap:wrap;gap:2px 7px}
+  .shop-meta b{color:var(--ink);font-weight:600}
+  .shop-dish{margin-top:5px;display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+  .shop-dish .lbl{font-size:6.5px;letter-spacing:.08em;color:var(--subtle)}
+  .dish-tag{font-size:8px;font-weight:600;background:var(--surface-muted);border:1px solid var(--line);padding:1px 5px;border-radius:3px}
+  .shop-why{margin-top:5px;font-size:7.5px;line-height:1.55;color:var(--muted);border-top:1px dotted var(--line);padding-top:4px}
+  .shop-why::before{content:"为什么 → ";color:var(--accent);font-weight:700}
+
+  /* dishes */
+  .dish{background:var(--surface);border:1px solid var(--line);border-radius:9px;padding:9px 10px;margin-top:7px}
+  .dish-head{display:flex;align-items:baseline;gap:5px;flex-wrap:wrap}
+  .dish-head h4{font-family:var(--font-serif);font-size:12.5px;font-weight:600}
+  .flavor{font-size:6.5px;color:var(--teal);border:1px solid var(--teal);padding:0 4px;border-radius:99px}
+  .dish-head .price{margin-left:auto;font-size:8px;color:var(--accent);font-weight:700}
+  .dish-copy{font-size:7.8px;line-height:1.5;color:var(--muted);margin-top:3px}
+  .dish-foot{margin-top:4px;padding-top:3px;border-top:1px dotted var(--line);display:flex;justify-content:space-between;font-size:7px;color:var(--subtle)}
+  .dish-foot b{color:var(--ink)}
+  .bottom{position:absolute;left:0;right:0;bottom:0;padding:10px 16px 12px;background:linear-gradient(180deg,rgba(244,239,230,0),rgba(244,239,230,.96) 28%);display:flex;align-items:center;gap:8px}
+  .bottom .cta{margin:0;flex:1}
+  .bottom .link{font-size:8px;color:var(--subtle);white-space:nowrap;text-decoration:underline}
+  .foot{font-size:6.5px;line-height:1.5;color:#8b7c64;margin-top:8px}
+</style>
+</head>
+<body>
+<div class="board">
+  <header class="head">
+    <div>
+      <p class="eyebrow">MOBILE PORTRAIT / 390 × 844</p>
+      <h1>手机竖屏版：<em>一屏一个决定</em></h1>
+      <p>同一套酒店、夜宵与招牌菜数据，按小屏重排：先选酒店，再看 3 家，最后落到菜。</p>
+    </div>
+    <span class="tag">MOCK / 非上线稿</span>
+  </header>
+
+  <div class="screens">
+
+    <!-- ============ SCREEN 1 ============ -->
+    <div class="frame-wrap">
+      <div class="frame-label"><b>01</b> 酒店 &amp; 筛选</div>
+      <div class="phone">
+        <div class="notch"></div>
+        <div class="screen">
+          <div class="nav"><span>22:00</span><span class="right">演示时刻 · 合成示例</span></div>
+          <div class="bar">
+            <div class="brand"><span class="mark">夜</span>夜无锡</div>
+            <span class="area">崇安寺—南禅寺</span>
+          </div>
+          <div class="screen-body">
+            <p class="kicker">A ROOM, THEN A BITE</p>
+            <h2 class="s-title">今晚，<br><em>从住的酒店开始。</em></h2>
+            <p class="s-sub">先确认你在哪，再决定 1km 内能走到哪。</p>
+
+            <div class="hotel">
+              <div class="ph"><span class="pin">HOTEL</span><span>酒店图片占位</span></div>
+              <div class="hotel-body">
+                <h3>如家酒店（南禅寺）</h3>
+                <p class="hotel-sub">南禅寺美食街周边 · 经济连锁</p>
+                <div class="chips">
+                  <span class="chip hot">亲子友好</span>
+                  <span class="chip">参考价 220–300 元/晚</span>
+                  <span class="chip">可步行回店</span>
+                </div>
+                <div class="facts">
+                  <div class="fact"><span>时间</span><b>22:00 后</b></div>
+                  <div class="fact"><span>最多步行</span><b>15 分钟</b></div>
+                  <div class="fact"><span>人均预算</span><b>≤120 元</b></div>
+                  <div class="fact"><span>附近夜宵</span><b>3 家（1km 内）</b></div>
+                </div>
+                <p class="note">房价为区间参考，不承诺最低价、不展示实时房态；以预订页为准。</p>
+              </div>
+            </div>
+
+            <div class="filter">
+              <div class="f-head">今晚的口味 / 可调整</div>
+              <div class="row">
+                <span class="chip">22:00 后</span>
+                <span class="chip">步行 ≤15 分钟</span>
+                <span class="chip">人均 ≤120</span>
+                <span class="chip">带孩子</span>
+                <span class="chip">不辣</span>
+              </div>
+            </div>
+
+            <div class="mini-map">
+              <div class="mm-head">1KM 范围示意 <span>非导航</span></div>
+              <div class="mm-canvas">
+                <svg class="mm-path" viewBox="0 0 340 96" preserveAspectRatio="none" aria-hidden="true">
+                  <path d="M170 52 L132 68 L118 36 L210 30" fill="none" stroke="#a63d1e" stroke-width="1.1" stroke-dasharray="3 3" opacity=".65"/>
+                </svg>
+                <span class="mm-dot hotel" style="left:50%;top:52%"></span>
+                <span class="mm-label" style="left:50%;top:52%">酒店</span>
+                <span class="mm-dot shop" style="left:39%;top:71%"></span>
+                <span class="mm-label" style="left:39%;top:71%">超王记</span>
+                <span class="mm-dot shop" style="left:35%;top:37%"></span>
+                <span class="mm-label" style="left:35%;top:37%">梅花糕</span>
+                <span class="mm-dot shop" style="left:62%;top:31%"></span>
+                <span class="mm-label" style="left:62%;top:31%">太湖三白馆</span>
+              </div>
+              <div class="mm-legend"><span><i class="h"></i>入住酒店</span><span><i class="s"></i>夜宵店</span><span>3 家均在 1km 内</span></div>
+            </div>
+
+            <button class="cta">看看附近 3 家夜宵 →</button>
+            <p class="tiny-note">距离为直线换算的步行估算，非导航。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ SCREEN 2 ============ -->
+    <div class="frame-wrap">
+      <div class="frame-label"><b>02</b> 3 家夜宵</div>
+      <div class="phone">
+        <div class="notch"></div>
+        <div class="screen">
+          <div class="nav"><span>22:00</span><span class="right">1km 内 · 3 家封顶</span></div>
+          <div class="bar">
+            <span class="back">←</span>
+            <div class="brand"><span class="mark">夜</span>附近 3 家夜宵</div>
+            <span class="area">换酒店</span>
+          </div>
+          <div class="screen-body">
+            <h2 class="s-title" style="font-size:19px">走得到，<em>也还开着。</em></h2>
+            <p class="s-sub">从如家酒店（南禅寺）出发 · 22:00 后仍在营业</p>
+
+            <dl class="sum">
+              <div><dt>步行合计</dt><dd>约 5 <i>分钟</i></dd></div>
+              <div><dt>建议停留</dt><dd>约 45 <i>分钟</i></dd></div>
+              <div><dt>人均合计</dt><dd>约 131 <i>元</i></dd></div>
+            </dl>
+
+            <div class="shop">
+              <div class="shop-top">
+                <div class="thumb"><span>图</span></div>
+                <div class="shop-main">
+                  <div class="shop-title"><h4>超王记（南禅寺）</h4><span class="badge b">B 级 · 仅展示</span><span class="badge late">至 01:00</span></div>
+                  <div class="shop-meta"><span>馄饨 · 人均 <b>16 元</b></span><span>直线 <b>33m</b></span><span>步行 <b>1 分钟</b></span></div>
+                  <div class="shop-dish"><span class="lbl">招牌</span><span class="dish-tag">开洋馄饨</span><span class="dish-tag">三鲜馄饨</span></div>
+                </div>
+              </div>
+              <p class="shop-why">打烊后还亮着的一碗热汤，出酒店门就到，适合第一站垫肚子。</p>
+            </div>
+
+            <div class="shop">
+              <div class="shop-top">
+                <div class="thumb"><span>图</span></div>
+                <div class="shop-main">
+                  <div class="shop-title"><h4>梅花糕（南禅寺）</h4><span class="badge b">B 级 · 仅展示</span><span class="badge late">22:30 收摊</span></div>
+                  <div class="shop-meta"><span>糕团 · 人均 <b>10 元</b></span><span>直线 <b>56m</b></span><span>步行 <b>1 分钟</b></span></div>
+                  <div class="shop-dish"><span class="lbl">招牌</span><span class="dish-tag">梅花糕</span></div>
+                </div>
+              </div>
+              <p class="shop-why">现做现卖、拿了就走；收摊时间浮动，去之前先看当前时间。</p>
+            </div>
+
+            <div class="shop">
+              <div class="shop-top">
+                <div class="thumb"><span>图</span></div>
+                <div class="shop-main">
+                  <div class="shop-title"><h4>太湖三白馆</h4><span class="badge a">A 级</span><span class="badge late">22:00 收档</span></div>
+                  <div class="shop-meta"><span>船菜 · 人均 <b>105 元</b></span><span>直线 <b>189m</b></span><span>步行 <b>3 分钟</b></span></div>
+                  <div class="shop-dish"><span class="lbl">招牌</span><span class="dish-tag">太湖三白</span><span class="dish-tag">响油鳝糊</span></div>
+                </div>
+              </div>
+              <p class="shop-why">唯一能坐下来吃热菜的 A 级店；22:00 收档，建议排第一站。</p>
+            </div>
+
+            <div class="route-mini">
+              <div class="rm-head">一晚路线建议 <span>≤60 分钟</span></div>
+              <div class="rm-line">酒店 → <b>太湖三白馆</b> → 超王记 → 梅花糕 → 回酒店</div>
+              <div class="rm-meta">22:00 出发 · 步行约 5 分钟 · 建议停留 45 分钟 · 示意非导航</div>
+            </div>
+
+            <p class="foot">B 级仅展示、待复核；A 级可推荐。距离为交付原值，未区分直线/导航。</p>
+          </div>
+          <div class="bottom">
+            <button class="cta">生成一晚路线</button>
+            <span class="link">换酒店</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ SCREEN 3 ============ -->
+    <div class="frame-wrap">
+      <div class="frame-label"><b>03</b> 招牌菜</div>
+      <div class="phone">
+        <div class="notch"></div>
+        <div class="screen">
+          <div class="nav"><span>22:00</span><span class="right">5 道 · 每家 1–2 道</span></div>
+          <div class="bar">
+            <span class="back">←</span>
+            <div class="brand"><span class="mark">夜</span>这 3 家，吃什么</div>
+            <span class="area">回到夜宵</span>
+          </div>
+          <div class="screen-body">
+            <h2 class="s-title" style="font-size:19px">把“去哪家”，<br><em>变成“吃什么”。</em></h2>
+            <p class="s-sub">按店分组，只留招牌；价格与忌口以门店当日为准。</p>
+
+            <div class="dish">
+              <div class="dish-head"><h4>太湖三白</h4><span class="flavor">清鲜</span><span class="price">¥80–150</span></div>
+              <p class="dish-copy">白鱼、白虾、银鱼，清蒸最见鲜甜；三家里唯一“正餐感”的一道。</p>
+              <div class="dish-foot"><span>来自 <b>太湖三白馆</b> · 船菜</span><span>忌口到店确认</span></div>
+            </div>
+
+            <div class="dish">
+              <div class="dish-head"><h4>响油鳝糊</h4><span class="flavor">浓鲜</span><span class="price">¥50–90</span></div>
+              <p class="dish-copy">滚油浇下滋啦作响，鳝肉软嫩，是无锡夏夜的硬菜。</p>
+              <div class="dish-foot"><span>太湖三白馆 · 热菜</span><span>忌口到店确认</span></div>
+            </div>
+
+            <div class="dish">
+              <div class="dish-head"><h4>开洋馄饨</h4><span class="flavor">清鲜</span><span class="price">¥12–20</span></div>
+              <p class="dish-copy">虾仁开洋提鲜，汤清馅嫩，夜里来一碗暖胃又落胃。</p>
+              <div class="dish-foot"><span>超王记（南禅寺）</span><span>忌口到店确认</span></div>
+            </div>
+
+            <div class="dish">
+              <div class="dish-head"><h4>三鲜馄饨</h4><span class="flavor">清鲜</span><span class="price">¥15–22</span></div>
+              <p class="dish-copy">虾仁、鲜肉、青菜三鲜同框，馅大汤鲜，分量扎实。</p>
+              <div class="dish-foot"><span>超王记（南禅寺）</span><span>忌口到店确认</span></div>
+            </div>
+
+            <div class="dish">
+              <div class="dish-head"><h4>梅花糕</h4><span class="flavor">香甜</span><span class="price">¥8–15</span></div>
+              <p class="dish-copy">焦脆外皮裹着豆沙馅，形如梅花；拿了就走，适合夜里的最后一口甜。</p>
+              <div class="dish-foot"><span>梅花糕（南禅寺）</span><span>忌口到店确认</span></div>
+            </div>
+
+            <p class="foot">菜品文案来自 v2 内容交付示例，价格无逐条出处，待核；不做绝对排名。</p>
+
+            <div class="night-sum">
+              <div><b>3</b><span>家夜宵</span></div>
+              <div><b>5</b><span>道招牌</span></div>
+              <div><b>131</b><span>人均合计</span></div>
+              <div><b>5</b><span>步行分钟</span></div>
+            </div>
+          </div>
+          <div class="bottom">
+            <button class="cta ghost">回到酒店 / 路线</button>
+            <span class="link">纠错</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+</body>
+</html>

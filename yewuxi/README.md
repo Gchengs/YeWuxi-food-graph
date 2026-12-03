@@ -1,6 +1,6 @@
 # 夜无锡·食味图谱 MVP
 
-> 一个可审计、可解释、可降级的夜食关系图谱演示。当前仓库中的店铺、酒店、证据与坐标都是虚构演示数据，不代表真实商户，也不构成营业、价格、导航或预订承诺。
+> 一个可审计、可解释、可降级的夜食关系图谱演示。主应用使用 2026-12-03 的真实采集候选快照（100 店 / A34-B64-C2），但不代表实时营业、价格、导航或预订承诺。
 
 ## 1. 快速启动
 
@@ -8,13 +8,18 @@
 
 ```powershell
 cd yewuxi   # 在仓库根目录执行
+python scripts/validate_data.py data/candidates.json
 python scripts/validate_data.py data/frozen.json
 python -m unittest discover -s tests -v
 node scripts/check_frontend.cjs
+python scripts/redact_pii.py --check
+python scripts/e2e_check.py
 python -m app.server --port 8000
 ```
 
-打开 `http://127.0.0.1:8000/`。停止服务：`Ctrl+C`。本地 SQLite 文件默认生成在 `data/scope.sqlite3`，已加入 `.gitignore`，删除后会从 `data/frozen.json` 重新初始化。只绑定回环地址，未设计为生产公网服务。
+> **密钥约定**：本仓库公开的是业务数据（店名、地址、电话、评分、证据），**不包含任何密钥**。高德与 LLM 网关的 key 只存本地（`data/.amap_key`、`data/.llm_key`，均在 `.gitignore` 内）；`scripts/scan_secrets.py` 在 CI 中做密钥卡口，扫描 API key / token / 私钥，命中即失败。
+
+打开 `http://127.0.0.1:8000/`。停止服务：`Ctrl+C`。本地 SQLite 文件默认生成在 `data/scope_candidates.sqlite3`，已加入 `.gitignore`，删除后会从 `data/candidates.json` 重新初始化。只绑定回环地址，未设计为生产公网服务。
 
 ## 2. 交付结构
 
@@ -24,16 +29,20 @@ python -m app.server --port 8000
 - `app/geo.py`：WGS84↔GCJ-02 转换、球面直线距离、按出行方式估时、评分加权热力重心。纯函数，供「地图选点 + 半径排名」复用；当前 `hotel_id` 主流程不调用它，行为不变。
 - `app/server.py`：标准库 HTTP API、同源/Host 校验、CSP、静态资源。
 - `web/`：原生响应式 H5，主地图为本地 vendor Leaflet + 高德栅格瓦片（GCJ-02），瓦片不可用时降级为相对位置示意；推荐/酒店/路线/证据/纠错三个主页面。
-- `data/frozen.json`：冻结范围 2 片区（清名桥—南长街、崇安寺—南禅寺）、2 酒店、40 个合成店铺、40 道菜、40 条证据、80 条关系记录；坐标为 GCJ-02，与高德底图一致。
+- `data/candidates.json`：主应用数据源，2 片区、100 家候选店（A34/B64/C2）、20 家酒店、30 道菜、367 条证据、361 条关系；坐标为 GCJ-02，与高德底图一致；S-A162 标记 `duplicate_of=A04`，不进入地图与推荐。
+- `data/frozen.json`：保留的 2 片区 / 40 家合成演示种子，仅用于旧快照回归与对照。
 - `data/demo.json`：保留的 5 片区 / 22 店旧版演示种子，仅供单元测试与对照。
-- `tests/`：数据契约、SQLite原子性、推荐边界、HTTP契约、坐标转换与 top10 冻结快照共87项自动化测试。
-- `docs/SCHEMA.md`：6 张业务表、全部枚举与变更政策的冻结文档（v1.0.0）。
+- `data/golden/`：30 条 Golden Query、标签与评测报告；`data/dedupe/`：200m 重复候选扫描、双签清单与 ID 映射；`data/audit/`：A34 全查 + B64 抽 13 的四项审计明细；`data/proxy_test/`：12 个代理画像的任务记录与用时。
+- `data/content_cards.json`：30 条内容终稿（老店故事 12 / 夜食路线 6 / 短视频脚本 6 / 用户投稿 6），每条带来源 URL / 证据 ID 与审核状态；`scripts/build_content_cards.py` 可复算，`/api/content-cards` 提供读取。
+- `data/e2e/report.json`：`scripts/e2e_check.py` 生成的三条查询全链路联调记录（地图 A/B 点位、排序、路线与数据版本）。
+- `tests/`：数据契约、SQLite原子性、推荐边界、HTTP契约、坐标转换、top10 快照、Golden Query、去重与内容卡共 129 项自动化测试。
+- `docs/SCHEMA.md`：6 张业务表、全部枚举与变更政策的冻结文档（v2.0.0）。
 - `docs/CONTRACT.md`：前后端接口冻结契约。
 - `docs/方案修订与分组.md`、`docs/数据采集与验收.md`：方案审查、分组、数据生产门禁。
 - `docs/待实现-选点半径排名.md`：地图选点 / 6 km 半径排名 / 20 km 热力重心圆的规格与代价评估，**未实现**，动工前需确认。
 - `docs/reference/`：外部提交的留档（`旅途图谱原型-留档-2026-11-30.md`、`v2-content-delivery/`），只记录取舍与可复用部分，不含可执行代码。
 - `tools/survey/`：独立问卷调研系统（端口 3000，纯标准库），用于 §5 的用户研究前置条件；与主应用两个进程，互不引用。
-- `.github/workflows/ci.yml`：push / PR 跑数据契约、单元测试与前端契约三条门禁。
+- `.github/workflows/ci.yml`：push / PR 跑数据契约、单元测试、前端契约与全链路联调四条门禁。
 - `docs/贡献审阅-2026-11-30.md`：本轮对全部外部提交的审阅结论与改动说明。
 
 ## 3. 关键产品语义
@@ -61,8 +70,30 @@ curl -X POST http://127.0.0.1:8000/api/corrections `
   -d '{"shop_id":"S01","field":"hours","message":"演示营业时间需要人工复核"}'
 ```
 
+可选的自然语言入口（规则优先，不配置模型也能用）：
+
+```powershell
+curl -X POST http://127.0.0.1:8000/api/ask `
+  -H "Content-Type: application/json" `
+  -d '{"text":"22:30 住清名桥，人均30，步行10分钟内，带孩子"}'
+```
+
+页面顶部同样有「问一句」输入框：聚焦后展开 5 条示例问题，提交后会把识别出的时间、预算、步行、亲子、忌口与类别同步到下方筛选器，并更新地图、酒店卡和路线。
+
+只有规则识别不到明确条件时才会调用模型；接口兼容 OpenAI，默认指向本机 FreeLLMAPI（`http://127.0.0.1:3001/v1`）。配置项：`YEWUXI_LLM_API_KEY`、`YEWUXI_LLM_BASE_URL`、`YEWUXI_LLM_MODEL`（默认 `auto:fast`）、`YEWUXI_LLM_DAILY_TOKENS`（默认 20 万）、`YEWUXI_LLM_NARRATE=1`（可选文案润色，默认关闭）。也可把密钥写进已忽略的 `data/.llm_key`（纯文本，或 `{"api_key":...,"base_url":...,"model":...}`）。模型不参与排序与证据判定，失败/超时/超预算自动降级。启用模型时，用户输入的那句话会发送到所配置的端点；不配置则完全不联网。
+
+可选的语义召回（RAG，只做候选召回与引用，不参与排序）：
+
+```powershell
+python -m pip install fastembed
+python scripts/build_rag_chunks.py --data data/candidates.json
+python scripts/build_rag_index.py
+```
+
+默认走本地 `BAAI/bge-small-zh-v1.5`（512 维，fastembed，CPU，0 元）；模型缓存 `data/rag/models/`，索引 `data/rag/index.jsonl`，两者都已加入 `.gitignore`。首次建索引会下载约 90MB 模型，之后离线可用；国内下载慢可先设 `$env:HF_ENDPOINT='https://hf-mirror.com'`。也可切回 FreeLLMAPI：设 `YEWUXI_EMBED_PROVIDER=api`、`YEWUXI_EMBED_MODEL=bge-m3`；`bge-m3` 由 Cloudflare Workers AI 提供，需先在仪表盘 Keys 页添加 Cloudflare key，没有可用 embedding 提供方时 `/v1/embeddings` 会返回 502，建索引脚本会明确失败且不写半成品。embedding 失败或没有索引时运行时自动跳过，推荐结果与纯规则一致。
+
 ## 5. 从演示到真实数据的门禁
 
-当前数据仅用于软件功能、边界与接口演示。替换 `data/frozen.json` 前必须：逐字段保存来源和采集日期；至少一次官方页面/电话核验；对跨午夜和节假日单独记录；独立复核10%；图片/文本授权；把真实来源 URL 和披露文案写入生产数据卡；移除 `is_demo` 后先运行 schema 校验、Golden Query 人工标签评测、数据审计与用户研究，才能把页面定位从“演示”改成“试点”。
+当前数据是公开采集快照，只用于软件功能、边界与接口演示。继续提升前必须：逐字段保存来源和采集日期；至少一次官方页面/电话核验；对跨午夜和节假日单独记录；独立复核10%；图片/文本授权；把真实来源 URL 和披露文案写入生产数据卡；运行 schema 校验、Golden Query 人工标签评测、数据审计与用户研究，才能把页面定位从“演示”改成“试点”。
 
 仓库没有声称完成30人真实任务测试、100份问卷或真实CTR；这些是方案中的待执行研究，不是自动化测试结果。

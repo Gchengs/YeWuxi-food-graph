@@ -1,7 +1,7 @@
-# 数据契约冻结 · Schema v1.0.0
+# 数据契约冻结 · Schema v2.0.0
 
 - 状态：**已冻结**
-- 版本：`1.1.0`（1.1.0 新增 `shops.rating` 可选字段与等级阶梯规则；表结构其余不变）
+- 版本：`2.0.0`（2.0.0 将 `relations.evidence_id` 改为 `evidence_ids[]`，并移除 `verified_by`；1.1.0 新增 `shops.rating` 可选字段与等级阶梯规则）
 - 冻结日期：2026-11-30
 - 适用范围：`areas / hotels / shops / dishes / evidence / relations` 6 张业务表
 - 机器可读常量：`app/schema.py`
@@ -28,7 +28,7 @@
 
 | 字段 | 类型 | 必填 | 说明 |
 |---|---|---|---|
-| `schema_version` | string | 是 | 语义化版本，当前 `1.0.0` |
+| `schema_version` | string | 是 | 语义化版本，当前 `2.0.0` |
 | `mode` | enum | 是 | `demo` / `real` |
 | `is_demo` | boolean | 否 | 文件级演示标记 |
 | `demo_at` | datetime | 否 | 演示基准时刻 |
@@ -127,7 +127,7 @@
 | `head_id` / `tail_id` | string | 是 | 必须引用 `head_type` / `tail_type` 对应的表 |
 | `head_type` / `tail_type` | enum | 是 | `area` / `hotel` / `shop` / `dish` |
 | `relation` | enum | 是 | 见枚举表 |
-| `evidence_id` | string | 是 | 必须引用证据，且证据的 `target_id` 必须是关系某一端 |
+| `evidence_ids` | string[] | 是 | 非空数组；每条必须引用证据，且证据的 `target_id` 必须是关系某一端。两端都可有证据时，应各挂至少一条 |
 
 ## 3. 全部枚举
 
@@ -139,7 +139,7 @@
 | `evidence.field` | `hours` / `price` / `address` / `allergens` / `family` / `quality` / `distance` / `value` / `heritage` / `night` / `other` | 证据支持的字段 |
 | `evidence.source_type` | `official` / `phone` / `platform` / `ugc` | 推荐准入白名单默认 `official`/`phone`/`platform`，见 §4.4；`ugc` 永不支撑推荐 |
 | `evidence.result` | `supports` / `closed` / `uncertain` | `closed` / `uncertain` 会否决推荐 |
-| `relations.relation` | `serves` / `located_in` / `near_hotel` / `night_partner` / `verified_by` | 图谱关系类型 |
+| `relations.relation` | `serves` / `located_in` / `near_hotel` / `night_partner` | 图谱关系类型 |
 | `relations.head_type` / `tail_type` | `area` / `hotel` / `shop` / `dish` | 关系端点类型 |
 | `corrections.field` | `hours` / `price` / `address` / `other` | 纠错字段 |
 | `hours.days[]` | `0`–`6` | 0 表示周日 |
@@ -149,7 +149,7 @@
 
 1. `shops.area_id`、`hotels.area_id` 必须存在；`dishes.shop_id` 必须存在。
 2. `shops.evidence_ids` 中的每条证据必须存在，且 `target_id` 等于该店 ID。
-3. `relations` 两端必须存在；`evidence_id` 必须指向关系某一端。
+3. `relations` 两端必须存在；`evidence_ids` 非空，且每条证据必须指向关系某一端。
 4. 推荐只接受 A 级、营业时段覆盖到店与用餐结束、且存在新鲜的支持证据；`data_level` 由口碑阶梯生成：按 `rating` 降序取前 35% 为 A、其余为 B，`temporarily_closed` 或采集残缺一律 C（C 不进 `bootstrap` 主展示）；「支持证据」的来源白名单由 `app/schema.DEFAULT_STRONG_SOURCE_TYPES` 决定，默认 `official` / `phone` / `platform`，可用环境变量 `YEWUXI_STRONG_SOURCES` 覆写（如收回严格口径：`official,phone`）。`ugc` 永不进入白名单。
 5. 证据有效期 = `min(expires_at, observed_at + 30 天)`；查询时刻出现新鲜的 `closed` / `uncertain` 即否决。
 6. 闭店时刻排他：恰好关门不可到店；用餐结束恰好关门允许。
@@ -198,7 +198,8 @@
 - 店铺→招牌菜：`serves`
 - 酒店→附近店铺：`near_hotel`
 - 夜宵联动：`night_partner`
-- 证据核验：`verified_by`
+
+> 本项目不做电话核验或夜间实况核验，因此不提供 `verified_by`；证据可信度由 `evidence.source_type` 与有效期表达。
 
 ## 7. 数据文件
 

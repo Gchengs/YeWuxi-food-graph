@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>夜无锡 · 酒店夜宵 Mock · 双端综合</title>
+<style>
+  :root{
+    --bg:#f4efe6; --surface:#fcfaf5; --surface-muted:#efe8da;
+    --ink:#1c2421; --muted:#4a5752; --subtle:#5d6a64;
+    --line:#d4cab8; --line-strong:#b4a58d;
+    --accent:#a63d1e; --accent-soft:#f7e6df;
+    --teal:#176663; --teal-soft:#e2f0ee;
+    --amber:#8a5600; --amber-soft:#f6ebd5;
+    --font-sans:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+    --font-serif:Georgia,"Songti SC","Noto Serif SC",serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:#ded7c9;color:var(--ink);font-family:var(--font-sans);-webkit-font-smoothing:antialiased}
+  body{display:flex;justify-content:center;padding:28px 0}
+  .board{width:1860px;background:var(--bg);padding:30px 36px 24px;position:relative;box-shadow:0 18px 60px rgba(28,36,33,.18)}
+  .board::before{content:"";position:absolute;inset:9px;border:1px solid rgba(180,165,141,.45);pointer-events:none}
+
+  .masthead{display:flex;align-items:flex-start;justify-content:space-between;gap:30px;padding-bottom:16px;border-bottom:1px solid var(--line)}
+  .brandline{display:flex;align-items:center;gap:10px}
+  .brand-mark{width:34px;height:34px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-family:var(--font-serif);font-size:18px}
+  .brand-copy strong{display:block;font-size:14px;letter-spacing:.04em}
+  .brand-copy small{display:block;font-size:8.5px;letter-spacing:.18em;color:var(--subtle);margin-top:2px}
+  .titles{margin-top:12px}
+  .eyebrow{font-size:9px;letter-spacing:.22em;color:var(--accent);font-weight:700}
+  .titles h1{font-family:var(--font-serif);font-size:30px;font-weight:600;line-height:1.25;margin-top:5px}
+  .titles h1 em{font-style:normal;color:var(--accent)}
+  .titles p{font-size:12px;color:var(--muted);margin-top:7px;line-height:1.7;max-width:860px}
+  .meta{display:flex;gap:26px;text-align:right}
+  .meta div{font-size:10px;color:var(--subtle);line-height:1.7}
+  .meta b{display:block;font-size:12px;color:var(--ink)}
+  .stamp{font-size:9px;letter-spacing:.12em;border:1px solid var(--ink);padding:4px 8px;border-radius:3px;font-weight:700;white-space:nowrap;height:fit-content}
+
+  .grid{display:grid;grid-template-columns:1180px 1fr;gap:30px;margin-top:18px;align-items:start}
+  .pane-head{display:flex;align-items:baseline;gap:9px;margin-bottom:9px}
+  .pane-head .n{font-family:var(--font-serif);font-size:24px;color:var(--accent);line-height:1}
+  .pane-head .t{font-size:11px;letter-spacing:.12em;font-weight:700;color:var(--ink)}
+  .pane-head .c{margin-left:auto;font-size:9.5px;color:var(--subtle);border:1px solid var(--line);padding:2px 7px;border-radius:99px;white-space:nowrap}
+  .shot{border:1px solid var(--line);background:#fff;padding:7px;box-shadow:0 10px 26px rgba(28,36,33,.08)}
+  .shot img{display:block;width:100%;height:auto}
+  .cap{font-size:9.5px;color:var(--subtle);line-height:1.6;margin-top:7px}
+  .cap b{color:var(--ink)}
+
+  .side{display:flex;flex-direction:column;gap:0}
+  .side-note{margin-top:12px;background:var(--surface);border:1px dashed var(--line-strong);padding:12px 14px}
+  .side-note h4{font-size:10px;letter-spacing:.12em;color:var(--accent);font-weight:700;margin-bottom:7px}
+  .side-note ul{list-style:none;display:grid;gap:5px}
+  .side-note li{font-size:9.5px;line-height:1.6;color:var(--muted);padding-left:10px;position:relative}
+  .side-note li::before{content:"·";position:absolute;left:0;color:var(--accent);font-weight:700}
+  .side-note li b{color:var(--ink)}
+
+  .mapping{display:grid;grid-template-columns:repeat(3,1fr);gap:11px;margin-top:18px}
+  .map-card{background:rgba(252,250,245,.72);border:1px dashed var(--line-strong);border-radius:7px;padding:10px 12px}
+  .map-card h5{font-size:9px;letter-spacing:.12em;color:var(--subtle);font-weight:700;margin-bottom:5px}
+  .map-card p{font-size:9.7px;line-height:1.65;color:var(--muted)}
+  .map-card p b{color:var(--ink)}
+  .map-card .pill{display:inline-block;font-size:8px;letter-spacing:.08em;padding:1px 6px;border-radius:99px;margin-bottom:5px}
+  .map-card .pill.same{background:var(--teal-soft);color:var(--teal)}
+  .map-card .pill.desk{background:var(--accent-soft);color:var(--accent)}
+  .map-card .pill.mob{background:var(--amber-soft);color:var(--amber)}
+
+  .boundary{margin-top:16px;border-top:1px solid var(--line);padding-top:10px;display:flex;justify-content:space-between;gap:30px}
+  .boundary p{font-size:8.8px;line-height:1.65;color:var(--subtle);max-width:1180px}
+  .boundary p b{color:var(--ink)}
+  .page-mark{font-size:8px;letter-spacing:.18em;color:#a2937a;white-space:nowrap;align-self:flex-end}
+</style>
+</head>
+<body>
+<div class="board">
+  <header class="masthead">
+    <div>
+      <div class="brandline">
+        <span class="brand-mark">夜</span>
+        <span class="brand-copy"><strong>夜无锡 · 食味图谱</strong><small>FIELD NOTES / MOCK V1</small></span>
+      </div>
+      <div class="titles">
+        <p class="eyebrow">ONE CONTENT MODEL / TWO SCREEN WIDTHS</p>
+        <h1>同一套内容，<em>大屏看全貌，手机做决定。</em></h1>
+        <p>左边是评审用的信息板：酒店、3 家夜宵、5 道招牌菜一次铺开；右边是实际 H5 的竖屏路径：一屏只推进一步。两边共用同一家酒店、同一批店铺与菜品，不新增内容。</p>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;align-items:flex-end;gap:12px">
+      <span class="stamp">MOCK / 非上线稿</span>
+      <div class="meta">
+        <div><b>1384 × 1057</b>大屏信息板</div>
+        <div><b>390 × 844 ×3</b>手机竖屏</div>
+        <div><b>22:00</b>演示时刻</div>
+      </div>
+    </div>
+  </header>
+
+  <main class="grid">
+    <!-- DESKTOP -->
+    <section>
+      <div class="pane-head"><span class="n">A</span><span class="t">大屏 / DESKTOP BOARD</span><span class="c">汇报 &amp; 评审</span></div>
+      <div class="shot"><img src="酒店-3家夜宵-招牌菜-mock.png" alt="大屏信息板：酒店、3 家夜宵、招牌菜三列并置"></div>
+      <p class="cap"><b>用途：</b>团队对齐、指导老师评审、酒店沟通。三列并置，距离、营业时间、人均与合规口径同屏可读。</p>
+    </section>
+
+    <!-- MOBILE -->
+    <section class="side">
+      <div class="pane-head"><span class="n">B</span><span class="t">手机竖屏 / MOBILE</span><span class="c">H5 落地</span></div>
+      <div class="shot"><img src="酒店-3家夜宵-招牌菜-mock-手机竖屏三屏.png" alt="手机竖屏三屏：酒店与筛选、3 家夜宵、招牌菜"></div>
+      <p class="cap"><b>用途：</b>问卷访谈与可用性测试。把同一条链路拆成 3 屏，每屏只回答一个问题。</p>
+
+      <div class="side-note">
+        <h4>手机端做了什么取舍</h4>
+        <ul>
+          <li><b>01 酒店：</b>只留酒店、时间、步行、预算，加一张 1km 示意；完整酒店说明折叠。</li>
+          <li><b>02 夜宵：</b>卡片纵向排列，先给距离/营业/招牌；“为什么”压成一行。</li>
+          <li><b>03 招牌菜：</b>5 道菜连排，标回所属店铺；底部用小结收回一晚总账。</li>
+          <li><b>固定底栏：</b>“生成路线/回到酒店”常驻，避免长页面找不到出口。</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <section class="mapping">
+    <div class="map-card">
+      <span class="pill same">不变</span>
+      <h5>同一套数据</h5>
+      <p>同一家酒店（如家·南禅寺）、同样 3 家店（超王记 / 梅花糕 / 太湖三白馆）、同样 5 道招牌菜；A/B 级与“不做绝对排名”的口径完全一致。</p>
+    </div>
+    <div class="map-card">
+      <span class="pill desk">大屏保留</span>
+      <h5>并置对比</h5>
+      <p>三列同屏，方便评审时横向比较距离、营业时间与人均；完整来源、边界与 v2 数据说明放在页脚，不挤压主信息。</p>
+    </div>
+    <div class="map-card">
+      <span class="pill mob">手机重排</span>
+      <h5>一次一步</h5>
+      <p>竖屏不做“全都要”：地图缩成 1km 示意，路线与总账后置；每屏一个主动作，减少首屏信息密度。</p>
+    </div>
+  </section>
+
+  <footer class="boundary">
+    <p><b>数据与边界：</b>酒店卡 hc_13、店铺 s19 / s24 / s26、菜品 d02 / d16 / d05 / d07 / d09，均取自 <span style="font-family:Consolas,monospace">yewuxi/docs/reference/v2-content-delivery/</span>。该批数据为平行交付，尚未接入主应用 frozen.json；酒店链接为占位符，部分来源与价格待核。距离为交付原值，未区分直线/导航；营业与价格以门店当日公示为准；B 级仅展示，不做付费排名。</p>
+    <span class="page-mark">YEWUXI · MOCK V1 · 2026-12-02</span>
+  </footer>
+</div>
+</body>
+</html>
