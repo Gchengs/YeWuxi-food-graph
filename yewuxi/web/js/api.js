@@ -5,6 +5,7 @@ import { $, inputAt, localInput } from './dom.js';
 export const state = {
   bootstrap: null,
   items: [],
+  hotelContent: null,
   route: null,
   tab: 'explore',
   selected: null,
@@ -60,13 +61,18 @@ export function updateRangeLabels() {
 }
 
 export function restoreFilters() {
+  const defaults = state.bootstrap?.defaults || {};
+  const defaultNumber = (key, fallback) => {
+    const value = Number(defaults[key]);
+    return Number.isInteger(value) ? value : fallback;
+  };
   $('areaFilter').value = '';
   $('hotelFilter').selectedIndex = 0;
   $('categoryFilter').value = '';
   $('budgetFilter').max = '200';
-  $('budgetFilter').value = '40';
-  $('walkFilter').value = '15';
-  $('durationFilter').value = '60';
+  $('budgetFilter').value = String(defaultNumber('budget', 40));
+  $('walkFilter').value = String(defaultNumber('max_walk_minutes', 15));
+  $('durationFilter').value = String(defaultNumber('duration', 60));
   const p = new URLSearchParams(location.search);
   const selectValue = (id, value) => {
     if (value && [...$(id).options].some((o) => o.value === value)) $(id).value = value;

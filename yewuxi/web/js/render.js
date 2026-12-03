@@ -61,6 +61,7 @@ export function renderResults(data, onOpenEvidence) {
     append(top, title, score);
     const reasons = node('ul', 'reasons');
     (item.reasons || []).forEach((reason) => reasons.append(node('li', '', reason)));
+    const why = append(node('div', 'why'), node('p', 'why-title', '为什么推荐'), reasons);
     const foot = append(
       node('div', 'result-foot'),
       node('span', '', `预计到店 ${time(item.arrival_at)}`),
@@ -72,7 +73,7 @@ export function renderResults(data, onOpenEvidence) {
         onOpenEvidence(item.shop.id, item);
       }),
     );
-    append(body, top, tagsFor(item), reasons, foot);
+    append(body, top, tagsFor(item), why, foot);
     append(card, indexBadge, body);
     const open = () => {
       selectShop(item.shop.id);
@@ -147,7 +148,7 @@ export function renderHotel(data, onOpenEvidence) {
     node('p', '', `${areaName(hotel.area_id)} · ${hotel.address}`),
     node('p', '', `酒店价格参考 ${money(hotel.price_min)}–${money(hotel.price_max)} / 晚 · 价格日期 ${hotel.price_date || '待核验'}`),
     node('p', '', `${hotel.disclosure || ''} ${data.disclaimer || ''}`.trim()),
-    node('p', 'hotel-note', '虚构酒店 · 无预订入口（booking_url: null）。附近宵夜距离为估算，限定 1000 米内，最多展示 3 家。'),
+    node('p', 'hotel-note', `${hotel.booking_url ? '预订链接为公开页面，价格非实时；' : '无预订入口（booking_url: null）；'}附近宵夜距离为估算，限定 1000 米内，最多展示 3 家。`),
   );
   container.append(info);
   const nearby = (data.nearby || []).filter((item) => item.shop.data_level === 'A').slice(0, 3);
@@ -191,7 +192,7 @@ export function routeText(route) {
   return [
     route.title,
     ...route.stops.map((stop) => `${time(stop.arrival_at)} ${stop.name}`),
-    `预计返酒店 ${time(route.return_at)}，每人约 ${money(route.estimated_cost)}。虚构演示，非导航。`,
+    `预计返酒店 ${time(route.return_at)}，每人约 ${money(route.estimated_cost)}。演示路线，非导航。`,
   ].join('\n');
 }
 
@@ -248,7 +249,7 @@ export function renderRoute(data, onOpenEvidence) {
   });
   box.append(list);
   const warnings = node('ul', 'warnings');
-  [...(route.warnings || []), '虚构演示路线，示意图非导航。估算步行不考虑实时路况；出发前请再次确认营业。'].forEach((text) =>
+  [...(route.warnings || []), '演示路线，示意图非导航。估算步行不考虑实时路况；出发前请再次确认营业。'].forEach((text) =>
     warnings.append(node('li', '', text)),
   );
   box.append(warnings);
@@ -262,6 +263,282 @@ export function renderRoute(data, onOpenEvidence) {
   );
   box.append(actions);
   $('routeContent').replaceChildren(box);
+}
+
+const BOOKED_KEY = 'yewuxi_booked_hotel';
+
+export function readBookedHotel() {
+  try {
+    const raw = localStorage.getItem(BOOKED_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
+
+export function saveBookedHotel(hotel) {
+  try {
+    if (hotel) localStorage.setItem(BOOKED_KEY, JSON.stringify(hotel));
+    else localStorage.removeItem(BOOKED_KEY);
+  } catch {
+    // 隐私模式下 localStorage 不可写时，仅保留本次页面状态。
+  }
+  syncBookedUI();
+}
+
+export function syncBookedUI() {
+  const booked = readBookedHotel();
+  document.querySelectorAll('.hg-book').forEach((el) => {
+    const selected = booked && el.dataset.hotelId === booked.id;
+    el.setAttribute('aria-pressed', String(Boolean(selected)));
+    el.textContent = selected ? '已订这家' : '我已订这家';
+  });
+  document.querySelectorAll('.hg-card').forEach((el) => {
+    el.classList.toggle('is-booked', Boolean(booked && el.dataset.hotelId === booked.id));
+  });
+  const banner = $('bookedBanner');
+  if (!banner) return;
+  banner.replaceChildren();
+  if (!booked) {
+    show(banner, false);
+    return;
+  }
+  append(
+    banner,
+    node('span', 'booked-mark', '住'),
+    append(
+      node('div', 'booked-copy'),
+      node('strong', '', `已订酒店：${booked.name}`),
+      node('span', '', '路线页将以这里为起终点；酒店卡中已高亮。'),
+    ),
+    button('回到酒店卡', 'text-btn', () => {
+      document.getElementById('hotelTab').click();
+      $('hotelGallery').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }),
+    button('取消已订', 'text-btn', () => {
+      saveBookedHotel(null);
+      toast('已取消已订酒店');
+    }),
+  );
+  show(banner, true);
+}
+
+export function initHotelGalleryFilter(data, onChange) {
+  const box = $('hotelGalleryFilter');
+  if (!box) return;
+  const hotels = data.hotels || [];
+  const groups = [...new Map(hotels.map((hotel) => [hotel.area_id, hotel.area_name])).entries()];
+  const options = [['', `全部 ${hotels.length}`]].concat(
+    groups.map(([id, name]) => [id, `${name} ${hotels.filter((hotel) => hotel.area_id === id).length}`]),
+  );
+  box.replaceChildren();
+  options.forEach(([id, label]) => {
+    const el = node('button', 'area-chip', label);
+    el.type = 'button';
+    el.setAttribute('aria-pressed', String(id === ''));
+    el.addEventListener('click', () => {
+      box.querySelectorAll('.area-chip').forEach((chip) => chip.setAttribute('aria-pressed', 'false'));
+      el.setAttribute('aria-pressed', 'true');
+      onChange(id);
+    });
+    box.append(el);
+  });
+}
+
+function hotelPrice(hotel) {
+  const min = hotel.price_min === null || hotel.price_min === undefined ? NaN : Number(hotel.price_min);
+  const max = hotel.price_max === null || hotel.price_max === undefined ? NaN : Number(hotel.price_max);
+  if (!Number.isFinite(min) && !Number.isFinite(max)) return '价格待核验';
+  if (Number.isFinite(min) && Number.isFinite(max) && min !== max) return `¥${min}–${max}`;
+  return `¥${Number.isFinite(min) ? min : max}`;
+}
+
+function nearbyRow(item) {
+  const row = node('li', 'hg-nearby-item');
+  const main = append(
+    node('div', 'hg-nearby-main'),
+    node('b', '', item.name),
+    node('span', 'hg-nearby-meta', `${item.category} · ${money(item.avg_price)}/人`),
+  );
+  const side = append(
+    node('div', 'hg-nearby-side'),
+    node('b', '', `步行 ${item.walk_min} 分钟`),
+    node('span', '', `${item.distance_m} 米直线 · 估算`),
+  );
+  const badges = node('div', 'hg-nearby-tags');
+  badges.append(node('span', `tag ${item.data_level === 'A' ? 'level-a' : 'level-b'}`, item.data_level === 'A' ? 'A级' : 'B级 · 仅展示'));
+  if (item.open_late) badges.append(node('span', 'tag hg-late', '22:30 后营业'));
+  row.append(main, side, badges);
+  return row;
+}
+
+export function renderHotelGallery(data, areaId = '') {
+  const container = $('hotelGallery');
+  if (!container) return;
+  state.hotelContent = data;
+  const all = data.hotels || [];
+  const hotels = all.filter((hotel) => !areaId || hotel.area_id === areaId);
+  $('hotelGalleryCount').textContent = `${hotels.length} / ${all.length} 张`;
+  $('hotelGalleryNote').textContent = `观察日 ${data.observed_at || '待核验'} · 真实采集候选 · 价格与营业非实时 · B 级仅展示`;
+  container.replaceChildren();
+  const booked = readBookedHotel();
+  hotels.forEach((hotel, index) => {
+    const card = node('article', `hg-card${booked && booked.id === hotel.id ? ' is-booked' : ''}`);
+    card.dataset.hotelId = hotel.id;
+    const head = append(
+      node('div', 'hg-card-head'),
+      node('span', 'hg-index', String(index + 1).padStart(2, '0')),
+      append(
+        node('div', 'hg-title'),
+        node('h3', '', hotel.name),
+        node('p', '', `${hotel.area_name} · ${hotel.address}`),
+      ),
+      append(
+        node('div', 'hg-price'),
+        node('b', '', hotelPrice(hotel)),
+        node('small', '', '参考价 / 晚'),
+      ),
+    );
+    const tags = node('div', 'hg-tags');
+    if (hotel.family_ok) tags.append(node('span', 'tag', '亲子友好'));
+    tags.append(
+      node('span', 'tag level-a', `价格观察 ${hotel.price_date}`),
+      node('span', 'tag level-a', `1 公里内 ${hotel.nearby_total} 家餐饮`),
+    );
+    const nearby = node('ol', 'hg-nearby');
+    (hotel.nearby || []).forEach((item) => nearby.append(nearbyRow(item)));
+    if (!(hotel.nearby || []).length) {
+      nearby.append(append(node('li', 'hg-nearby-empty'), node('span', '', '1 公里内暂无可用夜宵线索。')));
+    }
+    const disclosure = node('p', 'hg-disclosure hidden', `${hotel.disclosure} ${data.disclaimer || ''}`.trim());
+    const toggler = button('价格与边界说明', 'text-btn', () => {
+      const open = disclosure.classList.contains('hidden');
+      show(disclosure, open);
+      toggler.setAttribute('aria-expanded', String(open));
+    });
+    toggler.setAttribute('aria-expanded', 'false');
+    const foot = append(node('div', 'hg-card-foot'), toggler);
+    if (hotel.booking_url) {
+      const link = node('a', 'text-btn hg-link', '打开预订页 ↗');
+      link.href = hotel.booking_url;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      foot.append(link);
+    }
+    const bookBtn = button(booked && booked.id === hotel.id ? '已订这家' : '我已订这家', 'text-btn hg-book', () => {
+      const current = readBookedHotel();
+      if (current && current.id === hotel.id) {
+        saveBookedHotel(null);
+        toast('已取消已订酒店');
+        return;
+      }
+      saveBookedHotel({ id: hotel.id, name: hotel.name, area_name: hotel.area_name });
+      toast(`已记住：${hotel.name}`);
+    });
+    bookBtn.dataset.hotelId = hotel.id;
+    bookBtn.dataset.hotelName = hotel.name;
+    bookBtn.dataset.areaName = hotel.area_name;
+    bookBtn.setAttribute('aria-pressed', String(Boolean(booked && booked.id === hotel.id)));
+    foot.append(bookBtn);
+    append(card, head, tags, nearby, disclosure, foot);
+    container.append(card);
+  });
+  syncBookedUI();
+}
+
+function routeStopRow(stop, index) {
+  const row = node('li', `route-share-stop${stop.type === 'hotel' ? ' is-hotel' : ''}`);
+  row.append(node('span', 'stop-dot', stop.type === 'hotel' ? '住' : String(index)));
+  row.append(
+    append(
+      node('div', 'route-share-stop-info'),
+      node('b', '', stop.name),
+      node('span', '', stop.type === 'hotel'
+        ? (index === 0 ? '从这里出发' : `返程 · 步行 ${stop.walk_min} 分钟`)
+        : `步行 ${stop.walk_min} 分钟 · 停留 ${stop.stay_min} 分钟`),
+    ),
+    node('span', 'route-share-time', stop.arrival),
+  );
+  return row;
+}
+
+function shareStat(value, label) {
+  return append(node('div', 'share-stat'), node('b', '', value), node('span', '', label));
+}
+
+export function renderRouteShowcase(data) {
+  const container = $('routeShowcase');
+  if (!container) return;
+  const routes = data.routes || [];
+  $('routeShowcaseCount').textContent = `${routes.length} 条`;
+  container.replaceChildren();
+  routes.forEach((route, index) => {
+    const card = node('article', 'route-share');
+    card.id = route.id;
+    const info = append(
+      node('div', 'route-share-info'),
+      node('p', 'section-kicker', `ROUTE / 0${index + 1}`),
+      node('h3', 'route-share-title', route.title),
+      node('p', 'route-share-anchor', `从 ${route.hotel_name} 出发，最后回到这里。`),
+    );
+    const stops = node('ol', 'route-share-stops');
+    (route.stops || []).forEach((stop, stopIndex) => stops.append(routeStopRow(stop, stopIndex)));
+    info.append(stops);
+    info.append(
+      append(
+        node('div', 'route-share-meta'),
+        node('span', '', `全程约 ${route.total_minutes} 分钟`),
+        node('span', '', `步行约 ${route.total_walk_min} 分钟`),
+        node('span', '', `人均约 ¥${route.estimated_cost}`),
+      ),
+    );
+
+    const share = node('aside', 'share-card');
+    share.setAttribute('aria-label', `${route.title} 分享卡预览`);
+    share.append(
+      append(
+        node('div', 'share-card-top'),
+        node('span', '', '夜无锡 · FIELD NOTES'),
+        node('span', '', `NO.0${index + 1}`),
+      ),
+      node('h4', 'share-card-title', route.title),
+      node('p', 'share-card-anchor', route.hotel_name),
+    );
+    const shareStops = node('ol', 'share-card-stops');
+    (route.stops || []).forEach((stop) => {
+      shareStops.append(
+        append(
+          node('li', stop.type === 'hotel' ? 'is-hotel' : ''),
+          node('span', 'share-time', stop.arrival),
+          node('span', '', stop.name),
+        ),
+      );
+    });
+    share.append(
+      shareStops,
+      append(
+        node('div', 'share-card-stats'),
+        shareStat(String(route.total_minutes), '分钟'),
+        shareStat(String(route.total_walk_min), '步行'),
+        shareStat(`¥${route.estimated_cost}`, '人均'),
+      ),
+      node('p', 'share-card-note', '距离为直线×1.3 估算，非导航；营业与价格非实时；不做绝对排名。'),
+      node('span', 'share-seal', '夜'),
+    );
+
+    const actions = append(
+      node('div', 'route-share-actions'),
+      button('复制分享文案', 'btn btn-primary', () => copyText(route.share_text || routeText({
+        title: route.title,
+        stops: (route.stops || []).map((stop) => ({ arrival_at: stop.arrival, name: stop.name })),
+        return_at: route.stops?.[route.stops.length - 1]?.arrival,
+        estimated_cost: route.estimated_cost,
+      }))),
+      button('复制分享链接', 'btn btn-ghost', () => copyText(`${location.origin}${location.pathname}#${route.id}`)),
+    );
+    append(card, info, share, actions);
+    container.append(card);
+  });
 }
 
 export function renderGraphSection(graphData, centerId, onOpenEvidence) {
@@ -329,7 +606,7 @@ export function renderGraphSection(graphData, centerId, onOpenEvidence) {
     const dst = byId[edge.target] || { id: edge.target, name: edge.target, type: 'unknown' };
     const relName = relationLabels[edge.type] || edge.type;
     const li = node('li', 'graph-list-item');
-    li.append(node('span', '', `${src.name} —[${relName}]→ ${dst.name}（证据 ${edge.evidence_id || '未关联'}）`));
+    li.append(node('span', '', `${src.name} —[${relName}]→ ${dst.name}（证据 ${(edge.evidence_ids || []).join('、') || '未关联'}）`));
     const other = src.id === centerId ? dst : src;
     if (other.id !== centerId && other.type === 'shop') {
       li.append(button('查看关联店铺', 'text-btn', () => onOpenEvidence(other.id)));
@@ -351,7 +628,7 @@ export function formatShopFacts(shop) {
   return [
     `地址与价格：${shop.address || '地址待核验'} · ${money(shop.avg_price)}/人 · ${shop.hours_label || '营业时间待核验'}`,
     `设施与口味：亲子 ${tri(shop.kid_friendly, '适合', '不建议')} · 堂食座位 ${tri(shop.seating, '有座位', '无座位')} · 辣度 ${tri(shop.spicy, '偏辣', '不辣')}`,
-    `经营年限：${Number.isFinite(shop.heritage_years) ? `${shop.heritage_years} 年（演示设定）` : '未知（不以 A 级代指老店）'}`,
+    `经营年限：${Number.isFinite(shop.heritage_years) ? `${shop.heritage_years} 年（来源见证据）` : '未知（不以 A 级代指老店）'}`,
     `过敏原申报：${allergenText}。申报信息不保证无交叉污染。`,
   ];
 }

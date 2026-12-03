@@ -26,7 +26,6 @@ export const relationLabels = {
   located_in: '所属片区',
   near_hotel: '邻近酒店',
   night_partner: '夜宵联动',
-  verified_by: '核验依据',
 };
 
 let toastTimer;

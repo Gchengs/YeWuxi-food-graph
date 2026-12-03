@@ -34,7 +34,7 @@ export async function openEvidence(id, recommendation) {
       node(
         'p',
         'detail-disclaimer',
-        `虚构演示 · ${shop.data_level}级信息完整度${shop.data_level === 'B' ? ' · 仅展示，不参与推荐与路线' : '（不是历史等级）'} · 营业非实时`,
+        `采集快照 · ${shop.data_level}级信息完整度${shop.data_level === 'B' ? ' · 仅展示，不参与推荐与路线' : '（不是历史等级）'} · 营业非实时`,
       ),
     );
     formatShopFacts(shop).forEach((line) => body.append(node('p', 'detail-text', line)));
@@ -76,7 +76,7 @@ export async function openEvidence(id, recommendation) {
         ),
         node('p', 'evidence-title', evidence.source_title),
         node('p', '', evidence.quote),
-        node('small', '', `采集 ${time(evidence.observed_at, true)} · 失效 ${time(evidence.expires_at, true)} · 虚构证据`),
+        node('small', '', `采集 ${time(evidence.observed_at, true)} · 失效 ${time(evidence.expires_at, true)} · 采集证据`),
       );
       body.append(el);
     });
@@ -173,7 +173,7 @@ export function openDataCard() {
   body.replaceChildren();
   append(
     body,
-    node('p', 'detail-disclaimer', data.disclaimer || '当前全部为合成数据，不代表真实商户或实时营业状态。'),
+    node('p', 'detail-disclaimer', data.disclaimer || '当前数据为公开采集快照，不代表真实商户或实时营业状态。'),
     node('p', 'detail-text', `数据契约版本：${data.schema_version || '1.0.0'} · 坐标系：${policy.coordinate_system || 'GCJ-02'} · 6 张业务表。`),
     node('h3', 'detail-heading', '数据完整度分级（A / B / C）'),
     node('p', 'detail-text', 'A 级：字段完整且有有效官方/电话证据，进入推荐列表与路线；不代表“老字号”或历史等级。'),

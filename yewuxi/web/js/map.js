@@ -5,8 +5,12 @@ import { areaName } from './api.js';
 
 // GCJ-02 coordinates are shared by 高德 tiles and the demo dataset.
 const SCOPE_CENTER = [31.540643, 120.280084];
+// Keep recommended (A) markers above display-only (B) markers at every zoom level.
+const Z_BASE = { a: 600, hotel: 400, b: 0 };
+const CLUSTER_GAP = 42;
 const markerIndex = new Map();
 const fallbackMarkers = new Map();
+const clusterMarkers = [];
 
 let map = null;
 let markerLayer = null;
@@ -66,6 +70,16 @@ export function initMap() {
     attributionControl: true,
   });
   L.control.zoom({ position: 'topright' }).addTo(map);
+  // The hint promises Ctrl + wheel zoom; Leaflet has no native modifier-only wheel mode.
+  container.addEventListener(
+    'wheel',
+    (event) => {
+      if (!event.ctrlKey) return;
+      event.preventDefault();
+      map.setZoom(map.getZoom() + (event.deltaY < 0 ? 1 : -1), { animate: true });
+    },
+    { passive: false },
+  );
   const url = tileTemplate();
   if (url) {
     const tiles = L.tileLayer(url, {
@@ -87,7 +101,69 @@ export function initMap() {
     tiles.addTo(map);
   }
   markerLayer = L.layerGroup().addTo(map);
+  map.on('zoomend', updateClusters);
   return map;
+}
+
+function setMarkerHidden(marker, hidden) {
+  const el = marker.getElement();
+  if (!el) return;
+  el.style.visibility = hidden ? 'hidden' : '';
+  el.style.pointerEvents = hidden ? 'none' : '';
+}
+
+// Recommended shops in the same block are ~34 m apart; at overview zooms their
+// 34 px markers overlap even when A is above B. Merge close A markers into a
+// count cluster and let a click zoom in until the numbers separate.
+function updateClusters() {
+  const L = leaflet();
+  if (!L || !map || !markerLayer) return;
+  clusterMarkers.splice(0).forEach((marker) => marker.remove());
+  const entries = [...markerIndex.entries()].filter(([, entry]) => entry.type === 'a');
+  entries.forEach(([, entry]) => setMarkerHidden(entry.marker, false));
+  if (map.getZoom() >= 18 || entries.length < 2) return;
+  const nodes = entries.map(([id, entry]) => ({
+    id,
+    entry,
+    point: map.latLngToContainerPoint(entry.marker.getLatLng()),
+  }));
+  const parent = nodes.map((_, index) => index);
+  const find = (index) => (parent[index] === index ? index : (parent[index] = find(parent[index])));
+  for (let i = 0; i < nodes.length; i += 1) {
+    for (let j = i + 1; j < nodes.length; j += 1) {
+      if (nodes[i].point.distanceTo(nodes[j].point) < CLUSTER_GAP) parent[find(i)] = find(j);
+    }
+  }
+  const groups = new Map();
+  nodes.forEach((node, index) => {
+    const root = find(index);
+    if (!groups.has(root)) groups.set(root, []);
+    groups.get(root).push(node);
+  });
+  groups.forEach((group) => {
+    if (group.length < 2) return;
+    group.forEach((node) => setMarkerHidden(node.entry.marker, true));
+    const lat = group.reduce((sum, node) => sum + node.entry.marker.getLatLng().lat, 0) / group.length;
+    const lng = group.reduce((sum, node) => sum + node.entry.marker.getLatLng().lng, 0) / group.length;
+    const icon = L.divIcon({
+      className: 'map-marker type-a map-marker-cluster',
+      html: node('span', 'map-marker-label', String(group.length)),
+      iconSize: [42, 42],
+      iconAnchor: [21, 21],
+    });
+    const marker = L.marker([lat, lng], {
+      icon,
+      keyboard: true,
+      title: `${group.length} 家推荐店，点击放大`,
+      alt: `${group.length} 家推荐店，点击放大`,
+      zIndexOffset: 1400,
+    });
+    marker.on('click', () => {
+      map.setView([lat, lng], Math.min(18, map.getZoom() + 2), { animate: true });
+    });
+    marker.addTo(markerLayer);
+    clusterMarkers.push(marker);
+  });
 }
 
 function popupFor(point, scene) {
@@ -107,7 +183,7 @@ function popupFor(point, scene) {
       node(
         'p',
         'map-popup-meta',
-        `参考房价 ${Number.isFinite(shop.price_min) ? `¥${shop.price_min}` : '—'}–${Number.isFinite(shop.price_max) ? `¥${shop.price_max}` : '—'} / 晚 · 虚构酒店`,
+        `参考房价 ${Number.isFinite(shop.price_min) ? `¥${shop.price_min}` : '—'}–${Number.isFinite(shop.price_max) ? `¥${shop.price_max}` : '—'} / 晚 · 价格非实时`,
       ),
     );
     wrap.append(node('p', 'map-popup-note', '无预订入口 · 距离为估算'));
@@ -128,7 +204,7 @@ function popupFor(point, scene) {
   }
   wrap.append(node('p', 'map-popup-note', `${shop.hours_label || '营业时间待核验'}（非实时）`));
   const actions = node('div', 'map-popup-actions');
-  if (point.type === 'a') actions.append(button('在列表中定位', 'text-btn', () => scene.onSelect(shop.id)));
+  if (point.type === 'a') actions.append(button('在列表中定位', 'text-btn', () => scene.onSelect(shop.id, true)));
   actions.append(button('查看证据', 'text-btn', () => scene.onEvidence(shop.id)));
   wrap.append(actions);
   return wrap;
@@ -148,6 +224,8 @@ function makeMarker(L, point, scene) {
     title: point.title,
     alt: point.title,
     riseOnHover: true,
+    // Leaflet stacks markers by latitude, so dense B markers cover the A numbers.
+    zIndexOffset: Z_BASE[point.type] || 0,
   });
   marker.bindPopup(() => popupFor(point, scene), { maxWidth: 280, minWidth: 236, className: 'night-popup' });
   marker.on('click', () => {
@@ -226,23 +304,25 @@ export function renderMapScene(scene) {
   instance.invalidateSize({ pan: false });
   markerLayer.clearLayers();
   markerIndex.clear();
+  clusterMarkers.splice(0).forEach((marker) => marker.remove());
   const points = [...scene.aPoints, ...scene.bPoints, scene.hotel].filter(
     (p) => p && Number.isFinite(p.shop.lat) && Number.isFinite(p.shop.lng),
   );
   points.forEach((point) => {
     const marker = makeMarker(L, point, scene);
     marker.addTo(markerLayer);
-    markerIndex.set(point.shop.id, marker);
+    markerIndex.set(point.shop.id, { marker, base: Z_BASE[point.type] || 0, type: point.type });
   });
   fitScene(scene);
   syncMapSelection(scene.selected);
+  updateClusters();
 }
 
 export function syncMapSelection(id) {
-  markerIndex.forEach((marker, key) => {
+  markerIndex.forEach(({ marker, base }, key) => {
     const el = marker.getElement();
     if (el) el.classList.toggle('selected', key === id);
-    marker.setZIndexOffset(key === id ? 1000 : 0);
+    marker.setZIndexOffset(base + (key === id ? 1000 : 0));
   });
   document.querySelectorAll('.map-point').forEach((el) => {
     const active = el.dataset.shopId === id;
@@ -252,11 +332,12 @@ export function syncMapSelection(id) {
 }
 
 export function highlightShop(id, active) {
-  const marker = markerIndex.get(id);
-  if (marker) {
+  const entry = markerIndex.get(id);
+  if (entry) {
+    const { marker, base } = entry;
     const el = marker.getElement();
     if (el) el.classList.toggle('hover', active);
-    marker.setZIndexOffset(active ? 900 : 0);
+    marker.setZIndexOffset(base + (active ? 900 : 0));
   }
   const chip = fallbackMarkers.get(id);
   if (chip) chip.classList.toggle('hover', active);
@@ -264,10 +345,20 @@ export function highlightShop(id, active) {
 
 export function focusShop(id) {
   if (!map || !leaflet()) return;
-  const marker = markerIndex.get(id);
-  if (!marker) return;
-  map.flyTo(marker.getLatLng(), Math.max(map.getZoom(), 15), { duration: 0.55 });
-  marker.openPopup();
+  const entry = markerIndex.get(id);
+  if (!entry) return;
+  const { marker } = entry;
+  const zoomTo = Math.max(map.getZoom(), 18);
+  if (zoomTo <= map.getZoom()) {
+    updateClusters();
+    marker.openPopup();
+    return;
+  }
+  map.once('moveend', () => {
+    updateClusters();
+    marker.openPopup();
+  });
+  map.flyTo(marker.getLatLng(), zoomTo, { duration: 0.55 });
 }
 
 export function resetMapView() {
@@ -278,7 +369,10 @@ export function resetMapView() {
 
 export function refreshMapSize() {
   if (!map) return;
-  setTimeout(() => map.invalidateSize({ pan: false }), 80);
+  setTimeout(() => {
+    map.invalidateSize({ pan: false });
+    updateClusters();
+  }, 80);
 }
 
 export function initAreaSwitch(areas, shops, onChange) {

@@ -23,8 +23,8 @@
     </a>
     <div class="top-meta">
       <span class="live-dot" aria-hidden="true"></span>
-      <span id="demoAt">演示时刻加载中</span>
-      <span class="demo-pill">范围冻结 · 合成数据</span>
+      <span id="demoAt">基准时刻加载中</span>
+      <span class="demo-pill">真实采集快照 · 非实时</span>
     </div>
   </header>
 
@@ -38,12 +38,32 @@
           <span>查看今晚的店</span>
           <svg class="ui-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M8 3v10M4 9l4 4 4-4"/></svg>
         </a>
-        <dl class="hero-stats" aria-label="当前演示数据规模">
+        <dl class="hero-stats" aria-label="当前数据规模">
           <div><dt>片区</dt><dd id="statAreas">—</dd></div>
           <div><dt>在册店铺</dt><dd id="statShops">—</dd></div>
           <div><dt>研究半径</dt><dd>6<i>km</i></dd></div>
         </dl>
       </div>
+    </section>
+
+    <section class="ask" aria-labelledby="askTitle">
+      <div class="ask-head">
+        <div>
+          <p class="section-kicker">ASK THE CITY / 问一句</p>
+          <h2 id="askTitle">不想填表？直接说今晚怎么吃。</h2>
+        </div>
+        <span class="ask-hint">规则优先 · 模型可选 · 结果可核对</span>
+      </div>
+      <form id="askForm" class="ask-form" autocomplete="off">
+        <label class="ask-input-wrap">
+          <span class="visually-hidden">用一句话描述你的夜宵需求</span>
+          <input id="askInput" type="text" maxlength="200" placeholder="例如：22:30 住清名桥，人均30，步行10分钟内，带孩子" aria-describedby="askHelp" aria-expanded="false" aria-controls="askSuggestions">
+        </label>
+        <button id="askSubmit" class="btn btn-primary" type="submit">问一句</button>
+      </form>
+      <div id="askSuggestions" class="ask-suggestions hidden" role="listbox" aria-label="猜你想问"></div>
+      <div id="askAnswer" class="ask-answer hidden" role="status" aria-live="polite"></div>
+      <p id="askHelp" class="ask-help">示例基于真实采集候选快照；未配置模型时只做规则解析，不会联网。</p>
     </section>
 
     <nav class="tabs" aria-label="主要功能" role="tablist">
@@ -69,7 +89,7 @@
           <div>
             <p class="section-kicker">SET YOUR FRAME / 筛选边界</p>
             <h2 id="filterTitle">先告诉我们今晚的边界</h2>
-            <p id="filterSummary" class="filter-summary">正在读取演示时刻…</p>
+            <p id="filterSummary" class="filter-summary">正在读取基准时刻…</p>
           </div>
           <button class="text-btn" id="resetFilters" type="button">重置筛选</button>
         </div>
@@ -77,8 +97,8 @@
         <div class="filter-grid">
           <label class="field field-wide"><span>入住酒店</span><select id="hotelFilter"></select></label>
           <label class="field"><span>日期与时间</span><input id="atFilter" type="datetime-local" step="1" required></label>
-          <label class="field field-range"><span>每人预算 <b id="budgetValue">40</b> 元</span><input id="budgetFilter" type="range" min="1" max="200" value="40"><span class="range-label"><small>随意吃</small><small>丰盛一晚</small></span></label>
-          <label class="field field-range"><span>最多步行 <b id="walkValue">15</b> 分钟</span><input id="walkFilter" type="range" min="1" max="60" value="15"><span class="range-label"><small>近一点</small><small>愿意散步</small></span></label>
+          <label class="field field-range"><span>每人预算 <b id="budgetValue">120</b> 元</span><input id="budgetFilter" type="range" min="1" max="200" value="120"><span class="range-label"><small>随意吃</small><small>丰盛一晚</small></span></label>
+          <label class="field field-range"><span>最多步行 <b id="walkValue">20</b> 分钟</span><input id="walkFilter" type="range" min="1" max="60" value="20"><span class="range-label"><small>近一点</small><small>愿意散步</small></span></label>
           <label class="field"><span>风味类别</span><select id="categoryFilter"><option value="">不限类别</option></select></label>
         </div>
         <div class="filter-bottom">
@@ -165,6 +185,21 @@
           <button class="btn btn-ghost" id="hotelRefresh" type="button">刷新宵夜卡</button>
         </div>
         <div id="hotelCards" class="hotel-cards"></div>
+
+        <section class="hotel-gallery" aria-labelledby="hotelGalleryTitle">
+          <div class="gallery-head">
+            <div>
+              <p class="section-kicker">TWENTY ROOMS / 酒店卡 20 张</p>
+              <h2 id="hotelGalleryTitle">二十间住处，各自的一公里夜食</h2>
+              <p id="hotelGalleryNote" class="gallery-note">正在展开真实采集的酒店卡…</p>
+            </div>
+            <div class="gallery-head-side">
+              <span id="hotelGalleryCount" class="gallery-count">—</span>
+              <div id="hotelGalleryFilter" class="gallery-filter" role="group" aria-label="按片区筛选酒店卡"></div>
+            </div>
+          </div>
+          <div id="hotelGallery" class="hotel-gallery-grid"></div>
+        </section>
       </section>
 
       <section id="routePanel" class="tab-panel" data-panel="route" role="tabpanel" aria-labelledby="routeTab" hidden>
@@ -178,13 +213,26 @@
             <span>一晚时长</span>
             <select id="durationFilter">
               <option value="30">30 分钟</option>
-              <option value="60" selected>60 分钟</option>
+              <option value="60">60 分钟</option>
               <option value="90">90 分钟</option>
-              <option value="120">120 分钟</option>
+              <option value="120" selected>120 分钟</option>
             </select>
           </label>
         </div>
+        <div id="bookedBanner" class="booked-banner hidden" role="status"></div>
         <div id="routeContent"></div>
+
+        <section class="route-showcase" aria-labelledby="routeShowcaseTitle">
+          <div class="gallery-head">
+            <div>
+              <p class="section-kicker">TWO SHAREABLE ROUTES / 精选路线</p>
+              <h2 id="routeShowcaseTitle">两条可打开、可分享的一小时路线</h2>
+              <p class="gallery-note">以一家已采集酒店为起终点，串两家 1 公里内夜宵；分享卡可复制文案与链接。</p>
+            </div>
+            <span id="routeShowcaseCount" class="gallery-count">—</span>
+          </div>
+          <div id="routeShowcase" class="route-showcase-grid"></div>
+        </section>
       </section>
     </div>
   </main>
@@ -195,7 +243,7 @@
       <span>把城市的夜，整理成可核验的田野笔记。</span>
     </div>
     <div class="footer-actions">
-      <span>© 2026 范围冻结 · 合成档案</span>
+      <span>© 2026 真实采集快照 · 非实时</span>
       <button id="feedbackBtn" class="footer-link" type="button">提交纠错与待审记录</button>
       <button id="dataCardBtn" class="footer-link" type="button">数据与边界说明</button>
     </div>
