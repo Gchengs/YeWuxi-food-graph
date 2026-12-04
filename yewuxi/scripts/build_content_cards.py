@@ -23,7 +23,7 @@ CANDIDATES = ROOT / 'data' / 'candidates.json'
 CONTENT_CSV = ROOT / 'data' / 'content.csv'
 OUTPUT = ROOT / 'data' / 'content_cards.json'
 
-AT = '2026-12-03T22:30:00+08:00'
+AT = '2026-12-05T22:30:00+08:00'
 BUDGET = 120
 WALK = 20
 DURATION = 120
@@ -220,7 +220,7 @@ def route_cards(data, shops, areas, hotels):
             'author': '内容组',
             'created_at': '2026-12-03',
             'updated_at': '2026-12-03',
-            'notes': '路线按 2026-12-03 数据快照由规则引擎生成，不是人工踩线。',
+            'notes': '路线按 2026-12-04 data-v3 数据快照由规则引擎生成，不是人工踩线。',
         })
     return cards
 

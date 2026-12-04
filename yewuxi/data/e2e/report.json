@@ -1,8 +1,8 @@
 {
-  "generated_at": "2026-12-03T23:37:58+08:00",
+  "generated_at": "2026-12-04T18:55:12+08:00",
   "dataset": "data/candidates.json",
   "schema_version": "2.0.0",
-  "dataset_sha256": "b3ec39f5c9bd1e37431d2b06efc251ad0fc54cf486355d862b9628bf17b2cc18",
+  "dataset_sha256": "9893ea06fc2f90d353b494f1d996231aea75c5960eb5c310e61d319da440d60b",
   "scenario_count": 3,
   "checks": [
     {
@@ -54,7 +54,7 @@
       "passed": true
     },
     {
-      "check": "亲子 · 面食 全部检查通过",
+      "check": "亲子 · 面食（午市） 全部检查通过",
       "passed": true
     }
   ],
@@ -63,19 +63,14 @@
       "name": "默认夜宵 · 清名桥",
       "params": {
         "hotel_id": "H01",
-        "at": "2026-12-03T22:30:00+08:00",
+        "at": "2026-12-05T22:30:00+08:00",
         "budget": "120",
         "max_walk_minutes": "20",
         "limit": "50",
         "duration": "120"
       },
-      "recommendation_total": 7,
+      "recommendation_total": 6,
       "top5": [
-        {
-          "id": "A01",
-          "name": "新万鑫银丝面·蟹宴馆（南长街店）",
-          "score": 68.03
-        },
         {
           "id": "S-A156",
           "name": "一缕炊烟(南长街店)",
@@ -95,6 +90,11 @@
           "id": "S-A128",
           "name": "路边摊串烧酒场炭炉鸡煲",
           "score": 51.43
+        },
+        {
+          "id": "S-A148",
+          "name": "COMMUNE幻师(南长街店)",
+          "score": 50.05
         }
       ],
       "route": {
@@ -126,38 +126,6 @@
         },
         {
           "check": "推荐分数与规则引擎逐条一致",
-          "passed": true
-        },
-        {
-          "check": "A01 存在于候选数据集",
-          "passed": true
-        },
-        {
-          "check": "A01 为 A 级",
-          "passed": true
-        },
-        {
-          "check": "A01 非重复门店",
-          "passed": true
-        },
-        {
-          "check": "A01 未超预算",
-          "passed": true
-        },
-        {
-          "check": "A01 未超步行上限",
-          "passed": true
-        },
-        {
-          "check": "A01 带营业证据",
-          "passed": true
-        },
-        {
-          "check": "A01 带字段级推荐理由",
-          "passed": true
-        },
-        {
-          "check": "A01 未泄露内部字段",
           "passed": true
         },
         {
@@ -431,19 +399,24 @@
       "name": "崇安寺片区 · 深夜到店",
       "params": {
         "hotel_id": "H02",
-        "at": "2026-12-04T23:00:00+08:00",
+        "at": "2026-12-06T23:00:00+08:00",
         "budget": "120",
         "max_walk_minutes": "20",
         "area_id": "B",
         "limit": "50",
         "duration": "120"
       },
-      "recommendation_total": 1,
+      "recommendation_total": 2,
       "top5": [
         {
           "id": "S-B109",
           "name": "欢喜巷·龙虾·醉蟹(欢喜巷总店)",
           "score": 77.35
+        },
+        {
+          "id": "S-B107",
+          "name": "无锡苏宁JW万豪酒店-大堂酒廊",
+          "score": 51.47
         }
       ],
       "route": {
@@ -510,6 +483,42 @@
         },
         {
           "check": "S-B109 未泄露内部字段",
+          "passed": true
+        },
+        {
+          "check": "S-B107 存在于候选数据集",
+          "passed": true
+        },
+        {
+          "check": "S-B107 为 A 级",
+          "passed": true
+        },
+        {
+          "check": "S-B107 非重复门店",
+          "passed": true
+        },
+        {
+          "check": "S-B107 未超预算",
+          "passed": true
+        },
+        {
+          "check": "S-B107 未超步行上限",
+          "passed": true
+        },
+        {
+          "check": "S-B107 属于所选片区",
+          "passed": true
+        },
+        {
+          "check": "S-B107 带营业证据",
+          "passed": true
+        },
+        {
+          "check": "S-B107 带字段级推荐理由",
+          "passed": true
+        },
+        {
+          "check": "S-B107 未泄露内部字段",
           "passed": true
         },
         {
@@ -580,10 +589,10 @@
       "passed": true
     },
     {
-      "name": "亲子 · 面食",
+      "name": "亲子 · 面食（午市）",
       "params": {
         "hotel_id": "H03",
-        "at": "2026-12-04T22:30:00+08:00",
+        "at": "2026-12-06T12:00:00+08:00",
         "budget": "150",
         "max_walk_minutes": "25",
         "family": "true",
@@ -596,7 +605,7 @@
         {
           "id": "A01",
           "name": "新万鑫银丝面·蟹宴馆（南长街店）",
-          "score": 80.35
+          "score": 87.95
         }
       ],
       "route": {

@@ -1,6 +1,6 @@
 # 夜无锡·食味图谱 MVP
 
-> 一个可审计、可解释、可降级的夜食关系图谱演示。主应用使用 2026-12-03 的真实采集候选快照（100 店 / A34-B64-C2），但不代表实时营业、价格、导航或预订承诺。
+> 一个可审计、可解释、可降级的夜食关系图谱演示。主应用使用 data-v3（2026-12-04）的真实采集候选快照（100 店 / A34-B64-C2），但不代表实时营业、价格、导航或预订承诺。
 
 ## 1. 快速启动
 
@@ -12,8 +12,11 @@ python scripts/validate_data.py data/candidates.json
 python scripts/validate_data.py data/frozen.json
 python -m unittest discover -s tests -v
 node scripts/check_frontend.cjs
-python scripts/redact_pii.py --check
+python scripts/scan_secrets.py
+python scripts/eval_golden.py --strict --out data/golden/report.json
+python scripts/gate_g1.py --as-of 2026-12-05T22:30:00+08:00
 python scripts/e2e_check.py
+python scripts/gate_g2.py
 python -m app.server --port 8000
 ```
 
@@ -34,7 +37,8 @@ python -m app.server --port 8000
 - `data/demo.json`：保留的 5 片区 / 22 店旧版演示种子，仅供单元测试与对照。
 - `data/golden/`：30 条 Golden Query、标签与评测报告；`data/dedupe/`：200m 重复候选扫描、双签清单与 ID 映射；`data/audit/`：A34 全查 + B64 抽 13 的四项审计明细；`data/proxy_test/`：12 个代理画像的任务记录与用时。
 - `data/content_cards.json`：30 条内容终稿（老店故事 12 / 夜食路线 6 / 短视频脚本 6 / 用户投稿 6），每条带来源 URL / 证据 ID 与审核状态；`scripts/build_content_cards.py` 可复算，`/api/content-cards` 提供读取。
-- `data/e2e/report.json`：`scripts/e2e_check.py` 生成的三条查询全链路联调记录（地图 A/B 点位、排序、路线与数据版本）。
+- `data/e2e/report.json`：`scripts/e2e_check.py` 生成的三条查询全链路联调记录（地图 A/B 点位、排序、路线与数据版本）；`data/g2/g2_metrics.json`：`scripts/gate_g2.py` 的三页面 / 10 查询 / 20 酒店卡闸门结果。
+- `docs/G2闸门评审-2026-12-04.md`、`docs/报告初稿-2026-12-04.md`：G2 评审与四段式报告初稿（方法/数据卡/结果/局限）。
 - `tests/`：数据契约、SQLite原子性、推荐边界、HTTP契约、坐标转换、top10 快照、Golden Query、去重与内容卡共 129 项自动化测试。
 - `docs/SCHEMA.md`：6 张业务表、全部枚举与变更政策的冻结文档（v2.0.0）。
 - `docs/CONTRACT.md`：前后端接口冻结契约。

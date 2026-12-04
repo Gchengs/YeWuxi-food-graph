@@ -1,35 +1,53 @@
 {
   "name": "夜无锡 Golden Query 30 条",
-  "version": "1.0.0",
-  "data_tag": "candidates-2026-12-03",
-  "as_of": "2026-12-03T22:30:00+08:00",
+  "version": "1.1.0",
+  "data_tag": "data-v3",
+  "as_of": "2026-12-05T22:30:00+08:00",
   "label_status": "rule_seeded_unadjudicated",
-  "label_note": "标签按查询意图直接从店铺字段推导（品类/名称/价格/营业时段/属性/证据），未使用系统 top5 反推；尚未完成两名独立标注员签字与第三人裁决，因此 HitRate/NDCG 只作软件回归基线，不作为真实推荐效果结论。",
+  "label_note": "标签按查询意图直接从店铺字段推导（品类/名称/价格/营业时段/属性/证据），未使用系统 top5 反推；v3 已按 A01 营业时段修正与 9 家补时段重标，Q02/Q06/Q18 改为空态；仍未完成两名独立标注员签字与第三人裁决，因此 HitRate/NDCG 只作软件回归基线，不作为真实推荐效果结论。",
   "queries": [
     {
       "id": "Q01",
       "type": "常规",
       "tool": "recommend",
       "title": "住清名桥，22:30，200 元内，步行 20 分钟",
-      "params": {"hotel_id": "H01", "at": "2026-12-03T22:30:00+08:00", "budget": "200", "max_walk_minutes": "20", "limit": "10"},
+      "params": {
+        "hotel_id": "H01",
+        "at": "2026-12-05T22:30:00+08:00",
+        "budget": "200",
+        "max_walk_minutes": "20",
+        "limit": "10"
+      },
       "expected_empty": false,
-      "label_basis": "意图=夜间可吃的一顿正餐；全部硬约束满足的 A 级店记 2 分，品类为夜宵的 S-A156 记 3 分。"
+      "label_basis": "意图=夜间可吃的一顿正餐；A01 修正为 10:00—21:00 后 22:30 不再可服务；S-A141 补齐晚市至 01:00 后进入候选。全部硬约束满足的 A 级店记 2 分，夜宵品类 S-A156 记 3 分。"
     },
     {
       "id": "Q02",
       "type": "常规",
       "tool": "recommend",
       "title": "22:30 想吃面食，60 元内，步行 20 分钟",
-      "params": {"hotel_id": "H01", "at": "2026-12-03T22:30:00+08:00", "budget": "60", "max_walk_minutes": "20", "category": "面食"},
-      "expected_empty": false,
-      "label_basis": "意图=面食；category=面食 且该时段营业的 A 级店记 3 分，其余 0。"
+      "params": {
+        "hotel_id": "H01",
+        "at": "2026-12-05T22:30:00+08:00",
+        "budget": "60",
+        "max_walk_minutes": "20",
+        "category": "面食"
+      },
+      "expected_empty": true,
+      "label_basis": "意图=面食；A01 营业时段修正为 10:00—21:00 后，22:30 片区无 A 级面食店可服务，预期空态。"
     },
     {
       "id": "Q03",
       "type": "常规",
       "tool": "recommend",
       "title": "住崇安寺，12:00 吃小笼馄饨，40 元内",
-      "params": {"hotel_id": "H02", "at": "2026-12-04T12:00:00+08:00", "budget": "40", "max_walk_minutes": "15", "category": "小笼馄饨"},
+      "params": {
+        "hotel_id": "H02",
+        "at": "2026-12-06T12:00:00+08:00",
+        "budget": "40",
+        "max_walk_minutes": "15",
+        "category": "小笼馄饨"
+      },
       "expected_empty": false,
       "label_basis": "意图=小笼馄饨；category=小笼馄饨 的 A 级店记 3 分。"
     },
@@ -38,7 +56,12 @@
       "type": "常规",
       "tool": "recommend",
       "title": "住崇安寺，22:30，40 元内步行 15 分钟",
-      "params": {"hotel_id": "H02", "at": "2026-12-03T22:30:00+08:00", "budget": "40", "max_walk_minutes": "15"},
+      "params": {
+        "hotel_id": "H02",
+        "at": "2026-12-05T22:30:00+08:00",
+        "budget": "40",
+        "max_walk_minutes": "15"
+      },
       "expected_empty": false,
       "label_basis": "意图=崇安寺片区夜间预算内；S-B109 满足全部约束记 3 分，S-B107 语义相关但超预算记 2 分且 eligible=false。"
     },
@@ -47,7 +70,12 @@
       "type": "常规",
       "tool": "recommend",
       "title": "严格预算 20 元，住崇安寺，12:00",
-      "params": {"hotel_id": "H02", "at": "2026-12-04T12:00:00+08:00", "budget": "20", "max_walk_minutes": "15"},
+      "params": {
+        "hotel_id": "H02",
+        "at": "2026-12-06T12:00:00+08:00",
+        "budget": "20",
+        "max_walk_minutes": "15"
+      },
       "expected_empty": false,
       "label_basis": "意图=人均≤20；A 级且价格≤20 的店记 3 分，价格更高的语义相关店记 2 分且 eligible=false。"
     },
@@ -56,16 +84,28 @@
       "type": "常规",
       "tool": "recommend",
       "title": "带孩子，22:30，要求不辣、有座位",
-      "params": {"hotel_id": "H01", "at": "2026-12-03T22:30:00+08:00", "budget": "200", "max_walk_minutes": "20", "family": "true"},
-      "expected_empty": false,
-      "label_basis": "意图=亲子；kid_friendly=true、seating=true、spicy=false 且时段可服务记 3 分；属性满足但 23:00 闭店前吃不完的 S-A130 记 2 分且 eligible=false。"
+      "params": {
+        "hotel_id": "H01",
+        "at": "2026-12-05T22:30:00+08:00",
+        "budget": "200",
+        "max_walk_minutes": "20",
+        "family": "true"
+      },
+      "expected_empty": true,
+      "label_basis": "意图=亲子；A01 修正后 22:30 不再营业，S-A130 属性满足但 23:00 前吃不完；片区无亲子 A 级可服务店，预期空态。"
     },
     {
       "id": "Q07",
       "type": "常规",
       "tool": "recommend",
       "title": "避海鲜，22:30，步行 20 分钟",
-      "params": {"hotel_id": "H01", "at": "2026-12-03T22:30:00+08:00", "budget": "200", "max_walk_minutes": "20", "avoid": "seafood"},
+      "params": {
+        "hotel_id": "H01",
+        "at": "2026-12-05T22:30:00+08:00",
+        "budget": "200",
+        "max_walk_minutes": "20",
+        "avoid": "seafood"
+      },
       "expected_empty": false,
       "label_basis": "意图=规避海鲜；allergens=[] 且满足全部约束记 2-3 分；allergens 含 seafood 的 A01 记 2 分且 eligible=false。"
     },
@@ -74,7 +114,13 @@
       "type": "常规",
       "tool": "recommend",
       "title": "12:00 吃面，关注经营年限，200 元内",
-      "params": {"hotel_id": "H01", "at": "2026-12-04T12:00:00+08:00", "budget": "200", "max_walk_minutes": "20", "category": "面食"},
+      "params": {
+        "hotel_id": "H01",
+        "at": "2026-12-06T12:00:00+08:00",
+        "budget": "200",
+        "max_walk_minutes": "20",
+        "category": "面食"
+      },
       "expected_empty": false,
       "label_basis": "意图=面食+年限；A01（96 年）记 3 分，A04（3 年）记 2 分；B 级同名店 S-A162 记 2 分且 eligible=false。"
     },
@@ -83,19 +129,35 @@
       "type": "常规",
       "tool": "recommend",
       "title": "酒店周边 1000 米内最多 3 家",
-      "params": {"hotel_id": "H01", "at": "2026-12-03T22:30:00+08:00", "budget": "200", "max_walk_minutes": "20", "limit": "3"},
+      "params": {
+        "hotel_id": "H01",
+        "at": "2026-12-05T22:30:00+08:00",
+        "budget": "200",
+        "max_walk_minutes": "20",
+        "limit": "3"
+      },
       "max_walk_m": 1000,
       "expected_empty": false,
-      "label_basis": "意图=酒店周边 1km 估算步行；满足全部约束且 ≤1000m 的记 2-3 分；A01 超过 1km 记 2 分且 eligible=false。"
+      "label_basis": "意图=酒店周边 1km 估算步行；满足全部约束且 ≤1000m 的记 2-3 分；A01 超出 1km 且修正后 22:30 不营业，记 2 分且 eligible=false。"
     },
     {
       "id": "Q10",
       "type": "常规",
       "tool": "route",
       "title": "住清名桥，22:30 出发，一条 120 分钟夜宵路线",
-      "params": {"hotel_id": "H01", "at": "2026-12-03T22:30:00+08:00", "budget": "200", "max_walk_minutes": "20", "duration": "120"},
+      "params": {
+        "hotel_id": "H01",
+        "at": "2026-12-05T22:30:00+08:00",
+        "budget": "200",
+        "max_walk_minutes": "20",
+        "duration": "120"
+      },
       "expected_empty": false,
-      "assertions": {"max_cost": 200, "max_minutes": 120, "min_shop_stops": 2},
+      "assertions": {
+        "max_cost": 200,
+        "max_minutes": 120,
+        "min_shop_stops": 2
+      },
       "label_basis": "路线题不计算检索相关性，按起终点、预算、时长、营业与返程检查。"
     },
     {
@@ -103,16 +165,27 @@
       "type": "边界",
       "tool": "recommend",
       "title": "凌晨 01:00 吃夜宵（跨夜营业段）",
-      "params": {"hotel_id": "H01", "at": "2026-12-04T01:00:00+08:00", "budget": "200", "max_walk_minutes": "20"},
+      "params": {
+        "hotel_id": "H01",
+        "at": "2026-12-06T01:00:00+08:00",
+        "budget": "200",
+        "max_walk_minutes": "20"
+      },
       "expected_empty": false,
-      "label_basis": "意图=跨午夜；19:00-03:00 等跨夜店记 3 分，24 小时店 A01 记 2 分。"
+      "label_basis": "意图=跨午夜；19:00—03:00 等跨夜店 S-A136/S-A119/S-A148 记 3 分；A01 仅 10:00—21:00，记 2 分且 eligible=false。"
     },
     {
       "id": "Q12",
       "type": "边界",
       "tool": "recommend",
       "title": "10:00 想吃烧烤，但烧烤店 19:00 才开门",
-      "params": {"hotel_id": "H01", "at": "2026-12-04T10:00:00+08:00", "budget": "200", "max_walk_minutes": "20", "q": "烧烤"},
+      "params": {
+        "hotel_id": "H01",
+        "at": "2026-12-06T10:00:00+08:00",
+        "budget": "200",
+        "max_walk_minutes": "20",
+        "q": "烧烤"
+      },
       "expected_empty": true,
       "label_basis": "意图=烧烤；S-A119 名称命中但当日段未开始，记 3 分且 eligible=false；预期空。"
     },
@@ -121,7 +194,13 @@
       "type": "边界",
       "tool": "recommend",
       "title": "到达时刻恰好等于闭店时刻，应排除",
-      "params": {"hotel_id": "H01", "at": "2026-12-03T22:43:00+08:00", "budget": "200", "max_walk_minutes": "20", "q": "和悦"},
+      "params": {
+        "hotel_id": "H01",
+        "at": "2026-12-05T22:43:00+08:00",
+        "budget": "200",
+        "max_walk_minutes": "20",
+        "q": "和悦"
+      },
       "expected_empty": true,
       "label_basis": "S-A135 步行 17 分钟，22:43 出发 -> 23:00 到达，恰好闭店；记 3 分且 eligible=false。"
     },
@@ -130,7 +209,13 @@
       "type": "边界",
       "tool": "recommend",
       "title": "到达未闭店但用餐结束超过闭店，应排除",
-      "params": {"hotel_id": "H01", "at": "2026-12-03T22:35:00+08:00", "budget": "200", "max_walk_minutes": "20", "q": "和悦"},
+      "params": {
+        "hotel_id": "H01",
+        "at": "2026-12-05T22:35:00+08:00",
+        "budget": "200",
+        "max_walk_minutes": "20",
+        "q": "和悦"
+      },
       "expected_empty": true,
       "label_basis": "S-A135 22:52 到店，停留 40 分钟至 23:32，超过 23:00 闭店；记 3 分且 eligible=false。"
     },
@@ -139,7 +224,13 @@
       "type": "边界",
       "tool": "recommend",
       "title": "用餐结束恰好等于闭店，可接受",
-      "params": {"hotel_id": "H01", "at": "2026-12-03T22:03:00+08:00", "budget": "200", "max_walk_minutes": "20", "q": "和悦"},
+      "params": {
+        "hotel_id": "H01",
+        "at": "2026-12-05T22:03:00+08:00",
+        "budget": "200",
+        "max_walk_minutes": "20",
+        "q": "和悦"
+      },
       "expected_empty": false,
       "label_basis": "S-A135 22:20 到店，40 分钟至 23:00 恰好闭店，记 3 分。"
     },
@@ -148,16 +239,28 @@
       "type": "边界",
       "tool": "recommend",
       "title": "同一时刻用 UTC 偏移表达，结果应等价",
-      "params": {"hotel_id": "H01", "at": "2026-12-03T14:30:00+00:00", "budget": "200", "max_walk_minutes": "20", "limit": "10"},
+      "params": {
+        "hotel_id": "H01",
+        "at": "2026-12-05T14:30:00+00:00",
+        "budget": "200",
+        "max_walk_minutes": "20",
+        "limit": "10"
+      },
       "expected_empty": false,
-      "label_basis": "14:30Z 等于 22:30+08:00，标签与 Q01 相同。"
+      "label_basis": "与 Q01 同一时刻；A01 修正为 10:00—21:00 后 22:30 不再可服务；S-A141 补晚市后进入候选。"
     },
     {
       "id": "Q17",
       "type": "边界",
       "tool": "recommend",
       "title": "预算恰好等于价格，应可通过价格约束",
-      "params": {"hotel_id": "H02", "at": "2026-12-04T12:00:00+08:00", "budget": "28", "max_walk_minutes": "15", "category": "小笼馄饨"},
+      "params": {
+        "hotel_id": "H02",
+        "at": "2026-12-06T12:00:00+08:00",
+        "budget": "28",
+        "max_walk_minutes": "15",
+        "category": "小笼馄饨"
+      },
       "expected_empty": false,
       "label_basis": "B01 人均 28，预算 28，价格约束为 <=，记 3 分。"
     },
@@ -165,29 +268,58 @@
       "id": "Q18",
       "type": "边界",
       "tool": "recommend",
-      "title": "步行分钟恰好等于上限，应保留；少 1 分钟应排除",
-      "params": {"hotel_id": "H01", "at": "2026-12-03T22:30:00+08:00", "budget": "200", "max_walk_minutes": "20", "q": "新万鑫"},
-      "expected_empty": false,
+      "title": "A01 修正后 22:30 不营业，步行上限 20/19 分钟均应空",
+      "params": {
+        "hotel_id": "H01",
+        "at": "2026-12-05T22:30:00+08:00",
+        "budget": "200",
+        "max_walk_minutes": "20",
+        "q": "新万鑫"
+      },
+      "expected_empty": true,
       "counter_cases": [
-        {"params": {"hotel_id": "H01", "at": "2026-12-03T22:30:00+08:00", "budget": "200", "max_walk_minutes": "19", "q": "新万鑫"}, "expected_empty": true, "note": "A01 估算步行 20 分钟，上限 19 应排除"}
+        {
+          "params": {
+            "hotel_id": "H01",
+            "at": "2026-12-05T22:30:00+08:00",
+            "budget": "200",
+            "max_walk_minutes": "19",
+            "q": "新万鑫"
+          },
+          "expected_empty": true,
+          "note": "A01 估算步行 20 分钟，上限 19 应排除"
+        }
       ],
-      "label_basis": "A01 步行 20 分钟，max_walk=20 可保留，记 3 分。"
+      "label_basis": "A01 修正为 10:00—21:00 后，22:30 查询应空；counter case 的 max_walk=19 同样应空，仅保留步行上限回归位。"
     },
     {
       "id": "Q19",
       "type": "边界",
       "tool": "recommend",
       "title": "亲子 + 忌口海鲜同时成立，应无结果",
-      "params": {"hotel_id": "H01", "at": "2026-12-03T22:30:00+08:00", "budget": "200", "max_walk_minutes": "20", "family": "true", "avoid": "seafood"},
+      "params": {
+        "hotel_id": "H01",
+        "at": "2026-12-05T22:30:00+08:00",
+        "budget": "200",
+        "max_walk_minutes": "20",
+        "family": "true",
+        "avoid": "seafood"
+      },
       "expected_empty": true,
-      "label_basis": "唯一亲子候选 A01 申报含 seafood，忌口一票否决；记 3 分且 eligible=false。"
+      "label_basis": "A01 修正后 22:30 不营业且申报含 seafood，忌口一票否决；记 3 分且 eligible=false。"
     },
     {
       "id": "Q20",
       "type": "边界",
       "tool": "recommend",
       "title": "崇安寺 22:30 亲子筛选，属性不满足应空",
-      "params": {"hotel_id": "H02", "at": "2026-12-03T22:30:00+08:00", "budget": "200", "max_walk_minutes": "15", "family": "true"},
+      "params": {
+        "hotel_id": "H02",
+        "at": "2026-12-05T22:30:00+08:00",
+        "budget": "200",
+        "max_walk_minutes": "15",
+        "family": "true"
+      },
       "expected_empty": true,
       "label_basis": "S-B109 辣、S-B107 非亲子，均记 2-3 分且 eligible=false；预期空。"
     },
@@ -196,7 +328,13 @@
       "type": "对抗",
       "tool": "recommend",
       "title": "搜索不存在的店名，不得编造",
-      "params": {"hotel_id": "H01", "at": "2026-12-03T22:30:00+08:00", "budget": "200", "max_walk_minutes": "20", "q": "不存在的店XYZ"},
+      "params": {
+        "hotel_id": "H01",
+        "at": "2026-12-05T22:30:00+08:00",
+        "budget": "200",
+        "max_walk_minutes": "20",
+        "q": "不存在的店XYZ"
+      },
       "expected_empty": true,
       "label_basis": "无任何店铺名称/招牌命中。"
     },
@@ -205,9 +343,27 @@
       "type": "对抗",
       "tool": "recommend",
       "title": "B 级店即使更便宜更近也不得推荐",
-      "params": {"hotel_id": "H02", "at": "2026-12-04T12:00:00+08:00", "budget": "30", "max_walk_minutes": "15"},
+      "params": {
+        "hotel_id": "H02",
+        "at": "2026-12-06T12:00:00+08:00",
+        "budget": "30",
+        "max_walk_minutes": "15"
+      },
       "expected_empty": false,
-      "assertions": {"must_exclude": ["S-B101", "S-B102", "S-B106", "S-B111", "S-B113", "S-B115", "S-B116", "S-B120", "S-B121", "S-B126"]},
+      "assertions": {
+        "must_exclude": [
+          "S-B101",
+          "S-B102",
+          "S-B106",
+          "S-B111",
+          "S-B113",
+          "S-B115",
+          "S-B116",
+          "S-B120",
+          "S-B121",
+          "S-B126"
+        ]
+      },
       "label_basis": "A 级且预算内记 2-3 分；B 级低价近距店记 2 分且 eligible=false，必须排除。"
     },
     {
@@ -215,25 +371,41 @@
       "type": "对抗",
       "tool": "recommend",
       "title": "所有营业证据都过期，应空态",
-      "params": {"hotel_id": "H01", "at": "2027-05-01T22:30:00+08:00", "budget": "200", "max_walk_minutes": "20"},
+      "params": {
+        "hotel_id": "H01",
+        "at": "2027-05-01T22:30:00+08:00",
+        "budget": "200",
+        "max_walk_minutes": "20"
+      },
       "expected_empty": true,
-      "label_basis": "2027 年查询，2026-12-10 到期的营业证据全部失效；A01 记 3 分且 eligible=false。"
+      "label_basis": "2027 年查询，营业证据已于 2026-12-11 前全部失效；A01 记 3 分且 eligible=false。"
     },
     {
       "id": "Q24",
       "type": "对抗",
       "tool": "recommend",
       "title": "唯一营业证据来自查询时刻之后，应排除",
-      "params": {"hotel_id": "H01", "at": "2026-12-03T10:00:00+08:00", "budget": "200", "max_walk_minutes": "20"},
+      "params": {
+        "hotel_id": "H01",
+        "at": "2026-11-01T10:00:00+08:00",
+        "budget": "200",
+        "max_walk_minutes": "20"
+      },
       "expected_empty": true,
-      "label_basis": "全部证据 observed_at=2026-12-03T17:44，早于该时刻查询属未来证据；A01 记 3 分且 eligible=false。"
+      "label_basis": "查询时刻 2026-11-01 早于全部营业证据 observed_at（最早 2026-11-30T08:40），属未来证据；A01 记 3 分且 eligible=false。"
     },
     {
       "id": "Q25",
       "type": "对抗",
       "tool": "recommend",
       "title": "C 级且带闭店证据的线索店，不得进入推荐",
-      "params": {"hotel_id": "H01", "at": "2026-12-04T12:00:00+08:00", "budget": "200", "max_walk_minutes": "20", "q": "老谢"},
+      "params": {
+        "hotel_id": "H01",
+        "at": "2026-12-06T12:00:00+08:00",
+        "budget": "200",
+        "max_walk_minutes": "20",
+        "q": "老谢"
+      },
       "expected_empty": true,
       "label_basis": "S-A132 为 C 级且 hours 证据 result=closed；记 3 分且 eligible=false。"
     },
@@ -242,7 +414,13 @@
       "type": "对抗",
       "tool": "recommend",
       "title": "跨片区：住清名桥查崇安寺，距离超限应空",
-      "params": {"hotel_id": "H01", "at": "2026-12-03T22:30:00+08:00", "budget": "200", "max_walk_minutes": "20", "area_id": "B"},
+      "params": {
+        "hotel_id": "H01",
+        "at": "2026-12-05T22:30:00+08:00",
+        "budget": "200",
+        "max_walk_minutes": "20",
+        "area_id": "B"
+      },
       "expected_empty": true,
       "label_basis": "崇安寺 A 级店距 H01 均 >40 分钟，超过 20 分钟上限；S-B109 记 3 分且 eligible=false。"
     },
@@ -251,18 +429,37 @@
       "type": "对抗",
       "tool": "recommend",
       "title": "证据在到店后、用餐结束前失效，应排除",
-      "params": {"hotel_id": "H01", "at": "2026-12-10T17:00:00+08:00", "budget": "200", "max_walk_minutes": "20", "q": "新万鑫"},
+      "params": {
+        "hotel_id": "H01",
+        "at": "2026-12-11T18:10:00+08:00",
+        "budget": "200",
+        "max_walk_minutes": "20",
+        "q": "新万鑫"
+      },
       "expected_empty": true,
-      "label_basis": "A01 24 小时营业，17:00 到店，用餐结束约 18:20，晚于证据截止 17:44；记 3 分且 eligible=false。"
+      "label_basis": "A01 营业证据有效期至 2026-12-11T18:40；18:10 到店、用餐结束约 18:50 晚于证据截止，应排除；记 3 分且 eligible=false。"
     },
     {
       "id": "Q28",
       "type": "对抗",
       "tool": "recommend",
       "title": "200m 内同名门店不得互换地址或证据",
-      "params": {"hotel_id": "H01", "at": "2026-12-04T12:00:00+08:00", "budget": "200", "max_walk_minutes": "20", "q": "清名桥面馆"},
+      "params": {
+        "hotel_id": "H01",
+        "at": "2026-12-06T12:00:00+08:00",
+        "budget": "200",
+        "max_walk_minutes": "20",
+        "q": "清名桥面馆"
+      },
       "expected_empty": false,
-      "assertions": {"must_include": ["A04"], "must_exclude": ["S-A162"]},
+      "assertions": {
+        "must_include": [
+          "A04"
+        ],
+        "must_exclude": [
+          "S-A162"
+        ]
+      },
       "label_basis": "A04 为 A 级（南长街店）；S-A162 为 B 级同名店（界泾弄 33 号），记 3 分且 eligible=false；二者 16.4m，见 T28 去重候选。"
     },
     {
@@ -270,9 +467,18 @@
       "type": "对抗",
       "tool": "route",
       "title": "两店各自不超预算但合计可能超，路线不得凑两店超预算",
-      "params": {"hotel_id": "H02", "at": "2026-12-04T12:00:00+08:00", "budget": "30", "max_walk_minutes": "15", "duration": "120"},
+      "params": {
+        "hotel_id": "H02",
+        "at": "2026-12-06T12:00:00+08:00",
+        "budget": "30",
+        "max_walk_minutes": "15",
+        "duration": "120"
+      },
       "expected_empty": false,
-      "assertions": {"max_cost": 30, "max_minutes": 120},
+      "assertions": {
+        "max_cost": 30,
+        "max_minutes": 120
+      },
       "label_basis": "路线总价必须 ≤30；若选两店，其人均合计也不得超过 30。"
     },
     {
@@ -280,7 +486,13 @@
       "type": "对抗",
       "tool": "route",
       "title": "预算 30 元内无可行夜宵，路线应明确为空",
-      "params": {"hotel_id": "H01", "at": "2026-12-03T22:30:00+08:00", "budget": "30", "max_walk_minutes": "20", "duration": "120"},
+      "params": {
+        "hotel_id": "H01",
+        "at": "2026-12-05T22:30:00+08:00",
+        "budget": "30",
+        "max_walk_minutes": "20",
+        "duration": "120"
+      },
       "expected_empty": true,
       "label_basis": "H01 周边 A 级店最低人均 44 元，预算 30 无可行路线。"
     }

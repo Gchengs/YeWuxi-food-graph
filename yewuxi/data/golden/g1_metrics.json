@@ -2,11 +2,11 @@
   "gate": "G1 数据可用",
   "status": "pass",
   "data_criteria_pass": true,
-  "reviewed_at": "2026-12-03T23:00:22+08:00",
-  "as_of": "2026-12-03T22:30:00+08:00",
+  "reviewed_at": "2026-12-04T18:55:10+08:00",
+  "as_of": "2026-12-05T22:30:00+08:00",
   "data": {
     "path": "data\\candidates.json",
-    "sha256": "b3ec39f5c9bd1e37431d2b06efc251ad0fc54cf486355d862b9628bf17b2cc18",
+    "sha256": "9893ea06fc2f90d353b494f1d996231aea75c5960eb5c310e61d319da440d60b",
     "schema_version": "2.0.0",
     "mode": "real",
     "shops": 100,
@@ -25,22 +25,23 @@
       "id": "G1-2",
       "name": "22 点后营业证据 ≥90%",
       "actual": 1.0,
-      "detail": "14/14 家公示时段跨过 22:00 的 A 级店有新鲜 supports 证据",
+      "detail": "15/15 家公示时段跨过 22:00 的 A 级店有新鲜 supports 证据",
       "pass": true,
-      "caveat": "评审时刻 22:30（含 40 分钟用餐）真正可服务的仅 8 家；A 级全部 34/34 家都有新鲜营业证据，但“有证据”不等于“当晚营业”。"
+      "caveat": "评审时刻 22:30（含 40 分钟用餐）真正可服务的仅 9 家；A 级全部 34/34 家都有新鲜营业证据，但“有证据”不等于“当晚营业”。"
     }
   ],
   "blockers": [],
   "metrics": {
-    "late_hours_a_shops": 14,
-    "late_hours_with_valid_evidence": 14,
+    "late_hours_a_shops": 15,
+    "late_hours_with_valid_evidence": 15,
     "a_with_any_valid_hours_evidence": 34,
     "serviceable_at_as_of": [
-      "A01",
+      "S-B107",
       "S-A119",
       "S-A128",
       "S-A136",
       "S-B109",
+      "S-A141",
       "S-A148",
       "S-A149",
       "S-A156"

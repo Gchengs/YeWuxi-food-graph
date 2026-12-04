@@ -32,7 +32,7 @@ SCENARIOS = [
         'name': '默认夜宵 · 清名桥',
         'params': {
             'hotel_id': 'H01',
-            'at': '2026-12-03T22:30:00+08:00',
+            'at': '2026-12-05T22:30:00+08:00',
             'budget': '120',
             'max_walk_minutes': '20',
             'limit': '50',
@@ -43,7 +43,7 @@ SCENARIOS = [
         'name': '崇安寺片区 · 深夜到店',
         'params': {
             'hotel_id': 'H02',
-            'at': '2026-12-04T23:00:00+08:00',
+            'at': '2026-12-06T23:00:00+08:00',
             'budget': '120',
             'max_walk_minutes': '20',
             'area_id': 'B',
@@ -52,10 +52,10 @@ SCENARIOS = [
         },
     },
     {
-        'name': '亲子 · 面食',
+        'name': '亲子 · 面食（午市）',
         'params': {
             'hotel_id': 'H03',
-            'at': '2026-12-04T22:30:00+08:00',
+            'at': '2026-12-06T12:00:00+08:00',
             'budget': '150',
             'max_walk_minutes': '25',
             'family': 'true',

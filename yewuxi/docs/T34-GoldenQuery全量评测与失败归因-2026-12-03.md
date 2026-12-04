@@ -91,3 +91,11 @@ cd yewuxi
 python scripts/eval_golden.py --strict --out data/golden/report.json
 python scripts/audit_sensitivity.py
 ```
+
+## 9. 2026-12-04 data-v3 重跑（T40）
+
+- 数据：`candidates.json` v3（sha256 `9893ea06…`），A01 改 10:00—21:00，9 家补第二时段。
+- 查询：日期平移到 2026-12-05/06；Q02/Q06/Q18 改空态；Q24 改为 2026-11-01（早于全部证据观察时刻）；Q27 改为 2026-12-11T18:10（用餐结束晚于证据截止）；Q01/Q16 增补 S-A141。
+- 标签：A01 在 Q01/Q02/Q06/Q11/Q16/Q18 置 `eligible=false`；新增 S-A141 两行。
+- 结果：HitRate@5 **1.0（13/13）**、NDCG@5 **0.9961**、硬约束违反 **0/39**、空态 **14/14**、路线 **3/3**、解释断言 **234/234**。
+- 口径不变：这是 `rule_seeded_unadjudicated` 的软件回归基线，不是推荐效果结论；13 条有标签的查询中，Q02/Q06/Q18 等改空态后退出 HitRate/NDCG 分母。

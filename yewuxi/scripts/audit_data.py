@@ -45,7 +45,7 @@ OUT = ROOT / 'data' / 'audit'
 KEY_FILE = ROOT / 'data' / '.amap_key'
 AMAP_URL = 'https://restapi.amap.com/v3/place/text'
 SEED = 20261203
-AUDIT_AT = '2026-12-03T23:10:00+08:00'
+AUDIT_AT = '2026-12-04T18:52:00+08:00'
 
 PREFIXES = [
     '江苏省', '无锡市', '梁溪区', '滨湖区', '新吴区', '锡山区', '惠山区', '经开区',

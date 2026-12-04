@@ -1,0 +1,200 @@
+{
+  "gate": "G2 可演示",
+  "status": "pass",
+  "reviewed_at": "2026-12-04T18:55:13+08:00",
+  "data": {
+    "path": "data/candidates.json",
+    "sha256": "9893ea06fc2f90d353b494f1d996231aea75c5960eb5c310e61d319da440d60b",
+    "schema_version": "2.0.0",
+    "mode": "real",
+    "shops": 100,
+    "a_shops": 34
+  },
+  "g1_status": "pass",
+  "checks": [
+    {
+      "id": "G2-0",
+      "name": "G1 已通过且数据哈希一致",
+      "pass": true,
+      "detail": "G1 status=pass；G1 sha256=9893ea06fc2f，当前 sha256=9893ea06fc2f"
+    },
+    {
+      "id": "G2-1",
+      "name": "三个页面 tab 与 panel 均可由服务端返回",
+      "pass": true,
+      "detail": "缺失：无；首页 16382 字节"
+    },
+    {
+      "id": "G2-1-/app.js",
+      "name": "/app.js 可加载",
+      "pass": true,
+      "detail": "16799 字节"
+    },
+    {
+      "id": "G2-1-/js/render.js",
+      "name": "/js/render.js 可加载",
+      "pass": true,
+      "detail": "26397 字节"
+    },
+    {
+      "id": "G2-1-/js/map.js",
+      "name": "/js/map.js 可加载",
+      "pass": true,
+      "detail": "14748 字节"
+    },
+    {
+      "id": "G2-1-/styles.css",
+      "name": "/styles.css 可加载",
+      "pass": true,
+      "detail": "53025 字节"
+    },
+    {
+      "id": "G2-2-H01 夜宵默认",
+      "name": "查询「H01 夜宵默认」返回结果且与规则引擎一致",
+      "pass": true,
+      "detail": "HTTP 7 家；规则引擎 7 家"
+    },
+    {
+      "id": "G2-2-H01 避海鲜",
+      "name": "查询「H01 避海鲜」返回结果且与规则引擎一致",
+      "pass": true,
+      "detail": "HTTP 4 家；规则引擎 4 家"
+    },
+    {
+      "id": "G2-2-H01 凌晨跨夜",
+      "name": "查询「H01 凌晨跨夜」返回结果且与规则引擎一致",
+      "pass": true,
+      "detail": "HTTP 3 家；规则引擎 3 家"
+    },
+    {
+      "id": "G2-2-H01 面食午市",
+      "name": "查询「H01 面食午市」返回结果且与规则引擎一致",
+      "pass": true,
+      "detail": "HTTP 2 家；规则引擎 2 家"
+    },
+    {
+      "id": "G2-2-H02 小笼馄饨",
+      "name": "查询「H02 小笼馄饨」返回结果且与规则引擎一致",
+      "pass": true,
+      "detail": "HTTP 1 家；规则引擎 1 家"
+    },
+    {
+      "id": "G2-2-H02 严格预算",
+      "name": "查询「H02 严格预算」返回结果且与规则引擎一致",
+      "pass": true,
+      "detail": "HTTP 3 家；规则引擎 3 家"
+    },
+    {
+      "id": "G2-2-H02 预算边界",
+      "name": "查询「H02 预算边界」返回结果且与规则引擎一致",
+      "pass": true,
+      "detail": "HTTP 1 家；规则引擎 1 家"
+    },
+    {
+      "id": "G2-2-H02 30 元午餐",
+      "name": "查询「H02 30 元午餐」返回结果且与规则引擎一致",
+      "pass": true,
+      "detail": "HTTP 5 家；规则引擎 5 家"
+    },
+    {
+      "id": "G2-2-H03 夜宵",
+      "name": "查询「H03 夜宵」返回结果且与规则引擎一致",
+      "pass": true,
+      "detail": "HTTP 7 家；规则引擎 7 家"
+    },
+    {
+      "id": "G2-2-H05 深夜",
+      "name": "查询「H05 深夜」返回结果且与规则引擎一致",
+      "pass": true,
+      "detail": "HTTP 8 家；规则引擎 8 家"
+    },
+    {
+      "id": "G2-2",
+      "name": "10 条查询全部有结果",
+      "pass": true,
+      "detail": "10/10 条非空"
+    },
+    {
+      "id": "G2-3",
+      "name": "酒店卡 20 张且链接/披露/周边齐全",
+      "pass": true,
+      "detail": "酒店卡 20 张；坏链 无；缺披露 无；缺周边 无"
+    },
+    {
+      "id": "G2-4",
+      "name": "精选路线 2 条",
+      "pass": true,
+      "detail": "2 条"
+    },
+    {
+      "id": "G2-5",
+      "name": "E2E 报告通过且数据版本一致",
+      "pass": true,
+      "detail": "E2E passed=True；场景 3；E2E sha256=9893ea06fc2f"
+    },
+    {
+      "id": "G2-6",
+      "name": "数据集 100 店 / A34-B64-C2 / schema 2.0.0",
+      "pass": true,
+      "detail": "100 店；schema 2.0.0；mode real"
+    }
+  ],
+  "queries": [
+    {
+      "query": "H01 夜宵默认",
+      "total": 7,
+      "passed": true
+    },
+    {
+      "query": "H01 避海鲜",
+      "total": 4,
+      "passed": true
+    },
+    {
+      "query": "H01 凌晨跨夜",
+      "total": 3,
+      "passed": true
+    },
+    {
+      "query": "H01 面食午市",
+      "total": 2,
+      "passed": true
+    },
+    {
+      "query": "H02 小笼馄饨",
+      "total": 1,
+      "passed": true
+    },
+    {
+      "query": "H02 严格预算",
+      "total": 3,
+      "passed": true
+    },
+    {
+      "query": "H02 预算边界",
+      "total": 1,
+      "passed": true
+    },
+    {
+      "query": "H02 30 元午餐",
+      "total": 5,
+      "passed": true
+    },
+    {
+      "query": "H03 夜宵",
+      "total": 7,
+      "passed": true
+    },
+    {
+      "query": "H05 深夜",
+      "total": 8,
+      "passed": true
+    }
+  ],
+  "limitations": [
+    "三个页面为 H5 单页 tab，闸门验证服务端返回的 tab/panel 与静态资源，不是人工点击验收。",
+    "10 条查询是固定回归查询，不等于真实用户任务测试。",
+    "酒店卡 20 张来自 candidates 的 booking_url，未做实时房态核验。"
+  ],
+  "decision": "G2 通过，可进入报告与最终提交阶段。"
+}
