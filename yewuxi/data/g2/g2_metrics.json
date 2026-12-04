@@ -1,7 +1,7 @@
 {
   "gate": "G2 可演示",
   "status": "pass",
-  "reviewed_at": "2026-12-04T18:55:13+08:00",
+  "reviewed_at": "2026-12-04T18:59:36+08:00",
   "data": {
     "path": "data/candidates.json",
     "sha256": "9893ea06fc2f90d353b494f1d996231aea75c5960eb5c310e61d319da440d60b",

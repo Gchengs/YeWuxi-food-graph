@@ -1,6 +1,8 @@
 # 夜无锡·食味图谱 MVP
 
 > 一个可审计、可解释、可降级的夜食关系图谱演示。主应用使用 data-v3（2026-12-04）的真实采集候选快照（100 店 / A34-B64-C2），但不代表实时营业、价格、导航或预订承诺。
+>
+> **复现基线**：tag `data-v3`（commit `0a3a308`）· schema 2.0.0 · `data/candidates.json` sha256 `9893ea06fc2f90d353b494f1d996231aea75c5960eb5c310e61d319da440d60b`。下文命令均在 `yewuxi/` 下执行；换了数据就要重跑 Golden Query 与 G1/G2，不能拿旧指标对新快照。
 
 ## 1. 快速启动
 
@@ -24,6 +26,36 @@ python -m app.server --port 8000
 
 打开 `http://127.0.0.1:8000/`。停止服务：`Ctrl+C`。本地 SQLite 文件默认生成在 `data/scope_candidates.sqlite3`，已加入 `.gitignore`，删除后会从 `data/candidates.json` 重新初始化。只绑定回环地址，未设计为生产公网服务。
 
+### 1.1 复现排序结果（最小路径）
+
+只想确认“排序能复现”，按下面三步即可；完整检查见 §1 命令块。
+
+```powershell
+cd yewuxi
+python scripts/validate_data.py data/candidates.json
+python scripts/eval_golden.py --strict --out data/golden/report.json
+python scripts/gate_g1.py --as-of 2026-12-05T22:30:00+08:00
+```
+
+预期输出（data-v3 基线）：
+
+| 命令 | 预期 |
+|---|---|
+| `validate_data.py` | `VALID: areas=2, hotels=20, shops=100, dishes=30, evidence=367, relations=361` |
+| `eval_golden.py --strict` | HitRate@5 `1.0 (13/13)`；NDCG@5 `0.9961`；硬约束 `0/39`；空态 `14/14`；路线 `3/3` |
+| `gate_g1.py --as-of 2026-12-05T22:30:00+08:00` | `G1 状态：pass`；A 级完整率 `510/510`；22 点后营业证据 `15/15` |
+| `unittest discover -s tests` | `Ran 129 tests ... OK` |
+| `gate_g2.py` | `G2 状态：pass（21/21 项通过）` |
+
+数据哈希核对（应以上述 sha256 开头）：
+
+```powershell
+(Get-FileHash data/candidates.json -Algorithm SHA256).Hash.ToLower()
+git describe --tags
+```
+
+注意：Golden Query 标签为 `rule_seeded_unadjudicated`，HitRate@5 1.0 只作软件回归基线，不是推荐准确率或用户效果。
+
 ## 2. 交付结构
 
 - `app/schema.py`：冻结的 6 张业务表、版本号与全部枚举常量。
@@ -39,6 +71,7 @@ python -m app.server --port 8000
 - `data/content_cards.json`：30 条内容终稿（老店故事 12 / 夜食路线 6 / 短视频脚本 6 / 用户投稿 6），每条带来源 URL / 证据 ID 与审核状态；`scripts/build_content_cards.py` 可复算，`/api/content-cards` 提供读取。
 - `data/e2e/report.json`：`scripts/e2e_check.py` 生成的三条查询全链路联调记录（地图 A/B 点位、排序、路线与数据版本）；`data/g2/g2_metrics.json`：`scripts/gate_g2.py` 的三页面 / 10 查询 / 20 酒店卡闸门结果。
 - `docs/G2闸门评审-2026-12-04.md`、`docs/报告初稿-2026-12-04.md`：G2 评审与四段式报告初稿（方法/数据卡/结果/局限）。
+- `docs/T44-交付清单核对-2026-12-04.md`、`docs/T45-答辩稿与演示脚本-2026-12-04.md`：8 项交付物逐项核对与 5 分钟答辩/演示脚本。
 - `tests/`：数据契约、SQLite原子性、推荐边界、HTTP契约、坐标转换、top10 快照、Golden Query、去重与内容卡共 129 项自动化测试。
 - `docs/SCHEMA.md`：6 张业务表、全部枚举与变更政策的冻结文档（v2.0.0）。
 - `docs/CONTRACT.md`：前后端接口冻结契约。
@@ -46,8 +79,23 @@ python -m app.server --port 8000
 - `docs/待实现-选点半径排名.md`：地图选点 / 6 km 半径排名 / 20 km 热力重心圆的规格与代价评估，**未实现**，动工前需确认。
 - `docs/reference/`：外部提交的留档（`旅途图谱原型-留档-2026-11-30.md`、`v2-content-delivery/`），只记录取舍与可复用部分，不含可执行代码。
 - `tools/survey/`：独立问卷调研系统（端口 3000，纯标准库），用于 §5 的用户研究前置条件；与主应用两个进程，互不引用。
-- `.github/workflows/ci.yml`：push / PR 跑数据契约、单元测试、前端契约与全链路联调四条门禁。
+- `../.github/workflows/ci.yml`（仓库根目录）：push / PR 跑数据契约、单元测试、前端契约、密钥扫描与全链路联调五条门禁。
 - `docs/贡献审阅-2026-11-30.md`：本轮对全部外部提交的审阅结论与改动说明。
+
+### 2.1 8 项交付物索引
+
+| # | 交付物 | 先看这里 |
+|---:|---|---|
+| 1 | 知识图谱数据集 | `data/candidates.json`、`docs/SCHEMA.md` |
+| 2 | H5 夜食地图 | `web/index.html`，起服务后打开 `/` |
+| 3 | 30 条内容卡 | `data/content_cards.json`、`/api/content-cards` |
+| 4 | 20 张酒店卡（含已订酒店说明） | `/api/hotel-cards`、酒店宵夜卡页面 |
+| 5 | 评测 / 测试报告 | `data/golden/report.json`、`data/e2e/report.json`、`data/g2/g2_metrics.json`、`docs/T32—T35` |
+| 6 | 数据卡 / 合规 | `docs/T35-合规清单与数据卡-2026-12-03.md`、`docs/报告初稿-2026-12-04.md` |
+| 7 | Agent 入口与 RAG 评测 | `POST /api/ask`、`app/assistant.py`、`app/rag.py`、`tests/test_assistant.py`、`tests/test_rag.py` |
+| 8 | 开源仓库 | 本 README、`docs/SCHEMA.md`、`../.github/workflows/ci.yml`、tag `data-v3` |
+
+逐项核对结果与边界见 `docs/T44-交付清单核对-2026-12-04.md`。
 
 ## 3. 关键产品语义
 
@@ -62,8 +110,8 @@ python -m app.server --port 8000
 
 ```powershell
 curl http://127.0.0.1:8000/api/health
-curl "http://127.0.0.1:8000/api/recommendations?hotel_id=H01&at=2026-11-23T22%3A30%3A00%2B08%3A00&budget=40&max_walk_minutes=15&family=false&limit=10"
-curl "http://127.0.0.1:8000/api/routes?hotel_id=H01&at=2026-11-23T22%3A30%3A00%2B08%3A00&budget=40&duration=60"
+curl "http://127.0.0.1:8000/api/recommendations?hotel_id=H01&at=2026-12-05T22%3A30%3A00%2B08%3A00&budget=120&max_walk_minutes=20&limit=10"
+curl "http://127.0.0.1:8000/api/routes?hotel_id=H01&at=2026-12-05T22%3A30%3A00%2B08%3A00&budget=120&duration=120"
 ```
 
 纠错提交：
@@ -79,8 +127,10 @@ curl -X POST http://127.0.0.1:8000/api/corrections `
 ```powershell
 curl -X POST http://127.0.0.1:8000/api/ask `
   -H "Content-Type: application/json" `
-  -d '{"text":"22:30 住清名桥，人均30，步行10分钟内，带孩子"}'
+  -d '{"text":"22:30 住清名桥，人均120，步行20分钟内"}'
 ```
+
+预期 `intent.method=rules`、`llm.called=false`、`result.total=7`。结构化问题不调用模型；只有规则识别不到明确条件时才走模型兜底。
 
 页面顶部同样有「问一句」输入框：聚焦后展开 5 条示例问题，提交后会把识别出的时间、预算、步行、亲子、忌口与类别同步到下方筛选器，并更新地图、酒店卡和路线。
 
@@ -101,3 +151,15 @@ python scripts/build_rag_index.py
 当前数据是公开采集快照，只用于软件功能、边界与接口演示。继续提升前必须：逐字段保存来源和采集日期；至少一次官方页面/电话核验；对跨午夜和节假日单独记录；独立复核10%；图片/文本授权；把真实来源 URL 和披露文案写入生产数据卡；运行 schema 校验、Golden Query 人工标签评测、数据审计与用户研究，才能把页面定位从“演示”改成“试点”。
 
 仓库没有声称完成30人真实任务测试、100份问卷或真实CTR；这些是方案中的待执行研究，不是自动化测试结果。
+
+## 6. 常见问题
+
+| 现象 | 处理 |
+|---|---|
+| `8000` 端口被占用 | 换端口：`python -m app.server --port 8001`，页面地址同步改。 |
+| 没有 Node.js | 主应用只用 Python 标准库；只有 `scripts/check_frontend.cjs` 需要 Node，可跳过。 |
+| Python 版本过低 | 需要 3.11+（已在 3.13 验证）；低版本会在类型/语法处报错。 |
+| 地图瓦片空白 | 高德瓦片不可用时自动降级为相对位置示意；推荐、路线与证据不受影响。 |
+| 数据哈希不一致 | 不要沿用旧指标；先确认 `git describe --tags` 与 `candidates.json` 哈希，再重跑 Golden、G1、G2。 |
+| `git checkout data-v3` 后看不到本文档 | 本文档在 main 最新提交；复现数据用 tag，复现文档用 main，两者以 `candidates.json` 哈希对齐。 |
+| RAG 没有索引 | 按 §4 重建；未建索引时 `/api/ask` 自动跳过语义召回，仍返回规则结果。 |

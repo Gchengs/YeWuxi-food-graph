@@ -2,7 +2,7 @@
   "gate": "G1 数据可用",
   "status": "pass",
   "data_criteria_pass": true,
-  "reviewed_at": "2026-12-04T18:55:10+08:00",
+  "reviewed_at": "2026-12-04T18:59:33+08:00",
   "as_of": "2026-12-05T22:30:00+08:00",
   "data": {
     "path": "data\\candidates.json",
