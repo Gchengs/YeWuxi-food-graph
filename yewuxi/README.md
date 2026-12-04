@@ -24,7 +24,7 @@ python -m app.server --port 8000
 
 > **密钥约定**：本仓库公开的是业务数据（店名、地址、电话、评分、证据），**不包含任何密钥**。高德与 LLM 网关的 key 只存本地（`data/.amap_key`、`data/.llm_key`，均在 `.gitignore` 内）；`scripts/scan_secrets.py` 在 CI 中做密钥卡口，扫描 API key / token / 私钥，命中即失败。
 
-打开 `http://127.0.0.1:8000/`。停止服务：`Ctrl+C`。本地 SQLite 文件默认生成在 `data/scope_candidates.sqlite3`，已加入 `.gitignore`，删除后会从 `data/candidates.json` 重新初始化。只绑定回环地址，未设计为生产公网服务。
+打开 `http://127.0.0.1:8000/`。停止服务：`Ctrl+C`。本地 SQLite 文件默认生成在 `data/scope_candidates.sqlite3`，已加入 `.gitignore`，删除后会从 `data/candidates.json` 重新初始化。**从旧数据版本升级时必须先删除这个 SQLite**：服务会保留已存在的库，不会因 `candidates.json` 变化自动重灌；不删会继续返回旧快照（例如 A01 仍是 00:00—24:00）。只绑定回环地址，未设计为生产公网服务。
 
 ### 1.1 复现排序结果（最小路径）
 
@@ -130,7 +130,7 @@ curl -X POST http://127.0.0.1:8000/api/ask `
   -d '{"text":"22:30 住清名桥，人均120，步行20分钟内"}'
 ```
 
-预期 `intent.method=rules`、`llm.called=false`、`result.total=7`。结构化问题不调用模型；只有规则识别不到明确条件时才走模型兜底。
+预期 `intent.method=rules`、`llm.called=false`、`result.total=6`。结构化问题不调用模型；只有规则识别不到明确条件时才走模型兜底。
 
 页面顶部同样有「问一句」输入框：聚焦后展开 5 条示例问题，提交后会把识别出的时间、预算、步行、亲子、忌口与类别同步到下方筛选器，并更新地图、酒店卡和路线。
 
