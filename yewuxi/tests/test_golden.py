@@ -13,11 +13,12 @@ from app.domain import Query, recommend
 ROOT = Path(__file__).resolve().parents[1]
 AT = '2026-12-05T22:30:00+08:00'
 
-# 2026-12-04 data-v3 重基线：candidates.json（100 店 / A34-B64-C2）+ 预算 120 / 步行 20 分钟 / limit 10
-# 变更：A01 修正为 10:00—21:00，9 家补第二时段，证据 observed_at 刷新到 2026-12-04。
+# 2026-12-05 data-v4 重基线：candidates.json（100 店 / A34-B63-C3）+ 预算 120 / 步行 20 分钟 / limit 10
+# 变更：数据按口碑阶梯重新定级（promote_level.py，9 家升 A、9 家降级、1 家降 C），
+# 证据 observed_at 刷新到 2026-12-05；默认查询的入选集合因此变化，属有意变更。
 SNAPSHOT = {
-    'H01': ['S-A156', 'S-A119', 'S-A136', 'S-A128', 'S-A148', 'S-A149'],
-    'H02': ['S-B109', 'S-B107'],
+    'H01': ['S-A156', 'S-A119', 'S-A148', 'S-A149', 'S-A218'],
+    'H02': ['S-B109', 'S-B206', 'S-B107'],
 }
 
 

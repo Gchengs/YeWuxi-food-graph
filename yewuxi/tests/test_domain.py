@@ -5,7 +5,7 @@ from datetime import timedelta
 from pathlib import Path
 
 from app.domain import (DEMO_AT, Query, eligible, parse_at, plan_route,
-                        recommend, service_window, valid_evidence, walk)
+                        recommend, service_window, unavailable_item, valid_evidence, walk)
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -25,6 +25,84 @@ class DomainTests(unittest.TestCase):
         self.assertGreaterEqual(result['total'], 3)
         self.assertTrue(all(i['shop']['data_level'] == 'A' for i in result['items']))
 
+    def test_unavailable_annotated_not_mixed_in(self):
+        """打烊或证据过期的店仍要列出并标注状态，但不能混进可去推荐。"""
+        result = recommend(self.data, self.query)
+        open_ids = {item['shop']['id'] for item in result['items']}
+        for item in result['unavailable']:
+            self.assertIn(item['status'], ('closed', 'stale'))
+            self.assertNotIn(item['shop']['id'], open_ids)
+            self.assertEqual(eligible(self.data, item['shop'], self.query)[0], None)
+            self.assertIsNotNone(unavailable_item(self.data, item['shop'], self.query))
+        self.assertEqual(result['unavailable_total'], len(result['unavailable']))
+
+    def test_unavailable_only_lists_matching_conditions(self):
+        """不可去列表只收「符合预算/步行等用户条件」的店。"""
+        result = recommend(self.data, self.query)
+        for item in result['unavailable']:
+            self.assertLessEqual(item['shop']['avg_price'], self.query.budget)
+            self.assertLessEqual(item['walk_minutes'], self.query.max_walk_minutes)
+            self.assertEqual(item['shop']['data_level'], 'A')
+
+    def test_candidate_pool_ranks_all_matching_shops_by_score(self):
+        """备选池列出全部满足用户条件的店（含 B 级），只按综合分排序，不区分等级。"""
+        result = recommend(self.data, self.query)
+        pool = result['candidates']
+        self.assertLessEqual(len(pool), result['candidates_total'])
+        self.assertGreaterEqual(result['candidates_total'], result['total'])
+        scores = [item['score'] for item in pool]
+        self.assertEqual(scores, sorted(scores, reverse=True))
+        self.assertTrue(any(item['shop']['data_level'] == 'B' for item in pool))
+        for item in pool:
+            self.assertIn(item['status'], ('open', 'closed', 'stale'))
+            self.assertLessEqual(item['shop']['avg_price'], self.query.budget)
+            self.assertLessEqual(item['walk_minutes'], self.query.max_walk_minutes)
+
+    def test_relax_suggestions_are_recomputable(self):
+        """结果过少时给出放宽建议，且建议里的家数必须能按建议条件真实复算出来。"""
+        base = {'budget': '15', 'max_walk_minutes': '10'}
+        result = recommend(self.data, Query.from_params(base, self.data))
+        self.assertLess(result['total'], 3)
+        options = result.get('relax') or []
+        self.assertTrue(options, '结果过少时应给出放宽建议')
+        for option in options:
+            with self.subTest(kind=option['kind']):
+                self.assertGreater(option['total'], result['total'])
+                params = dict(base)
+                if option['kind'] == 'walk':
+                    params['max_walk_minutes'] = str(option['value'])
+                elif option['kind'] == 'budget':
+                    params['budget'] = str(option['value'])
+                elif option['kind'] == 'walk_budget':
+                    params['max_walk_minutes'] = str(option['walk'])
+                    params['budget'] = str(option['budget'])
+                elif option['kind'] == 'at':
+                    params['at'] = option['value']
+                elif option['kind'] == 'category':
+                    params.pop('category', None)
+                elif option['kind'] == 'avoid':
+                    params.pop('avoid', None)
+                relaxed = recommend(self.data, Query.from_params(params, self.data))
+                self.assertEqual(relaxed['total'], option['total'])
+
+    def test_origin_replaces_hotel_anchor(self):
+        """定位起点生效后，步行时间与路线锚点都跟着变。"""
+        hotel = next(h for h in self.data['hotels'] if h['id'] == self.query.hotel_id)
+        far = {'origin_lng': str(hotel['lng'] + 0.02), 'origin_lat': str(hotel['lat'] + 0.02),
+               'origin_name': '我的位置'}
+        query = Query.from_params(far, self.data)
+        self.assertTrue(query.origin(hotel)['name'] == '我的位置')
+        result = recommend(self.data, query)
+        self.assertEqual(result['total'], 0)  # 起点挪远后全部超出步行上限
+        planned = plan_route(self.data, query)['route']
+        self.assertTrue(planned is None or planned['anchored_on_origin'])
+
+    def test_origin_requires_both_coordinates(self):
+        for params in ({'origin_lng': '120.31'}, {'origin_lat': '31.56'}):
+            with self.subTest(params=params):
+                with self.assertRaises(ValueError):
+                    Query.from_params(params, self.data)
+
     def test_deterministic(self):
         self.assertEqual(recommend(self.data, self.query), recommend(self.data, self.query))
 
@@ -36,7 +114,7 @@ class DomainTests(unittest.TestCase):
 
     def test_invalid_params(self):
         for params in ({'budget': 'nan'}, {'budget': 'inf'}, {'budget': '0'}, {'limit': '51'},
-                       {'at': '2026-11-23T22:30'}, {'at': 'garbage'}, {'family': 'yes'},
+                       {'at': '2026-11-23T22:30'}, {'at': 'garbage'}, {'price': '9'},
                        {'avoid': 'xyz'}, {'hotel_id': '404'}, {'duration': '121'},
                        {'max_walk_minutes': '0'}, {'extra': 'x'}, {'q': 'x' * 101}):
             with self.subTest(params=params), self.assertRaises(ValueError):
@@ -111,10 +189,6 @@ class DomainTests(unittest.TestCase):
         self.shop['allergens'] = ['peanut']
         q = Query.from_params({'avoid': 'peanut'}, self.data)
         self.assertIsNone(eligible(self.data, self.shop, q)[0])
-
-    def test_family_unknown_seating(self):
-        self.shop.update(kid_friendly=True, spicy=False, seating=None)
-        self.assertIsNone(eligible(self.data, self.shop, Query.from_params({'family': 'true'}, self.data))[0])
 
     def test_temporary_closure(self):
         self.shop['temporarily_closed'] = True

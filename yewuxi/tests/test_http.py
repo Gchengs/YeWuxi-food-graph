@@ -64,7 +64,7 @@ class HTTPTests(unittest.TestCase):
         self.assertEqual(self.request('/api/health'), (200, {'status': 'ok', 'mode': 'demo'}))
 
     def test_static_files(self):
-        for path in ('/', '/app.js', '/styles.css', '/js/dom.js', '/js/api.js', '/js/render.js', '/js/dialogs.js', '/favicon.ico'):
+        for path in ('/', '/app.js', '/styles.css', '/js/dom.js', '/js/api.js', '/js/wheel.js', '/js/welcome.js', '/js/render.js', '/js/dialogs.js', '/favicon.ico'):
             with self.subTest(path=path):
                 status, raw = self.request(path)
                 self.assertEqual(status, 200)
@@ -74,7 +74,8 @@ class HTTPTests(unittest.TestCase):
         status, data = self.request('/api/bootstrap')
         self.assertEqual(status, 200)
         self.assertEqual(len(data['areas']), 5)
-        self.assertTrue(all(s['data_level'] != 'C' for s in data['shops']))
+        # 地图要完整展示在册店铺，所以 bootstrap 不再过滤 C 级与逻辑合并记录。
+        self.assertEqual(sum(data['levels'].values()), len(data['shops']))
         self.assertTrue(all(s['is_demo'] for s in data['shops']))
 
     def test_recommendation_timezone_encoding(self):
@@ -123,6 +124,33 @@ class HTTPTests(unittest.TestCase):
         self.assertEqual(get_status, 200)
         self.assertTrue(any(item['id'] == data['id'] and item['status'] == 'pending' for item in listed['items']))
         self.assertEqual(self.request('/api/recommendations')[0], 200)
+
+    def test_trip_rating(self):
+        status, data = self.request('/api/ratings', 'POST', {'route_id': 'route-S01', 'stars': 5, 'comment': '路线很顺'})
+        self.assertEqual(status, 201)
+        self.assertEqual(data['status'], 'recorded')
+        self.assertGreaterEqual(data['total'], 1)
+
+    def test_invalid_trip_rating(self):
+        for body in ({'route_id': '', 'stars': 5}, {'route_id': 'r', 'stars': 0}, {'route_id': 'r', 'stars': 6},
+                     {'route_id': 'r', 'stars': '5'}, {'route_id': 'r', 'stars': 5, 'comment': 'x' * 301},
+                     {'route_id': 'r'}):
+            with self.subTest(body=body):
+                self.assertEqual(self.request('/api/ratings', 'POST', body)[0], 400)
+
+    def test_unavailable_annotated(self):
+        status, data = self.request('/api/recommendations?' + urlencode({'at': '2026-11-23T03:00:00+08:00'}))
+        self.assertEqual(status, 200)
+        for item in data['unavailable']:
+            self.assertIn(item['status'], ('closed', 'stale'))
+            self.assertNotIn(item['shop']['id'], {i['shop']['id'] for i in data['items']})
+
+    def test_origin_params(self):
+        status, data = self.request('/api/recommendations?' + urlencode({
+            'origin_lng': '120.31', 'origin_lat': '31.56', 'origin_name': '我的位置'}))
+        self.assertEqual(status, 200)
+        self.assertEqual(self.request('/api/recommendations?' + urlencode({'origin_lng': '120.31'}))[0], 400)
+        self.assertEqual(self.request('/api/recommendations?' + urlencode({'origin_lng': '999', 'origin_lat': '31.56'}))[0], 400)
 
     def test_invalid_correction(self):
         for body in ({'shop_id': 'S01', 'field': 'hours', 'message': '短'},

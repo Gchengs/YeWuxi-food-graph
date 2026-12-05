@@ -73,8 +73,8 @@ class ValidationTests(unittest.TestCase):
         self.assertInvalid("allergens")
         self.data["shops"][0]["allergens"] = ["egg", "egg"]
         self.assertInvalid("allergens")
-        self.data["shops"][0]["kid_friendly"] = "yes"
-        self.assertInvalid("kid_friendly")
+        self.data["shops"][0]["seating"] = "yes"
+        self.assertInvalid("seating")
 
     def test_hours_24h_cross_midnight_and_errors(self):
         shop = self.data["shops"][0]

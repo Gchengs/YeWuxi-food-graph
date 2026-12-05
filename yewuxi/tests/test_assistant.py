@@ -14,17 +14,16 @@ class RuleParsingTests(unittest.TestCase):
         cls.data = json.loads((ROOT / 'data/frozen.json').read_text(encoding='utf-8'))
 
     def test_extracts_constraints(self):
-        rule = parse_rules('22:30 住清名桥，人均30，步行10分钟内，带孩子，不吃海鲜，想吃馄饨', self.data)
+        rule = parse_rules('22:30 住清名桥，人均30，步行10分钟内，不吃海鲜，想吃馄饨', self.data)
         fields = rule['fields']
         self.assertEqual(fields['hotel_id'], 'H01')
         self.assertEqual(fields['budget'], 30)
         self.assertEqual(fields['max_walk_minutes'], 10)
-        self.assertTrue(fields['family'])
         self.assertEqual(fields['avoid'], ('seafood',))
         self.assertEqual(fields['category'], '馄饨')
         self.assertEqual((fields['at'].hour, fields['at'].minute), (22, 30))
         self.assertEqual(fields['tool'], 'recommend')
-        self.assertGreaterEqual(rule['covered'], 6)
+        self.assertGreaterEqual(rule['covered'], 5)
 
     def test_route_and_duration(self):
         fields = parse_rules('帮我安排一小时夜宵路线，住崇安寺，人均50', self.data)['fields']
@@ -107,16 +106,14 @@ class AssistantTests(unittest.TestCase):
 
     def test_llm_sanitizer_drops_vague_or_unsupported_fields(self):
         fields = _sanitize_llm({'q': '清淡', 'category': '夜宵', 'avoid': ['seafood'],
-                                'family': True, 'budget': 30}, self.data, '想吃点清淡的夜宵')
+                                'budget': 30}, self.data, '想吃点清淡的夜宵')
         self.assertNotIn('q', fields)
         self.assertNotIn('category', fields)
         self.assertNotIn('avoid', fields)
-        self.assertNotIn('family', fields)
         self.assertEqual(fields['budget'], 30)
-        kept = _sanitize_llm({'avoid': ['seafood'], 'family': True, 'q': '馄饨'},
-                             self.data, '不吃海鲜，带孩子，想吃馄饨')
+        kept = _sanitize_llm({'avoid': ['seafood'], 'q': '馄饨'},
+                             self.data, '不吃海鲜，想吃馄饨')
         self.assertEqual(kept['avoid'], ('seafood',))
-        self.assertTrue(kept['family'])
         self.assertEqual(kept['q'], '馄饨')
 
     def test_route_intent_uses_route_tool(self):

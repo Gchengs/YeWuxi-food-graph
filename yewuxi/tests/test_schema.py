@@ -29,7 +29,7 @@ class SchemaFreezeTests(unittest.TestCase):
         self.assertEqual(schema.EVIDENCE_RESULTS, ("supports", "closed", "uncertain"))
         self.assertEqual(
             schema.EVIDENCE_FIELDS,
-            ("hours", "price", "address", "allergens", "family", "quality", "distance", "value", "heritage", "night", "other"),
+            ("hours", "price", "address", "allergens", "quality", "distance", "value", "heritage", "night", "other"),
         )
         self.assertEqual(schema.CORRECTION_FIELDS, ("hours", "price", "address", "other"))
         self.assertEqual(schema.RELATION_TYPES, ("serves", "located_in", "near_hotel", "night_partner"))
