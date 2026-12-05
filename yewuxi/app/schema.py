@@ -15,7 +15,7 @@ DATA_LEVELS = ("A", "B", "C")
 ALLERGENS = ("seafood", "peanut", "milk", "egg")
 SOURCE_TYPES = ("official", "phone", "platform", "ugc")
 EVIDENCE_RESULTS = ("supports", "closed", "uncertain")
-EVIDENCE_FIELDS = ("hours", "price", "address", "allergens", "family", "quality", "distance", "value", "heritage", "night", "other")
+EVIDENCE_FIELDS = ("hours", "price", "address", "allergens", "quality", "distance", "value", "heritage", "night", "other")
 CORRECTION_FIELDS = ("hours", "price", "address", "other")
 RELATION_TYPES = ("serves", "located_in", "near_hotel", "night_partner")
 

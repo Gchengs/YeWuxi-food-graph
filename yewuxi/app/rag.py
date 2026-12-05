@@ -89,8 +89,6 @@ def build_chunks(data):
     for shop in shops:
         signature = '、'.join(shop.get('signature_dishes') or [])
         flags = []
-        if shop.get('kid_friendly') is True:
-            flags.append('适合带孩子')
         if shop.get('spicy') is False:
             flags.append('不辣')
         if shop.get('seating') is True:

@@ -199,7 +199,6 @@ def content_cards(path=None):
             "price_min": hotel.get("price_min"),
             "price_max": hotel.get("price_max"),
             "price_date": hotel.get("price_date") or "日期待核验",
-            "family_ok": hotel.get("family_ok") is True,
             "booking_url": hotel.get("booking_url"),
             "disclosure": hotel.get("disclosure") or "价格与房态以预订页为准。",
             "nearby": nearby,

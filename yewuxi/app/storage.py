@@ -144,7 +144,6 @@ def validate_dataset(data: Any) -> list[str]:
                     date.fromisoformat(row["price_date"])
                 except ValueError:
                     errors.append(f"{label}.price_date: expected ISO date")
-                boolean(row, "family_ok", label)
                 text(row, "disclosure", label)
                 if "booking_url" not in row:
                     errors.append(f"{label}.booking_url: expected null or HTTP(S) URL")
@@ -159,7 +158,7 @@ def validate_dataset(data: Any) -> list[str]:
                 price(row, "avg_price", label)
                 if not member(row.get("data_level"), set(DATA_LEVELS)):
                     errors.append(f"{label}.data_level: expected one of {', '.join(DATA_LEVELS)}")
-                for key in ("kid_friendly", "seating", "spicy"):
+                for key in ("seating", "spicy"):
                     boolean(row, key, label, nullable=True)
                 boolean(row, "temporarily_closed", label)
                 allergens(row, label)
@@ -295,6 +294,7 @@ CREATE TABLE IF NOT EXISTS evidence (id TEXT PRIMARY KEY, target_id TEXT NOT NUL
 CREATE TABLE IF NOT EXISTS shop_evidence (shop_id TEXT NOT NULL REFERENCES shops(id), evidence_id TEXT NOT NULL REFERENCES evidence(id), PRIMARY KEY(shop_id,evidence_id));
 CREATE TABLE IF NOT EXISTS relations (id INTEGER PRIMARY KEY, head_id TEXT NOT NULL REFERENCES entities(id), tail_id TEXT NOT NULL REFERENCES entities(id), evidence_ids TEXT NOT NULL, payload TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS corrections (id TEXT PRIMARY KEY, shop_id TEXT NOT NULL REFERENCES shops(id), field TEXT NOT NULL CHECK(field IN ('hours','price','address','other')), message TEXT NOT NULL CHECK(length(message) BETWEEN 5 AND 500), status TEXT NOT NULL DEFAULT 'pending' CHECK(status='pending'), created_at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS trip_ratings (id TEXT PRIMARY KEY, route_id TEXT NOT NULL, stars INTEGER NOT NULL CHECK(stars BETWEEN 1 AND 5), comment TEXT NOT NULL DEFAULT '' CHECK(length(comment) <= 300), created_at TEXT NOT NULL);
 """
 
 
@@ -440,6 +440,29 @@ class Repository:
             }
             for row in rows
         ]
+
+    def add_trip_rating(self, route_id: str, stars: int, comment: str = "") -> str:
+        """行程结束后的 1—5 星评价；只做记录，不回写推荐数据。"""
+        with self._lock:
+            if not isinstance(route_id, str) or not 1 <= len(route_id.strip()) <= 120:
+                raise ValueError("route_id 须为 1 至 120 字符")
+            if not isinstance(stars, int) or isinstance(stars, bool) or not 1 <= stars <= 5:
+                raise ValueError("stars 须为 1 至 5 的整数")
+            if not isinstance(comment, str) or len(comment.strip()) > 300:
+                raise ValueError("comment 至多 300 字")
+            ident = "RATE-" + uuid.uuid4().hex
+            with self._connection:
+                self._connection.execute(
+                    "INSERT INTO trip_ratings(id,route_id,stars,comment,created_at) VALUES (?,?,?,?,?)",
+                    (ident, route_id.strip(), stars, comment.strip(), datetime.now(timezone.utc).isoformat()),
+                )
+            return ident
+
+    def rating_summary(self) -> dict:
+        with self._lock:
+            row = self._connection.execute(
+                "SELECT COUNT(*), COALESCE(AVG(stars), 0) FROM trip_ratings").fetchone()
+        return {"total": row[0], "average": round(row[1], 2)}
 
     def close(self) -> None:
         with self._lock:

@@ -16,9 +16,13 @@ from .storage import Repository
 ROOT = Path(__file__).resolve().parent.parent
 JS_MODULE_RE = re.compile(r'^/js/([a-z0-9_-]+\.js)$')
 FAVICON_SVG = (
-    b'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">'
-    b'<rect width="32" height="32" rx="4" fill="#1c2421"/>'
-    b'<text x="16" y="22" text-anchor="middle" font-family="serif" font-size="18" fill="#f4efe6">\xe5\xa4\x9c</text>'
+    b'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40">'
+    b'<rect width="40" height="40" rx="8" fill="#f4efe6"/>'
+    b'<path fill="#a63d1e" d="M19.37 4.51A11.5 11.5 0 1 0 29.57 20.54A9.5 9.5 0 0 1 19.37 4.51Z"/>'
+    b'<path fill="none" stroke="#1c2421" stroke-width="1.8" stroke-linecap="round"'
+    b' d="M8 29.5c2-1.6 4-1.6 6 0s4 1.6 6 0 4-1.6 6 0"/>'
+    b'<path fill="none" stroke="#1c2421" stroke-width="1.8" stroke-linecap="round"'
+    b' d="M11 35c2-1.5 4-1.5 6 0s4 1.5 6 0 4-1.5 6 0"/>'
     b'</svg>'
 )
 
@@ -113,7 +117,11 @@ def make_handler(repository, assistant=None):
                                         'disclaimer': data.get('disclaimer') or DISCLAIMER,
                                         'defaults': data.get('defaults') or {},
                                         'areas': data['areas'], 'hotels': data['hotels'],
-                                        'shops': [s for s in data['shops'] if s['data_level'] in ('A', 'B') and not s.get('duplicate_of')],
+                                        # 地图要完整展示约定的 100 家，所以 C 级与已签字的逻辑合并记录也一并下发，
+                                        # 由前端按 data_level / duplicate_of 分层渲染；推荐链路仍然只认 A 级。
+                                        'shops': data['shops'],
+                                        'levels': {level: sum(1 for s in data['shops'] if s['data_level'] == level)
+                                                   for level in ('A', 'B', 'C')},
                                         'categories': sorted({s['category'] for s in data['shops']}),
                                         'allergens': list(ALLERGENS), 'policy': POLICY})
             elif path == '/api/recommendations':
@@ -195,7 +203,7 @@ def make_handler(repository, assistant=None):
                 self.error(403, 'ORIGIN_DENIED', '仅接受同源提交')
                 return
             path = urlsplit(self.path).path
-            if path not in ('/api/corrections', '/api/ask'):
+            if path not in ('/api/corrections', '/api/ask', '/api/ratings'):
                 self.error(404, 'NOT_FOUND', '接口不存在')
                 return
             if path == '/api/ask':
@@ -209,6 +217,17 @@ def make_handler(repository, assistant=None):
                 return
             try:
                 body = self.read_json(4096)
+                if path == '/api/ratings':
+                    if not isinstance(body, dict) or set(body) - {'route_id', 'stars', 'comment'}:
+                        raise ValueError('请填写 route_id 与 stars，可选 comment')
+                    stars = body.get('stars')
+                    if not isinstance(stars, int) or isinstance(stars, bool) or not 1 <= stars <= 5:
+                        raise ValueError('stars 须为 1 至 5 的整数')
+                    id_ = repository.add_trip_rating(str(body.get('route_id', '')), stars, str(body.get('comment', '')))
+                    self.json_response(201, {'id': id_, 'status': 'recorded',
+                                             'message': '评价已记录；不影响推荐数据。',
+                                             **repository.rating_summary()})
+                    return
                 if not isinstance(body, dict) or set(body) != {'shop_id', 'field', 'message'}:
                     raise ValueError('请填写 shop_id、field、message')
                 if not all(isinstance(v, str) for v in body.values()):

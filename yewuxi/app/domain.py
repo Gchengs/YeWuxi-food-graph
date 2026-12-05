@@ -1,6 +1,7 @@
 """Pure, deterministic recommendation and time-budgeted round-trip planning."""
 import os
 import re
+from collections import Counter
 from dataclasses import dataclass, replace
 from datetime import datetime, timedelta, timezone
 from math import asin, ceil, cos, radians, sin, sqrt
@@ -20,6 +21,11 @@ POLICY = {'timezone': TIMEZONE, 'coordinate_system': COORDINATE_SYSTEM,
           'weights': {'quality': .40, 'distance': .10, 'value': .22, 'heritage': .18, 'night': .10},
           'rating_floor': 2.5, 'rating_span': 2.5, 'rating_unknown': .45,
           'chain_penalty': .65, 'ladder_level_a_ratio': .35}
+
+# 折返惩罚：绕行系数 = 实际分段步行 / 两段径向距离之和，1.0 表示最顺路。
+# 两站路线若一东一西会接近 2.0，按每 0.1 扣 1.2 分（上限约 12 分），只影响选路，不改变硬约束。
+BACKTRACK_WEIGHT = 12.0
+BACKTRACK_BASE_RATIO = 1.0
 
 # 无特色连锁：口碑再高也不该压过本地老店，打分时整体打折（只影响排序，不影响准入）。
 FEATURELESS_PATTERN = re.compile(
@@ -57,17 +63,20 @@ class Query:
     at: datetime = None
     budget: float = 40
     max_walk_minutes: int = 15
-    family: bool = False
     avoid: tuple = ()
     category: str = ''
     q: str = ''
     area_id: str = ''
     limit: int = 10
     duration: int = 60
+    origin_lng: float = None
+    origin_lat: float = None
+    origin_name: str = ''
 
     @classmethod
     def from_params(cls, params, data):
-        allowed = {'hotel_id', 'at', 'budget', 'max_walk_minutes', 'family', 'avoid', 'category', 'q', 'area_id', 'limit', 'duration'}
+        allowed = {'hotel_id', 'at', 'budget', 'max_walk_minutes', 'avoid', 'category', 'q', 'area_id', 'limit', 'duration',
+                   'origin_lng', 'origin_lat', 'origin_name'}
         if set(params) - allowed:
             raise ValueError('存在未知筛选参数')
         # 数据集可在顶层声明自己的默认预算/步行/时长；旧 demo/frozen 无此字段时沿用 40/15/60。
@@ -83,9 +92,6 @@ class Query:
         hotel_id = params.get('hotel_id', 'H01')
         if not any(h['id'] == hotel_id for h in data['hotels']):
             raise ValueError('酒店不存在')
-        family = params.get('family', 'false')
-        if family not in ('true', 'false'):
-            raise ValueError('family 须为 true 或 false')
         avoid = tuple(sorted(set(filter(None, params.get('avoid', '').split(',')))))
         if set(avoid) - set(ALLERGENS):
             raise ValueError('存在未知忌口选项')
@@ -97,16 +103,32 @@ class Query:
             raise ValueError('类别不存在')
         if len(params.get('q', '')) > 100:
             raise ValueError('搜索词至多100字')
+        # 定位起点：自动/手动定位后以「我的位置」代替酒店作为步行起点；两者必须同时给出。
+        has_lng, has_lat = 'origin_lng' in params, 'origin_lat' in params
+        if has_lng != has_lat:
+            raise ValueError('定位起点需要同时提供经纬度')
+        origin_lng = number('origin_lng', 0, 119.0, 122.5) if has_lng else None
+        origin_lat = number('origin_lat', 0, 30.5, 33.0) if has_lat else None
+        origin_name = params.get('origin_name', '').strip()[:40]
+        if origin_lng is not None and not origin_name:
+            origin_name = '我的位置'
         return cls(hotel_id=hotel_id, at=parse_at(params.get('at') or data.get('demo_at') or DEMO_AT),
                    budget=number('budget', defaults.get('budget', 40), 1, 1000),
                    max_walk_minutes=number('max_walk_minutes', defaults.get('max_walk_minutes', 15), 1, 60, True),
-                   family=family == 'true', avoid=avoid, category=category,
+                   avoid=avoid, category=category,
                    q=params.get('q', '').strip(), area_id=area,
                    limit=number('limit', 10, 1, 50, True),
-                   duration=number('duration', defaults.get('duration', 60), 20, 120, True))
+                   duration=number('duration', defaults.get('duration', 60), 20, 120, True),
+                   origin_lng=origin_lng, origin_lat=origin_lat, origin_name=origin_name)
 
     def public(self):
         return {**self.__dict__, 'at': self.at.isoformat(), 'avoid': list(self.avoid)}
+
+    def origin(self, hotel=None):
+        """步行起点：已定位时用「我的位置」，否则回落到酒店锚点。"""
+        if self.origin_lng is None or self.origin_lat is None:
+            return hotel
+        return {'id': 'ME', 'name': self.origin_name or '我的位置', 'lng': self.origin_lng, 'lat': self.origin_lat}
 
 
 def distance_m(a, b):
@@ -169,8 +191,9 @@ def valid_evidence(data, shop, at, valid_through=None):
     return [e['id'] for e, _ in strong], min(cap for _, cap in strong)
 
 
-def eligible(data, shop, query, origin=None, departure=None):
-    if shop.get('data_level') != 'A':
+def candidate(data, shop, query, origin=None, levels=('A',)):
+    """只看用户条件：等级/片区/类别/关键词/预算/忌口/步行。不含营业时段与证据。"""
+    if shop.get('data_level') not in levels:
         return None, '非A级数据'
     if shop.get('temporarily_closed'):
         return None, '暂停营业'
@@ -183,15 +206,21 @@ def eligible(data, shop, query, origin=None, departure=None):
     price = shop.get('avg_price')
     if price is None or price > query.budget:
         return None, '预算不符或未知'
-    if query.family and not (shop.get('kid_friendly') is True and shop.get('seating') is True and shop.get('spicy') is False):
-        return None, '亲子条件不符或未知'
     if query.avoid and (shop.get('allergens') is None or set(query.avoid).intersection(shop['allergens'])):
         return None, '忌口冲突或信息未知'
     if origin is None:
-        origin = next(h for h in data['hotels'] if h['id'] == query.hotel_id)
+        origin = query.origin(next(h for h in data['hotels'] if h['id'] == query.hotel_id))
     d, estimated, minutes = walk(origin, shop)
     if minutes > query.max_walk_minutes:
         return None, '步行时间超限'
+    return {'d': d, 'estimated': estimated, 'minutes': minutes, 'price': price}, None
+
+
+def eligible(data, shop, query, origin=None, departure=None, levels=('A',)):
+    base, reason = candidate(data, shop, query, origin, levels)
+    if base is None:
+        return None, reason
+    d, estimated, minutes, price = base['d'], base['estimated'], base['minutes'], base['price']
     departure = departure or query.at
     arrival = departure + timedelta(minutes=minutes)
     stay = shop.get('stay_minutes', 20)
@@ -215,10 +244,49 @@ def eligible(data, shop, query, origin=None, departure=None):
                f'营业证据 {len(evidence_ids)} 条，有效至 {fresh_until:%Y-%m-%d %H:%M}（非实时）']
     if query.avoid:
         reasons.append('忌口基于申报字段；交叉接触情况须向商家确认')
-    return {'shop': shop, 'score': score, 'score_breakdown': {k: round(v, 4) for k, v in factors.items()},
+    return {'shop': shop, 'status': 'open', 'score': score, 'score_breakdown': {k: round(v, 4) for k, v in factors.items()},
             'distance_m': d, 'estimated_walk_m': estimated, 'walk_minutes': minutes,
             'arrival_at': arrival.isoformat(), 'service_end_at': end.isoformat(), 'closes_at': closes.isoformat(),
             'reasons': reasons, 'evidence_ids': evidence_ids, 'fresh_until': fresh_until.isoformat()}, None
+
+
+# 符合预算/步行/品类等用户条件、但当前去不了的店：单独列出并标注状态，不混进可去推荐。
+UNAVAILABLE_STATUS = {'到店或用餐时段不营业': 'closed', '营业证据缺失过期或冲突': 'stale'}
+
+
+def unavailable_item(data, shop, query, origin=None, levels=('A',)):
+    base, reason = candidate(data, shop, query, origin, levels)
+    if base is None:
+        return None
+    d, estimated, minutes, price = base['d'], base['estimated'], base['minutes'], base['price']
+    arrival = query.at + timedelta(minutes=minutes)
+    stay = shop.get('stay_minutes', 20)
+    end = arrival + timedelta(minutes=stay)
+    closes = service_window(shop, arrival, stay)
+    if closes is None:
+        status, status_reason = 'closed', '到店或用餐时段不营业'
+    elif valid_evidence(data, shop, query.at, end) is None:
+        status, status_reason = 'stale', '营业证据缺失过期或冲突'
+    else:
+        return None  # 这家其实可去，不该出现在「不可去」里
+    factors = {'quality': quality_factor(shop), 'distance': max(0, 1 - minutes / query.max_walk_minutes),
+               'value': max(0, 1 - price / query.budget),
+               'heritage': min(1, (shop.get('heritage_years') or 0) / 30), 'night': 0}
+    score = round(100 * sum(POLICY['weights'][k] * v for k, v in factors.items()), 2)
+    reasons = [f'估算步行 {minutes} 分钟（约 {estimated} 米，非导航）',
+               f'人均约 {price:g} 元，预算内',
+               '招牌：' + '、'.join(shop['signature_dishes'])]
+    if status == 'closed':
+        reasons.append('该时段无法完成用餐：到店或用餐结束已超出公示营业时间')
+    else:
+        reasons.append('营业证据已过期或存在冲突，无法确认当前是否营业')
+    return {'shop': shop, 'status': status, 'status_reason': status_reason, 'score': score,
+            'score_breakdown': {k: round(v, 4) for k, v in factors.items()},
+            'distance_m': d, 'estimated_walk_m': estimated, 'walk_minutes': minutes,
+            'arrival_at': arrival.isoformat(), 'service_end_at': end.isoformat(),
+            'closes_at': closes.isoformat() if closes else None,
+            'reasons': reasons, 'evidence_ids': [], 'fresh_until': None}
+
 
 
 EMPTY_HINTS = {
@@ -226,7 +294,6 @@ EMPTY_HINTS = {
     '到店或用餐时段不营业': '该时段可完成用餐的店不足；可提前或延后到店时间。',
     '预算不符或未知': '该预算内没有符合条件的 A 级店；可提高预算或减少人数。',
     '类别不符': '该片区没有所选品类的 A 级店；可换品类或不限品类。',
-    '亲子条件不符或未知': '亲子/座位/辣度字段未核验或不满足；可取消亲子筛选。',
     '忌口冲突或信息未知': '忌口字段未知或冲突；可取消忌口或向商家确认。',
     '营业证据缺失过期或冲突': '营业证据不足或已过期；可换查询时间。',
     '关键词不符': '没有匹配该关键词的店；可换店名或菜名。',
@@ -247,8 +314,27 @@ def empty_reason(excluded):
     return f'没有符合全部条件的店铺（主要排除原因：{reason}，{count} 家）；{hint}'
 
 
+# 备选池：全部满足用户条件（预算/步行/品类/忌口/片区/关键词）的 A+B 级店，不论此刻是否营业，
+# 一律标注营业状态后按综合分排序；数据等级不再参与展示与排序。
+POOL_LEVELS = ('A', 'B')
+
+
+def candidate_pool(data, query, max_walk_m=None, candidate_ids=None, levels=POOL_LEVELS):
+    pool = []
+    for shop in data['shops']:
+        if candidate_ids is not None and shop['id'] not in candidate_ids:
+            continue
+        item, _ = eligible(data, shop, query, levels=levels)
+        if item is None:
+            item = unavailable_item(data, shop, query, levels=levels)
+        if item and (max_walk_m is None or item['estimated_walk_m'] <= max_walk_m):
+            pool.append(item)
+    pool.sort(key=lambda item: (-item['score'], item['shop']['id']))
+    return pool
+
+
 def recommend(data, query, max_walk_m=None, candidate_ids=None):
-    items, excluded = [], {}
+    items, excluded, unavailable = [], {}, []
     for shop in data['shops']:
         if candidate_ids is not None and shop['id'] not in candidate_ids:
             continue
@@ -259,62 +345,317 @@ def recommend(data, query, max_walk_m=None, candidate_ids=None):
             items.append(item)
         else:
             excluded[reason] = excluded.get(reason, 0) + 1
+            # 只因「打烊」或「证据过期」被排除的店仍然符合用户条件，单独列出并标注状态。
+            alt = unavailable_item(data, shop, query)
+            if alt and (max_walk_m is None or alt['estimated_walk_m'] <= max_walk_m):
+                unavailable.append(alt)
     items.sort(key=lambda item: (-item['score'], item['shop']['id']))
-    return {'items': items[:query.limit], 'total': len(items), 'excluded': excluded,
-            'query': query.public(), 'empty_reason': None if items else empty_reason(excluded), 'mode': data.get('mode', 'demo')}
+    unavailable.sort(key=lambda item: (item['status'] != 'closed', -item['score'], item['shop']['id']))
+    result = {'items': items[:query.limit], 'total': len(items), 'excluded': excluded,
+              'unavailable': unavailable[:query.limit], 'unavailable_total': len(unavailable),
+              'query': query.public(), 'empty_reason': None if items else empty_reason(excluded),
+              'mode': data.get('mode', 'demo')}
+    pool = candidate_pool(data, query, max_walk_m, candidate_ids)
+    result['candidates'] = pool[:query.limit]
+    result['candidates_total'] = len(pool)
+    if len(items) < RELAX_MIN_ITEMS:
+        result['relax'] = relax_suggestions(data, query, len(items), max_walk_m, candidate_ids)
+    if not items:
+        rescue = earlier_rescue(data, query, max_walk_m, candidate_ids)
+        if rescue:
+            result['rescue'] = rescue
+    return result
+
+
+RESCUE_STEP_MINUTES = 30
+RESCUE_MAX_STEPS = 8
+
+# 结果过少（少于 RELAX_MIN_ITEMS 家）时，逐项探测「放宽哪一项能多出几家」。
+# 只报真实家数供用户一键放宽，不改动任何硬约束，也不把不合条件的店塞进推荐。
+RELAX_MIN_ITEMS = 3
+RELAX_WALK_TARGETS = (15, 20, 25, 30)
+RELAX_BUDGET_TARGETS = (60, 80, 100, 120, 150, 200)
+
+
+def _count_eligible(data, query, max_walk_m=None, candidate_ids=None):
+    count = 0
+    for shop in data['shops']:
+        if candidate_ids is not None and shop['id'] not in candidate_ids:
+            continue
+        item, _ = eligible(data, shop, query)
+        if item and (max_walk_m is None or item['estimated_walk_m'] <= max_walk_m):
+            count += 1
+    return count
+
+
+def relax_suggestions(data, query, current_total, max_walk_m=None, candidate_ids=None):
+    """按步行/预算/品类/忌口/出发时间逐项探测，返回能多出几家的最小放宽幅度。"""
+    options = []
+    if query.at is None:
+        return options
+    for target in RELAX_WALK_TARGETS:
+        if target <= query.max_walk_minutes:
+            continue
+        total = _count_eligible(data, replace(query, max_walk_minutes=target), max_walk_m, candidate_ids)
+        if total > current_total:
+            options.append({'kind': 'walk', 'value': target, 'total': total,
+                            'label': f'步行放宽到 {target} 分钟'})
+            break
+    for target in RELAX_BUDGET_TARGETS:
+        if target <= query.budget:
+            continue
+        total = _count_eligible(data, replace(query, budget=target), max_walk_m, candidate_ids)
+        if total > current_total:
+            options.append({'kind': 'budget', 'value': target, 'total': total,
+                            'label': f'预算放宽到 ¥{target}'})
+            break
+    if query.category:
+        total = _count_eligible(data, replace(query, category=''), max_walk_m, candidate_ids)
+        if total > current_total:
+            options.append({'kind': 'category', 'value': '', 'total': total, 'label': '不限品类'})
+    if query.avoid:
+        total = _count_eligible(data, replace(query, avoid=()), max_walk_m, candidate_ids)
+        if total > current_total:
+            options.append({'kind': 'avoid', 'value': '', 'total': total, 'label': '取消忌口'})
+    for step in range(1, RESCUE_MAX_STEPS + 1):
+        minutes = RESCUE_STEP_MINUTES * step
+        probe = replace(query, at=query.at - timedelta(minutes=minutes))
+        total = _count_eligible(data, probe, max_walk_m, candidate_ids)
+        if total > current_total:
+            options.append({'kind': 'at', 'value': probe.at.isoformat(), 'minutes_earlier': minutes,
+                            'total': total, 'label': f'提前 {minutes} 分钟出发'})
+            break
+    # 单项放宽常常仍然不够（深夜时段 + 小半径叠加），再给一个「步行+预算」组合。
+    for walk_target in RELAX_WALK_TARGETS:
+        if walk_target <= query.max_walk_minutes:
+            continue
+        for budget_target in RELAX_BUDGET_TARGETS:
+            if budget_target <= query.budget:
+                continue
+            total = _count_eligible(
+                data, replace(query, max_walk_minutes=walk_target, budget=budget_target), max_walk_m, candidate_ids)
+            if total >= RELAX_MIN_ITEMS:
+                options.append({'kind': 'walk_budget', 'walk': walk_target, 'budget': budget_target, 'total': total,
+                                'label': f'步行 {walk_target} 分钟 + 预算 ¥{budget_target}'})
+                break
+        else:
+            continue
+        break
+    options.sort(key=lambda option: -option['total'])
+    return options[:3]
+
+
+def earlier_rescue(data, query, max_walk_m=None, candidate_ids=None):
+    """空结果时向前找最近一个还能吃上的出发时刻，供前端给出一键补救。
+
+    深夜常常空结果：已核验的店多在 22:00 前打烊，或者营业证据已过期。
+    与其放宽业务规则或编造数据，不如告诉用户「提前到几点出发还有几家」。
+    """
+    if query.at is None:
+        return None
+    for step in range(1, RESCUE_MAX_STEPS + 1):
+        minutes = RESCUE_STEP_MINUTES * step
+        probe = replace(query, at=query.at - timedelta(minutes=minutes))
+        count = 0
+        for shop in data['shops']:
+            if candidate_ids is not None and shop['id'] not in candidate_ids:
+                continue
+            item, _ = eligible(data, shop, probe)
+            if item and max_walk_m is not None and item['estimated_walk_m'] > max_walk_m:
+                continue
+            if item:
+                count += 1
+        if count:
+            return {'at': probe.at.isoformat(), 'total': count, 'minutes_earlier': minutes}
+    return None
+
+
+ROUTE_EMPTY_LABELS = {
+    'walk': '单段步行',
+    'return': '返程步行',
+    'duration': '一晚时长',
+    'budget': '人均预算',
+    'closing': '营业时段',
+    'evidence': '营业证据',
+    'general': '综合条件',
+}
+
+ROUTE_EMPTY_HINTS = {
+    'walk': ['放宽“最多步行”上限', '换一家离当前酒店更近的店', '换一个出发时间'],
+    'return': ['放宽“最多步行”上限', '换一家离酒店更近的店', '少安排一站，缩短停留与返程'],
+    'duration': ['把“一晚时长”调长', '只安排一站', '提前出发，给返程留时间'],
+    'budget': ['提高人均预算', '只安排一站，先吃最想吃的一家', '换更便宜的 A 级店'],
+    'closing': ['把出发时间提前 30—60 分钟', '换一家营业到更晚的店', '减少一站，降低闭店风险'],
+    'evidence': ['换一个查询时间', '出发前向商家确认当晚营业', '改查营业更晚或证据更新的店'],
+    'general': ['提高预算', '放宽步行上限', '延长一晚时长或减少一站'],
+}
+
+
+def _route_reason_kind(reason):
+    if reason == '到店或用餐时段不营业':
+        return 'closing'
+    if reason == '营业证据缺失过期或冲突':
+        return 'evidence'
+    if reason == '预算不符或未知':
+        return 'budget'
+    if reason == '步行时间超限':
+        return 'walk'
+    return 'general'
+
+
+def route_legs(hotel, path):
+    """Return names, per-leg (straight, estimated, minutes), detour ratio and penalty."""
+    nodes = [hotel] + [item['shop'] for item in path] + [hotel]
+    legs = [walk(nodes[index], nodes[index + 1]) for index in range(len(nodes) - 1)]
+    path_m = sum(leg[1] for leg in legs)
+    radial_m = legs[0][1] + legs[-1][1]
+    ratio = path_m / radial_m if radial_m else 1.0
+    penalty = round(BACKTRACK_WEIGHT * max(0.0, ratio - BACKTRACK_BASE_RATIO), 2)
+    return nodes, legs, path_m, ratio, penalty
+
+
+def _empty_route(query, first_fail, path_count, return_ok, min_return, min_total_ok):
+    if path_count == 0:
+        relevant = {reason: count for reason, count in first_fail.items() if reason != '非A级数据'}
+        if not relevant:
+            return 'general', '没有符合条件且营业证据有效的店，无法组成路线。', ROUTE_EMPTY_HINTS['general']
+        reason, count = max(relevant.items(), key=lambda item: (item[1], item[0]))
+        kind = _route_reason_kind(reason)
+        if kind == 'walk':
+            text = f'在步行上限 {query.max_walk_minutes} 分钟内没有可到店的 A 级店（主要卡点：单段步行，{count} 家被排除）。'
+        elif kind == 'closing':
+            text = f'该时段没有能在公示营业时段内完成用餐并留出返程的店（主要卡点：营业时段，{count} 家被排除）。'
+        elif kind == 'evidence':
+            text = f'营业证据不足、已过期或出现闭店信号（主要卡点：营业证据，{count} 家被排除）。'
+        elif kind == 'budget':
+            text = f'预算 ¥{query.budget:g} 内没有可到店的 A 级店（主要卡点：人均预算，{count} 家被排除）。'
+        else:
+            text = f'没有符合条件且可服务的店（主要卡点：{reason}，{count} 家被排除）。'
+        return kind, text, ROUTE_EMPTY_HINTS[kind]
+    if return_ok == 0:
+        text = (f'有可吃的店，但最后一段返程约 {min_return} 分钟，超过步行上限 '
+                f'{query.max_walk_minutes} 分钟（主要卡点：返程步行）。')
+        hints = [f'把“最多步行”放宽到约 {min_return} 分钟', *ROUTE_EMPTY_HINTS['return'][1:]]
+        return 'return', text, hints
+    text = (f'有可完成的店，但全程至少约 {min_total_ok} 分钟，超过设定的一晚时长 '
+            f'{query.duration} 分钟（主要卡点：一晚时长）。')
+    hints = [f'把“一晚时长”延长到约 {min_total_ok} 分钟', *ROUTE_EMPTY_HINTS['duration'][1:]]
+    return 'duration', text, hints
 
 
 def plan_route(data, query):
     hotel = next(h for h in data['hotels'] if h['id'] == query.hotel_id)
-    # Enumerate up to two food stops (O(n²)); compare coverage, then deterministic scores.
+    # 起点锚点：已定位时用「我的位置」，否则用入住酒店；首末站始终是同一个锚点。
+    anchor = query.origin(hotel)
+    anchored_on_origin = anchor is not hotel
+    # Enumerate up to two food stops (O(n²)); keep the route with coverage first,
+    # then the best score after the backtracking penalty, then the shortest time.
     best = None
+    first_fail = Counter()
+    path_count = 0
+    return_ok = 0
+    min_return = None
+    min_total_ok = None
     for shop in data['shops']:
-        first, _ = eligible(data, shop, query)
+        first, reason = eligible(data, shop, query, origin=anchor)
         if not first:
+            first_fail[reason] += 1
             continue
         candidates = [[first]]
-        for second_shop in data['shops']:
-            if second_shop['id'] == shop['id']:
-                continue
-            remaining = query.budget - shop['avg_price']
-            if remaining <= 0:
-                continue
-            second, _ = eligible(data, second_shop, replace(query, budget=remaining),
-                                 origin=shop, departure=parse_at(first['service_end_at']))
-            if second:
-                candidates.append([first, second])
+        remaining = query.budget - shop['avg_price']
+        if remaining > 0:
+            for second_shop in data['shops']:
+                if second_shop['id'] == shop['id']:
+                    continue
+                second, _ = eligible(data, second_shop, replace(query, budget=remaining),
+                                     origin=shop, departure=parse_at(first['service_end_at']))
+                if second:
+                    candidates.append([first, second])
         for path in candidates:
+            path_count += 1
             last = path[-1]
-            _, return_m, return_minutes = walk(last['shop'], hotel)
+            _, return_m, return_minutes = walk(last['shop'], anchor)
+            min_return = return_minutes if min_return is None else min(min_return, return_minutes)
             if return_minutes > query.max_walk_minutes:
                 continue
+            return_ok += 1
             finish = parse_at(last['service_end_at']) + timedelta(minutes=return_minutes)
             total = ceil((finish - query.at).total_seconds() / 60)
+            min_total_ok = total if min_total_ok is None else min(min_total_ok, total)
             if total > query.duration:
                 continue
-            key = (len(path), sum(p['score'] for p in path), -total)
+            nodes, legs, path_m, ratio, penalty = route_legs(anchor, path)
+            adjusted = sum(item['score'] for item in path) - penalty
+            key = (len(path), round(adjusted, 4), -total)
             if best is None or key > best[0]:
-                best = (key, path, total, return_m, return_minutes, finish)
+                best = (key, path, total, return_m, return_minutes, finish,
+                        nodes, legs, path_m, ratio, penalty)
     if best is None:
-        return {'route': None, 'empty_reason': '没有能在时限和总预算内完成用餐并返回酒店的路线。', 'mode': data.get('mode', 'demo')}
-    _, path, total, return_m, return_minutes, finish = best
-    def stop(entity, type_, arrival, departure, walk_minutes, stay):
-        return {'type': type_, 'id': entity['id'], 'name': entity['name'], 'lng': entity['lng'], 'lat': entity['lat'],
-                'arrival_at': arrival, 'departure_at': departure, 'walk_minutes': walk_minutes, 'stay_minutes': stay}
-    stops = [stop(hotel, 'hotel', query.at.isoformat(), query.at.isoformat(), 0, 0)]
+        kind, reason_text, hints = _empty_route(
+            query, first_fail, path_count, return_ok, min_return, min_total_ok)
+        return {'route': None, 'empty_reason': reason_text, 'empty_kind': kind,
+                'empty_kind_label': ROUTE_EMPTY_LABELS[kind], 'empty_hints': hints,
+                'mode': data.get('mode', 'demo')}
+    (_, path, total, return_m, return_minutes, finish,
+     nodes, legs, path_m, ratio, penalty) = best
+
+    def stop(entity, type_, arrival, departure, walk_minutes, stay, closes_at=None):
+        value = {'type': type_, 'id': entity['id'], 'name': entity['name'], 'lng': entity['lng'], 'lat': entity['lat'],
+                 'arrival_at': arrival, 'departure_at': departure, 'walk_minutes': walk_minutes, 'stay_minutes': stay}
+        if closes_at is not None:
+            value['closes_at'] = closes_at
+        return value
+
+    stops = [stop(anchor, 'hotel', query.at.isoformat(), query.at.isoformat(), 0, 0)]
     for item in path:
         stops.append(stop(item['shop'], 'shop', item['arrival_at'], item['service_end_at'],
-                          item['walk_minutes'], item['shop'].get('stay_minutes', 20)))
-    stops.append(stop(hotel, 'hotel', finish.isoformat(), finish.isoformat(), return_minutes, 0))
-    cost = sum(p['shop']['avg_price'] for p in path)
-    title = '放下行李，去吃一口夜无锡'
-    text = f'【夜无锡·演示路线】{query.at:%Y-%m-%d %H:%M}\n' + '\n'.join(
+                          item['walk_minutes'], item['shop'].get('stay_minutes', 20), item['closes_at']))
+    stops.append(stop(anchor, 'hotel', finish.isoformat(), finish.isoformat(), return_minutes, 0))
+    cost = sum(item['shop']['avg_price'] for item in path)
+    title = '放下行李，去吃一口夜无锡' if not anchored_on_origin else '从我的位置出发，去吃一口夜无锡'
+
+    walk_bits = []
+    for index, (_, estimated, minutes) in enumerate(legs):
+        walk_bits.append(f'{nodes[index]["name"]}→{nodes[index + 1]["name"]} {minutes} 分钟（约 {estimated} 米）')
+    bend = '基本顺路' if ratio <= 1.15 else '轻度绕行' if ratio <= 1.5 else '明显绕行'
+    chain = ' → '.join([anchor['name']] + [item['shop']['name'] for item in path] + [anchor['name']])
+    if len(path) == 1:
+        order_reason = '只安排一站：两站方案在该时间、预算或步行上限内不可行。'
+    else:
+        order_reason = '两站顺序先按闭店可行性过滤，再取全程时长更短的一条；反向顺序会更晚到店或更晚返回。'
+    price_bits = ' + '.join(f'{item["shop"]["name"]} ¥{item["shop"]["avg_price"]:g}' for item in path)
+    anchor_note = ('起终点：我的位置（定位起点，首末站为同一位置）。' if anchored_on_origin
+                   else f'起终点：{hotel["name"]}（已订酒店锚点，首末站为同一家酒店）。')
+    explanations = [
+        anchor_note,
+        f'顺序：{chain}。{order_reason}',
+        '步行：' + '；'.join(walk_bits) + '。均为直线×1.3 估算，非导航。',
+        f'预算：{price_bits} = ¥{cost:g}，不超过人均预算 ¥{query.budget:g}。',
+        f'时长：全程 {total} 分钟 ≤ 设定 {query.duration} 分钟，预计 {finish:%H:%M} 回到起点。',
+        f'返程：最后一段步行 {return_minutes} 分钟 ≤ 上限 {query.max_walk_minutes} 分钟。',
+        f'折返：{bend}，绕行系数 {ratio:.2f}（1.00 为最顺路），已扣 {penalty:.1f} 分；两站若一东一西会被降权。',
+    ]
+    for index, item in enumerate(path, 1):
+        closes = parse_at(item['closes_at'])
+        end = parse_at(item['service_end_at'])
+        margin = int((closes - end).total_seconds() // 60)
+        explanations.append(
+            f'第{index}站 {item["shop"]["name"]}：{parse_at(item["arrival_at"]):%H:%M} 到店、{end:%H:%M} 吃完；'
+            f'公示营业至 {closes:%m-%d %H:%M}，闭店余量 {margin} 分钟。')
+        explanations.append(
+            f'第{index}站证据：{len(item["evidence_ids"])} 条有效营业证据，有效至 '
+            f'{parse_at(item["fresh_until"]):%m-%d %H:%M}（非实时）。')
+
+    text = f'【夜无锡·演示路线】{query.at:%Y-%m-%d %H:%M}\n起点与终点：{anchor["name"]}\n' + '\n'.join(
         f'{parse_at(s["arrival_at"]):%H:%M} {s["name"]}（步行约{s["walk_minutes"]}分钟，停留{s["stay_minutes"]}分钟）' for s in stops)
     text += f'\n全程约{total}分钟，人均合计约{cost:g}元。步行估算非导航，营业非实时。'
-    route = {'id': 'route-' + '-'.join(p['shop']['id'] for p in path), 'title': title, 'hotel_id': hotel['id'],
+    route = {'id': 'route-' + '-'.join(item['shop']['id'] for item in path), 'title': title, 'hotel_id': hotel['id'],
+             'hotel_name': hotel['name'], 'anchor_name': anchor['name'], 'anchored_on_origin': anchored_on_origin,
              'stops': stops, 'total_minutes': total,
-             'total_estimated_walk_m': sum(p['estimated_walk_m'] for p in path) + return_m,
+             'total_estimated_walk_m': path_m,
              'estimated_cost': cost, 'return_at': finish.isoformat(), 'share_text': text,
+             'backtrack_ratio': round(ratio, 3), 'backtrack_penalty': penalty,
+             'explanations': explanations,
              'warnings': ['演示路线仅供功能参考', '距离按直线×1.3估算，桥梁、路网、过街等待未计入；非导航',
                           '预算按人均字段累加，不含住宿交通；实际营业与菜品情况需再次确认']}
     return {'route': route, 'empty_reason': None, 'mode': data.get('mode', 'demo')}

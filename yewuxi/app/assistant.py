@@ -27,7 +27,7 @@ STOP_ALIASES = {'酒店', '民宿', '夜栖酒店', '演示', '片区'}
 AVOID_WORDS = {'海鲜': 'seafood', '花生': 'peanut', '牛奶': 'milk', '奶制品': 'milk', '鸡蛋': 'egg'}
 AVOID_LABELS = {'seafood': '海鲜', 'peanut': '花生', 'milk': '乳制品', 'egg': '蛋类'}
 CN_DIGITS = {'零': 0, '一': 1, '二': 2, '两': 2, '三': 3, '四': 4, '五': 5, '六': 6, '七': 7, '八': 8, '九': 9}
-QUERY_HINT = re.compile(r'吃|店|夜|住|酒店|人均|预算|步行|亲子|孩子|路线|行程|推荐|附近|宵夜|夜宵')
+QUERY_HINT = re.compile(r'吃|店|夜|住|酒店|人均|预算|步行|路线|行程|推荐|附近|宵夜|夜宵')
 SEMANTIC_HINT = re.compile(r'氛围|本地人|老店|拍照|故事|清淡|特色|巷子|隐藏|宝藏|适合|感觉|地道|传统|热的|甜品|小吃|小笼|面馆')
 
 
@@ -110,7 +110,6 @@ def parse_rules(text, data, base=None):
     defaults = data.get('defaults') if isinstance(data.get('defaults'), dict) else {}
     budget = defaults.get('budget', 40)
     walk_minutes = defaults.get('max_walk_minutes', 15)
-    family = False
     avoid = []
     category = ''
     q = ''
@@ -161,10 +160,6 @@ def parse_rules(text, data, base=None):
                 walk_matched = True
                 covered += 1
             break
-
-    if re.search(r'亲子|孩子|小孩|带娃|儿童|一家三口|家庭', text):
-        family = True
-        covered += 1
 
     if re.search(r'不吃|不想吃|忌口|过敏|避免|不能吃', text):
         for word, code in AVOID_WORDS.items():
@@ -217,7 +212,7 @@ def parse_rules(text, data, base=None):
         covered += 1
 
     return {'fields': {'hotel_id': hotel_id, 'area_id': area_id, 'at': at, 'budget': budget,
-                       'max_walk_minutes': walk_minutes, 'family': family, 'avoid': tuple(avoid),
+                       'max_walk_minutes': walk_minutes, 'avoid': tuple(avoid),
                        'category': category, 'q': q, 'limit': limit, 'duration': duration, 'tool': tool},
             'covered': covered, 'notes': notes}
 
@@ -319,7 +314,7 @@ class Assistant:
         fields = intent['fields']
         params = {'hotel_id': fields['hotel_id'], 'at': fields['at'].isoformat(),
                   'budget': str(fields['budget']), 'max_walk_minutes': str(fields['max_walk_minutes']),
-                  'family': 'true' if fields['family'] else 'false', 'avoid': ','.join(fields['avoid']),
+                  'avoid': ','.join(fields['avoid']),
                   'category': fields['category'], 'q': fields['q'], 'limit': str(fields['limit']),
                   'duration': str(fields['duration'])}
         if fields['area_id']:
@@ -353,7 +348,7 @@ class Assistant:
                 'intent': {'method': intent['method'], 'tool': fields['tool'], 'covered': intent['covered'],
                            'fields': {'hotel_id': fields['hotel_id'], 'area_id': fields['area_id'],
                                       'at': fields['at'].isoformat(), 'budget': fields['budget'],
-                                      'max_walk_minutes': fields['max_walk_minutes'], 'family': fields['family'],
+                                      'max_walk_minutes': fields['max_walk_minutes'],
                                       'avoid': list(fields['avoid']), 'category': fields['category'],
                                       'q': fields['q'], 'limit': fields['limit'], 'duration': fields['duration']},
                            'notes': notes},
@@ -426,7 +421,7 @@ class Assistant:
                 '示例：用户说“22:30 住清名桥，人均30，步行10分钟” → '
                 '{"hotel_id":"H01","area_id":"A","at":"22:30","budget":30,"max_walk_minutes":10,"tool":"recommend"}\n'
                 '输出字段：hotel_id, area_id, at(HH:MM), budget(1-1000), max_walk_minutes(1-60), '
-                'family(true/false), avoid(array), category, q(只填具体菜名或店名), duration(20-120), '
+                'avoid(array), category, q(只填具体菜名或店名), duration(20-120), '
                 'tool(recommend 或 route)。没有把握的字段省略。')
         content = self._chat([{'role': 'system', 'content': system}, {'role': 'user', 'content': user}],
                              max_tokens=400, json_mode=True)
@@ -523,9 +518,6 @@ def _sanitize_llm(value, data, text):
             continue
         if low <= number <= high:
             result[key] = int(number) if integer else number
-    if isinstance(value.get('family'), bool):
-        if not value['family'] or re.search(r'亲子|孩子|小孩|带娃|儿童|家庭', text):
-            result['family'] = value['family']
     if isinstance(value.get('avoid'), list) and re.search(r'不吃|不想吃|忌口|过敏|避免|不能吃', text):
         result['avoid'] = tuple(sorted({item for item in value['avoid'] if item in ALLERGENS}))
     categories = {s['category'] for s in data['shops']} - {'夜宵', '宵夜'}
@@ -566,8 +558,6 @@ def narrate(result, query, fields):
     if not items:
         return result.get('empty_reason') or '没有符合条件的店铺。'
     parts = [f"按人均≤{query.budget:g}元、步行≤{query.max_walk_minutes}分钟"]
-    if query.family:
-        parts.append('、亲子友好')
     if query.avoid:
         parts.append('、避开' + '、'.join(AVOID_LABELS.get(item, item) for item in query.avoid))
     parts.append(f"，共 {result['total']} 家符合条件，按可解释评分排序：")
