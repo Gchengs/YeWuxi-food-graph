@@ -1,21 +1,14 @@
 {
-  "generated_at": "2026-12-03T20:15:07+08:00",
+  "generated_at": "2026-12-05T13:00:00+08:00",
   "a_total": 34,
-  "attribute_cells": 170,
-  "filled_cells": 170,
-  "inferred_cells": 75,
-  "verified_cells": 95,
+  "attribute_cells": 136,
+  "filled_cells": 136,
+  "inferred_cells": 52,
+  "verified_cells": 84,
   "remaining_cells": 0,
-  "applied_this_run": 167,
+  "applied_this_run": 136,
   "manual_values": 0,
   "by_attribute": {
-    "kid_friendly": {
-      "filled": 34,
-      "inferred": 23,
-      "verified": 11,
-      "null": 0,
-      "total": 34
-    },
     "seating": {
       "filled": 34,
       "inferred": 1,
@@ -46,11 +39,11 @@
     }
   },
   "by_source_type": {
-    "platform": 84,
-    "ugc": 8,
-    "推定": 75
+    "platform": 75,
+    "推定": 52,
+    "ugc": 6
   },
-  "core_fields_total": 510,
-  "core_fields_known": 510,
+  "core_fields_total": 476,
+  "core_fields_known": 476,
   "known_value_rate": 1.0
 }

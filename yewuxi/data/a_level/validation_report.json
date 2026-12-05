@@ -17,23 +17,21 @@
   ],
   "structure_completeness": 1.0,
   "known_value_rate": 1.0,
-  "known_value_note": "510/510 有值；其中 75 个为推定 low，95 个有公开来源或核验。",
-  "attribute_cells": 170,
-  "inferred_cells": 75,
-  "verified_cells": 95,
+  "known_value_note": "476/476 有值；其中 52 个为推定 low，84 个有公开来源或核验。",
+  "attribute_cells": 136,
+  "inferred_cells": 52,
+  "verified_cells": 84,
   "attr_null_counts": {
-    "kid_friendly": 0,
     "seating": 0,
     "spicy": 0,
     "allergens": 0,
     "heritage_years": 0
   },
-  "evidence_total": 367,
+  "evidence_total": 333,
   "support_evidence_by_field": {
     "hours": 98,
     "address": 54,
     "price": 39,
-    "family": 34,
     "other": 68,
     "allergens": 34,
     "heritage": 37

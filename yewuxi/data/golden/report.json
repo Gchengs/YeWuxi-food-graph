@@ -1,9 +1,9 @@
 {
   "queries": 30,
   "types": {
+    "对抗": 10,
     "常规": 10,
-    "边界": 10,
-    "对抗": 10
+    "边界": 10
   },
   "hit_rate_at_5": {
     "value": 1.0,
@@ -11,13 +11,13 @@
     "denominator": 13
   },
   "ndcg_at_5": {
-    "value": 0.9961,
+    "value": 0.9322,
     "queries": 13
   },
   "hard_constraint_violation_rate": {
     "value": 0.0,
     "violations": 0,
-    "returned_items": 39
+    "returned_items": 33
   },
   "empty_answer_accuracy": {
     "value": 1.0,
@@ -26,14 +26,18 @@
   },
   "explanation_assertion_rate": {
     "value": 1.0,
-    "passed": 234,
-    "checks": 234,
+    "passed": 198,
+    "checks": 198,
     "note": "机器可核验断言（步行/价格/招牌/证据条数/到店时刻/非导航），不等同人工解释正确率。"
   },
   "route_pass_rate": {
     "value": 1.0,
     "passed": 3,
     "denominator": 3
+  },
+  "route_hard_violations": {
+    "violations": 0,
+    "routes": 3
   },
   "failed_queries": [],
   "per_query": [
@@ -52,12 +56,11 @@
       "expected_empty": false,
       "returned_ids": [
         "S-A156",
-        "S-A136",
         "S-A119",
         "S-A141",
         "S-A148",
-        "S-A128",
-        "S-A149"
+        "S-A149",
+        "S-A218"
       ],
       "empty_reason": null,
       "hit_at_5": true,
@@ -74,8 +77,8 @@
       "empty_correct": true,
       "hard_violations": [],
       "assertion_failures": [],
-      "explanation_checks": 42,
-      "explanation_passed": 42,
+      "explanation_checks": 36,
+      "explanation_passed": 36,
       "passed": true
     },
     {
@@ -92,7 +95,7 @@
       },
       "expected_empty": true,
       "returned_ids": [],
-      "empty_reason": "没有符合全部条件的店铺（主要排除原因：类别不符，32 家）；该片区没有所选品类的 A 级店；可换品类或不限品类。",
+      "empty_reason": "没有符合全部条件的店铺（主要排除原因：类别不符，33 家）；该片区没有所选品类的 A 级店；可换品类或不限品类。",
       "hit_at_5": null,
       "ndcg_at_5": null,
       "relevant_ids": [],
@@ -196,17 +199,16 @@
       "id": "Q06",
       "type": "常规",
       "tool": "recommend",
-      "title": "带孩子，22:30，要求不辣、有座位",
+      "title": "22:30 出发但只走 1 分钟，边界外无可达店",
       "params": {
         "hotel_id": "H01",
         "at": "2026-12-05T22:30:00+08:00",
         "budget": "200",
-        "max_walk_minutes": "20",
-        "family": "true"
+        "max_walk_minutes": "1"
       },
       "expected_empty": true,
       "returned_ids": [],
-      "empty_reason": "没有符合全部条件的店铺（主要排除原因：亲子条件不符或未知，29 家）；亲子/座位/辣度字段未核验或不满足；可取消亲子筛选。",
+      "empty_reason": "没有符合全部条件的店铺（主要排除原因：步行时间超限，32 家）；附近步行范围内没有符合项；可放宽步行分钟或更换酒店。",
       "hit_at_5": null,
       "ndcg_at_5": null,
       "relevant_ids": [],
@@ -232,13 +234,11 @@
       "expected_empty": false,
       "returned_ids": [
         "S-A156",
-        "S-A136",
-        "S-A119",
-        "S-A128"
+        "S-A119"
       ],
       "empty_reason": null,
       "hit_at_5": true,
-      "ndcg_at_5": 1.0,
+      "ndcg_at_5": 0.7611,
       "relevant_ids": [
         "S-A156",
         "S-A136",
@@ -248,8 +248,8 @@
       "empty_correct": true,
       "hard_violations": [],
       "assertion_failures": [],
-      "explanation_checks": 24,
-      "explanation_passed": 24,
+      "explanation_checks": 12,
+      "explanation_passed": 12,
       "passed": true
     },
     {
@@ -266,12 +266,11 @@
       },
       "expected_empty": false,
       "returned_ids": [
-        "A01",
-        "A04"
+        "A01"
       ],
       "empty_reason": null,
       "hit_at_5": true,
-      "ndcg_at_5": 1.0,
+      "ndcg_at_5": 0.7872,
       "relevant_ids": [
         "A01",
         "A04"
@@ -279,8 +278,8 @@
       "empty_correct": true,
       "hard_violations": [],
       "assertion_failures": [],
-      "explanation_checks": 12,
-      "explanation_passed": 12,
+      "explanation_checks": 6,
+      "explanation_passed": 6,
       "passed": true
     },
     {
@@ -299,11 +298,11 @@
       "returned_ids": [
         "S-A156",
         "S-A119",
-        "S-A128"
+        "S-A149"
       ],
       "empty_reason": null,
       "hit_at_5": true,
-      "ndcg_at_5": 1.0,
+      "ndcg_at_5": 0.8557,
       "relevant_ids": [
         "S-A156",
         "S-A119",
@@ -334,6 +333,9 @@
         "S-A119"
       ],
       "empty_reason": null,
+      "empty_kind": null,
+      "backtrack_ratio": 1.138,
+      "backtrack_penalty": 1.66,
       "hard_violations": [],
       "assertion_failures": [],
       "explanation_checks": 0,
@@ -353,13 +355,12 @@
       },
       "expected_empty": false,
       "returned_ids": [
-        "S-A136",
         "S-A119",
         "S-A148"
       ],
       "empty_reason": null,
       "hit_at_5": true,
-      "ndcg_at_5": 1.0,
+      "ndcg_at_5": 0.7654,
       "relevant_ids": [
         "S-A136",
         "S-A119",
@@ -368,8 +369,8 @@
       "empty_correct": true,
       "hard_violations": [],
       "assertion_failures": [],
-      "explanation_checks": 18,
-      "explanation_passed": 18,
+      "explanation_checks": 12,
+      "explanation_passed": 12,
       "passed": true
     },
     {
@@ -491,12 +492,11 @@
       "expected_empty": false,
       "returned_ids": [
         "S-A156",
-        "S-A136",
         "S-A119",
         "S-A141",
         "S-A148",
-        "S-A128",
-        "S-A149"
+        "S-A149",
+        "S-A218"
       ],
       "empty_reason": null,
       "hit_at_5": true,
@@ -513,8 +513,8 @@
       "empty_correct": true,
       "hard_violations": [],
       "assertion_failures": [],
-      "explanation_checks": 42,
-      "explanation_passed": 42,
+      "explanation_checks": 36,
+      "explanation_passed": 36,
       "passed": true
     },
     {
@@ -575,18 +575,17 @@
       "id": "Q19",
       "type": "边界",
       "tool": "recommend",
-      "title": "亲子 + 忌口海鲜同时成立，应无结果",
+      "title": "崇安寺 22:30 想吃面食，片区无营业店",
       "params": {
-        "hotel_id": "H01",
+        "hotel_id": "H02",
         "at": "2026-12-05T22:30:00+08:00",
         "budget": "200",
-        "max_walk_minutes": "20",
-        "family": "true",
-        "avoid": "seafood"
+        "max_walk_minutes": "15",
+        "category": "面食"
       },
       "expected_empty": true,
       "returned_ids": [],
-      "empty_reason": "没有符合全部条件的店铺（主要排除原因：亲子条件不符或未知，29 家）；亲子/座位/辣度字段未核验或不满足；可取消亲子筛选。",
+      "empty_reason": "没有符合全部条件的店铺（主要排除原因：类别不符，33 家）；该片区没有所选品类的 A 级店；可换品类或不限品类。",
       "hit_at_5": null,
       "ndcg_at_5": null,
       "relevant_ids": [],
@@ -601,17 +600,16 @@
       "id": "Q20",
       "type": "边界",
       "tool": "recommend",
-      "title": "崇安寺 22:30 亲子筛选，属性不满足应空",
+      "title": "预算 1 元，任何 A 级店都超预算",
       "params": {
-        "hotel_id": "H02",
+        "hotel_id": "H01",
         "at": "2026-12-05T22:30:00+08:00",
-        "budget": "200",
-        "max_walk_minutes": "15",
-        "family": "true"
+        "budget": "1",
+        "max_walk_minutes": "20"
       },
       "expected_empty": true,
       "returned_ids": [],
-      "empty_reason": "没有符合全部条件的店铺（主要排除原因：亲子条件不符或未知，29 家）；亲子/座位/辣度字段未核验或不满足；可取消亲子筛选。",
+      "empty_reason": "没有符合全部条件的店铺（主要排除原因：预算不符或未知，34 家）；该预算内没有符合条件的 A 级店；可提高预算或减少人数。",
       "hit_at_5": null,
       "ndcg_at_5": null,
       "relevant_ids": [],
@@ -696,7 +694,7 @@
       },
       "expected_empty": true,
       "returned_ids": [],
-      "empty_reason": "没有符合全部条件的店铺（主要排除原因：到店或用餐时段不营业，18 家）；该时段可完成用餐的店不足；可提前或延后到店时间。",
+      "empty_reason": "没有符合全部条件的店铺（主要排除原因：步行时间超限，15 家）；附近步行范围内没有符合项；可放宽步行分钟或更换酒店。",
       "hit_at_5": null,
       "ndcg_at_5": null,
       "relevant_ids": [],
@@ -720,7 +718,7 @@
       },
       "expected_empty": true,
       "returned_ids": [],
-      "empty_reason": "没有符合全部条件的店铺（主要排除原因：到店或用餐时段不营业，16 家）；该时段可完成用餐的店不足；可提前或延后到店时间。",
+      "empty_reason": "没有符合全部条件的店铺（主要排除原因：步行时间超限，15 家）；附近步行范围内没有符合项；可放宽步行分钟或更换酒店。",
       "hit_at_5": null,
       "ndcg_at_5": null,
       "relevant_ids": [],
@@ -770,7 +768,7 @@
       },
       "expected_empty": true,
       "returned_ids": [],
-      "empty_reason": "没有符合全部条件的店铺（主要排除原因：片区不符，26 家）；该片区没有符合条件的店；可切换片区或不限片区。",
+      "empty_reason": "没有符合全部条件的店铺（主要排除原因：片区不符，19 家）；该片区没有符合条件的店；可切换片区或不限片区。",
       "hit_at_5": null,
       "ndcg_at_5": null,
       "relevant_ids": [],
@@ -788,10 +786,10 @@
       "title": "证据在到店后、用餐结束前失效，应排除",
       "params": {
         "hotel_id": "H01",
-        "at": "2026-12-11T18:10:00+08:00",
+        "at": "2026-12-07T11:20:00+08:00",
         "budget": "200",
         "max_walk_minutes": "20",
-        "q": "新万鑫"
+        "q": "老牛窝里"
       },
       "expected_empty": true,
       "returned_ids": [],
@@ -810,23 +808,23 @@
       "id": "Q28",
       "type": "对抗",
       "tool": "recommend",
-      "title": "200m 内同名门店不得互换地址或证据",
+      "title": "同名不同级门店不得互换地址或证据",
       "params": {
         "hotel_id": "H01",
         "at": "2026-12-06T12:00:00+08:00",
         "budget": "200",
         "max_walk_minutes": "20",
-        "q": "清名桥面馆"
+        "q": "老牛窝里"
       },
       "expected_empty": false,
       "returned_ids": [
-        "A04"
+        "A03"
       ],
       "empty_reason": null,
       "hit_at_5": true,
       "ndcg_at_5": 1.0,
       "relevant_ids": [
-        "A04"
+        "A03"
       ],
       "empty_correct": true,
       "hard_violations": [],
@@ -853,6 +851,9 @@
         "S-B114"
       ],
       "empty_reason": null,
+      "empty_kind": null,
+      "backtrack_ratio": 1.688,
+      "backtrack_penalty": 8.26,
       "hard_violations": [],
       "assertion_failures": [],
       "explanation_checks": 0,
@@ -873,7 +874,8 @@
       },
       "expected_empty": true,
       "returned_ids": [],
-      "empty_reason": "没有能在时限和总预算内完成用餐并返回酒店的路线。",
+      "empty_reason": "预算 ¥30 内没有可到店的 A 级店（主要卡点：人均预算，29 家被排除）。",
+      "empty_kind": "budget",
       "hard_violations": [],
       "assertion_failures": [],
       "explanation_checks": 0,
@@ -883,7 +885,7 @@
   ],
   "data": {
     "path": "data\\candidates.json",
-    "sha256": "9893ea06fc2f90d353b494f1d996231aea75c5960eb5c310e61d319da440d60b",
+    "sha256": "0f0a51bd5581ace947303dce12b720f3ebf4af6f6651029716ca0cf4b4a9a2a5",
     "schema_version": "2.0.0",
     "mode": "real",
     "shops": 100
@@ -891,6 +893,6 @@
   "query_file": "data\\golden\\queries.json",
   "label_file": "data\\golden\\labels.csv",
   "label_status": "rule_seeded_unadjudicated",
-  "label_note": "标签按查询意图直接从店铺字段推导（品类/名称/价格/营业时段/属性/证据），未使用系统 top5 反推；v3 已按 A01 营业时段修正与 9 家补时段重标，Q02/Q06/Q18 改为空态；仍未完成两名独立标注员签字与第三人裁决，因此 HitRate/NDCG 只作软件回归基线，不作为真实推荐效果结论。",
+  "label_note": "标签按查询意图直接从店铺字段推导（品类/名称/价格/营业时段/属性/证据），未使用系统 top5 反推；v3 已按 A01 营业时段修正与 9 家补时段重标，Q02/Q06/Q18 改为空态；2026-12-05 数据按口碑阶梯重新定级（A34/B63/C3，9 家升 A、9 家降级），Q27 改用 A03 的证据失效窗口并加 11:00 反例，Q28 改用当前唯一的同名跨级对 A03/S-A211；仍未完成两名独立标注员签字与第三人裁决，因此 HitRate/NDCG 只作软件回归基线，不作为真实推荐效果结论。",
   "as_of": "2026-12-05T22:30:00+08:00"
 }

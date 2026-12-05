@@ -1,0 +1,120 @@
+{
+  "name": "已订酒店锚点路线 Golden Query 5 条",
+  "version": "1.0.0",
+  "data_tag": "data-v3",
+  "as_of": "2026-12-05T22:30:00+08:00",
+  "label_status": "anchor_route_regression_unadjudicated",
+  "label_note": "与 data/golden/queries.json 共用 scripts/eval_golden.py，单独成组。5 条都要求起终点为已订酒店、总价与总时长可对账、停靠点通过闭店与营业证据复核、且路线带字段级解释；不计算 HitRate/NDCG，标签只作软件回归基线。",
+  "queries": [
+    {
+      "id": "R01",
+      "type": "常规",
+      "tool": "route",
+      "title": "住清名桥，22:30 出发，两站夜宵并回到酒店",
+      "params": {
+        "hotel_id": "H01",
+        "at": "2026-12-05T22:30:00+08:00",
+        "budget": "200",
+        "max_walk_minutes": "20",
+        "duration": "120"
+      },
+      "expected_empty": false,
+      "assertions": {
+        "min_shop_stops": 2,
+        "max_shop_stops": 2,
+        "max_cost": 200,
+        "max_minutes": 120,
+        "require_explanations": true
+      },
+      "label_basis": "已订 H01；默认预算 200、步行 20 分钟、时长 120 分钟，应生成两站路线并返回同一酒店。"
+    },
+    {
+      "id": "R02",
+      "type": "常规",
+      "tool": "route",
+      "title": "住崇安寺，22:30 出发，两站夜宵并回到酒店",
+      "params": {
+        "hotel_id": "H02",
+        "at": "2026-12-05T22:30:00+08:00",
+        "budget": "150",
+        "max_walk_minutes": "20",
+        "duration": "120"
+      },
+      "expected_empty": false,
+      "assertions": {
+        "min_shop_stops": 2,
+        "max_shop_stops": 2,
+        "max_cost": 150,
+        "max_minutes": 120,
+        "require_explanations": true
+      },
+      "label_basis": "换已订酒店 H02，验证锚点切换后仍以该酒店为起终点，而不是固定 H01。"
+    },
+    {
+      "id": "R03",
+      "type": "边界",
+      "tool": "route",
+      "title": "凌晨 00:30 从酒店出发，跨午夜营业段两站路线",
+      "params": {
+        "hotel_id": "H03",
+        "at": "2026-12-06T00:30:00+08:00",
+        "budget": "200",
+        "max_walk_minutes": "20",
+        "duration": "120"
+      },
+      "expected_empty": false,
+      "assertions": {
+        "min_shop_stops": 2,
+        "max_shop_stops": 2,
+        "max_cost": 200,
+        "max_minutes": 120,
+        "require_explanations": true
+      },
+      "label_basis": "跨午夜边界：停靠点营业时段按开门当天计算，返程可跨到次日 02:00 前后。"
+    },
+    {
+      "id": "R04",
+      "type": "边界",
+      "tool": "route",
+      "title": "步行上限 15 分钟、时长上限 90 分钟，两站路线贴边通过",
+      "params": {
+        "hotel_id": "H04",
+        "at": "2026-12-05T22:30:00+08:00",
+        "budget": "120",
+        "max_walk_minutes": "15",
+        "duration": "90"
+      },
+      "expected_empty": false,
+      "assertions": {
+        "min_shop_stops": 2,
+        "max_shop_stops": 2,
+        "max_cost": 120,
+        "max_minutes": 90,
+        "require_explanations": true
+      },
+      "label_basis": "检查每一段步行与返程都不超过 15 分钟，且总时长不超过 90 分钟；允许恰好等于上限。"
+    },
+    {
+      "id": "R05",
+      "type": "对抗",
+      "tool": "route",
+      "title": "预算 80 元只够一站，不得为凑两站而超预算",
+      "params": {
+        "hotel_id": "H02",
+        "at": "2026-12-06T12:00:00+08:00",
+        "budget": "80",
+        "max_walk_minutes": "15",
+        "duration": "90"
+      },
+      "expected_empty": false,
+      "assertions": {
+        "min_shop_stops": 1,
+        "max_shop_stops": 1,
+        "max_cost": 80,
+        "max_minutes": 90,
+        "require_explanations": true
+      },
+      "label_basis": "对抗“必须凑两站”：预算内只够一站时输出一站，总价仍不得超过 80 元。"
+    }
+  ]
+}

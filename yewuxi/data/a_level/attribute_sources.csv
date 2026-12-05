@@ -1,14 +1,11 @@
 ﻿店铺ID,店名,属性,值,来源类型,来源标题,来源URL,原文摘要,置信度,备注
-A01,新万鑫银丝面·蟹宴馆（南长街店）,亲子,true,platform,Trip.com·新万鑫银丝面·蟹宴馆(南长街店),https://us.trip.com/restaurant/china/wuxi/detail/xin-wan-xin-noodle-restaurant-69113416/,Amenities: High chairs；地址南长街贺弄1号,high,
 A01,新万鑫银丝面·蟹宴馆（南长街店）,过敏原,"[""seafood""]",platform,Trip.com·新万鑫银丝面·蟹宴馆(南长街店),https://us.trip.com/restaurant/china/wuxi/detail/xin-wan-xin-noodle-restaurant-69113416/,招牌菜：蟹粉面、三虾面,high,
 A01,新万鑫银丝面·蟹宴馆（南长街店）,座位,true,platform,高德地图 POI（place/around 快照）,https://www.amap.com/place/B0L19LIAFZ,类型：餐饮服务;中餐厅;中餐厅；业态：面馆（堂食）,medium,
-A03,老牛窝里（南下塘店）,亲子,true,ugc,无锡亲子三日游攻略,http://m.toutiao.com/group/7653943780340531718/,老牛窝里（南下塘店）…有儿童座椅和宝宝碗,medium,
 A03,老牛窝里（南下塘店）,座位,true,platform,城市吧·老牛窝里(南下塘店),https://wuxi.city8.com/cater/8c6xid79c2oob6bb97,餐饮美食；中餐厅；堂食,medium,
 A03,老牛窝里（南下塘店）,过敏原,"[""seafood""]",platform,携程·老牛窝里(南下塘店),http://you.ctrip.com/food/wuxi10/5116259-dianping-p3.html,清炒蟹粉、清炒河虾仁、糖醋带鱼,high,
 A04,清名桥面馆（南长街店）,辣度,false,platform,太湖明珠网·清名桥面馆,https://news.thmz.com/col89/2023-10-22/1383877.html,主打手工清汤面，选用特制高汤,medium,
 A04,清名桥面馆（南长街店）,过敏原,"[""seafood""]",platform,太湖明珠网·清名桥面馆,https://news.thmz.com/col89/2023-10-22/1383877.html,虾仁、蹄筋、鳝片,medium,
 A04,清名桥面馆（南长街店）,座位,true,platform,高德地图 POI（place/around 快照）,https://www.amap.com/place/B0J2SUE28X,类型：餐饮服务;中餐厅;中餐厅；业态：面馆（堂食）,medium,
-B01,王兴记（中山路总店）,亲子,true,platform,Trip.com·王兴记(中山路店),https://tw.trip.com/restaurant/china/wuxi/detail/wang-xing-ji-11262138/,設施：兒童餐椅,high,
 B01,王兴记（中山路总店）,过敏原,"[""seafood""]",platform,Trip.com·王兴记(中山路店),https://tw.trip.com/restaurant/china/wuxi/detail/wang-xing-ji-11262138/,蝦仁餛飩、蟹黃湯包、蟹粉小籠,high,
 B01,王兴记（中山路总店）,座位,true,platform,高德地图 POI（place/around 快照）,https://www.amap.com/place/B01FE02BXY,类型：餐饮服务;中餐厅;中餐厅；业态：中餐（堂食）,medium,
 S-A102,贡梅老面馆,过敏原,"[""seafood""]",platform,携程·贡梅老面馆,https://you.ctrip.com/food/wuxi10/148433043-dianping215638074.html,蟹粉龙虾拌面、番茄虾滑面,high,
@@ -23,7 +20,6 @@ S-B107,无锡苏宁JW万豪酒店-大堂酒廊,座位,true,platform,高德地图
 S-B108,三皇街鸿运大包后西溪总店,经营年限,10,platform,企查查·三皇街鸿运大包,https://www.qixin.com/ability/fd876a97-4316-4b50-8da1-1da6ef48b00c,成立日期 2016-09-02,high,
 S-A112,江南米香小酒馆(南下塘店),经营年限,7,platform,店长直聘·江南米香,https://b.dianzhangzhipin.com/company/0HVz3t26.html,成立于 2019-05-08,high,
 S-A112,江南米香小酒馆(南下塘店),座位,true,platform,高德地图 POI（place/around 快照）,https://www.amap.com/place/B0FFKONMK2,类型：餐饮服务;餐饮相关场所;餐饮相关；业态：江浙菜（堂食）,medium,
-S-A113,月半弄·无锡菜•江湖菜(南下塘店),亲子,true,platform,Trip.com·月半弄·无锡菜•江湖菜(南下塘店),https://hk.trip.com/restaurant/china/wuxi/detail/restaurant-57169250/,High chairs（儿童餐椅）,high,
 S-A113,月半弄·无锡菜•江湖菜(南下塘店),辣度,true,ugc,西安在线·月半弄菜品问答,https://m.china-xian.com/question/202611/gjmd9kb183.htm,香辣虾、藤椒牛蛙；江湖菜,medium,
 S-A113,月半弄·无锡菜•江湖菜(南下塘店),过敏原,"[""seafood""]",platform,Trip.com·月半弄·无锡菜•江湖菜(南下塘店),https://hk.trip.com/restaurant/china/wuxi/detail/restaurant-57169250/,熟醉大閘蟹、松鼠鱸魚,high,
 S-A113,月半弄·无锡菜•江湖菜(南下塘店),经营年限,8,platform,网易·月半弄,https://c.m.163.com/news/a/FKT7VURG0522BCFL.html,2020-08 报道：开业 2 年,high,
@@ -32,36 +28,30 @@ S-A114,三宁茶馆,座位,true,platform,高德地图 POI（place/around 快照�
 S-A119,倒倒满·烧烤酒馆(南下塘店),经营年限,1,platform,BOSS直聘·倒倒满,https://m.zhipin.com/companys/fa2614d9191f41960nVy2d-_GFM~.html,创立于 2025-06-30,high,
 S-A119,倒倒满·烧烤酒馆(南下塘店),座位,true,platform,高德地图 POI（place/around 快照）,https://www.amap.com/place/B0L1SUQKYW,类型：餐饮服务;中餐厅;中餐厅；业态：烧烤（堂食）,medium,
 S-A121,合风谷·料理食堂(南下塘店),座位,true,platform,高德地图 POI（place/around 快照）,https://www.amap.com/place/B0IG1RGDXO,类型：餐饮服务;餐饮相关场所;餐饮相关；业态：日本料理（堂食）,medium,
-S-A127,北步园火锅(南下塘店),亲子,true,platform,Apple Maps·北步园火锅(南下塘店),https://maps.apple.com/place?_provider=57879&place-id=H2710I3F984610F9001,High Chairs,high,
 S-A127,北步园火锅(南下塘店),辣度,true,platform,高德 POI·北步园火锅,https://www.amap.com/place/B0KKPL75DT,重庆火锅；辣锅辣得过瘾,high,
 S-A127,北步园火锅(南下塘店),过敏原,"[""seafood""]",platform,Apple Maps·北步园火锅(南下塘店),https://maps.apple.com/place?_provider=57879&place-id=H2710I3F984610F9001,锤锤手工虾滑,high,
 S-A127,北步园火锅(南下塘店),经营年限,2,platform,天眼查·北步园火锅,https://www.tianyancha.com/company/7285646617,成立日期 2024-11-06,high,
 S-A127,北步园火锅(南下塘店),座位,true,platform,高德地图 POI（place/around 快照）,https://www.amap.com/place/B0KKPL75DT,类型：餐饮服务;中餐厅;火锅店；业态：重庆火锅（堂食）,medium,
 S-A128,路边摊串烧酒场炭炉鸡煲,座位,true,platform,高德地图 POI（place/around 快照）,https://www.amap.com/place/B0L0B5V3HV,类型：餐饮服务;中餐厅;中餐厅；业态：中餐（堂食）,medium,
 S-A129,Dragon Pizza圆脸龙披萨牛排餐厅,座位,true,platform,高德地图 POI（place/around 快照）,https://www.amap.com/place/B0MAYU29FI,类型：餐饮服务;快餐厅;快餐厅；业态：西餐（堂食）,medium,
-S-A130,乾堂里·无锡老八鲜(南长街店),亲子,true,platform,Apple Maps·乾堂里·无锡老八鲜(南长街店),https://maps.apple.com/place?auid=1118653024302475&lsp=57879,宝宝椅；有包厢；卡座；大桌,high,
 S-A130,乾堂里·无锡老八鲜(南长街店),过敏原,"[""seafood""]",platform,Apple Maps·乾堂里·无锡老八鲜(南长街店),https://maps.apple.com/place?auid=1118653024302475&lsp=57879,富贵松鼠鱼、清蒸抱腌白鱼、熟醉罗氏虾,high,
 S-A130,乾堂里·无锡老八鲜(南长街店),经营年限,3,platform,企查查·乾堂吴韵餐饮店,https://m.qcc.com/firm/5af20f6a854385ca816bdb409ac1255b.html,成立日期 2023-09-18,medium,
 S-A130,乾堂里·无锡老八鲜(南长街店),座位,true,platform,高德地图 POI（place/around 快照）,https://www.amap.com/place/B0J23RWK97,类型：餐饮服务;中餐厅;中餐厅；业态：江浙菜（堂食）,medium,
-S-A131,梁溪河畔·吉府花园,亲子,true,platform,Trip.com·梁溪河畔·吉府花园,https://hk.trip.com/restaurant/china/wuxi/detail/restaurant-45429780/,High chairs；有大厅、包厢、露天座,high,
 S-A131,梁溪河畔·吉府花园,过敏原,"[""seafood""]",platform,携程·梁溪河畔·吉府花园,https://you.ctrip.com/food/wuxi10/20584872.html,清蒸石斑鱼、清炒河虾仁、海鲜大咖拼盘,high,
 S-A131,梁溪河畔·吉府花园,座位,true,platform,高德地图 POI（place/around 快照）,https://www.amap.com/place/B0FFJG6OBP,类型：餐饮服务;餐饮相关场所;餐饮相关；业态：苏菜（堂食）,medium,
 S-A135,和悦·运河无锡菜(南下塘店),座位,true,platform,高德地图 POI（place/around 快照）,https://www.amap.com/place/B0L1M9I248,类型：餐饮服务;中餐厅;中餐厅；业态：茶餐厅（堂食）,medium,
 S-A136,97LIVE HOUSE旗舰店,经营年限,14,platform,天眼查·佰乐民谣酒馆,https://m.tianyancha.com/swechat/2773035782-c215,成立 2012-03-22,medium,
 S-A136,97LIVE HOUSE旗舰店,座位,true,platform,高德地图 POI（place/around 快照）,https://www.amap.com/place/B0FFJBFYM8,类型：体育休闲服务;娱乐场所;酒吧|餐饮服务;餐饮相关场所;餐饮相关；业态：livehouse（堂食）,medium,
-S-B109,欢喜巷·龙虾·醉蟹(欢喜巷总店),亲子,true,platform,Trip.com·欢喜龙虾·醉蟹(欢喜巷总店),https://hk.trip.com/restaurant/china/wuxi/detail/restaurant-57173303/,設施：小童餐椅,high,
 S-B109,欢喜巷·龙虾·醉蟹(欢喜巷总店),辣度,true,platform,携程·欢喜龙虾·醉蟹,https://you.ctrip.com/food/ctripyouyoustar10/22494347.html,十三香龙虾、香辣蟹、酸辣汤,high,
 S-B109,欢喜巷·龙虾·醉蟹(欢喜巷总店),过敏原,"[""seafood""]",platform,携程·欢喜龙虾·醉蟹,https://you.ctrip.com/food/ctripyouyoustar10/22494347.html,秘制花甲、醉蟹、十三香龙虾、蟹柳,high,
 S-B109,欢喜巷·龙虾·醉蟹(欢喜巷总店),经营年限,17,platform,搜狐·欢喜巷,https://m.sohu.com/a/1107780003_123036413/,品牌方自述经营约十七年,medium,
 S-B109,欢喜巷·龙虾·醉蟹(欢喜巷总店),座位,true,platform,高德地图 POI（place/around 快照）,https://www.amap.com/place/B0FFI5F81Z,类型：餐饮服务;中餐厅;特色/地方风味餐厅；业态：江浙菜（堂食）,medium,
-S-A141,大枫火锅(南下塘店),亲子,true,platform,Trip.com·大枫火锅(南下塘店),https://www.trip.com/restaurant/china/wuxi/detail/chongqingdafeng-hot-potnanxiatangdian-62158856/,"Amenities: High chairs, Private rooms",high,
 S-A141,大枫火锅(南下塘店),辣度,true,platform,Trip.com·大枫火锅(南下塘店),https://www.trip.com/restaurant/china/wuxi/detail/chongqingdafeng-hot-potnanxiatangdian-62158856/,Chongqing spicy soup base（重庆辣锅底）,high,
 S-A141,大枫火锅(南下塘店),过敏原,"[""seafood""]",platform,Trip.com·大枫火锅(南下塘店),https://www.trip.com/restaurant/china/wuxi/detail/chongqingdafeng-hot-potnanxiatangdian-62158856/,手工蝦滑、空運千絲蟹柳,high,
 S-A141,大枫火锅(南下塘店),经营年限,8,platform,电话邦·大枫火锅,https://www.dianhua.cn/dt/69c9c468459d4f7ba71710c8dd16dd13/046a4c2aeb4fbcf11ed515e27ac20d6c,成立 2018-06-08,high,
 S-A141,大枫火锅(南下塘店),座位,true,platform,高德地图 POI（place/around 快照）,https://www.amap.com/place/B0FFJD2EOF,类型：餐饮服务;餐饮相关场所;餐饮相关；业态：火锅（堂食）,medium,
 S-A143,尚善堂茶馆(南下塘店),经营年限,6,platform,爱企查·尚善堂茶馆,https://www.aiqicha.com/detail/compinfo?pid=31231280940129,成立 2020-04-28,high,
 S-A143,尚善堂茶馆(南下塘店),座位,true,platform,高德地图 POI（place/around 快照）,https://www.amap.com/place/B0FFHFOZE5,类型：餐饮服务;茶艺馆;茶艺馆；业态：茶座（堂食）,medium,
-S-A145,Nanan嗱喃中山脆肉鲩火锅(无锡专门店),亲子,true,ugc,B2B168·Nanan嗱喃商家稿,https://www.b2b168.org/wvn30761864.html,服务人员会主动提供儿童餐具与宝宝椅,medium,
 S-A145,Nanan嗱喃中山脆肉鲩火锅(无锡专门店),辣度,true,ugc,B2B168·Nanan嗱喃脆肉鲩火锅,https://mip.b2b168.com/wvs317710862.html,锅底一半鸡汤、一半麻辣锅底,medium,
 S-A145,Nanan嗱喃中山脆肉鲩火锅(无锡专门店),过敏原,"[""seafood""]",ugc,B2B168·Nanan嗱喃脆肉鲩火锅,https://mip.b2b168.com/wvs317710862.html,中山脆肉鲩鱼片、鱼腩,medium,
 S-A145,Nanan嗱喃中山脆肉鲩火锅(无锡专门店),座位,true,platform,高德地图 POI（place/around 快照）,https://www.amap.com/place/B0LK2URVPK,类型：餐饮服务;中餐厅;中餐厅；业态：鱼火锅（堂食）,medium,
@@ -76,7 +66,6 @@ S-A149,方文泉鲜活牛肉店·夜宵,经营年限,3,platform,BOSS直聘·方�
 S-A149,方文泉鲜活牛肉店·夜宵,座位,true,platform,高德地图 POI（place/around 快照）,https://www.amap.com/place/B0K65SJR1Q,类型：餐饮服务;中餐厅;火锅店；业态：火锅（堂食）,medium,
 S-B112,蓉蓉饺子馆(崇宁路店),过敏原,"[""seafood""]",platform,搜狐·蓉蓉饺子馆,https://m.sohu.com/a/258069959_270439/,三鲜馅有香菇、开洋、胡萝卜,medium,
 S-B112,蓉蓉饺子馆(崇宁路店),座位,true,platform,高德地图 POI（place/around 快照）,https://www.amap.com/place/B0H3DAODSM,类型：餐饮服务;中餐厅;特色/地方风味餐厅；业态：小吃快餐（堂食）,medium,
-S-B114,廿一馄饨担(崇宁路店),亲子,true,platform,Apple Maps·廿一馄饨担(崇宁路店),https://maps.apple.com/place?auid=1118368709857733&lsp=57879,宝宝椅；宠物友好；木质桌椅,high,
 S-B114,廿一馄饨担(崇宁路店),辣度,true,platform,Apple Maps·廿一馄饨担(崇宁路店),https://maps.apple.com/place?auid=1118368709857733&lsp=57879,绿汤辣小馄饨、红汤辣小馄饨,high,
 S-B114,廿一馄饨担(崇宁路店),过敏原,"[""seafood""]",platform,网易·廿一馄饨担,https://www.163.com/dy/article/DNIL1T5C0522VV5G.html,小馄饨标配虾皮、紫菜,medium,
 S-B114,廿一馄饨担(崇宁路店),经营年限,9,platform,搜狐·廿一馄饨担,http://www.sohu.com/a/215444272_579035,2018-01 报道：去年 3 月开业,high,
@@ -94,75 +83,52 @@ S-B125,昊来了寿司(槐树巷店),座位,true,platform,高德地图 POI（pla
 A01,新万鑫银丝面·蟹宴馆（南长街店）,辣度,false,推定,推定规则（非商家申报）,null,核心品类/菜单未见辣，按 false 处理,low,推定，非商家申报
 A03,老牛窝里（南下塘店）,辣度,false,推定,推定规则（非商家申报）,null,核心品类/菜单未见辣，按 false 处理,low,推定，非商家申报
 A03,老牛窝里（南下塘店）,经营年限,0,推定,推定规则（非商家申报）,null,未查到本店开业年份，按 0 年计（页面不展示经营 0 年）,low,推定，非商家申报
-A04,清名桥面馆（南长街店）,亲子,false,推定,推定规则（非商家申报）,null,平台页未列儿童餐椅/儿童餐，按 false 保守处理,low,推定，非商家申报
 B01,王兴记（中山路总店）,辣度,false,推定,推定规则（非商家申报）,null,核心品类/菜单未见辣，按 false 处理,low,推定，非商家申报
-S-A102,贡梅老面馆,亲子,false,推定,推定规则（非商家申报）,null,平台页未列儿童餐椅/儿童餐，按 false 保守处理,low,推定，非商家申报
 S-A102,贡梅老面馆,辣度,false,推定,推定规则（非商家申报）,null,核心品类/菜单未见辣，按 false 处理,low,推定，非商家申报
 S-A102,贡梅老面馆,经营年限,0,推定,推定规则（非商家申报）,null,未查到本店开业年份，按 0 年计（页面不展示经营 0 年）,low,推定，非商家申报
-S-A106,货德转重庆江湖菜(南长街店),亲子,false,推定,推定规则（非商家申报）,null,平台页未列儿童餐椅/儿童餐，按 false 保守处理,low,推定，非商家申报
-S-B107,无锡苏宁JW万豪酒店-大堂酒廊,亲子,false,推定,推定规则（非商家申报）,null,平台页未列儿童餐椅/儿童餐，按 false 保守处理,low,推定，非商家申报
 S-B107,无锡苏宁JW万豪酒店-大堂酒廊,辣度,false,推定,推定规则（非商家申报）,null,核心品类/菜单未见辣，按 false 处理,low,推定，非商家申报
-S-B108,三皇街鸿运大包后西溪总店,亲子,false,推定,推定规则（非商家申报）,null,平台页未列儿童餐椅/儿童餐，按 false 保守处理,low,推定，非商家申报
 S-B108,三皇街鸿运大包后西溪总店,座位,false,推定,推定规则（非商家申报）,null,平台页未列堂食/座位，按 false 保守处理,low,推定，非商家申报
 S-B108,三皇街鸿运大包后西溪总店,辣度,false,推定,推定规则（非商家申报）,null,核心品类/菜单未见辣，按 false 处理,low,推定，非商家申报
 S-B108,三皇街鸿运大包后西溪总店,过敏原,[],推定,推定规则（非商家申报）,null,菜单未列常见过敏原，按 []（申报未列出）处理,low,推定，非商家申报
-S-A112,江南米香小酒馆(南下塘店),亲子,false,推定,推定规则（非商家申报）,null,平台页未列儿童餐椅/儿童餐，按 false 保守处理,low,推定，非商家申报
 S-A112,江南米香小酒馆(南下塘店),辣度,false,推定,推定规则（非商家申报）,null,核心品类/菜单未见辣，按 false 处理,low,推定，非商家申报
 S-A112,江南米香小酒馆(南下塘店),过敏原,[],推定,推定规则（非商家申报）,null,菜单未列常见过敏原，按 []（申报未列出）处理,low,推定，非商家申报
-S-A114,三宁茶馆,亲子,false,推定,推定规则（非商家申报）,null,平台页未列儿童餐椅/儿童餐，按 false 保守处理,low,推定，非商家申报
 S-A114,三宁茶馆,辣度,false,推定,推定规则（非商家申报）,null,核心品类/菜单未见辣，按 false 处理,low,推定，非商家申报
 S-A114,三宁茶馆,过敏原,[],推定,推定规则（非商家申报）,null,菜单未列常见过敏原，按 []（申报未列出）处理,low,推定，非商家申报
 S-A114,三宁茶馆,经营年限,0,推定,推定规则（非商家申报）,null,未查到本店开业年份，按 0 年计（页面不展示经营 0 年）,low,推定，非商家申报
-S-A119,倒倒满·烧烤酒馆(南下塘店),亲子,false,推定,推定规则（非商家申报）,null,平台页未列儿童餐椅/儿童餐，按 false 保守处理,low,推定，非商家申报
 S-A119,倒倒满·烧烤酒馆(南下塘店),辣度,false,推定,推定规则（非商家申报）,null,核心品类/菜单未见辣，按 false 处理,low,推定，非商家申报
 S-A119,倒倒满·烧烤酒馆(南下塘店),过敏原,[],推定,推定规则（非商家申报）,null,菜单未列常见过敏原，按 []（申报未列出）处理,low,推定，非商家申报
-S-A121,合风谷·料理食堂(南下塘店),亲子,false,推定,推定规则（非商家申报）,null,平台页未列儿童餐椅/儿童餐，按 false 保守处理,low,推定，非商家申报
 S-A121,合风谷·料理食堂(南下塘店),辣度,false,推定,推定规则（非商家申报）,null,核心品类/菜单未见辣，按 false 处理,low,推定，非商家申报
 S-A121,合风谷·料理食堂(南下塘店),过敏原,[],推定,推定规则（非商家申报）,null,菜单未列常见过敏原，按 []（申报未列出）处理,low,推定，非商家申报
 S-A121,合风谷·料理食堂(南下塘店),经营年限,0,推定,推定规则（非商家申报）,null,未查到本店开业年份，按 0 年计（页面不展示经营 0 年）,low,推定，非商家申报
-S-A128,路边摊串烧酒场炭炉鸡煲,亲子,false,推定,推定规则（非商家申报）,null,平台页未列儿童餐椅/儿童餐，按 false 保守处理,low,推定，非商家申报
 S-A128,路边摊串烧酒场炭炉鸡煲,辣度,false,推定,推定规则（非商家申报）,null,核心品类/菜单未见辣，按 false 处理,low,推定，非商家申报
 S-A128,路边摊串烧酒场炭炉鸡煲,过敏原,[],推定,推定规则（非商家申报）,null,菜单未列常见过敏原，按 []（申报未列出）处理,low,推定，非商家申报
 S-A128,路边摊串烧酒场炭炉鸡煲,经营年限,0,推定,推定规则（非商家申报）,null,未查到本店开业年份，按 0 年计（页面不展示经营 0 年）,low,推定，非商家申报
-S-A129,Dragon Pizza圆脸龙披萨牛排餐厅,亲子,false,推定,推定规则（非商家申报）,null,平台页未列儿童餐椅/儿童餐，按 false 保守处理,low,推定，非商家申报
 S-A129,Dragon Pizza圆脸龙披萨牛排餐厅,辣度,false,推定,推定规则（非商家申报）,null,核心品类/菜单未见辣，按 false 处理,low,推定，非商家申报
 S-A129,Dragon Pizza圆脸龙披萨牛排餐厅,过敏原,[],推定,推定规则（非商家申报）,null,菜单未列常见过敏原，按 []（申报未列出）处理,low,推定，非商家申报
 S-A129,Dragon Pizza圆脸龙披萨牛排餐厅,经营年限,0,推定,推定规则（非商家申报）,null,未查到本店开业年份，按 0 年计（页面不展示经营 0 年）,low,推定，非商家申报
 S-A130,乾堂里·无锡老八鲜(南长街店),辣度,false,推定,推定规则（非商家申报）,null,核心品类/菜单未见辣，按 false 处理,low,推定，非商家申报
 S-A131,梁溪河畔·吉府花园,辣度,false,推定,推定规则（非商家申报）,null,核心品类/菜单未见辣，按 false 处理,low,推定，非商家申报
 S-A131,梁溪河畔·吉府花园,经营年限,0,推定,推定规则（非商家申报）,null,未查到本店开业年份，按 0 年计（页面不展示经营 0 年）,low,推定，非商家申报
-S-A135,和悦·运河无锡菜(南下塘店),亲子,false,推定,推定规则（非商家申报）,null,平台页未列儿童餐椅/儿童餐，按 false 保守处理,low,推定，非商家申报
 S-A135,和悦·运河无锡菜(南下塘店),辣度,false,推定,推定规则（非商家申报）,null,核心品类/菜单未见辣，按 false 处理,low,推定，非商家申报
 S-A135,和悦·运河无锡菜(南下塘店),过敏原,[],推定,推定规则（非商家申报）,null,菜单未列常见过敏原，按 []（申报未列出）处理,low,推定，非商家申报
 S-A135,和悦·运河无锡菜(南下塘店),经营年限,0,推定,推定规则（非商家申报）,null,未查到本店开业年份，按 0 年计（页面不展示经营 0 年）,low,推定，非商家申报
-S-A136,97LIVE HOUSE旗舰店,亲子,false,推定,推定规则（非商家申报）,null,平台页未列儿童餐椅/儿童餐，按 false 保守处理,low,推定，非商家申报
 S-A136,97LIVE HOUSE旗舰店,辣度,false,推定,推定规则（非商家申报）,null,核心品类/菜单未见辣，按 false 处理,low,推定，非商家申报
 S-A136,97LIVE HOUSE旗舰店,过敏原,[],推定,推定规则（非商家申报）,null,菜单未列常见过敏原，按 []（申报未列出）处理,low,推定，非商家申报
-S-A143,尚善堂茶馆(南下塘店),亲子,false,推定,推定规则（非商家申报）,null,平台页未列儿童餐椅/儿童餐，按 false 保守处理,low,推定，非商家申报
 S-A143,尚善堂茶馆(南下塘店),辣度,false,推定,推定规则（非商家申报）,null,核心品类/菜单未见辣，按 false 处理,low,推定，非商家申报
 S-A143,尚善堂茶馆(南下塘店),过敏原,[],推定,推定规则（非商家申报）,null,菜单未列常见过敏原，按 []（申报未列出）处理,low,推定，非商家申报
 S-A145,Nanan嗱喃中山脆肉鲩火锅(无锡专门店),经营年限,0,推定,推定规则（非商家申报）,null,未查到本店开业年份，按 0 年计（页面不展示经营 0 年）,low,推定，非商家申报
-S-A146,无锡酒家·百年无锡菜(南下塘店),亲子,false,推定,推定规则（非商家申报）,null,平台页未列儿童餐椅/儿童餐，按 false 保守处理,low,推定，非商家申报
 S-A146,无锡酒家·百年无锡菜(南下塘店),辣度,false,推定,推定规则（非商家申报）,null,核心品类/菜单未见辣，按 false 处理,low,推定，非商家申报
-S-A148,COMMUNE幻师(南长街店),亲子,false,推定,推定规则（非商家申报）,null,平台页未列儿童餐椅/儿童餐，按 false 保守处理,low,推定，非商家申报
 S-A148,COMMUNE幻师(南长街店),辣度,false,推定,推定规则（非商家申报）,null,核心品类/菜单未见辣，按 false 处理,low,推定，非商家申报
 S-A148,COMMUNE幻师(南长街店),经营年限,0,推定,推定规则（非商家申报）,null,未查到本店开业年份，按 0 年计（页面不展示经营 0 年）,low,推定，非商家申报
-S-A149,方文泉鲜活牛肉店·夜宵,亲子,false,推定,推定规则（非商家申报）,null,平台页未列儿童餐椅/儿童餐，按 false 保守处理,low,推定，非商家申报
-S-B112,蓉蓉饺子馆(崇宁路店),亲子,false,推定,推定规则（非商家申报）,null,平台页未列儿童餐椅/儿童餐，按 false 保守处理,low,推定，非商家申报
 S-B112,蓉蓉饺子馆(崇宁路店),辣度,false,推定,推定规则（非商家申报）,null,核心品类/菜单未见辣，按 false 处理,low,推定，非商家申报
 S-B112,蓉蓉饺子馆(崇宁路店),经营年限,0,推定,推定规则（非商家申报）,null,未查到本店开业年份，按 0 年计（页面不展示经营 0 年）,low,推定，非商家申报
-S-A152,红姐养生猪肚鸡·野生菌火锅,亲子,false,推定,推定规则（非商家申报）,null,平台页未列儿童餐椅/儿童餐，按 false 保守处理,low,推定，非商家申报
 S-A152,红姐养生猪肚鸡·野生菌火锅,辣度,false,推定,推定规则（非商家申报）,null,核心品类/菜单未见辣，按 false 处理,low,推定，非商家申报
 S-A152,红姐养生猪肚鸡·野生菌火锅,过敏原,[],推定,推定规则（非商家申报）,null,菜单未列常见过敏原，按 []（申报未列出）处理,low,推定，非商家申报
 S-A152,红姐养生猪肚鸡·野生菌火锅,经营年限,0,推定,推定规则（非商家申报）,null,未查到本店开业年份，按 0 年计（页面不展示经营 0 年）,low,推定，非商家申报
-S-A154,Maru韩国料理,亲子,false,推定,推定规则（非商家申报）,null,平台页未列儿童餐椅/儿童餐，按 false 保守处理,low,推定，非商家申报
 S-A154,Maru韩国料理,辣度,false,推定,推定规则（非商家申报）,null,核心品类/菜单未见辣，按 false 处理,low,推定，非商家申报
 S-A154,Maru韩国料理,经营年限,0,推定,推定规则（非商家申报）,null,未查到本店开业年份，按 0 年计（页面不展示经营 0 年）,low,推定，非商家申报
-S-A156,一缕炊烟(南长街店),亲子,false,推定,推定规则（非商家申报）,null,平台页未列儿童餐椅/儿童餐，按 false 保守处理,low,推定，非商家申报
 S-A156,一缕炊烟(南长街店),辣度,false,推定,推定规则（非商家申报）,null,核心品类/菜单未见辣，按 false 处理,low,推定，非商家申报
 S-A156,一缕炊烟(南长街店),过敏原,[],推定,推定规则（非商家申报）,null,菜单未列常见过敏原，按 []（申报未列出）处理,low,推定，非商家申报
-S-B124,闽喃沙茶面(百岁苑小区店),亲子,false,推定,推定规则（非商家申报）,null,平台页未列儿童餐椅/儿童餐，按 false 保守处理,low,推定，非商家申报
 S-B124,闽喃沙茶面(百岁苑小区店),辣度,false,推定,推定规则（非商家申报）,null,核心品类/菜单未见辣，按 false 处理,low,推定，非商家申报
-S-B125,昊来了寿司(槐树巷店),亲子,false,推定,推定规则（非商家申报）,null,平台页未列儿童餐椅/儿童餐，按 false 保守处理,low,推定，非商家申报
 S-B125,昊来了寿司(槐树巷店),辣度,false,推定,推定规则（非商家申报）,null,核心品类/菜单未见辣，按 false 处理,low,推定，非商家申报
 S-B125,昊来了寿司(槐树巷店),经营年限,0,推定,推定规则（非商家申报）,null,未查到本店开业年份，按 0 年计（页面不展示经营 0 年）,low,推定，非商家申报

@@ -1,8 +1,8 @@
 {
-  "generated_at": "2026-12-04T18:59:34+08:00",
+  "generated_at": "2026-12-05T19:20:21+08:00",
   "dataset": "data/candidates.json",
   "schema_version": "2.0.0",
-  "dataset_sha256": "9893ea06fc2f90d353b494f1d996231aea75c5960eb5c310e61d319da440d60b",
+  "dataset_sha256": "0f0a51bd5581ace947303dce12b720f3ebf4af6f6651029716ca0cf4b4a9a2a5",
   "scenario_count": 3,
   "checks": [
     {
@@ -18,7 +18,7 @@
       "passed": true
     },
     {
-      "check": "bootstrap 店铺数与数据集一致",
+      "check": "bootstrap 店铺数与数据集一致（地图要完整展示全部在册店铺）",
       "passed": true
     },
     {
@@ -30,7 +30,7 @@
       "passed": true
     },
     {
-      "check": "地图可展示店铺 97 家（100 家候选，A/B 98 家，1 家重复标记）（实际 97）",
+      "check": "地图可展示店铺 = 候选 100 - C 级 3 - 重复标记 1（实际 96）",
       "passed": true
     },
     {
@@ -54,7 +54,7 @@
       "passed": true
     },
     {
-      "check": "亲子 · 面食（午市） 全部检查通过",
+      "check": "面食（午市） 全部检查通过",
       "passed": true
     }
   ],
@@ -69,7 +69,7 @@
         "limit": "50",
         "duration": "120"
       },
-      "recommendation_total": 6,
+      "recommendation_total": 5,
       "top5": [
         {
           "id": "S-A156",
@@ -82,19 +82,19 @@
           "score": 57.28
         },
         {
-          "id": "S-A136",
-          "name": "97LIVE HOUSE旗舰店",
-          "score": 54.65
-        },
-        {
-          "id": "S-A128",
-          "name": "路边摊串烧酒场炭炉鸡煲",
-          "score": 51.43
-        },
-        {
           "id": "S-A148",
           "name": "COMMUNE幻师(南长街店)",
           "score": 50.05
+        },
+        {
+          "id": "S-A149",
+          "name": "方文泉鲜活牛肉店·夜宵",
+          "score": 46.9
+        },
+        {
+          "id": "S-A218",
+          "name": "阿福茶馆",
+          "score": 42.37
         }
       ],
       "route": {
@@ -193,70 +193,6 @@
           "passed": true
         },
         {
-          "check": "S-A136 存在于候选数据集",
-          "passed": true
-        },
-        {
-          "check": "S-A136 为 A 级",
-          "passed": true
-        },
-        {
-          "check": "S-A136 非重复门店",
-          "passed": true
-        },
-        {
-          "check": "S-A136 未超预算",
-          "passed": true
-        },
-        {
-          "check": "S-A136 未超步行上限",
-          "passed": true
-        },
-        {
-          "check": "S-A136 带营业证据",
-          "passed": true
-        },
-        {
-          "check": "S-A136 带字段级推荐理由",
-          "passed": true
-        },
-        {
-          "check": "S-A136 未泄露内部字段",
-          "passed": true
-        },
-        {
-          "check": "S-A128 存在于候选数据集",
-          "passed": true
-        },
-        {
-          "check": "S-A128 为 A 级",
-          "passed": true
-        },
-        {
-          "check": "S-A128 非重复门店",
-          "passed": true
-        },
-        {
-          "check": "S-A128 未超预算",
-          "passed": true
-        },
-        {
-          "check": "S-A128 未超步行上限",
-          "passed": true
-        },
-        {
-          "check": "S-A128 带营业证据",
-          "passed": true
-        },
-        {
-          "check": "S-A128 带字段级推荐理由",
-          "passed": true
-        },
-        {
-          "check": "S-A128 未泄露内部字段",
-          "passed": true
-        },
-        {
           "check": "S-A148 存在于候选数据集",
           "passed": true
         },
@@ -321,6 +257,38 @@
           "passed": true
         },
         {
+          "check": "S-A218 存在于候选数据集",
+          "passed": true
+        },
+        {
+          "check": "S-A218 为 A 级",
+          "passed": true
+        },
+        {
+          "check": "S-A218 非重复门店",
+          "passed": true
+        },
+        {
+          "check": "S-A218 未超预算",
+          "passed": true
+        },
+        {
+          "check": "S-A218 未超步行上限",
+          "passed": true
+        },
+        {
+          "check": "S-A218 带营业证据",
+          "passed": true
+        },
+        {
+          "check": "S-A218 带字段级推荐理由",
+          "passed": true
+        },
+        {
+          "check": "S-A218 未泄露内部字段",
+          "passed": true
+        },
+        {
           "check": "推荐按综合分降序",
           "passed": true
         },
@@ -329,7 +297,7 @@
           "passed": true
         },
         {
-          "check": "地图 A 点与 B 点不重复",
+          "check": "推荐结果不含非 A 级店铺",
           "passed": true
         },
         {
@@ -337,15 +305,11 @@
           "passed": true
         },
         {
-          "check": "地图 B 点数与数据集一致（63）",
+          "check": "地图点数与数据集一致（100）",
           "passed": true
         },
         {
-          "check": "地图点位 ID 唯一",
-          "passed": true
-        },
-        {
-          "check": "地图点位均可从 bootstrap 解析",
+          "check": "推荐点位均可从 bootstrap 解析",
           "passed": true
         },
         {
@@ -406,12 +370,17 @@
         "limit": "50",
         "duration": "120"
       },
-      "recommendation_total": 2,
+      "recommendation_total": 3,
       "top5": [
         {
           "id": "S-B109",
           "name": "欢喜巷·龙虾·醉蟹(欢喜巷总店)",
           "score": 77.35
+        },
+        {
+          "id": "S-B206",
+          "name": "地锅三国地锅鸡(八佰伴店)",
+          "score": 61.38
         },
         {
           "id": "S-B107",
@@ -423,10 +392,11 @@
         "stops": [
           "无锡苏宁银河国际酒店（原苏宁凯悦）",
           "欢喜巷·龙虾·醉蟹(欢喜巷总店)",
+          "地锅三国地锅鸡(八佰伴店)",
           "无锡苏宁银河国际酒店（原苏宁凯悦）"
         ],
-        "total_minutes": 54,
-        "estimated_cost": 27.0
+        "total_minutes": 99,
+        "estimated_cost": 80.0
       },
       "checks": [
         {
@@ -486,6 +456,42 @@
           "passed": true
         },
         {
+          "check": "S-B206 存在于候选数据集",
+          "passed": true
+        },
+        {
+          "check": "S-B206 为 A 级",
+          "passed": true
+        },
+        {
+          "check": "S-B206 非重复门店",
+          "passed": true
+        },
+        {
+          "check": "S-B206 未超预算",
+          "passed": true
+        },
+        {
+          "check": "S-B206 未超步行上限",
+          "passed": true
+        },
+        {
+          "check": "S-B206 属于所选片区",
+          "passed": true
+        },
+        {
+          "check": "S-B206 带营业证据",
+          "passed": true
+        },
+        {
+          "check": "S-B206 带字段级推荐理由",
+          "passed": true
+        },
+        {
+          "check": "S-B206 未泄露内部字段",
+          "passed": true
+        },
+        {
           "check": "S-B107 存在于候选数据集",
           "passed": true
         },
@@ -530,7 +536,7 @@
           "passed": true
         },
         {
-          "check": "地图 A 点与 B 点不重复",
+          "check": "推荐结果不含非 A 级店铺",
           "passed": true
         },
         {
@@ -538,15 +544,11 @@
           "passed": true
         },
         {
-          "check": "地图 B 点数与数据集一致（25）",
+          "check": "地图点数与数据集一致（50）",
           "passed": true
         },
         {
-          "check": "地图点位 ID 唯一",
-          "passed": true
-        },
-        {
-          "check": "地图点位均可从 bootstrap 解析",
+          "check": "推荐点位均可从 bootstrap 解析",
           "passed": true
         },
         {
@@ -574,6 +576,14 @@
           "passed": true
         },
         {
+          "check": "路线 S-B206 为 A 级",
+          "passed": true
+        },
+        {
+          "check": "路线 S-B206 单段步行未超限",
+          "passed": true
+        },
+        {
           "check": "路线总时长未超预算",
           "passed": true
         },
@@ -589,13 +599,12 @@
       "passed": true
     },
     {
-      "name": "亲子 · 面食（午市）",
+      "name": "面食（午市）",
       "params": {
         "hotel_id": "H03",
         "at": "2026-12-06T12:00:00+08:00",
         "budget": "150",
         "max_walk_minutes": "25",
-        "family": "true",
         "category": "面食",
         "limit": "50",
         "duration": "120"
@@ -663,10 +672,6 @@
           "passed": true
         },
         {
-          "check": "A01 满足亲子条件",
-          "passed": true
-        },
-        {
           "check": "A01 带营业证据",
           "passed": true
         },
@@ -687,7 +692,7 @@
           "passed": true
         },
         {
-          "check": "地图 A 点与 B 点不重复",
+          "check": "推荐结果不含非 A 级店铺",
           "passed": true
         },
         {
@@ -695,15 +700,11 @@
           "passed": true
         },
         {
-          "check": "地图 B 点数与数据集一致（63）",
+          "check": "地图点数与数据集一致（100）",
           "passed": true
         },
         {
-          "check": "地图点位 ID 唯一",
-          "passed": true
-        },
-        {
-          "check": "地图点位均可从 bootstrap 解析",
+          "check": "推荐点位均可从 bootstrap 解析",
           "passed": true
         },
         {

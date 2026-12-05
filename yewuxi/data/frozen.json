@@ -30,7 +30,6 @@
       "price_min": 320,
       "price_max": 460,
       "price_date": "2026-11-20",
-      "family_ok": true,
       "booking_url": null,
       "disclosure": "合成房价，非实时报价；无真实酒店、预订入口或商业合作。",
       "is_demo": true
@@ -45,7 +44,6 @@
       "price_min": 360,
       "price_max": 520,
       "price_date": "2026-11-20",
-      "family_ok": true,
       "booking_url": null,
       "disclosure": "合成房价，非实时报价；无真实酒店、预订入口或商业合作。",
       "is_demo": true
@@ -66,7 +64,6 @@
       "signature_dishes": [
         "清汤小馄饨"
       ],
-      "kid_friendly": true,
       "seating": true,
       "spicy": false,
       "allergens": [
@@ -109,7 +106,6 @@
       "signature_dishes": [
         "鲜肉生煎"
       ],
-      "kid_friendly": true,
       "seating": true,
       "spicy": false,
       "allergens": [
@@ -152,7 +148,6 @@
       "signature_dishes": [
         "桂花糖芋头"
       ],
-      "kid_friendly": true,
       "seating": true,
       "spicy": false,
       "allergens": [],
@@ -193,7 +188,6 @@
       "signature_dishes": [
         "葱油拌面"
       ],
-      "kid_friendly": true,
       "seating": true,
       "spicy": false,
       "allergens": [
@@ -236,7 +230,6 @@
       "signature_dishes": [
         "玉兰饼"
       ],
-      "kid_friendly": true,
       "seating": false,
       "spicy": false,
       "allergens": [
@@ -279,7 +272,6 @@
       "signature_dishes": [
         "三鲜烧麦"
       ],
-      "kid_friendly": true,
       "seating": true,
       "spicy": false,
       "allergens": [
@@ -322,7 +314,6 @@
       "signature_dishes": [
         "酒酿圆子"
       ],
-      "kid_friendly": true,
       "seating": true,
       "spicy": false,
       "allergens": [],
@@ -363,7 +354,6 @@
       "signature_dishes": [
         "酱排骨面"
       ],
-      "kid_friendly": true,
       "seating": true,
       "spicy": false,
       "allergens": [],
@@ -404,7 +394,6 @@
       "signature_dishes": [
         "豆沙梅花糕"
       ],
-      "kid_friendly": true,
       "seating": false,
       "spicy": false,
       "allergens": [
@@ -447,7 +436,6 @@
       "signature_dishes": [
         "咸豆浆"
       ],
-      "kid_friendly": true,
       "seating": true,
       "spicy": false,
       "allergens": [],
@@ -488,7 +476,6 @@
       "signature_dishes": [
         "蟹粉小笼"
       ],
-      "kid_friendly": null,
       "seating": true,
       "spicy": false,
       "allergens": [
@@ -532,7 +519,6 @@
       "signature_dishes": [
         "响油鳝糊"
       ],
-      "kid_friendly": null,
       "seating": true,
       "spicy": false,
       "allergens": [
@@ -575,7 +561,6 @@
       "signature_dishes": [
         "清蒸白鱼"
       ],
-      "kid_friendly": null,
       "seating": true,
       "spicy": false,
       "allergens": [
@@ -618,7 +603,6 @@
       "signature_dishes": [
         "油面筋塞肉"
       ],
-      "kid_friendly": null,
       "seating": true,
       "spicy": false,
       "allergens": [
@@ -661,7 +645,6 @@
       "signature_dishes": [
         "镜箱豆腐"
       ],
-      "kid_friendly": null,
       "seating": true,
       "spicy": false,
       "allergens": [
@@ -704,7 +687,6 @@
       "signature_dishes": [
         "银丝汤面"
       ],
-      "kid_friendly": null,
       "seating": true,
       "spicy": false,
       "allergens": [
@@ -747,7 +729,6 @@
       "signature_dishes": [
         "鲜肉小笼"
       ],
-      "kid_friendly": null,
       "seating": true,
       "spicy": false,
       "allergens": [
@@ -790,7 +771,6 @@
       "signature_dishes": [
         "桂花糖粥"
       ],
-      "kid_friendly": null,
       "seating": false,
       "spicy": false,
       "allergens": [],
@@ -831,7 +811,6 @@
       "signature_dishes": [
         "炒螺蛳"
       ],
-      "kid_friendly": null,
       "seating": true,
       "spicy": true,
       "allergens": [
@@ -874,7 +853,6 @@
       "signature_dishes": [
         "卤鸡爪"
       ],
-      "kid_friendly": null,
       "seating": false,
       "spicy": true,
       "allergens": [],
@@ -915,7 +893,6 @@
       "signature_dishes": [
         "香菇素面"
       ],
-      "kid_friendly": true,
       "seating": true,
       "spicy": false,
       "allergens": [
@@ -958,7 +935,6 @@
       "signature_dishes": [
         "五色糕团"
       ],
-      "kid_friendly": true,
       "seating": true,
       "spicy": false,
       "allergens": [
@@ -1001,7 +977,6 @@
       "signature_dishes": [
         "鲜肉小笼"
       ],
-      "kid_friendly": true,
       "seating": true,
       "spicy": false,
       "allergens": [
@@ -1044,7 +1019,6 @@
       "signature_dishes": [
         "豆沙梅花糕"
       ],
-      "kid_friendly": true,
       "seating": false,
       "spicy": false,
       "allergens": [],
@@ -1085,7 +1059,6 @@
       "signature_dishes": [
         "玉兰饼"
       ],
-      "kid_friendly": true,
       "seating": false,
       "spicy": false,
       "allergens": [
@@ -1128,7 +1101,6 @@
       "signature_dishes": [
         "桂花糖芋头"
       ],
-      "kid_friendly": true,
       "seating": true,
       "spicy": false,
       "allergens": [],
@@ -1169,7 +1141,6 @@
       "signature_dishes": [
         "鸭血粉丝汤"
       ],
-      "kid_friendly": true,
       "seating": true,
       "spicy": true,
       "allergens": [],
@@ -1210,7 +1181,6 @@
       "signature_dishes": [
         "咸豆浆"
       ],
-      "kid_friendly": true,
       "seating": true,
       "spicy": false,
       "allergens": [],
@@ -1251,7 +1221,6 @@
       "signature_dishes": [
         "酒酿圆子"
       ],
-      "kid_friendly": true,
       "seating": true,
       "spicy": false,
       "allergens": [],
@@ -1292,7 +1261,6 @@
       "signature_dishes": [
         "香菇素菜包"
       ],
-      "kid_friendly": true,
       "seating": false,
       "spicy": false,
       "allergens": [
@@ -1335,7 +1303,6 @@
       "signature_dishes": [
         "酱排骨面"
       ],
-      "kid_friendly": null,
       "seating": true,
       "spicy": false,
       "allergens": [],
@@ -1376,7 +1343,6 @@
       "signature_dishes": [
         "油面筋塞肉"
       ],
-      "kid_friendly": null,
       "seating": false,
       "spicy": false,
       "allergens": [
@@ -1419,7 +1385,6 @@
       "signature_dishes": [
         "银丝汤面"
       ],
-      "kid_friendly": null,
       "seating": true,
       "spicy": false,
       "allergens": [
@@ -1462,7 +1427,6 @@
       "signature_dishes": [
         "桂花糖粥"
       ],
-      "kid_friendly": null,
       "seating": false,
       "spicy": false,
       "allergens": [],
@@ -1503,7 +1467,6 @@
       "signature_dishes": [
         "清汤小馄饨"
       ],
-      "kid_friendly": null,
       "seating": true,
       "spicy": false,
       "allergens": [
@@ -1546,7 +1509,6 @@
       "signature_dishes": [
         "炒螺蛳"
       ],
-      "kid_friendly": null,
       "seating": true,
       "spicy": true,
       "allergens": [
@@ -1589,7 +1551,6 @@
       "signature_dishes": [
         "卤鸭胗"
       ],
-      "kid_friendly": null,
       "seating": false,
       "spicy": true,
       "allergens": [],
@@ -1630,7 +1591,6 @@
       "signature_dishes": [
         "鲜肉生煎"
       ],
-      "kid_friendly": null,
       "seating": true,
       "spicy": false,
       "allergens": [
@@ -1673,7 +1633,6 @@
       "signature_dishes": [
         "芝麻汤团"
       ],
-      "kid_friendly": null,
       "seating": true,
       "spicy": false,
       "allergens": [
@@ -1716,7 +1675,6 @@
       "signature_dishes": [
         "大麦茶"
       ],
-      "kid_friendly": null,
       "seating": false,
       "spicy": false,
       "allergens": [],

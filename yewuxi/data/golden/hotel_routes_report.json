@@ -1,0 +1,191 @@
+{
+  "queries": 5,
+  "types": {
+    "对抗": 1,
+    "常规": 2,
+    "边界": 2
+  },
+  "hit_rate_at_5": {
+    "value": null,
+    "hits": 0,
+    "denominator": 0
+  },
+  "ndcg_at_5": {
+    "value": null,
+    "queries": 0
+  },
+  "hard_constraint_violation_rate": {
+    "value": null,
+    "violations": 0,
+    "returned_items": 0
+  },
+  "empty_answer_accuracy": {
+    "value": null,
+    "correct": 0,
+    "denominator": 0
+  },
+  "explanation_assertion_rate": {
+    "value": null,
+    "passed": 0,
+    "checks": 0,
+    "note": "机器可核验断言（步行/价格/招牌/证据条数/到店时刻/非导航），不等同人工解释正确率。"
+  },
+  "route_pass_rate": {
+    "value": 1.0,
+    "passed": 5,
+    "denominator": 5
+  },
+  "route_hard_violations": {
+    "violations": 0,
+    "routes": 5
+  },
+  "failed_queries": [],
+  "per_query": [
+    {
+      "id": "R01",
+      "type": "常规",
+      "tool": "route",
+      "title": "住清名桥，22:30 出发，两站夜宵并回到酒店",
+      "params": {
+        "hotel_id": "H01",
+        "at": "2026-12-05T22:30:00+08:00",
+        "budget": "200",
+        "max_walk_minutes": "20",
+        "duration": "120"
+      },
+      "expected_empty": false,
+      "returned_ids": [
+        "S-A156",
+        "S-A119"
+      ],
+      "empty_reason": null,
+      "empty_kind": null,
+      "backtrack_ratio": 1.138,
+      "backtrack_penalty": 1.66,
+      "hard_violations": [],
+      "assertion_failures": [],
+      "explanation_checks": 0,
+      "explanation_passed": 0,
+      "passed": true
+    },
+    {
+      "id": "R02",
+      "type": "常规",
+      "tool": "route",
+      "title": "住崇安寺，22:30 出发，两站夜宵并回到酒店",
+      "params": {
+        "hotel_id": "H02",
+        "at": "2026-12-05T22:30:00+08:00",
+        "budget": "150",
+        "max_walk_minutes": "20",
+        "duration": "120"
+      },
+      "expected_empty": false,
+      "returned_ids": [
+        "S-B107",
+        "S-B109"
+      ],
+      "empty_reason": null,
+      "empty_kind": null,
+      "backtrack_ratio": 2.0,
+      "backtrack_penalty": 12.0,
+      "hard_violations": [],
+      "assertion_failures": [],
+      "explanation_checks": 0,
+      "explanation_passed": 0,
+      "passed": true
+    },
+    {
+      "id": "R03",
+      "type": "边界",
+      "tool": "route",
+      "title": "凌晨 00:30 从酒店出发，跨午夜营业段两站路线",
+      "params": {
+        "hotel_id": "H03",
+        "at": "2026-12-06T00:30:00+08:00",
+        "budget": "200",
+        "max_walk_minutes": "20",
+        "duration": "120"
+      },
+      "expected_empty": false,
+      "returned_ids": [
+        "S-A119",
+        "S-A136"
+      ],
+      "empty_reason": null,
+      "empty_kind": null,
+      "backtrack_ratio": 1.355,
+      "backtrack_penalty": 4.27,
+      "hard_violations": [],
+      "assertion_failures": [],
+      "explanation_checks": 0,
+      "explanation_passed": 0,
+      "passed": true
+    },
+    {
+      "id": "R04",
+      "type": "边界",
+      "tool": "route",
+      "title": "步行上限 15 分钟、时长上限 90 分钟，两站路线贴边通过",
+      "params": {
+        "hotel_id": "H04",
+        "at": "2026-12-05T22:30:00+08:00",
+        "budget": "120",
+        "max_walk_minutes": "15",
+        "duration": "90"
+      },
+      "expected_empty": false,
+      "returned_ids": [
+        "S-A156",
+        "S-A119"
+      ],
+      "empty_reason": null,
+      "empty_kind": null,
+      "backtrack_ratio": 1.639,
+      "backtrack_penalty": 7.67,
+      "hard_violations": [],
+      "assertion_failures": [],
+      "explanation_checks": 0,
+      "explanation_passed": 0,
+      "passed": true
+    },
+    {
+      "id": "R05",
+      "type": "对抗",
+      "tool": "route",
+      "title": "预算 80 元只够一站，不得为凑两站而超预算",
+      "params": {
+        "hotel_id": "H02",
+        "at": "2026-12-06T12:00:00+08:00",
+        "budget": "80",
+        "max_walk_minutes": "15",
+        "duration": "90"
+      },
+      "expected_empty": false,
+      "returned_ids": [
+        "B01"
+      ],
+      "empty_reason": null,
+      "empty_kind": null,
+      "backtrack_ratio": 1.0,
+      "backtrack_penalty": 0.0,
+      "hard_violations": [],
+      "assertion_failures": [],
+      "explanation_checks": 0,
+      "explanation_passed": 0,
+      "passed": true
+    }
+  ],
+  "data": {
+    "path": "data\\candidates.json",
+    "sha256": "9893ea06fc2f90d353b494f1d996231aea75c5960eb5c310e61d319da440d60b",
+    "schema_version": "2.0.0",
+    "mode": "real",
+    "shops": 100
+  },
+  "query_file": "data\\golden\\hotel_routes.json",
+  "label_file": "data\\golden\\labels.csv",
+  "label_status": "anchor_route_regression_unadjudicated",
+  "label_note": "与 data/golden/queries.json 共用 scripts/eval_golden.py，单独成组。5 条都要求起终点为已订酒店、总价与总时长可对账、停靠点通过闭店与营业证据复核、且路线带字段级解释；不计算 HitRate/NDCG，标签只作软件回归基线。",
+  "as_of": "2026-12-05T22:30:00+08:00"
+}

@@ -15,8 +15,6 @@ Q05,S-B112,3,true,,EV-S-B112-H,rule-seeded-2026-12-03,2026-12-03,,人均18 预�
 Q05,S-B114,3,true,,EV-S-B114-H,rule-seeded-2026-12-03,2026-12-03,,人均19 预算内
 Q05,S-B109,2,false,预算不符,EV-S-B109-H,rule-seeded-2026-12-03,2026-12-03,,人均27超20
 Q05,B01,2,false,预算不符,EV-B01-H,rule-seeded-2026-12-03,2026-12-03,,人均28超20
-Q06,A01,3,false,营业时段修正后22:30不营业,EV-A01-H,rule-seeded-2026-12-03,2026-12-04,,营业时段修正后22:30不营业
-Q06,S-A130,2,false,到店或用餐时段不营业,EV-S-A130-H,rule-seeded-2026-12-03,2026-12-03,,亲子属性满足但23点前吃不完
 Q07,S-A156,3,true,,EV-S-A156-H,rule-seeded-2026-12-03,2026-12-03,,无海鲜申报
 Q07,S-A136,2,true,,EV-S-A136-H,rule-seeded-2026-12-03,2026-12-03,,无海鲜申报
 Q07,S-A119,2,true,,EV-S-A119-H,rule-seeded-2026-12-03,2026-12-03,,无海鲜申报
@@ -46,31 +44,28 @@ Q16,S-A128,2,true,,EV-S-A128-H,rule-seeded-2026-12-03,2026-12-03,,与Q01同一�
 Q16,S-A149,2,true,,EV-S-A149-H,rule-seeded-2026-12-03,2026-12-03,,与Q01同一时刻
 Q17,B01,3,true,,EV-B01-H,rule-seeded-2026-12-03,2026-12-03,,人均28恰好等于预算
 Q18,A01,3,false,营业时段修正后22:30不营业,EV-A01-H,rule-seeded-2026-12-03,2026-12-04,,营业时段修正后22:30不营业
-Q19,A01,3,false,忌口冲突,EV-A01-H,rule-seeded-2026-12-03,2026-12-03,,亲子候选但含seafood
-Q20,S-B109,3,false,亲子条件不符或未知,EV-S-B109-H,rule-seeded-2026-12-03,2026-12-03,,辣度不符
-Q20,S-B107,2,false,亲子条件不符或未知,EV-S-B107-H,rule-seeded-2026-12-03,2026-12-03,,kid_friendly为否
 Q22,S-B108,3,true,,EV-S-B108-H,rule-seeded-2026-12-03,2026-12-03,,A级且预算内
 Q22,B01,2,true,,EV-B01-H,rule-seeded-2026-12-03,2026-12-03,,A级且预算内
 Q22,S-B114,3,true,,EV-S-B114-H,rule-seeded-2026-12-03,2026-12-03,,A级且预算内
 Q22,S-B109,3,true,,EV-S-B109-H,rule-seeded-2026-12-03,2026-12-03,,A级且预算内
 Q22,S-B112,3,true,,EV-S-B112-H,rule-seeded-2026-12-03,2026-12-03,,A级且预算内
-Q22,S-B101,2,false,非A级数据,EV-S-B101-H,rule-seeded-2026-12-03,2026-12-03,,B级更近更便宜
-Q22,S-B102,2,false,非A级数据,EV-S-B102-H,rule-seeded-2026-12-03,2026-12-03,,B级更近更便宜
-Q22,S-B106,2,false,非A级数据,EV-S-B106-H,rule-seeded-2026-12-03,2026-12-03,,B级更近更便宜
-Q22,S-B111,2,false,非A级数据,EV-S-B111-H,rule-seeded-2026-12-03,2026-12-03,,B级更近更便宜
-Q22,S-B113,2,false,非A级数据,EV-S-B113-H,rule-seeded-2026-12-03,2026-12-03,,B级更近更便宜
-Q22,S-B115,2,false,非A级数据,EV-S-B115-H,rule-seeded-2026-12-03,2026-12-03,,B级更近更便宜
-Q22,S-B116,2,false,非A级数据,EV-S-B116-H,rule-seeded-2026-12-03,2026-12-03,,B级更近更便宜
-Q22,S-B120,2,false,非A级数据,EV-S-B120-H,rule-seeded-2026-12-03,2026-12-03,,B级更近更便宜
-Q22,S-B121,2,false,非A级数据,EV-S-B121-H,rule-seeded-2026-12-03,2026-12-03,,B级更近更便宜
-Q22,S-B126,2,false,非A级数据,EV-S-B126-H,rule-seeded-2026-12-03,2026-12-03,,B级更近更便宜
+Q22,S-B225,2,false,非A级数据,EV-S-B225-H,rule-seeded-2026-12-04,2026-12-04,,B 级低价近距店，eligible=false，必须排除（展示层重选后重新指向）
+Q22,S-B216,2,false,非A级数据,EV-S-B216-H,rule-seeded-2026-12-04,2026-12-04,,B 级低价近距店，eligible=false，必须排除（展示层重选后重新指向）
+Q22,S-B226,2,false,非A级数据,EV-S-B226-H,rule-seeded-2026-12-04,2026-12-04,,B 级低价近距店，eligible=false，必须排除（展示层重选后重新指向）
+Q22,S-B237,2,false,非A级数据,EV-S-B237-H,rule-seeded-2026-12-04,2026-12-04,,B 级低价近距店，eligible=false，必须排除（展示层重选后重新指向）
+Q22,S-B208,2,false,非A级数据,EV-S-B208-H,rule-seeded-2026-12-04,2026-12-04,,B 级低价近距店，eligible=false，必须排除（展示层重选后重新指向）
+Q22,S-B202,2,false,非A级数据,EV-S-B202-H,rule-seeded-2026-12-04,2026-12-04,,B 级低价近距店，eligible=false，必须排除（展示层重选后重新指向）
+Q22,S-B213,2,false,非A级数据,EV-S-B213-H,rule-seeded-2026-12-04,2026-12-04,,B 级低价近距店，eligible=false，必须排除（展示层重选后重新指向）
+Q22,S-B221,2,false,非A级数据,EV-S-B221-H,rule-seeded-2026-12-04,2026-12-04,,B 级低价近距店，eligible=false，必须排除（展示层重选后重新指向）
+Q22,S-B214,2,false,非A级数据,EV-S-B214-H,rule-seeded-2026-12-04,2026-12-04,,B 级低价近距店，eligible=false，必须排除（展示层重选后重新指向）
+Q22,S-B230,2,false,非A级数据,EV-S-B230-H,rule-seeded-2026-12-04,2026-12-04,,B 级低价近距店，eligible=false，必须排除（展示层重选后重新指向）
 Q23,A01,3,false,营业证据缺失过期或冲突,EV-A01-H,rule-seeded-2026-12-03,2026-12-03,,2027年查询证据全部过期
 Q24,A01,3,false,营业证据缺失过期或冲突,EV-A01-H,rule-seeded-2026-12-03,2026-12-03,,查询早于证据观察时刻
 Q25,S-A132,3,false,非A级数据,EV-S-A132-H,rule-seeded-2026-12-03,2026-12-03,,C级且证据为closed
 Q26,S-B109,3,false,步行时间超限,EV-S-B109-H,rule-seeded-2026-12-03,2026-12-03,,跨片区步行53分钟
-Q27,A01,3,false,营业证据缺失过期或冲突,EV-A01-H,rule-seeded-2026-12-03,2026-12-03,,用餐结束晚于证据截止17:44
-Q28,A04,3,true,,EV-A04-H,rule-seeded-2026-12-03,2026-12-03,,A级南长街店
-Q28,S-A162,3,false,非A级数据,EV-S-A162-H,rule-seeded-2026-12-03,2026-12-03,,B级同名店16.4m
+Q27,A03,3,false,营业证据缺失过期或冲突,EV-A03-H,rule-seeded-2026-12-05,2026-12-05,,用餐结束12:49晚于证据截止12:45:52
+Q28,A03,3,true,,EV-A03-H,rule-seeded-2026-12-05,2026-12-05,,A级南下塘店
+Q28,S-A211,3,false,非A级数据,EV-S-A211-H,rule-seeded-2026-12-05,2026-12-05,,B级同名店约350m
 Q30,A01,3,false,预算不符或未知,EV-A01-H,rule-seeded-2026-12-03,2026-12-03,,人均44超预算30
 Q01,S-A141,2,true,,EV-S-A141-H,rule-seeded-2026-12-04,2026-12-04,,补晚市后夜间可吃 全部硬约束满足
 Q16,S-A141,2,true,,EV-S-A141-H,rule-seeded-2026-12-04,2026-12-04,,补晚市后夜间可吃 全部硬约束满足

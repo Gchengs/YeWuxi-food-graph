@@ -51,7 +51,6 @@
       "price_min": 190,
       "price_max": 270,
       "price_date": "2026-11-20",
-      "family_ok": true,
       "booking_url": null,
       "disclosure": "演示合成房价，非实时报价；无真实酒店、预订入口或商业合作。",
       "is_demo": true
@@ -66,7 +65,6 @@
       "price_min": 200,
       "price_max": 280,
       "price_date": "2026-11-20",
-      "family_ok": true,
       "booking_url": null,
       "disclosure": "演示合成房价，非实时报价；无真实酒店、预订入口或商业合作。",
       "is_demo": true
@@ -81,7 +79,6 @@
       "price_min": 210,
       "price_max": 290,
       "price_date": "2026-11-20",
-      "family_ok": true,
       "booking_url": null,
       "disclosure": "演示合成房价，非实时报价；无真实酒店、预订入口或商业合作。",
       "is_demo": true
@@ -96,7 +93,6 @@
       "price_min": 220,
       "price_max": 300,
       "price_date": "2026-11-20",
-      "family_ok": true,
       "booking_url": null,
       "disclosure": "演示合成房价，非实时报价；无真实酒店、预订入口或商业合作。",
       "is_demo": true
@@ -111,7 +107,6 @@
       "price_min": 230,
       "price_max": 310,
       "price_date": "2026-11-20",
-      "family_ok": true,
       "booking_url": null,
       "disclosure": "演示合成房价，非实时报价；无真实酒店、预订入口或商业合作。",
       "is_demo": true
@@ -132,7 +127,6 @@
       "signature_dishes": [
         "演示清汤小馄饨"
       ],
-      "kid_friendly": true,
       "seating": true,
       "spicy": false,
       "allergens": [],
@@ -173,7 +167,6 @@
       "signature_dishes": [
         "演示葱油拌面"
       ],
-      "kid_friendly": true,
       "seating": true,
       "spicy": false,
       "allergens": [
@@ -216,7 +209,6 @@
       "signature_dishes": [
         "演示桂花小圆子"
       ],
-      "kid_friendly": true,
       "seating": true,
       "spicy": false,
       "allergens": [
@@ -259,7 +251,6 @@
       "signature_dishes": [
         "演示清汤小馄饨"
       ],
-      "kid_friendly": true,
       "seating": true,
       "spicy": false,
       "allergens": [],
@@ -300,7 +291,6 @@
       "signature_dishes": [
         "演示葱油拌面"
       ],
-      "kid_friendly": true,
       "seating": true,
       "spicy": false,
       "allergens": [
@@ -343,7 +333,6 @@
       "signature_dishes": [
         "演示桂花小圆子"
       ],
-      "kid_friendly": true,
       "seating": true,
       "spicy": false,
       "allergens": [
@@ -386,7 +375,6 @@
       "signature_dishes": [
         "演示清汤小馄饨"
       ],
-      "kid_friendly": true,
       "seating": true,
       "spicy": false,
       "allergens": [],
@@ -427,7 +415,6 @@
       "signature_dishes": [
         "演示葱油拌面"
       ],
-      "kid_friendly": true,
       "seating": true,
       "spicy": false,
       "allergens": [
@@ -470,7 +457,6 @@
       "signature_dishes": [
         "演示桂花小圆子"
       ],
-      "kid_friendly": true,
       "seating": true,
       "spicy": false,
       "allergens": [
@@ -513,7 +499,6 @@
       "signature_dishes": [
         "演示清汤小馄饨"
       ],
-      "kid_friendly": true,
       "seating": true,
       "spicy": false,
       "allergens": [],
@@ -554,7 +539,6 @@
       "signature_dishes": [
         "演示葱油拌面"
       ],
-      "kid_friendly": true,
       "seating": true,
       "spicy": false,
       "allergens": [
@@ -597,7 +581,6 @@
       "signature_dishes": [
         "演示桂花小圆子"
       ],
-      "kid_friendly": true,
       "seating": true,
       "spicy": false,
       "allergens": [
@@ -640,7 +623,6 @@
       "signature_dishes": [
         "演示清汤小馄饨"
       ],
-      "kid_friendly": true,
       "seating": true,
       "spicy": false,
       "allergens": [],
@@ -681,7 +663,6 @@
       "signature_dishes": [
         "演示葱油拌面"
       ],
-      "kid_friendly": true,
       "seating": true,
       "spicy": false,
       "allergens": [
@@ -724,7 +705,6 @@
       "signature_dishes": [
         "演示桂花小圆子"
       ],
-      "kid_friendly": true,
       "seating": true,
       "spicy": false,
       "allergens": [
@@ -767,7 +747,6 @@
       "signature_dishes": [
         "演示过期证据米糕"
       ],
-      "kid_friendly": true,
       "seating": true,
       "spicy": false,
       "allergens": [],
@@ -808,7 +787,6 @@
       "signature_dishes": [
         "演示冲突核验米糕"
       ],
-      "kid_friendly": true,
       "seating": true,
       "spicy": false,
       "allergens": [],
@@ -850,7 +828,6 @@
       "signature_dishes": [
         "演示仅UGC线索米糕"
       ],
-      "kid_friendly": true,
       "seating": true,
       "spicy": false,
       "allergens": [],
@@ -891,7 +868,6 @@
       "signature_dishes": [
         "演示过敏未知米糕"
       ],
-      "kid_friendly": null,
       "seating": true,
       "spicy": false,
       "allergens": null,
@@ -932,7 +908,6 @@
       "signature_dishes": [
         "演示周一跨午夜米糕"
       ],
-      "kid_friendly": true,
       "seating": true,
       "spicy": false,
       "allergens": [],
@@ -967,7 +942,6 @@
       "signature_dishes": [
         "演示暂停营业米糕"
       ],
-      "kid_friendly": true,
       "seating": true,
       "spicy": false,
       "allergens": [],
@@ -1008,7 +982,6 @@
       "signature_dishes": [
         "演示临近打烊米糕"
       ],
-      "kid_friendly": true,
       "seating": true,
       "spicy": false,
       "allergens": [],

@@ -1,10 +1,10 @@
 {
   "name": "夜无锡 Golden Query 30 条",
-  "version": "1.1.0",
-  "data_tag": "data-v3",
+  "version": "1.2.0",
+  "data_tag": "data-v4",
   "as_of": "2026-12-05T22:30:00+08:00",
   "label_status": "rule_seeded_unadjudicated",
-  "label_note": "标签按查询意图直接从店铺字段推导（品类/名称/价格/营业时段/属性/证据），未使用系统 top5 反推；v3 已按 A01 营业时段修正与 9 家补时段重标，Q02/Q06/Q18 改为空态；仍未完成两名独立标注员签字与第三人裁决，因此 HitRate/NDCG 只作软件回归基线，不作为真实推荐效果结论。",
+  "label_note": "标签按查询意图直接从店铺字段推导（品类/名称/价格/营业时段/属性/证据），未使用系统 top5 反推；v3 已按 A01 营业时段修正与 9 家补时段重标，Q02/Q06/Q18 改为空态；2026-12-05 数据按口碑阶梯重新定级（A34/B63/C3，9 家升 A、9 家降级），Q27 改用 A03 的证据失效窗口并加 11:00 反例，Q28 改用当前唯一的同名跨级对 A03/S-A211；仍未完成两名独立标注员签字与第三人裁决，因此 HitRate/NDCG 只作软件回归基线，不作为真实推荐效果结论。",
   "queries": [
     {
       "id": "Q01",
@@ -83,16 +83,15 @@
       "id": "Q06",
       "type": "常规",
       "tool": "recommend",
-      "title": "带孩子，22:30，要求不辣、有座位",
+      "title": "22:30 出发但只走 1 分钟，边界外无可达店",
       "params": {
         "hotel_id": "H01",
         "at": "2026-12-05T22:30:00+08:00",
         "budget": "200",
-        "max_walk_minutes": "20",
-        "family": "true"
+        "max_walk_minutes": "1"
       },
       "expected_empty": true,
-      "label_basis": "意图=亲子；A01 修正后 22:30 不再营业，S-A130 属性满足但 23:00 前吃不完；片区无亲子 A 级可服务店，预期空态。"
+      "label_basis": "步行上限 1 分钟内没有 A 级店，最近的店也要约 11 分钟，全部被步行上限排除，预期空态。"
     },
     {
       "id": "Q07",
@@ -296,32 +295,30 @@
       "id": "Q19",
       "type": "边界",
       "tool": "recommend",
-      "title": "亲子 + 忌口海鲜同时成立，应无结果",
-      "params": {
-        "hotel_id": "H01",
-        "at": "2026-12-05T22:30:00+08:00",
-        "budget": "200",
-        "max_walk_minutes": "20",
-        "family": "true",
-        "avoid": "seafood"
-      },
-      "expected_empty": true,
-      "label_basis": "A01 修正后 22:30 不营业且申报含 seafood，忌口一票否决；记 3 分且 eligible=false。"
-    },
-    {
-      "id": "Q20",
-      "type": "边界",
-      "tool": "recommend",
-      "title": "崇安寺 22:30 亲子筛选，属性不满足应空",
+      "title": "崇安寺 22:30 想吃面食，片区无营业店",
       "params": {
         "hotel_id": "H02",
         "at": "2026-12-05T22:30:00+08:00",
         "budget": "200",
         "max_walk_minutes": "15",
-        "family": "true"
+        "category": "面食"
       },
       "expected_empty": true,
-      "label_basis": "S-B109 辣、S-B107 非亲子，均记 2-3 分且 eligible=false；预期空。"
+      "label_basis": "崇安寺 22:30 后面食类 A 级店全部打烊，到店后无法完成用餐，预期空态。"
+    },
+    {
+      "id": "Q20",
+      "type": "边界",
+      "tool": "recommend",
+      "title": "预算 1 元，任何 A 级店都超预算",
+      "params": {
+        "hotel_id": "H01",
+        "at": "2026-12-05T22:30:00+08:00",
+        "budget": "1",
+        "max_walk_minutes": "20"
+      },
+      "expected_empty": true,
+      "label_basis": "A 级店人均最低也高于 1 元，全部被预算条件排除，预期空态。"
     },
     {
       "id": "Q21",
@@ -352,19 +349,19 @@
       "expected_empty": false,
       "assertions": {
         "must_exclude": [
-          "S-B101",
-          "S-B102",
-          "S-B106",
-          "S-B111",
-          "S-B113",
-          "S-B115",
-          "S-B116",
-          "S-B120",
-          "S-B121",
-          "S-B126"
+          "S-B225",
+          "S-B216",
+          "S-B226",
+          "S-B237",
+          "S-B208",
+          "S-B202",
+          "S-B213",
+          "S-B221",
+          "S-B214",
+          "S-B230"
         ]
       },
-      "label_basis": "A 级且预算内记 2-3 分；B 级低价近距店记 2 分且 eligible=false，必须排除。"
+      "label_basis": "A 级且预算内记 2-3 分；B 级低价近距店记 2 分且 eligible=false，必须排除。2026-12-04 展示层按环带重选后，must_exclude 重新指向当前最近的 10 家 B 级店。"
     },
     {
       "id": "Q23",
@@ -431,36 +428,49 @@
       "title": "证据在到店后、用餐结束前失效，应排除",
       "params": {
         "hotel_id": "H01",
-        "at": "2026-12-11T18:10:00+08:00",
+        "at": "2026-12-07T11:20:00+08:00",
         "budget": "200",
         "max_walk_minutes": "20",
-        "q": "新万鑫"
+        "q": "老牛窝里"
       },
       "expected_empty": true,
-      "label_basis": "A01 营业证据有效期至 2026-12-11T18:40；18:10 到店、用餐结束约 18:50 晚于证据截止，应排除；记 3 分且 eligible=false。"
+      "counter_cases": [
+        {
+          "note": "同一查询提前到 11:00 出发：用餐结束 12:29 早于证据截止，应能返回 A03",
+          "params": {
+            "hotel_id": "H01",
+            "at": "2026-12-07T11:00:00+08:00",
+            "budget": "200",
+            "max_walk_minutes": "20",
+            "q": "老牛窝里"
+          },
+          "expected_empty": false
+        }
+      ],
+      "label_basis": "A03（老牛窝里·南下塘店）hours 证据 EV-A03-H 采集 2026-11-30T12:45:52、失效 2026-12-07T12:45:52；11:20 出发、11:34 到店、用餐 75 分钟至 12:49，晚于证据截止，应排除；记 3 分且 eligible=false。2026-12-05 重新定级后原 A01 用例不再落在营业时段内，故改用 A03。"
     },
     {
       "id": "Q28",
       "type": "对抗",
       "tool": "recommend",
-      "title": "200m 内同名门店不得互换地址或证据",
+      "title": "同名不同级门店不得互换地址或证据",
       "params": {
         "hotel_id": "H01",
         "at": "2026-12-06T12:00:00+08:00",
         "budget": "200",
         "max_walk_minutes": "20",
-        "q": "清名桥面馆"
+        "q": "老牛窝里"
       },
       "expected_empty": false,
       "assertions": {
         "must_include": [
-          "A04"
+          "A03"
         ],
         "must_exclude": [
-          "S-A162"
+          "S-A211"
         ]
       },
-      "label_basis": "A04 为 A 级（南长街店）；S-A162 为 B 级同名店（界泾弄 33 号），记 3 分且 eligible=false；二者 16.4m，见 T28 去重候选。"
+      "label_basis": "A03 为 A 级（南下塘店）；S-A211 为 B 级同名店（老牛窝里总店），记 3 分且 eligible=false；二者约 350m。2026-12-05 重新定级后原「清名桥面馆」一对（A04/S-A162）已同为 B 级，不再构成跨级对照，故改用当前唯一的同名跨级对。"
     },
     {
       "id": "Q29",

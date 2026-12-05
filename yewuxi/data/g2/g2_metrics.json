@@ -1,7 +1,7 @@
 {
   "gate": "G2 可演示",
   "status": "pass",
-  "reviewed_at": "2026-12-04T18:59:36+08:00",
+  "reviewed_at": "2026-12-04T19:23:17+08:00",
   "data": {
     "path": "data/candidates.json",
     "sha256": "9893ea06fc2f90d353b494f1d996231aea75c5960eb5c310e61d319da440d60b",
@@ -28,13 +28,13 @@
       "id": "G2-1-/app.js",
       "name": "/app.js 可加载",
       "pass": true,
-      "detail": "16799 字节"
+      "detail": "16898 字节"
     },
     {
       "id": "G2-1-/js/render.js",
       "name": "/js/render.js 可加载",
       "pass": true,
-      "detail": "26397 字节"
+      "detail": "27855 字节"
     },
     {
       "id": "G2-1-/js/map.js",
@@ -46,7 +46,7 @@
       "id": "G2-1-/styles.css",
       "name": "/styles.css 可加载",
       "pass": true,
-      "detail": "53025 字节"
+      "detail": "53849 字节"
     },
     {
       "id": "G2-2-H01 夜宵默认",
