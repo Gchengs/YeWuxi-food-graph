@@ -27,52 +27,52 @@ OUT = ROOT / 'data' / 'proxy_test'
 BASE = 'http://127.0.0.1:8000'
 EDGE = r'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe'
 TZ = timezone(timedelta(hours=8))
-AT = '2026-12-03T22:30:00+08:00'
+AT = '2026-12-05T22:30:00+08:00'
 
 PERSONAS = [
     {'id': 'P01', 'persona': '学生党·预算敏感', 'device': '手机',
      'task': '崇安寺 22:30，人均 30 元、步行 15 分钟内找夜宵',
-     'tool': 'recommend', 'params': {'hotel_id': 'H02', 'at': '2026-12-03T22:30:00+08:00',
+     'tool': 'recommend', 'params': {'hotel_id': 'H02', 'at': '2026-12-05T22:30:00+08:00',
                                      'budget': 30, 'max_walk_minutes': 15}},
     {'id': 'P02', 'persona': '情侣夜宵·想吃火锅', 'device': '手机',
      'task': '南长街 23:00，人均 150 内、步行 20 分钟吃火锅',
-     'tool': 'recommend', 'params': {'hotel_id': 'H01', 'at': '2026-12-03T23:00:00+08:00',
+     'tool': 'recommend', 'params': {'hotel_id': 'H01', 'at': '2026-12-05T23:00:00+08:00',
                                      'budget': 150, 'max_walk_minutes': 20, 'category': '火锅店'}},
     {'id': 'P03', 'persona': '夜宵·预算宽松', 'device': '平板',
      'task': '南长街 22:00，人均 200 内，步行 20 分钟',
-     'tool': 'recommend', 'params': {'hotel_id': 'H01', 'at': '2026-12-03T22:00:00+08:00',
+     'tool': 'recommend', 'params': {'hotel_id': 'H01', 'at': '2026-12-05T22:00:00+08:00',
                                      'budget': 200, 'max_walk_minutes': 20}},
     {'id': 'P04', 'persona': '海鲜过敏·严格忌口', 'device': '手机',
      'task': '南长街 22:30，避开海鲜，人均 150 内',
-     'tool': 'recommend', 'params': {'hotel_id': 'H01', 'at': '2026-12-03T22:30:00+08:00',
+     'tool': 'recommend', 'params': {'hotel_id': 'H01', 'at': '2026-12-05T22:30:00+08:00',
                                      'budget': 150, 'max_walk_minutes': 20, 'avoid': 'seafood'}},
     {'id': 'P05', 'persona': '凌晨下班·想吃面', 'device': '手机',
      'task': '凌晨 01:00，人均 100 内、步行 20 分钟吃面',
-     'tool': 'recommend', 'params': {'hotel_id': 'H01', 'at': '2026-12-04T01:00:00+08:00',
+     'tool': 'recommend', 'params': {'hotel_id': 'H01', 'at': '2026-12-06T01:00:00+08:00',
                                      'budget': 100, 'max_walk_minutes': 20, 'category': '面食'}},
     {'id': 'P06', 'persona': '外地游客·想吃无锡菜', 'device': '平板',
      'task': '崇安寺 19:30，人均 120 内吃江苏菜',
-     'tool': 'recommend', 'params': {'hotel_id': 'H02', 'at': '2026-12-03T19:30:00+08:00',
+     'tool': 'recommend', 'params': {'hotel_id': 'H02', 'at': '2026-12-05T19:30:00+08:00',
                                      'budget': 120, 'max_walk_minutes': 20, 'category': '江苏菜'}},
     {'id': 'P07', 'persona': '本地老饕·关注老店年限', 'device': '桌面',
      'task': '南长街 20:00，人均 200 内，理由里要能看出经营年限',
-     'tool': 'recommend', 'params': {'hotel_id': 'H01', 'at': '2026-12-03T20:00:00+08:00',
+     'tool': 'recommend', 'params': {'hotel_id': 'H01', 'at': '2026-12-05T20:00:00+08:00',
                                      'budget': 200, 'max_walk_minutes': 20}},
     {'id': 'P08', 'persona': '夜跑后轻食', 'device': '手机',
      'task': '崇安寺 21:00，人均 40 内、步行 15 分钟吃小吃',
-     'tool': 'recommend', 'params': {'hotel_id': 'H02', 'at': '2026-12-03T21:00:00+08:00',
+     'tool': 'recommend', 'params': {'hotel_id': 'H02', 'at': '2026-12-05T21:00:00+08:00',
                                      'budget': 40, 'max_walk_minutes': 15, 'category': '小吃'}},
     {'id': 'P09', 'persona': '雨天就近·只走 5 分钟', 'device': '手机',
      'task': '南长街 22:30，只接受步行 5 分钟内',
-     'tool': 'recommend', 'params': {'hotel_id': 'H01', 'at': '2026-12-03T22:30:00+08:00',
+     'tool': 'recommend', 'params': {'hotel_id': 'H01', 'at': '2026-12-05T22:30:00+08:00',
                                      'budget': 120, 'max_walk_minutes': 5}},
     {'id': 'P10', 'persona': '多人聚餐·预算充足', 'device': '桌面',
      'task': '南长街 22:30，人均 300 内，看前 10 家',
-     'tool': 'recommend', 'params': {'hotel_id': 'H01', 'at': '2026-12-03T22:30:00+08:00',
+     'tool': 'recommend', 'params': {'hotel_id': 'H01', 'at': '2026-12-05T22:30:00+08:00',
                                      'budget': 300, 'max_walk_minutes': 20, 'limit': 10}},
     {'id': 'P11', 'persona': '路线规划·两站夜宵', 'device': '平板',
      'task': '南长街 22:30，200 元内、120 分钟路线，要回酒店',
-     'tool': 'route', 'params': {'hotel_id': 'H01', 'at': '2026-12-03T22:30:00+08:00',
+     'tool': 'route', 'params': {'hotel_id': 'H01', 'at': '2026-12-05T22:30:00+08:00',
                                  'budget': 200, 'max_walk_minutes': 20, 'duration': 120}},
     {'id': 'P12', 'persona': '自然语言·问一句', 'device': '手机',
      'task': '输入“22:30 住清名桥，人均30，步行10分钟内，不吃海鲜”',
@@ -223,8 +223,8 @@ def run_persona(entry: dict, use_browser: bool) -> dict:
                 blockers.append('首屏缺品牌标题')
             if 'result-card' not in dom:
                 blockers.append('首屏未渲染推荐卡')
-            if '为什么推荐' not in dom:
-                blockers.append('首屏缺“为什么推荐”')
+            if '为什么排在这里' not in dom:
+                blockers.append('首屏缺“为什么排在这里”')
             if browser_ms > 8000:
                 blockers.append(f'首屏加载 {browser_ms} ms 偏慢')
 
