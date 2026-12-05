@@ -5,12 +5,21 @@ import { areaName } from './api.js';
 
 // GCJ-02 coordinates are shared by 高德 tiles and the demo dataset.
 const SCOPE_CENTER = [31.540643, 120.280084];
-// Keep recommended (A) markers above display-only (B) markers at every zoom level.
-const Z_BASE = { a: 600, hotel: 400, b: 0 };
-const CLUSTER_GAP = 42;
+// Keep recommended markers above the rest at every zoom level.
+const Z_BASE = { pick: 600, hotel: 400, a: 300, b: 100, c: 0 };
+// Marker footprints in px; small display dots only need a tight separation.
+const MARKER_SIZE = { pick: 34, hotel: 34, a: 18, b: 14, c: 14 };
+const SPREAD_TYPES = new Set(['pick', 'hotel', 'a']);
+// Markers are 34 px wide; keep their centres at least this far apart so every number stays readable.
+const MIN_GAP = 36;
+const GAP_BY_TYPE = { pick: 36, hotel: 36, a: 22 };
 const markerIndex = new Map();
 const fallbackMarkers = new Map();
-const clusterMarkers = [];
+let routeLayer = null;
+let meLayer = null;
+let meMarker = null;
+let manualLocate = false;
+let mapClickHandler = null;
 
 let map = null;
 let markerLayer = null;
@@ -18,6 +27,142 @@ let lastScene = null;
 let lastFitKey = null;
 let retryBound = false;
 let tileErrors = 0;
+
+// 浏览器定位给的是 WGS-84，底图与数据集是 GCJ-02；不换算会整体偏 300—500 米。
+const GCJ_A = 6378245;
+const GCJ_EE = 0.00669342162296594323;
+
+function outOfChina(lng, lat) {
+  return lng < 72.004 || lng > 137.8347 || lat < 0.8293 || lat > 55.8271;
+}
+
+function transformLat(x, y) {
+  let ret = -100 + 2 * x + 3 * y + 0.2 * y * y + 0.1 * x * y + 0.2 * Math.sqrt(Math.abs(x));
+  ret += ((20 * Math.sin(6 * x * Math.PI) + 20 * Math.sin(2 * x * Math.PI)) * 2) / 3;
+  ret += ((20 * Math.sin(y * Math.PI) + 40 * Math.sin((y / 3) * Math.PI)) * 2) / 3;
+  ret += ((160 * Math.sin((y / 12) * Math.PI) + 320 * Math.sin((y * Math.PI) / 30)) * 2) / 3;
+  return ret;
+}
+
+function transformLng(x, y) {
+  let ret = 300 + x + 2 * y + 0.1 * x * x + 0.1 * x * y + 0.1 * Math.sqrt(Math.abs(x));
+  ret += ((20 * Math.sin(6 * x * Math.PI) + 20 * Math.sin(2 * x * Math.PI)) * 2) / 3;
+  ret += ((20 * Math.sin(x * Math.PI) + 40 * Math.sin((x / 3) * Math.PI)) * 2) / 3;
+  ret += ((150 * Math.sin((x / 12) * Math.PI) + 300 * Math.sin((x / 30) * Math.PI)) * 2) / 3;
+  return ret;
+}
+
+export function wgs84ToGcj02(lng, lat) {
+  if (outOfChina(lng, lat)) return { lng, lat };
+  let dLat = transformLat(lng - 105, lat - 35);
+  let dLng = transformLng(lng - 105, lat - 35);
+  const radLat = (lat / 180) * Math.PI;
+  let magic = Math.sin(radLat);
+  magic = 1 - GCJ_EE * magic * magic;
+  const sqrtMagic = Math.sqrt(magic);
+  dLat = (dLat * 180) / (((GCJ_A * (1 - GCJ_EE)) / (magic * sqrtMagic)) * Math.PI);
+  dLng = (dLng * 180) / ((GCJ_A / sqrtMagic) * Math.cos(radLat) * Math.PI);
+  return { lng: lng + dLng, lat: lat + dLat };
+}
+
+export function setManualLocate(on) {
+  manualLocate = Boolean(on);
+  const shell = $('map');
+  if (shell && shell.dataset) shell.dataset.locate = manualLocate ? 'manual' : '';
+  if (map && leaflet()) {
+    const container = map.getContainer();
+    if (container && container.style) container.style.cursor = manualLocate ? 'crosshair' : '';
+  }
+}
+
+export function isManualLocate() {
+  return manualLocate;
+}
+
+export function placeMe(point) {
+  const L = leaflet();
+  if (!L || !map) return false;
+  if (!meLayer) meLayer = L.layerGroup().addTo(map);
+  if (meMarker) meMarker.remove();
+  const icon = L.divIcon({
+    className: 'map-marker type-me',
+    html: node('span', 'map-marker-label', '我'),
+    iconSize: [30, 30],
+    iconAnchor: [15, 15],
+    popupAnchor: [0, -17],
+  });
+  meMarker = L.marker([point.lat, point.lng], { icon, keyboard: true, title: point.name || '我的位置', alt: point.name || '我的位置', zIndexOffset: 900 });
+  meMarker.bindPopup(() => {
+    const wrap = node('div', 'map-popup');
+    wrap.append(node('h3', 'map-popup-title', point.name || '我的位置'));
+    wrap.append(node('p', 'map-popup-meta', point.note || '已作为步行起点'));
+    return wrap;
+  }, { maxWidth: 260, minWidth: 200, className: 'night-popup' });
+  meMarker.addTo(meLayer);
+  return true;
+}
+
+export function clearMe() {
+  if (meMarker) meMarker.remove();
+  meMarker = null;
+}
+
+export function flyToPoint(point, zoom = 16) {
+  if (!map || !leaflet()) return;
+  map.flyTo([point.lat, point.lng], Math.max(map.getZoom(), zoom), { duration: 0.6 });
+}
+
+// 把路线站点标在地图上，并按顺序编号。这里不画连线：本页没有真实路网，
+// 直线只会冒充导航路径，实际步行请走「去高德导航」。
+export function drawRoute(route) {
+  const L = leaflet();
+  if (!L || !map || !markerLayer) return false;
+  if (!routeLayer) routeLayer = L.layerGroup().addTo(map);
+  routeLayer.clearLayers();
+  const stops = (route?.stops || []).filter((s) => Number.isFinite(s.lng) && Number.isFinite(s.lat));
+  if (stops.length < 2) return false;
+  stops.forEach((stop, index) => {
+    const isAnchor = stop.type === 'hotel';
+    const icon = L.divIcon({
+      className: `map-marker type-${isAnchor ? 'route-anchor' : 'route-stop'}`,
+      html: node('span', 'map-marker-label', isAnchor ? '起' : String(index)),
+      iconSize: [30, 30],
+      iconAnchor: [15, 15],
+      popupAnchor: [0, -17],
+    });
+    const marker = L.marker([stop.lat, stop.lng], {
+      icon,
+      keyboard: true,
+      title: `${stop.name} · ${stop.type === 'hotel' ? '起终点' : `第 ${index} 站`}`,
+      alt: stop.name,
+      zIndexOffset: 800,
+    });
+    marker.bindPopup(() => {
+      const wrap = node('div', 'map-popup');
+      wrap.append(node('h3', 'map-popup-title', stop.name));
+      wrap.append(node('p', 'map-popup-meta', `${time(stop.arrival_at)} 到达${stop.departure_at ? ` · ${time(stop.departure_at)} 离开` : ''}`));
+      wrap.append(node('p', 'map-popup-note', `本段估算步行 ${stop.walk_minutes} 分钟（非导航）`));
+      return wrap;
+    }, { maxWidth: 260, minWidth: 200, className: 'night-popup' });
+    marker.addTo(routeLayer);
+  });
+  map.fitBounds(L.latLngBounds(stops.map((s) => [s.lat, s.lng])).pad(0.3), { maxZoom: 16 });
+  return true;
+}
+
+export function clearRoute() {
+  if (routeLayer) routeLayer.clearLayers();
+}
+
+export function mapPointFromEvent(event) {
+  if (!map || !event) return null;
+  const { lat, lng } = event.latlng || {};
+  return Number.isFinite(lat) && Number.isFinite(lng) ? { lat, lng } : null;
+}
+
+export function onMapClick(handler) {
+  mapClickHandler = typeof handler === 'function' ? handler : null;
+}
 
 function leaflet() {
   return typeof window !== 'undefined' && window.L && typeof window.L.map === 'function' ? window.L : null;
@@ -101,81 +246,78 @@ export function initMap() {
     tiles.addTo(map);
   }
   markerLayer = L.layerGroup().addTo(map);
-  map.on('zoomend', updateClusters);
+  map.on('click', (event) => {
+    if (!mapClickHandler) return;
+    const point = mapPointFromEvent(event);
+    if (point) mapClickHandler(point);
+  });
   return map;
 }
 
-function setMarkerHidden(marker, hidden) {
-  const el = marker.getElement();
-  if (!el) return;
-  el.style.visibility = hidden ? 'hidden' : '';
-  el.style.pointerEvents = hidden ? 'none' : '';
-}
-
-// Recommended shops in the same block are ~34 m apart; at overview zooms their
-// 34 px markers overlap even when A is above B. Merge close A markers into a
-// count cluster and let a click zoom in until the numbers separate.
-function updateClusters() {
+// Recommended shops in the same block are ~33 m apart, so at overview zooms their 34 px
+// markers overlap. Hiding them behind a count badge made the map look like it only had B
+// shops, so overlapping A and hotel markers are pushed apart instead: every number stays
+// visible and clickable.
+//
+// 偏移量只算一次，并且以「屏幕像素」保存、用 CSS translate 施加在标记内部，Leaflet 的
+// 地理坐标始终是真值。这样缩放时标记跟着锚点一起移动，不会像以前那样在每次 zoomend
+// 重新落位而产生漂移。
+function spreadOverlaps() {
   const L = leaflet();
   if (!L || !map || !markerLayer) return;
-  clusterMarkers.splice(0).forEach((marker) => marker.remove());
-  const entries = [...markerIndex.entries()].filter(([, entry]) => entry.type === 'a');
-  entries.forEach(([, entry]) => setMarkerHidden(entry.marker, false));
-  if (map.getZoom() >= 18 || entries.length < 2) return;
-  const nodes = entries.map(([id, entry]) => ({
-    id,
-    entry,
-    point: map.latLngToContainerPoint(entry.marker.getLatLng()),
-  }));
-  const parent = nodes.map((_, index) => index);
-  const find = (index) => (parent[index] === index ? index : (parent[index] = find(parent[index])));
-  for (let i = 0; i < nodes.length; i += 1) {
-    for (let j = i + 1; j < nodes.length; j += 1) {
-      if (nodes[i].point.distanceTo(nodes[j].point) < CLUSTER_GAP) parent[find(i)] = find(j);
+  const entries = [...markerIndex.values()].filter((entry) => SPREAD_TYPES.has(entry.type));
+  entries.forEach((entry) => {
+    entry.offset = null;
+  });
+  if (entries.length) {
+    const anchors = entries.map((entry) => map.latLngToContainerPoint(entry.home));
+    const points = anchors.map((anchor) => ({ x: anchor.x, y: anchor.y }));
+    const gaps = entries.map((entry) => GAP_BY_TYPE[entry.type] || MIN_GAP);
+    const moved = points.map(() => false);
+    for (let pass = 0; pass < 60; pass += 1) {
+      let adjusted = false;
+      for (let i = 0; i < points.length; i += 1) {
+        for (let j = i + 1; j < points.length; j += 1) {
+          const gap = Math.max(gaps[i], gaps[j]);
+          const dx = points[j].x - points[i].x;
+          const dy = points[j].y - points[i].y;
+          const distance = Math.hypot(dx, dy);
+          if (distance >= gap) continue;
+          adjusted = true;
+          // Coincident markers have no direction to separate along, so derive a stable one.
+          const angle = distance > 0.01 ? Math.atan2(dy, dx) : (i + j) * 1.7;
+          const push = (gap - distance) / 2;
+          const offsetX = Math.cos(angle) * push;
+          const offsetY = Math.sin(angle) * push;
+          points[i].x -= offsetX;
+          points[i].y -= offsetY;
+          points[j].x += offsetX;
+          points[j].y += offsetY;
+          moved[i] = true;
+          moved[j] = true;
+        }
+      }
+      if (!adjusted) break;
     }
+    entries.forEach((entry, index) => {
+      if (!moved[index]) return;
+      entry.offset = { x: points[index].x - anchors[index].x, y: points[index].y - anchors[index].y };
+    });
   }
-  const groups = new Map();
-  nodes.forEach((node, index) => {
-    const root = find(index);
-    if (!groups.has(root)) groups.set(root, []);
-    groups.get(root).push(node);
-  });
-  groups.forEach((group) => {
-    if (group.length < 2) return;
-    group.forEach((node) => setMarkerHidden(node.entry.marker, true));
-    const lat = group.reduce((sum, node) => sum + node.entry.marker.getLatLng().lat, 0) / group.length;
-    const lng = group.reduce((sum, node) => sum + node.entry.marker.getLatLng().lng, 0) / group.length;
-    const icon = L.divIcon({
-      className: 'map-marker type-a map-marker-cluster',
-      html: node('span', 'map-marker-label', String(group.length)),
-      iconSize: [42, 42],
-      iconAnchor: [21, 21],
-    });
-    const marker = L.marker([lat, lng], {
-      icon,
-      keyboard: true,
-      title: `${group.length} 家推荐店，点击放大`,
-      alt: `${group.length} 家推荐店，点击放大`,
-      zIndexOffset: 1400,
-    });
-    marker.on('click', () => {
-      map.setView([lat, lng], Math.min(18, map.getZoom() + 2), { animate: true });
-    });
-    marker.addTo(markerLayer);
-    clusterMarkers.push(marker);
-  });
+  entries.forEach(applyOffset);
+}
+
+function applyOffset(entry) {
+  const el = entry.marker.getElement();
+  const label = el && el.querySelector('.map-marker-label');
+  if (!label) return;
+  const offset = entry.offset;
+  label.style.translate = offset ? `${offset.x.toFixed(1)}px ${offset.y.toFixed(1)}px` : '';
 }
 
 function popupFor(point, scene) {
   const shop = point.shop;
   const wrap = node('div', 'map-popup');
-  wrap.append(
-    node(
-      'p',
-      'map-popup-kicker',
-      point.type === 'hotel' ? '入住酒店 / STAY' : point.type === 'b' ? 'B 级 · 仅展示' : 'A 级 · 信息较完整',
-    ),
-  );
   wrap.append(node('h3', 'map-popup-title', shop.name));
   if (point.type === 'hotel') {
     wrap.append(node('p', 'map-popup-meta', `${areaName(shop.area_id)} · ${shop.address || '地址待核验'}`));
@@ -193,7 +335,7 @@ function popupFor(point, scene) {
     .filter(Boolean)
     .join(' · ');
   wrap.append(node('p', 'map-popup-meta', meta));
-  if (point.type === 'a') {
+  if (point.type === 'pick') {
     wrap.append(
       node(
         'p',
@@ -201,22 +343,31 @@ function popupFor(point, scene) {
         `${point.walkMinutes != null ? `估算步行 ${point.walkMinutes} 分钟` : '步行距离待核验'} · 预计到店 ${time(point.arrivalAt)}`,
       ),
     );
+  } else {
+    wrap.append(node('p', 'map-popup-meta', LEVEL_NOTES[point.type] || ''));
   }
   wrap.append(node('p', 'map-popup-note', `${shop.hours_label || '营业时间待核验'}（非实时）`));
   const actions = node('div', 'map-popup-actions');
-  if (point.type === 'a') actions.append(button('在列表中定位', 'text-btn', () => scene.onSelect(shop.id, true)));
+  if (point.type === 'pick') actions.append(button('在列表中定位', 'text-btn', () => scene.onSelect(shop.id, true)));
   actions.append(button('查看证据', 'text-btn', () => scene.onEvidence(shop.id)));
   wrap.append(actions);
   return wrap;
 }
 
+const LEVEL_NOTES = {
+  a: 'A 级在册 · 本次未进入推荐（时段、预算或步行未满足）',
+  b: 'B 级 · 仅展示，不参与推荐和路线',
+  c: 'C 级 · 营业状态存疑，不参与推荐和路线',
+};
+
 function makeMarker(L, point, scene) {
+  const size = MARKER_SIZE[point.type] || 34;
   const icon = L.divIcon({
     className: `map-marker type-${point.type}`,
     html: node('span', 'map-marker-label', point.label),
-    iconSize: [34, 34],
-    iconAnchor: [17, 17],
-    popupAnchor: [0, -18],
+    iconSize: [size, size],
+    iconAnchor: [size / 2, size / 2],
+    popupAnchor: [0, -size / 2 - 2],
   });
   const marker = L.marker([point.shop.lat, point.shop.lng], {
     icon,
@@ -224,14 +375,14 @@ function makeMarker(L, point, scene) {
     title: point.title,
     alt: point.title,
     riseOnHover: true,
-    // Leaflet stacks markers by latitude, so dense B markers cover the A numbers.
+    // Leaflet stacks markers by latitude, so dense display dots would cover the numbers.
     zIndexOffset: Z_BASE[point.type] || 0,
   });
   marker.bindPopup(() => popupFor(point, scene), { maxWidth: 280, minWidth: 236, className: 'night-popup' });
   marker.on('click', () => {
-    if (point.type === 'a') scene.onSelect(point.shop.id, true);
-    else if (point.type === 'b') scene.onEvidence(point.shop.id);
-    else scene.onHotel();
+    if (point.type === 'pick') scene.onSelect(point.shop.id, true);
+    else if (point.type === 'hotel') scene.onHotel();
+    else scene.onEvidence(point.shop.id);
   });
   return marker;
 }
@@ -269,9 +420,9 @@ function renderFallback(scene) {
   fallbackMarkers.clear();
   points.forEach((point) => {
     const marker = button(point.label, `map-point ${point.type}${scene.selected === point.shop.id ? ' selected' : ''}`, () => {
-      if (point.type === 'b') scene.onEvidence(point.shop.id);
+      if (point.type === 'pick') scene.onSelect(point.shop.id, true);
       else if (point.type === 'hotel') scene.onHotel();
-      else scene.onSelect(point.shop.id, true);
+      else scene.onEvidence(point.shop.id);
     });
     marker.dataset.shopId = point.shop.id;
     marker.style.left = `${12 + ((point.shop.lng - minLng) / (maxLng - minLng || 1)) * 76}%`;
@@ -304,18 +455,23 @@ export function renderMapScene(scene) {
   instance.invalidateSize({ pan: false });
   markerLayer.clearLayers();
   markerIndex.clear();
-  clusterMarkers.splice(0).forEach((marker) => marker.remove());
   const points = [...scene.aPoints, ...scene.bPoints, scene.hotel].filter(
     (p) => p && Number.isFinite(p.shop.lat) && Number.isFinite(p.shop.lng),
   );
   points.forEach((point) => {
     const marker = makeMarker(L, point, scene);
     marker.addTo(markerLayer);
-    markerIndex.set(point.shop.id, { marker, base: Z_BASE[point.type] || 0, type: point.type });
+    markerIndex.set(point.shop.id, {
+      marker,
+      base: Z_BASE[point.type] || 0,
+      type: point.type,
+      home: L.latLng(point.shop.lat, point.shop.lng),
+      offset: null,
+    });
   });
   fitScene(scene);
   syncMapSelection(scene.selected);
-  updateClusters();
+  spreadOverlaps();
 }
 
 export function syncMapSelection(id) {
@@ -350,28 +506,26 @@ export function focusShop(id) {
   const { marker } = entry;
   const zoomTo = Math.max(map.getZoom(), 18);
   if (zoomTo <= map.getZoom()) {
-    updateClusters();
     marker.openPopup();
     return;
   }
-  map.once('moveend', () => {
-    updateClusters();
-    marker.openPopup();
-  });
-  map.flyTo(marker.getLatLng(), zoomTo, { duration: 0.55 });
+  map.once('moveend', () => marker.openPopup());
+  // 标记的地理坐标始终是真值，飞行定位不会再飞到被推开的视觉位置。
+  map.flyTo(entry.home, zoomTo, { duration: 0.55 });
 }
 
 export function resetMapView() {
   if (!map || !lastScene) return;
   lastFitKey = '__reset__';
   fitScene(lastScene);
+  spreadOverlaps();
 }
 
 export function refreshMapSize() {
   if (!map) return;
   setTimeout(() => {
     map.invalidateSize({ pan: false });
-    updateClusters();
+    spreadOverlaps();
   }, 80);
 }
 

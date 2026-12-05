@@ -16,9 +16,62 @@
 </head>
 <body>
   <a class="skip-link" href="#main">跳到主要内容</a>
+
+  <div id="welcome" class="welcome" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle">
+    <span class="welcome-ripple" aria-hidden="true"></span>
+    <span class="welcome-ripple is-late" aria-hidden="true"></span>
+
+    <div class="welcome-brand">
+      <svg class="welcome-logo" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+        <path class="welcome-logo-moon" d="M19.37 4.51A11.5 11.5 0 1 0 29.57 20.54A9.5 9.5 0 0 1 19.37 4.51Z"/>
+        <path class="welcome-logo-water" pathLength="1" d="M8 29.5c2-1.6 4-1.6 6 0s4 1.6 6 0 4-1.6 6 0"/>
+        <path class="welcome-logo-water is-late" pathLength="1" d="M11 35c2-1.5 4-1.5 6 0s4 1.5 6 0 4-1.5 6 0"/>
+      </svg>
+      <p class="welcome-wordmark" aria-hidden="true"><span>夜</span><span>无</span><span>锡</span></p>
+      <p class="welcome-kicker" aria-hidden="true">食味图谱 · FIELD NOTES</p>
+    </div>
+
+    <div class="welcome-core">
+      <p class="welcome-lockup" aria-hidden="true">
+        <svg class="brand-logo welcome-lockup-logo" viewBox="0 0 40 40" fill="none">
+          <path class="brand-logo-moon" d="M19.37 4.51A11.5 11.5 0 1 0 29.57 20.54A9.5 9.5 0 0 1 19.37 4.51Z"/>
+          <path class="brand-logo-water" d="M8 29.5c2-1.6 4-1.6 6 0s4 1.6 6 0 4-1.6 6 0"/>
+          <path class="brand-logo-water" d="M11 35c2-1.5 4-1.5 6 0s4 1.5 6 0 4-1.5 6 0"/>
+        </svg>
+        <span>夜无锡</span>
+      </p>
+      <h1 id="welcomeTitle" class="welcome-title">今晚，<br><em>从一口开始认识无锡。</em></h1>
+      <p class="welcome-lede">从你住的酒店出发，读一张带证据与边界的本地餐饮图谱。</p>
+      <a class="hero-action welcome-action" id="welcomeAction" href="#filterTitle">
+        <span class="welcome-emblem" aria-hidden="true">
+          <svg class="welcome-emblem-ring" viewBox="0 0 40 40" fill="none">
+            <circle class="welcome-emblem-track" cx="20" cy="20" r="18.5"/>
+            <circle class="welcome-emblem-sweep" cx="20" cy="20" r="18.5" pathLength="1" transform="rotate(-90 20 20)"/>
+          </svg>
+          <svg class="welcome-emblem-mark" viewBox="0 0 40 40" fill="none">
+            <path class="welcome-emblem-moon" d="M19.37 4.51A11.5 11.5 0 1 0 29.57 20.54A9.5 9.5 0 0 1 19.37 4.51Z"/>
+            <path class="welcome-emblem-water" d="M8 29.5c2-1.6 4-1.6 6 0s4 1.6 6 0 4-1.6 6 0"/>
+            <path class="welcome-emblem-water" d="M11 35c2-1.5 4-1.5 6 0s4 1.5 6 0 4-1.5 6 0"/>
+          </svg>
+        </span>
+        <span class="welcome-action-label">查看今晚的店</span>
+        <svg class="ui-icon welcome-action-arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v10M4 9l4 4 4-4"/></svg>
+      </a>
+      <dl class="hero-stats welcome-stats" aria-label="当前数据规模">
+        <div><dt>片区</dt><dd id="statAreas">—</dd></div>
+        <div><dt>在册店铺</dt><dd id="statShops">—</dd></div>
+        <div><dt>研究半径</dt><dd>6<i>km</i></dd></div>
+      </dl>
+    </div>
+  </div>
+
   <header class="topbar">
     <a class="brand" href="#explorePanel" aria-label="夜无锡食味图谱首页">
-      <span class="brand-mark" aria-hidden="true">夜</span>
+      <svg class="brand-logo" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+        <path class="brand-logo-moon" d="M19.37 4.51A11.5 11.5 0 1 0 29.57 20.54A9.5 9.5 0 0 1 19.37 4.51Z"/>
+        <path class="brand-logo-water" d="M8 29.5c2-1.6 4-1.6 6 0s4 1.6 6 0 4-1.6 6 0"/>
+        <path class="brand-logo-water" d="M11 35c2-1.5 4-1.5 6 0s4 1.5 6 0 4-1.5 6 0"/>
+      </svg>
       <span class="brand-copy"><strong>夜无锡</strong><small>食味图谱 / FIELD NOTES</small></span>
     </a>
     <div class="top-meta">
@@ -28,49 +81,23 @@
     </div>
   </header>
 
-  <main id="main" class="shell">
-    <section class="hero" data-enter aria-labelledby="heroTitle">
-      <div class="hero-copy">
-        <p class="eyebrow">LOCAL FOOD AT NIGHT / 01</p>
-        <h1 id="heroTitle">今晚，<br><em>从一口开始认识无锡。</em></h1>
-        <p class="hero-lede">从你住的酒店出发，读一张带证据与边界的本地餐饮图谱。不是导航，也不替你做决定；我们把线索、距离和时间放在一起。</p>
-        <a class="hero-action" href="#filterTitle">
-          <span>查看今晚的店</span>
-          <svg class="ui-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M8 3v10M4 9l4 4 4-4"/></svg>
-        </a>
-        <dl class="hero-stats" aria-label="当前数据规模">
-          <div><dt>片区</dt><dd id="statAreas">—</dd></div>
-          <div><dt>在册店铺</dt><dd id="statShops">—</dd></div>
-          <div><dt>研究半径</dt><dd>6<i>km</i></dd></div>
-        </dl>
-      </div>
-    </section>
-
+  <main id="main" class="shell" data-amap-base="https://uri.amap.com/navigation">
     <section class="ask" aria-labelledby="askTitle">
       <div class="ask-head">
-        <div>
-          <p class="section-kicker">ASK THE CITY / 问一句</p>
-          <h2 id="askTitle">不想填表？直接说今晚怎么吃。</h2>
-        </div>
+        <h2 id="askTitle">不想填表？直接说今晚怎么吃。</h2>
         <span class="ask-hint">规则优先 · 模型可选 · 结果可核对</span>
       </div>
       <form id="askForm" class="ask-form" autocomplete="off">
         <label class="ask-input-wrap">
           <span class="visually-hidden">用一句话描述你的夜宵需求</span>
-          <input id="askInput" type="text" maxlength="200" placeholder="例如：22:30 住清名桥，人均30，步行10分钟内，带孩子" aria-describedby="askHelp" aria-expanded="false" aria-controls="askSuggestions">
+          <input id="askInput" type="text" maxlength="200" placeholder="例如：22:30 住清名桥，人均30，步行10分钟内，不吃海鲜" aria-describedby="askHelp" aria-expanded="false" aria-controls="askSuggestions">
         </label>
-        <button id="askSubmit" class="btn btn-primary" type="submit">问一句</button>
+        <button id="askSubmit" class="btn btn-primary" type="submit"><svg class="ui-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="currentColor" stroke="none" d="M7.12 1.21A5.2 5.2 0 1 0 12.44 7.7A4.2 4.2 0 0 1 7.12 1.21Z"/><path d="M2.5 12.6c1-.8 2-.8 3 0s2 .8 3 0 2-.8 3 0"/></svg><span class="btn-label">问一句</span></button>
       </form>
       <div id="askSuggestions" class="ask-suggestions hidden" role="listbox" aria-label="猜你想问"></div>
       <div id="askAnswer" class="ask-answer hidden" role="status" aria-live="polite"></div>
       <p id="askHelp" class="ask-help">示例基于真实采集候选快照；未配置模型时只做规则解析，不会联网。</p>
     </section>
-
-    <nav class="tabs" aria-label="主要功能" role="tablist">
-      <button id="exploreTab" class="tab active" data-tab="explore" role="tab" aria-selected="true" aria-controls="explorePanel"><span>01</span>地图探索</button>
-      <button id="hotelTab" class="tab" data-tab="hotel" role="tab" aria-selected="false" aria-controls="hotelPanel" tabindex="-1"><span>02</span>酒店宵夜卡</button>
-      <button id="routeTab" class="tab" data-tab="route" role="tab" aria-selected="false" aria-controls="routePanel" tabindex="-1"><span>03</span>夜间路线</button>
-    </nav>
 
     <div id="globalNotice" class="notice hidden" role="status"></div>
     <section id="loading" class="state-panel"><div class="spinner" aria-hidden="true"></div><p>正在展开今晚的风味图谱…</p></section>
@@ -80,58 +107,77 @@
       </div>
       <h2>图谱暂时没有展开</h2>
       <p id="errorMessage">接口连接失败，请稍后重试。</p>
-      <button id="retryBtn" class="btn btn-primary" type="button">重新加载</button>
+      <button id="retryBtn" class="btn btn-primary" type="button"><svg class="ui-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 8a5 5 0 1 1-1.6-3.7M13 2.8v3.2H9.8"/></svg><span class="btn-label">重新加载</span></button>
     </section>
 
     <div id="appContent" class="hidden">
       <section class="filter-card" aria-labelledby="filterTitle">
         <div class="filter-head">
           <div>
-            <p class="section-kicker">SET YOUR FRAME / 筛选边界</p>
             <h2 id="filterTitle">先告诉我们今晚的边界</h2>
             <p id="filterSummary" class="filter-summary">正在读取基准时刻…</p>
           </div>
-          <button class="text-btn" id="resetFilters" type="button">重置筛选</button>
+          <button class="text-btn" id="resetFilters" type="button"><svg class="ui-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a5 5 0 1 0 1.6-3.7M3 2.8v3.2h3.2"/></svg><span class="btn-label">重置筛选</span></button>
         </div>
         <select id="areaFilter" class="state-only" tabindex="-1" aria-hidden="true"><option value="">全部片区</option></select>
         <div class="filter-grid">
           <label class="field field-wide"><span>入住酒店</span><select id="hotelFilter"></select></label>
           <label class="field"><span>日期与时间</span><input id="atFilter" type="datetime-local" step="1" required></label>
-          <label class="field field-range"><span>每人预算 <b id="budgetValue">120</b> 元</span><input id="budgetFilter" type="range" min="1" max="200" value="120"><span class="range-label"><small>随意吃</small><small>丰盛一晚</small></span></label>
-          <label class="field field-range"><span>最多步行 <b id="walkValue">20</b> 分钟</span><input id="walkFilter" type="range" min="1" max="60" value="20"><span class="range-label"><small>近一点</small><small>愿意散步</small></span></label>
-          <label class="field"><span>风味类别</span><select id="categoryFilter"><option value="">不限类别</option></select></label>
+          <div class="field field-wheel">
+            <span>每人预算 <b id="budgetValue">120</b> 元</span>
+            <input id="budgetFilter" type="hidden" value="120">
+            <div id="budgetWheel" class="wheel" aria-label="每人预算"></div>
+          </div>
+          <div class="field field-wheel">
+            <span>最多步行 <b id="walkValue">20</b> 分钟</span>
+            <input id="walkFilter" type="hidden" value="20">
+            <div id="walkWheel" class="wheel" aria-label="最多步行分钟"></div>
+          </div>
+          <div class="field field-wheel">
+            <span>风味类别</span>
+            <select id="categoryFilter" class="state-only" tabindex="-1" aria-hidden="true"><option value="">不限类别</option></select>
+            <div id="categoryWheel" class="wheel" aria-label="风味类别"></div>
+          </div>
         </div>
         <div class="filter-bottom">
-          <label class="check"><input id="familyFilter" type="checkbox"><span>适合带孩子</span></label>
           <div class="avoid-group" role="group" aria-label="过敏原避开">
-            <span>避开</span>
-            <label class="check"><input type="checkbox" value="seafood" class="avoid"><span>海鲜</span></label>
-            <label class="check"><input type="checkbox" value="peanut" class="avoid"><span>花生</span></label>
-            <label class="check"><input type="checkbox" value="milk" class="avoid"><span>乳制品</span></label>
-            <label class="check"><input type="checkbox" value="egg" class="avoid"><span>蛋类</span></label>
+            <span class="avoid-label">避开</span>
+            <label class="chip"><input type="checkbox" value="seafood" class="avoid"><span>海鲜</span></label>
+            <label class="chip"><input type="checkbox" value="peanut" class="avoid"><span>花生</span></label>
+            <label class="chip"><input type="checkbox" value="milk" class="avoid"><span>乳制品</span></label>
+            <label class="chip"><input type="checkbox" value="egg" class="avoid"><span>蛋类</span></label>
           </div>
           <label class="search">
             <svg class="ui-icon search-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5 14 14"/></svg>
             <input id="queryFilter" type="search" placeholder="搜店名、招牌菜…" aria-label="搜索店名或招牌菜">
           </label>
-          <button id="applyFilters" class="btn btn-primary" type="button">找今晚的答案</button>
+          <button id="applyFilters" class="btn btn-primary" type="button"><svg class="ui-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="currentColor" stroke="none" d="M7.12 1.21A5.2 5.2 0 1 0 12.44 7.7A4.2 4.2 0 0 1 7.12 1.21Z"/><path d="M2.5 12.6c1-.8 2-.8 3 0s2 .8 3 0 2-.8 3 0"/></svg><span class="btn-label">找今晚的答案</span></button>
         </div>
       </section>
+
+      <nav class="tabs" aria-label="主要功能" role="tablist">
+        <button id="exploreTab" class="tab active" data-tab="explore" role="tab" aria-selected="true" aria-controls="explorePanel"><svg class="ui-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="5.8"/><path d="M10.6 5.4 9.2 9.2 5.4 10.6 6.8 6.8Z"/></svg>地图探索</button>
+        <button id="hotelTab" class="tab" data-tab="hotel" role="tab" aria-selected="false" aria-controls="hotelPanel" tabindex="-1"><svg class="ui-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4.5v8M2 9h12M14 12.5V9a2 2 0 0 0-2-2H7v2"/></svg>酒店宵夜卡</button>
+        <button id="routeTab" class="tab" data-tab="route" role="tab" aria-selected="false" aria-controls="routePanel" tabindex="-1"><svg class="ui-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="3.6" cy="12.4" r="1.5"/><circle cx="12.4" cy="3.6" r="1.5"/><path d="M3.6 10.9V8.6a2 2 0 0 1 2-2h4.8a2 2 0 0 0 2-2"/></svg>夜间路线</button>
+      </nav>
 
       <section id="explorePanel" class="tab-panel active" data-panel="explore" role="tabpanel" aria-labelledby="exploreTab">
         <div class="content-grid">
           <div class="map-wrap">
             <div class="map-title">
-              <div><p class="section-kicker">THE CITY / 城市切片</p><h2>今夜风味坐标</h2></div>
+              <h2>今夜风味坐标</h2>
               <div class="map-title-meta">
                 <span id="mapMode" class="map-mode">示意底图</span>
-                <button id="mapReset" class="text-btn map-reset" type="button">重置视野</button>
+                <button id="locateAuto" class="text-btn map-tool" type="button" aria-pressed="false"><svg class="ui-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="2.2"/><path d="M8 1.6v2.4M8 12v2.4M1.6 8H4M12 8h2.4"/></svg><span class="btn-label">自动定位</span></button>
+                <button id="locateManual" class="text-btn map-tool" type="button" aria-pressed="false"><svg class="ui-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 14.2s4.4-4.1 4.4-7.4a4.4 4.4 0 1 0-8.8 0c0 3.3 4.4 7.4 4.4 7.4Z"/><circle cx="8" cy="6.8" r="1.6"/></svg><span class="btn-label">手动定位</span></button>
+                <button id="mapReset" class="text-btn map-reset" type="button"><svg class="ui-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="5.4"/><circle cx="8" cy="8" r="1.7"/><path d="M8 1.2v2.2M8 12.6v2.2M1.2 8h2.2M12.6 8h2.2"/></svg><span class="btn-label">重置视野</span></button>
               </div>
             </div>
             <div class="area-bar">
               <div id="areaSwitch" class="area-switch" role="group" aria-label="切换入住片区"></div>
               <span id="areaSummary" class="area-summary">正在读取片区…</span>
             </div>
+            <p id="locateStatus" class="locate-status" role="status">未定位：按入住酒店计算步行。点「自动定位」用浏览器定位，或点「手动定位」后在地图上落针。</p>
             <div id="map" class="map" data-mode="fallback" data-tiles="https://webrd0{s}.is.autonavi.com/appmaptile?lang=zh_cn&amp;size=1&amp;scale=1&amp;style=8&amp;x={x}&amp;y={y}&amp;z={z}" role="group" aria-label="无锡宵夜商户分布图，完整信息见右侧推荐列表">
               <div id="leafletMap" class="leaflet-map"></div>
               <div id="mapFallback" class="map-fallback">
@@ -147,21 +193,23 @@
                 <div id="mapPoints"></div>
               </div>
               <div id="mapUnavailable" class="map-unavailable hidden" role="status"></div>
+              <div id="mapRouteBar" class="map-route-bar hidden" role="status"></div>
             </div>
             <div class="map-foot">
               <div class="map-legend">
                 <span><i class="legend-dot hotel-dot" aria-hidden="true"></i>入住酒店</span>
-                <span><i class="legend-dot shop-dot" aria-hidden="true"></i>A级推荐</span>
-                <span><i class="legend-dot b-dot" aria-hidden="true"></i>B级 · 仅展示</span>
+                <span><i class="legend-dot pick-dot" aria-hidden="true"></i>本次备选</span>
+                <span><i class="legend-dot b-dot" aria-hidden="true"></i>其他在册店铺</span>
               </div>
-              <p class="map-hint">编号对应右侧列表 · 拖动查看，Ctrl + 滚轮缩放</p>
+              <p class="map-hint">编号对应右侧列表 · 全部 100 家在册店铺均已上点 · 拖动查看，Ctrl + 滚轮缩放</p>
             </div>
           </div>
           <aside class="results">
             <div class="results-head">
-              <div><p class="section-kicker">FIELD SHORTLIST / 核验选集</p><h2>推荐 <span id="resultCount">—</span> 家</h2></div>
+              <h2>推荐 <span id="resultCount">—</span> 家</h2>
               <span id="querySummary" class="muted">按综合分排序</span>
             </div>
+            <div id="relaxOptions" class="relax-options hidden" role="group" aria-label="放宽建议"></div>
             <div id="resultsList" class="results-list"></div>
             <div id="emptyResults" class="empty hidden">
               <div class="state-icon" aria-hidden="true">
@@ -169,7 +217,10 @@
               </div>
               <h3>这次没有合适的店</h3>
               <p id="emptyReason">试试放宽步行或预算范围。</p>
-              <button class="btn btn-ghost" id="loosenFilters" type="button">放宽筛选</button>
+              <div class="empty-actions">
+                <button class="btn btn-primary hidden" id="rescueEarlier" type="button"><svg class="ui-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="5.8"/><path d="M8 4.6V8l2.4 1.6"/></svg><span class="btn-label">提前出发</span></button>
+                <button class="btn btn-ghost" id="loosenFilters" type="button"><svg class="ui-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 5h2M7.8 5h5.7M2.5 11h5.7M11.8 11h1.7"/><circle cx="6.2" cy="5" r="1.7"/><circle cx="9.8" cy="11" r="1.7"/></svg><span class="btn-label">放宽筛选</span></button>
+              </div>
             </div>
           </aside>
         </div>
@@ -178,18 +229,16 @@
       <section id="hotelPanel" class="tab-panel" data-panel="hotel" role="tabpanel" aria-labelledby="hotelTab" hidden>
         <div class="page-heading">
           <div>
-            <p class="section-kicker">A ROOM, THEN A BITE / 02</p>
             <h2>住在这里，夜里吃什么？</h2>
             <p>以当前入住酒店为圆心，给你最多三张估算 1000 米内的宵夜卡。</p>
           </div>
-          <button class="btn btn-ghost" id="hotelRefresh" type="button">刷新宵夜卡</button>
+          <button class="btn btn-ghost" id="hotelRefresh" type="button"><svg class="ui-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 8a5 5 0 1 1-1.6-3.7M13 2.8v3.2H9.8"/></svg><span class="btn-label">刷新宵夜卡</span></button>
         </div>
         <div id="hotelCards" class="hotel-cards"></div>
 
         <section class="hotel-gallery" aria-labelledby="hotelGalleryTitle">
           <div class="gallery-head">
             <div>
-              <p class="section-kicker">TWENTY ROOMS / 酒店卡 20 张</p>
               <h2 id="hotelGalleryTitle">二十间住处，各自的一公里夜食</h2>
               <p id="hotelGalleryNote" class="gallery-note">正在展开真实采集的酒店卡…</p>
             </div>
@@ -205,7 +254,6 @@
       <section id="routePanel" class="tab-panel" data-panel="route" role="tabpanel" aria-labelledby="routeTab" hidden>
         <div class="page-heading">
           <div>
-            <p class="section-kicker">TWO STOPS, ONE NIGHT / 03</p>
             <h2>把两家店，串成一晚</h2>
             <p>路线最多两店且必然回到酒店；步行时间、预算与营业时段均为估算。</p>
           </div>
@@ -225,7 +273,6 @@
         <section class="route-showcase" aria-labelledby="routeShowcaseTitle">
           <div class="gallery-head">
             <div>
-              <p class="section-kicker">TWO SHAREABLE ROUTES / 精选路线</p>
               <h2 id="routeShowcaseTitle">两条可打开、可分享的一小时路线</h2>
               <p class="gallery-note">以一家已采集酒店为起终点，串两家 1 公里内夜宵；分享卡可复制文案与链接。</p>
             </div>
@@ -244,14 +291,14 @@
     </div>
     <div class="footer-actions">
       <span>© 2026 真实采集快照 · 非实时</span>
-      <button id="feedbackBtn" class="footer-link" type="button">提交纠错与待审记录</button>
-      <button id="dataCardBtn" class="footer-link" type="button">数据与边界说明</button>
+      <button id="feedbackBtn" class="footer-link" type="button"><svg class="ui-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="5.8"/><path d="M8 7.3v3.6M8 5v.1"/></svg><span class="btn-label">提交纠错与待审记录</span></button>
+      <button id="dataCardBtn" class="footer-link" type="button"><svg class="ui-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="5.8"/><path d="M8 7.3v3.6M8 5v.1"/></svg><span class="btn-label">数据与边界说明</span></button>
     </div>
   </footer>
 
   <dialog id="evidenceDialog" class="dialog" aria-labelledby="dialogTitle">
     <div class="dialog-head">
-      <div><p class="section-kicker">SOURCES &amp; GRAPH / 证据与图谱</p><h2 id="dialogTitle">证据详情</h2></div>
+      <h2 id="dialogTitle">证据详情</h2>
       <button class="icon-btn" data-close-dialog type="button" aria-label="关闭证据详情">
         <svg class="ui-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>
       </button>
@@ -261,7 +308,7 @@
 
   <dialog id="correctionDialog" class="dialog small-dialog" aria-labelledby="correctionTitle">
     <div class="dialog-head">
-      <div><p class="section-kicker">CORRECTION / 纠错与待审</p><h2 id="correctionTitle">帮我们校准这张图</h2></div>
+      <h2 id="correctionTitle">帮我们校准这张图</h2>
       <button class="icon-btn" data-close-dialog type="button" aria-label="关闭纠错窗口">
         <svg class="ui-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>
       </button>
@@ -270,7 +317,7 @@
       <label class="field"><span>相关店铺</span><select id="correctionShop"></select></label>
       <label class="field"><span>需要修正的字段</span><select id="correctionField"><option value="hours">营业时间</option><option value="price">价格</option><option value="address">地址</option><option value="other">其他</option></select></label>
       <label class="field"><span>具体信息 <small>至少 5 个字</small></span><textarea id="correctionMessage" minlength="5" maxlength="500" rows="4" required placeholder="例如：这家店周一休息…"></textarea></label>
-      <div class="form-actions"><button type="button" class="btn btn-ghost" data-close-dialog>取消</button><button type="submit" class="btn btn-primary">提交纠错</button></div>
+      <div class="form-actions"><button type="button" class="btn btn-ghost" data-close-dialog><svg class="ui-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg><span class="btn-label">取消</span></button><button type="submit" class="btn btn-primary"><svg class="ui-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.4 8.6 6.4 11.6 12.6 4.8"/></svg><span class="btn-label">提交纠错</span></button></div>
       <p id="correctionStatus" class="form-status" role="status" aria-live="polite"></p>
       <section class="pending-section" aria-labelledby="pendingTitle">
         <h3 id="pendingTitle" class="detail-heading">近期已提交 · 待人工审核记录</h3>
@@ -281,13 +328,36 @@
 
   <dialog id="dataCardDialog" class="dialog small-dialog" aria-labelledby="dataCardTitle">
     <div class="dialog-head">
-      <div><p class="section-kicker">DATA CARD / 口径与边界</p><h2 id="dataCardTitle">数据说明与算法口径</h2></div>
+      <h2 id="dataCardTitle">数据说明与算法口径</h2>
       <button class="icon-btn" data-close-dialog type="button" aria-label="关闭数据说明">
         <svg class="ui-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>
       </button>
     </div>
     <div id="dataCardBody"></div>
   </dialog>
+
+  <dialog id="ratingDialog" class="dialog rating-dialog" aria-labelledby="ratingTitle">
+    <div class="dialog-head">
+      <h2 id="ratingTitle">这趟行程怎么样？</h2>
+      <button class="icon-btn" data-close-dialog type="button" aria-label="关闭评价窗口">
+        <svg class="ui-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>
+      </button>
+    </div>
+    <form id="ratingForm">
+      <p id="ratingRoute" class="rating-route">行程已结束</p>
+      <div id="ratingStars" class="rating-stars" role="radiogroup" aria-label="行程星级评分"></div>
+      <p id="ratingHint" class="rating-hint" role="status" aria-live="polite">点星星打分，1 星最差、5 星最好。</p>
+      <label class="field"><span>还想说点什么 <small>选填，至多 300 字</small></span><textarea id="ratingComment" maxlength="300" rows="3" placeholder="例如：路线顺路，但第二家排队久…"></textarea></label>
+      <div class="form-actions"><button type="button" class="btn btn-ghost" data-close-dialog><svg class="ui-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg><span class="btn-label">稍后再说</span></button><button type="submit" class="btn btn-primary" id="ratingSubmit"><svg class="ui-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.4 8.6 6.4 11.6 12.6 4.8"/></svg><span class="btn-label">提交评价</span></button></div>
+      <p id="ratingStatus" class="form-status" role="status" aria-live="polite"></p>
+    </form>
+  </dialog>
+
+  <div id="tripBar" class="trip-bar hidden" role="status">
+    <span class="trip-dot" aria-hidden="true"></span>
+    <span id="tripText" class="trip-text">行程进行中</span>
+    <button id="tripEnd" class="btn btn-primary trip-end" type="button"><svg class="ui-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.4 8.6 6.4 11.6 12.6 4.8"/></svg><span class="btn-label">结束行程</span></button>
+  </div>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <script src="vendor/leaflet/leaflet.js" defer></script>

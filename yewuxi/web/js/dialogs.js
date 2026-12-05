@@ -38,7 +38,7 @@ export async function openEvidence(id, recommendation) {
       ),
     );
     formatShopFacts(shop).forEach((line) => body.append(node('p', 'detail-text', line)));
-    const item = recommendation || state.items.find((r) => r.shop.id === id);
+    const item = recommendation || (state.candidates || []).find((r) => r.shop.id === id) || state.items.find((r) => r.shop.id === id);
     if (item) {
       const scores = node('div', 'score-breakdown');
       scores.append(node('h3', '', `综合分 ${item.score} / 100`));
@@ -85,7 +85,7 @@ export async function openEvidence(id, recommendation) {
       button('这条信息有误？提交纠错', 'btn btn-ghost detail-correction-btn', () => {
         $('evidenceDialog').close();
         openCorrection(id);
-      }),
+      }, 'info'),
     );
   } catch (error) {
     if (request === state.detailsRequest) {

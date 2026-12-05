@@ -1,22 +1,51 @@
 'use strict';
 
-import { $, inputAt, labels, loadingPanel, localInput, node, panelMessage, show, time, toast } from './js/dom.js';
+import { $, button, inputAt, labels, loadingPanel, localInput, node, panelMessage, show, svgEl, time, toast } from './js/dom.js';
 import { api, params, restoreFilters, state, syncURL, updateRangeLabels } from './js/api.js';
+import { initWheels } from './js/wheel.js';
+import { initWelcome } from './js/welcome.js';
 import {
+  applyBookedHotelSelection,
+  amapNavigationUrl,
   initHotelGalleryFilter,
   renderHotel,
   renderHotelGallery,
   renderMap,
+  renderMapRouteBar,
   renderResults,
   renderRoute,
   renderRouteShowcase,
   syncBookedUI,
 } from './js/render.js';
-import { initAreaSwitch, refreshMapSize, resetMapView, syncAreaSwitch, updateAreaSummary } from './js/map.js';
+import {
+  clearMe,
+  clearRoute,
+  drawRoute,
+  flyToPoint,
+  initAreaSwitch,
+  isManualLocate,
+  onMapClick,
+  placeMe,
+  refreshMapSize,
+  resetMapView,
+  setManualLocate,
+  syncAreaSwitch,
+  updateAreaSummary,
+  wgs84ToGcj02,
+} from './js/map.js';
 import { openCorrection, openDataCard, openEvidence, submitCorrection } from './js/dialogs.js';
 
 let debounceTimer;
 let hotelGalleryArea = '';
+let ratingStars = 0;
+const trip = { active: false, routeId: '', pendingPrompt: false };
+
+// 忌口是「隐藏 checkbox + 可见小按钮」，程序改值后要同步按钮的按下态。
+function syncAvoidChips() {
+  document.querySelectorAll('.chip input').forEach((input) => {
+    input.closest('.chip')?.classList.toggle('is-on', input.checked);
+  });
+}
 
 async function loadHotelContent() {
   try {
@@ -55,7 +84,7 @@ export function setTab(tab, update = true) {
 }
 
 const ASK_SUGGESTIONS = [
-  '22:30 住清名桥，人均30，步行10分钟内，带孩子',
+  '22:30 住清名桥，人均30，步行10分钟内，不吃海鲜',
   '凌晨1点吃夜宵，预算50，不吃海鲜',
   '帮我安排一小时夜宵路线，住崇安寺，人均50',
   '南长街附近有什么营业到23点后的甜品？',
@@ -106,7 +135,6 @@ function renderAskAnswer(data) {
     : (data.llm?.enabled ? '规则解析 · 本次未调用模型' : '规则解析 · 未配置模型');
   const chips = [];
   if ((query.avoid || []).length) chips.push(`避开${query.avoid.map((item) => labels[item] || item).join('、')}`);
-  if (query.family) chips.push('亲子');
   if (query.category) chips.push(query.category);
   if (query.q) chips.push(query.q);
   if (data.intent?.tool === 'route') chips.push('夜间路线');
@@ -126,6 +154,246 @@ function renderAskAnswer(data) {
   show($('askAnswer'), true);
 }
 
+// 问句回答不只是一段文字：把可点的结果与动作挂上去，让「问了」之后能直接用。
+function renderAskActions(tool) {
+  const host = $('askAnswer');
+  if (!host) return;
+  const actions = node('div', 'ask-answer-actions');
+  if (tool === 'route' && state.route) {
+    actions.append(
+      button('在地图上标出站点', 'btn btn-ghost btn-compact', () => showRouteOnMap(state.route), 'map'),
+      button('去高德导航', 'btn btn-primary btn-compact', () => {
+        const anchor = state.route.stops.find((stop) => stop.type === 'hotel');
+        const first = state.route.stops.find((stop) => stop.type === 'shop');
+        openAmapNavigation(anchor, first);
+      }, 'external'),
+    );
+  } else {
+    state.items.slice(0, 3).forEach((item) => {
+      actions.append(
+        button(item.shop.name, 'ask-chip', () => openEvidence(item.shop.id, item)),
+      );
+    });
+  }
+  if (!actions.childElementCount) return;
+  host.append(actions);
+}
+
+let routeShown = false;
+
+function routeBarHandlers() {
+  return {
+    onNavigate: openAmapNavigation,
+    onClear: () => {
+      routeShown = false;
+      clearRoute();
+      renderMapRouteBar(null);
+    },
+  };
+}
+
+function showRouteOnMap(route) {
+  if (!route) {
+    toast('当前条件下还没有可展示的路线。');
+    return;
+  }
+  setTab('explore', false);
+  if (!drawRoute(route)) {
+    toast('地图还没有准备好，请稍后再试。');
+    return;
+  }
+  routeShown = true;
+  renderMapRouteBar(route, routeBarHandlers());
+}
+
+// 筛选或定位变化后路线会重算：地图上的站点标记要跟着换，路线没了就一起清掉。
+function syncRouteOnMap() {
+  if (!routeShown) return;
+  if (state.route && drawRoute(state.route)) {
+    renderMapRouteBar(state.route, routeBarHandlers());
+    return;
+  }
+  routeShown = false;
+  clearRoute();
+  renderMapRouteBar(null);
+}
+
+// 导航交给高德官方页面；本页只负责把起点、终点与步行方式传过去，并进入「行程中」。
+function openAmapNavigation(from, to) {
+  const url = amapNavigationUrl(from, to);
+  if (!url) {
+    toast('起点或终点缺失，无法打开高德导航。');
+    return;
+  }
+  startTrip(state.route);
+  window.open(url, '_blank', 'noopener');
+  toast('已在高德地图打开导航；回到本页可结束行程并评价。');
+}
+
+function startTrip(route) {
+  trip.active = true;
+  trip.pendingPrompt = true;
+  trip.routeId = route?.id || 'route';
+  $('tripText').textContent = `行程进行中 · ${route?.title || '今晚的路线'} · 回到本页即可评价`;
+  show($('tripBar'), true);
+}
+
+function endTrip() {
+  if (!trip.active) return;
+  trip.active = false;
+  trip.pendingPrompt = false;
+  show($('tripBar'), false);
+  openRating();
+}
+
+function paintStars(value) {
+  document.querySelectorAll('.rating-star').forEach((star) => {
+    const active = Number(star.dataset.value) <= value;
+    star.classList.toggle('is-on', active);
+    star.setAttribute('aria-checked', String(Number(star.dataset.value) === ratingStars));
+  });
+}
+
+function setRating(value) {
+  ratingStars = value;
+  paintStars(value);
+  const hint = $('ratingHint');
+  if (hint) hint.textContent = ['', '很差，路线不顺', '不太行', '一般', '不错', '很顺，下次还这么走'][value] || '';
+}
+
+function buildRatingStars() {
+  const host = $('ratingStars');
+  if (!host) return;
+  host.replaceChildren();
+  for (let value = 1; value <= 5; value += 1) {
+    const star = node('button', 'rating-star');
+    star.type = 'button';
+    star.dataset.value = String(value);
+    star.setAttribute('role', 'radio');
+    star.setAttribute('aria-label', `${value} 星`);
+    star.setAttribute('aria-checked', 'false');
+    star.append(
+      svgEl('svg', { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': 1.4, 'stroke-linejoin': 'round', 'aria-hidden': 'true' }),
+    );
+    star.firstChild.append(svgEl('path', { d: 'M12 3.4l2.7 5.5 6.1.9-4.4 4.3 1 6-5.4-2.9-5.4 2.9 1-6L3.2 9.8l6.1-.9L12 3.4Z' }));
+    star.addEventListener('click', () => setRating(value));
+    star.addEventListener('mouseenter', () => paintStars(value));
+    star.addEventListener('mouseleave', () => paintStars(ratingStars));
+    host.append(star);
+  }
+}
+
+function openRating() {
+  const dialog = $('ratingDialog');
+  if (!dialog) return;
+  ratingStars = 0;
+  buildRatingStars();
+  paintStars(0);
+  $('ratingComment').value = '';
+  $('ratingStatus').textContent = '';
+  $('ratingRoute').textContent = state.route?.title ? `刚结束：${state.route.title}` : '行程已结束';
+  $('ratingHint').textContent = '点星星打分，1 星最差、5 星最好。';
+  if (!dialog.open) dialog.showModal();
+}
+
+async function submitRating(event) {
+  event.preventDefault();
+  if (!ratingStars) {
+    $('ratingStatus').textContent = '请先点星星打分。';
+    return;
+  }
+  const submit = $('ratingSubmit');
+  submit.disabled = true;
+  $('ratingStatus').textContent = '正在提交…';
+  try {
+    const data = await api('/api/ratings', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        route_id: trip.routeId || 'route',
+        stars: ratingStars,
+        comment: $('ratingComment').value.trim(),
+      }),
+    });
+    $('ratingStatus').textContent = `${data.message || '评价已记录。'}${data.total ? ` 累计 ${data.total} 条评价，平均 ${data.average} 星。` : ''}`;
+    toast('评价已提交，感谢反馈');
+    setTimeout(() => $('ratingDialog')?.close(), 900);
+  } catch (error) {
+    $('ratingStatus').textContent = error.message;
+  } finally {
+    submit.disabled = false;
+  }
+}
+
+// ---------- 定位：自动定位用浏览器定位，手动定位在地图上落针；两者都会改写步行起点 ----------
+
+function setLocateStatus(text) {
+  const el = $('locateStatus');
+  if (el) el.textContent = text;
+}
+
+function syncLocateButtons() {
+  const auto = $('locateAuto');
+  const manual = $('locateManual');
+  if (auto) auto.setAttribute('aria-pressed', String(Boolean(state.origin && state.origin.source === 'gps')));
+  if (manual) manual.setAttribute('aria-pressed', String(isManualLocate()));
+}
+
+function applyOrigin(point, source) {
+  state.origin = {
+    lng: point.lng,
+    lat: point.lat,
+    name: source === 'gps' ? '我的位置（自动定位）' : '我的位置（手动落针）',
+    source,
+  };
+  setManualLocate(false);
+  placeMe(state.origin);
+  flyToPoint(state.origin);
+  syncLocateButtons();
+  setLocateStatus(`已按「${state.origin.name}」计算步行与路线（${point.lng.toFixed(5)}, ${point.lat.toFixed(5)}）。点「重置筛选」可回到入住酒店。`);
+  refresh();
+}
+
+function syncLocateUI() {
+  if (state.origin) placeMe(state.origin);
+  else clearMe();
+  setManualLocate(false);
+  syncLocateButtons();
+  setLocateStatus(state.origin
+    ? `已按「${state.origin.name}」计算步行与路线（${state.origin.lng.toFixed(5)}, ${state.origin.lat.toFixed(5)}）。`
+    : '未定位：按入住酒店计算步行。点「自动定位」用浏览器定位，或点「手动定位」后在地图上落针。');
+}
+
+function autoLocate() {
+  if (typeof navigator === 'undefined' || !navigator.geolocation) {
+    setLocateStatus('当前浏览器不支持定位，请改用手动定位。');
+    toast('当前浏览器不支持定位，请改用手动定位。');
+    return;
+  }
+  setLocateStatus('正在获取浏览器定位…');
+  navigator.geolocation.getCurrentPosition(
+    (position) => {
+      const converted = wgs84ToGcj02(position.coords.longitude, position.coords.latitude);
+      applyOrigin(converted, 'gps');
+    },
+    (error) => {
+      setLocateStatus(`自动定位失败：${error?.message || '未授权'}。可点「手动定位」后在地图上落针。`);
+      toast('自动定位失败，可改用手动定位。');
+    },
+    { enableHighAccuracy: true, timeout: 8000, maximumAge: 60000 },
+  );
+}
+
+function toggleManualLocate() {
+  const on = !isManualLocate();
+  setManualLocate(on);
+  syncLocateButtons();
+  setLocateStatus(on
+    ? '手动定位已开启：在地图上点一下，就把该处设为步行起点。'
+    : (state.origin ? `已按「${state.origin.name}」计算步行与路线。` : '未定位：按入住酒店计算步行。'));
+}
+
+
 function applyIntent(fields, tool) {
   const selectValue = (id, value) => {
     if (value && [...$(id).options].some((option) => option.value === value)) $(id).value = value;
@@ -141,7 +409,6 @@ function applyIntent(fields, tool) {
   }
   const walk = Number(fields.max_walk_minutes);
   if (Number.isInteger(walk) && walk >= 1 && walk <= 60) $('walkFilter').value = String(walk);
-  $('familyFilter').checked = Boolean(fields.family);
   const avoid = Array.isArray(fields.avoid) ? fields.avoid : [];
   document.querySelectorAll('.avoid').forEach((el) => {
     el.checked = avoid.includes(el.value);
@@ -157,8 +424,10 @@ function applyIntent(fields, tool) {
     $('durationFilter').value = String(duration);
   }
   updateRangeLabels();
+  syncAvoidChips();
   syncAreaSwitch($('areaFilter').value);
-  setTab(tool === 'route' ? 'route' : 'explore', false);
+  // 问句回答后统一回到地图探索：推荐与路线站点都直接标在地图上，不再只留一段文字。
+  setTab('explore', false);
 }
 
 async function submitAsk() {
@@ -188,6 +457,9 @@ async function submitAsk() {
     renderAskAnswer(data);
     applyIntent(data.intent?.fields || {}, data.intent?.tool || 'recommend');
     await refresh();
+    const tool = data.intent?.tool || 'recommend';
+    renderAskActions(tool);
+    if (tool === 'route') showRouteOnMap(state.route);
   } catch (error) {
     answer.replaceChildren(node('p', 'ask-answer-kicker', '没有听懂'),
       node('p', 'ask-answer-text', error.message));
@@ -249,12 +521,14 @@ export async function refresh() {
       .then((data) => {
         if (request !== state.request) return;
         state.items = data.items || [];
+        state.candidates = data.candidates || [];
         renderResults(data, openEvidence);
         renderMap(openEvidence);
       })
       .catch((error) => {
         if (request !== state.request) return;
         state.items = [];
+        state.candidates = [];
         $('resultCount').textContent = '—';
         panelMessage($('resultsList'), '推荐加载失败', error.message, refresh);
         renderMap(openEvidence);
@@ -268,12 +542,16 @@ export async function refresh() {
       }),
     api(`/api/routes?${routeQuery}`)
       .then((data) => {
-        if (request === state.request) renderRoute(data, openEvidence);
+        if (request === state.request) {
+          renderRoute(data, openEvidence, { onNavigate: openAmapNavigation, onShowOnMap: showRouteOnMap });
+          syncRouteOnMap();
+        }
       })
       .catch((error) => {
         if (request === state.request) {
           state.route = null;
           panelMessage($('routeContent'), '路线加载失败', error.message, refresh);
+          syncRouteOnMap();
         }
       }),
   ]);
@@ -312,13 +590,18 @@ export async function init() {
     $('globalNotice').textContent = `${data.disclaimer || '全部商户、酒店与证据均为公开采集快照，不代表实时营业状态。'} 路程为估算，非导航；营业信息不是实时状态。忌口为申报信息，不保证无交叉污染。`;
     show($('globalNotice'), true);
     restoreFilters();
+    applyBookedHotelSelection();
+    syncAvoidChips();
     syncAreaSwitch($('areaFilter').value);
     updateAreaSummary($('areaFilter').value, data.areas, data.shops);
     setTab(state.tab, false);
     show($('loading'), false);
     show($('appContent'), true);
+    // 滚轮要等容器可见后才能滚动定位，否则 display:none 会吞掉 scrollTop。
+    initWheels();
     await loadHotelContent();
     await refresh();
+    syncLocateUI();
   } catch (error) {
     show($('loading'), false);
     $('errorMessage').textContent = error.message;
@@ -331,7 +614,10 @@ export function resetFilters() {
   $('hotelFilter').selectedIndex = 0;
   $('atFilter').value = '';
   restoreFilters();
+  syncAvoidChips();
+  applyBookedHotelSelection(true);
   syncAreaSwitch($('areaFilter').value);
+  syncLocateUI();
   setTab(state.tab, false);
   refresh();
 }
@@ -374,7 +660,6 @@ $('resetFilters').addEventListener('click', () => {
   $('budgetFilter').max = '200';
   $('budgetFilter').value = String(defaultNumber('budget', 40));
   $('walkFilter').value = String(defaultNumber('max_walk_minutes', 15));
-  $('familyFilter').checked = false;
   document.querySelectorAll('.avoid').forEach((el) => {
     el.checked = false;
   });
@@ -395,6 +680,10 @@ $('resetFilters').addEventListener('click', () => {
     $('atFilter').value = parts.replace(' ', 'T');
   }
   updateRangeLabels();
+  syncAvoidChips();
+  // 重置筛选同时取消定位起点，回到「按入住酒店计算」。
+  state.origin = null;
+  syncLocateUI();
   refresh();
 });
 $('retryBtn').addEventListener('click', init);
@@ -409,7 +698,7 @@ $('dataCardBtn').addEventListener('click', () => {
 });
 $('correctionForm').addEventListener('submit', submitCorrection);
 ['budgetFilter', 'walkFilter'].forEach((id) => $(id).addEventListener('input', updateRangeLabels));
-['areaFilter', 'hotelFilter', 'atFilter', 'categoryFilter', 'familyFilter', 'budgetFilter', 'walkFilter', 'durationFilter'].forEach((id) =>
+['areaFilter', 'hotelFilter', 'atFilter', 'categoryFilter', 'budgetFilter', 'walkFilter', 'durationFilter'].forEach((id) =>
   $(id).addEventListener('change', () => {
     clearTimeout(debounceTimer);
     debounceTimer = setTimeout(refresh, 180);
@@ -417,10 +706,17 @@ $('correctionForm').addEventListener('submit', submitCorrection);
 );
 document.querySelectorAll('.avoid').forEach((el) =>
   el.addEventListener('change', () => {
+    syncAvoidChips();
     clearTimeout(debounceTimer);
     debounceTimer = setTimeout(refresh, 180);
   }),
 );
+$('rescueEarlier').addEventListener('click', (event) => {
+  const at = event.currentTarget.dataset.at;
+  if (!at) return;
+  $('atFilter').value = at;
+  refresh();
+});
 $('queryFilter').addEventListener('keydown', (event) => {
   if (event.key === 'Enter') refresh();
 });
@@ -435,9 +731,22 @@ $('loosenFilters').addEventListener('click', () => {
   refresh();
 });
 $('mapReset').addEventListener('click', resetMapView);
+$('locateAuto').addEventListener('click', autoLocate);
+$('locateManual').addEventListener('click', toggleManualLocate);
+$('tripEnd').addEventListener('click', endTrip);
+$('ratingForm').addEventListener('submit', submitRating);
+onMapClick((point) => {
+  if (!isManualLocate()) return;
+  applyOrigin(point, 'manual');
+});
+// 从高德返回本页时，行程视为结束并弹出评价。
+document.addEventListener?.('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && trip.active && trip.pendingPrompt) endTrip();
+});
 window.addEventListener('popstate', () => {
   if (state.bootstrap) {
     restoreFilters();
+    syncAvoidChips();
     syncAreaSwitch($('areaFilter').value);
     setTab(state.tab, false);
     refresh();
@@ -445,4 +754,5 @@ window.addEventListener('popstate', () => {
 });
 
 initAsk();
+initWelcome();
 init();

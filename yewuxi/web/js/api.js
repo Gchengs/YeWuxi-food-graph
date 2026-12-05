@@ -11,6 +11,8 @@ export const state = {
   selected: null,
   request: 0,
   detailsRequest: 0,
+  // 定位起点：自动定位或手动落针后，步行与路线都从这里出发；为空时回落到入住酒店。
+  origin: null,
 };
 
 export async function api(path, options) {
@@ -37,11 +39,15 @@ export function params() {
   if (at) p.set('at', at);
   p.set('budget', $('budgetFilter').value);
   p.set('max_walk_minutes', $('walkFilter').value);
-  p.set('family', String($('familyFilter').checked));
   p.set('avoid', [...document.querySelectorAll('.avoid:checked')].map((el) => el.value).join(','));
   if ($('areaFilter').value) p.set('area_id', $('areaFilter').value);
   if ($('categoryFilter').value) p.set('category', $('categoryFilter').value);
   if ($('queryFilter').value.trim()) p.set('q', $('queryFilter').value.trim());
+  if (state.origin) {
+    p.set('origin_lng', String(state.origin.lng));
+    p.set('origin_lat', String(state.origin.lat));
+    p.set('origin_name', state.origin.name || '我的位置');
+  }
   return p;
 }
 
@@ -55,9 +61,24 @@ export function syncURL(replace = true) {
   history[replace ? 'replaceState' : 'pushState']({}, '', url);
 }
 
+let wheelSync = null;
+
+// wheel.js registers here instead of being imported, so api.js stays free of UI modules.
+export function registerWheelSync(fn) {
+  wheelSync = fn;
+}
+
 export function updateRangeLabels() {
   $('budgetValue').textContent = $('budgetFilter').value;
   $('walkValue').textContent = $('walkFilter').value;
+  // Feed the filled-track percentage to CSS so both sliders show their own progress.
+  ['budgetFilter', 'walkFilter'].forEach((id) => {
+    const el = $(id);
+    const max = Number(el.max) || 100;
+    const pct = Math.max(0, Math.min(100, Math.round((Number(el.value) / max) * 100)));
+    if (typeof el.style?.setProperty === 'function') el.style.setProperty('--pct', `${pct}%`);
+  });
+  if (wheelSync) wheelSync();
 }
 
 export function restoreFilters() {
@@ -91,12 +112,16 @@ export function restoreFilters() {
   }
   const walk = Number(p.get('max_walk_minutes'));
   if (Number.isInteger(walk) && walk >= 1 && walk <= 60) $('walkFilter').value = String(walk);
-  $('familyFilter').checked = p.get('family') === 'true';
   const avoid = (p.get('avoid') || '').split(',');
   document.querySelectorAll('.avoid').forEach((el) => {
     el.checked = avoid.includes(el.value);
   });
   $('queryFilter').value = p.get('q') || '';
+  const originLng = Number(p.get('origin_lng'));
+  const originLat = Number(p.get('origin_lat'));
+  state.origin = p.has('origin_lng') && p.has('origin_lat') && Number.isFinite(originLng) && Number.isFinite(originLat)
+    ? { lng: originLng, lat: originLat, name: p.get('origin_name') || '我的位置', source: 'url' }
+    : null;
   const duration = Number(p.get('duration'));
   if (Number.isInteger(duration) && duration >= 20 && duration <= 120) {
     if (![...$('durationFilter').options].some((o) => Number(o.value) === duration)) {

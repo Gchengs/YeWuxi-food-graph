@@ -4,10 +4,11 @@ import {
   $,
   append,
   button,
+  icon,
   labels,
+  localInput,
   money,
   node,
-  panelMessage,
   relationLabels,
   show,
   svgEl,
@@ -21,8 +22,6 @@ export function tagsFor(item) {
   const tags = node('div', 'tags');
   append(tags, node('span', 'tag', item.shop.category), node('span', 'tag', `${money(item.shop.avg_price)}/人`));
   if (item.walk_minutes != null) tags.append(node('span', 'tag', `估算步行 ${item.walk_minutes} 分钟`));
-  if (item.shop.data_level === 'B') tags.append(node('span', 'tag level-b', 'B级 · 仅展示'));
-  else tags.append(node('span', 'tag level-a', 'A级 · 信息较完整'));
   return tags;
 }
 
@@ -37,62 +36,83 @@ export function selectShop(id, scroll = false) {
   }
 }
 
-export function renderResults(data, onOpenEvidence) {
-  $('resultCount').textContent = String(data.total ?? state.items.length);
-  $('querySummary').textContent = `${time(params().get('at'))} 出发 · 综合分排序`;
-  $('resultsList').replaceChildren();
-  const eligible = state.items.filter((item) => item.shop.data_level === 'A');
-  eligible.forEach((item, index) => {
-    const card = node('article', `result-card${state.selected === item.shop.id ? ' selected' : ''}`);
-    card.id = `card-${item.shop.id}`;
-    card.tabIndex = 0;
-    card.setAttribute('aria-label', `${item.shop.name}，查看推荐与证据`);
-    const indexBadge = node('span', 'result-index', String(index + 1).padStart(2, '0'));
-    indexBadge.setAttribute('aria-hidden', 'true');
-    const body = node('div', 'result-body');
-    const top = node('div', 'result-top');
-    const title = append(
-      node('div'),
-      node('h3', 'result-name', item.shop.name),
-      node('div', 'result-area', `${areaName(item.shop.area_id)} · ${item.shop.address || '地址待核验'}`),
-    );
-    const score = node('div', 'score', Number.isFinite(item.score) ? item.score.toFixed(1) : '—');
-    score.append(node('small', '', '综合分 / 100'));
-    append(top, title, score);
-    const reasons = node('ul', 'reasons');
-    (item.reasons || []).forEach((reason) => reasons.append(node('li', '', reason)));
-    const why = append(node('div', 'why'), node('p', 'why-title', '为什么推荐'), reasons);
-    const foot = append(
-      node('div', 'result-foot'),
-      node('span', '', `预计到店 ${time(item.arrival_at)}`),
-      node('span', '', `时刻表 ${item.shop.hours_label || '待核验'}`),
-    );
-    foot.append(
-      button('查看证据', 'text-btn', (event) => {
-        event.stopPropagation();
-        onOpenEvidence(item.shop.id, item);
-      }),
-    );
-    append(body, top, tagsFor(item), why, foot);
-    append(card, indexBadge, body);
-    const open = () => {
-      selectShop(item.shop.id);
-      focusShop(item.shop.id);
-    };
-    card.addEventListener('click', open);
-    card.addEventListener('keydown', (event) => {
-      if (event.target === card && (event.key === 'Enter' || event.key === ' ')) {
-        event.preventDefault();
-        open();
-      }
-    });
-    card.addEventListener('mouseenter', () => highlightShop(item.shop.id, true));
-    card.addEventListener('mouseleave', () => highlightShop(item.shop.id, false));
-    $('resultsList').append(card);
+// 备选卡：满足预算/步行/品类等用户条件的店全部列出，只按综合分排序，营业状态用徽标标注。
+const STATUS_TEXT = { open: '此刻可去', closed: '已打烊', stale: '证据过期' };
+
+function resultCard(item, index, onOpenEvidence) {
+  const open = item.status === 'open';
+  const statusText = STATUS_TEXT[item.status] || '状态待核验';
+  const card = node('article', `result-card status-${item.status}${state.selected === item.shop.id ? ' selected' : ''}`);
+  card.id = `card-${item.shop.id}`;
+  card.tabIndex = 0;
+  card.setAttribute('aria-label', `${item.shop.name}，${statusText}，查看推荐与证据`);
+  const indexBadge = node('span', 'result-index', String(index + 1).padStart(2, '0'));
+  indexBadge.setAttribute('aria-hidden', 'true');
+  const body = node('div', 'result-body');
+  const top = node('div', 'result-top');
+  const title = append(
+    node('div'),
+    append(node('h3', 'result-name', item.shop.name), open ? null : node('span', `status-badge ${item.status}`, statusText)),
+    node('div', 'result-area', `${areaName(item.shop.area_id)} · ${item.shop.address || '地址待核验'}`),
+  );
+  const score = node('div', 'score', Number.isFinite(item.score) ? item.score.toFixed(1) : '—');
+  score.append(node('small', '', '综合分 / 100'));
+  append(top, title, score);
+  const reasons = node('ul', 'reasons');
+  (item.reasons || []).forEach((reason) => reasons.append(node('li', '', reason)));
+  const why = node('details', 'why');
+  why.append(node('summary', 'why-title', open ? '为什么推荐' : '为什么列在这里'), reasons);
+  const foot = append(
+    node('div', 'result-foot'),
+    node('span', '', `预计到店 ${time(item.arrival_at)}`),
+    node('span', '', `时刻表 ${item.shop.hours_label || '待核验'}`),
+  );
+  foot.append(
+    button('查看证据', 'text-btn', (event) => {
+      event.stopPropagation();
+      onOpenEvidence(item.shop.id, item);
+    }, 'evidence'),
+  );
+  append(body, top, tagsFor(item), why, foot);
+  append(card, indexBadge, body);
+  const openCard = () => {
+    selectShop(item.shop.id);
+    focusShop(item.shop.id);
+  };
+  card.addEventListener('click', openCard);
+  card.addEventListener('keydown', (event) => {
+    if (event.target === card && (event.key === 'Enter' || event.key === ' ')) {
+      event.preventDefault();
+      openCard();
+    }
   });
-  show($('emptyResults'), eligible.length === 0);
-  $('emptyReason').textContent = data.empty_reason || '当前时间、预算、步行与忌口条件下暂无适合的店。可以放宽条件再看看。';
-  if (eligible.length && data.excluded && Object.keys(data.excluded).length) {
+  card.addEventListener('mouseenter', () => highlightShop(item.shop.id, true));
+  card.addEventListener('mouseleave', () => highlightShop(item.shop.id, false));
+  return card;
+}
+
+export function renderResults(data, onOpenEvidence) {
+  const pool = data.candidates || [];
+  const openCount = pool.filter((item) => item.status === 'open').length;
+  $('resultCount').textContent = String(data.candidates_total ?? pool.length);
+  $('querySummary').textContent = `${time(params().get('at'))} 出发 · 综合分排序 · ${openCount} 家此刻可去`;
+  $('resultsList').replaceChildren();
+  pool.forEach((item, index) => $('resultsList').append(resultCard(item, index, onOpenEvidence)));
+  show($('emptyResults'), pool.length === 0);
+  $('emptyReason').textContent = data.empty_reason || '当前时间、预算、步行与忌口条件下暂无备选。可以放宽条件再看看。';
+  const rescue = $('rescueEarlier');
+  if (data.rescue && pool.length === 0) {
+    rescue.replaceChildren(
+      icon('clock'),
+      node('span', 'btn-label', `改到 ${time(data.rescue.at)} 出发（${data.rescue.total} 家）`),
+    );
+    rescue.dataset.at = localInput(data.rescue.at);
+    show(rescue, true);
+  } else {
+    show(rescue, false);
+  }
+  renderRelax(data);
+  if (pool.length && data.excluded && Object.keys(data.excluded).length) {
     const exclusion = node('details', 'exclusions');
     exclusion.append(node('summary', '', '查看筛选排除说明'));
     Object.entries(data.excluded).forEach(([key, value]) => exclusion.append(node('p', '', `${key}：${value} 家`)));
@@ -100,24 +120,130 @@ export function renderResults(data, onOpenEvidence) {
   }
 }
 
+// 结果过少时展示「放宽哪一项能多出几家」的一键建议；家数来自后端真实探测，不放宽任何硬约束。
+function applyRelax(option) {
+  const setValue = (id, value) => {
+    const input = $(id);
+    if (!input) return null;
+    if (id === 'budgetFilter') input.max = String(Math.max(Number(input.max) || 0, Number(value)));
+    input.value = String(value);
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    return input;
+  };
+  if (option.kind === 'avoid') {
+    const boxes = document.querySelectorAll('.avoid');
+    boxes.forEach((el) => {
+      el.checked = false;
+    });
+    boxes[0]?.dispatchEvent(new Event('change', { bubbles: true }));
+    return;
+  }
+  const targets = [];
+  if (option.kind === 'walk') targets.push(setValue('walkFilter', option.value));
+  if (option.kind === 'budget') targets.push(setValue('budgetFilter', option.value));
+  if (option.kind === 'category') targets.push(setValue('categoryFilter', option.value));
+  if (option.kind === 'at') targets.push(setValue('atFilter', localInput(option.value)));
+  if (option.kind === 'walk_budget') {
+    targets.push(setValue('walkFilter', option.walk));
+    targets.push(setValue('budgetFilter', option.budget));
+  }
+  targets.find(Boolean)?.dispatchEvent(new Event('change', { bubbles: true }));
+}
+
+function renderRelax(data) {
+  const box = $('relaxOptions');
+  if (!box) return;
+  const options = data.relax || [];
+  box.replaceChildren();
+  if (!options.length) {
+    show(box, false);
+    return;
+  }
+  box.append(node('p', 'relax-note', `当前条件只有 ${data.total ?? 0} 家可去，放宽一项能多出几家：`));
+  const actions = node('div', 'relax-actions');
+  options.forEach((option) => {
+    actions.append(button(`${option.label}（${option.total} 家）`, 'btn btn-ghost btn-compact', () => applyRelax(option)));
+  });
+  box.append(actions);
+  show(box, true);
+}
+
+// 符合预算/步行/品类等用户条件、但此刻去不了的店：全部列出并标注状态，不再只显示 1—2 家。
+
+// 高德官方导航页：坐标与底图同为 GCJ-02，直接按站点拼接即可；域名从 DOM 读，避免脚本里写死外链。
+export function amapNavigationUrl(from, to) {
+  const base = $('main')?.dataset?.amapBase || '';
+  if (!base || !from || !to) return '';
+  const query = new URLSearchParams({
+    from: `${from.lng},${from.lat},${from.name || '起点'}`,
+    to: `${to.lng},${to.lat},${to.name || '终点'}`,
+    mode: 'walk',
+    policy: '0',
+    src: 'yewuxi',
+    coordinate: 'gaode',
+    callnative: '1',
+  });
+  return `${base}?${query}`;
+}
+
+export function routeAnchor(route) {
+  return (route?.stops || []).find((stop) => stop.type === 'hotel') || null;
+}
+
+export function routeShopStops(route) {
+  return (route?.stops || []).filter((stop) => stop.type === 'shop');
+}
+
+// 地图上的路线浮条：一眼看到全程时长，并直接跳高德导航。
+export function renderMapRouteBar(route, handlers = {}) {
+  const bar = $('mapRouteBar');
+  if (!bar) return;
+  if (!route) {
+    bar.replaceChildren();
+    show(bar, false);
+    return;
+  }
+  const anchor = routeAnchor(route);
+  const shops = routeShopStops(route);
+  const first = shops[0];
+  const children = [
+    node('div', 'map-route-text'),
+    node('div', 'map-route-actions'),
+  ];
+  children[0].append(
+    node('strong', '', route.title || '今晚的路线'),
+    node('span', '', `${route.total_minutes} 分钟 · ${route.total_estimated_walk_m} 米 · 人均 ${money(route.estimated_cost)}`),
+  );
+  if (anchor && first) {
+    children[1].append(
+      button('去高德导航', 'btn btn-primary btn-compact', () => handlers.onNavigate?.(anchor, first), 'external'),
+    );
+  }
+  children[1].append(button('清除标记', 'text-btn', () => handlers.onClear?.(), 'close'));
+  bar.replaceChildren(...children);
+  show(bar, true);
+}
+
 export function renderMap(onOpenEvidence) {
   const areaId = $('areaFilter').value;
   const hotel = state.bootstrap.hotels.find((h) => h.id === $('hotelFilter').value);
-  const items = state.items.filter((item) => item.shop.data_level === 'A');
-  const bShops = state.bootstrap.shops.filter((s) => s.data_level === 'B' && (!areaId || s.area_id === areaId));
+  const items = state.candidates || [];
+  const pickedIds = new Set(items.map((item) => item.shop.id));
+  // 地图要完整展示约定的 100 家：A 级在册未入选、B 级仅展示、C 级营业存疑都上点。
+  const restShops = state.bootstrap.shops.filter((s) => !pickedIds.has(s.id) && (!areaId || s.area_id === areaId));
   const aPoints = items.map((item, index) => ({
     shop: item.shop,
     label: String(index + 1),
-    type: 'a',
+    type: 'pick',
     walkMinutes: item.walk_minutes,
     arrivalAt: item.arrival_at,
-    title: `${item.shop.name} · 预计步行 ${item.walk_minutes != null ? `${item.walk_minutes} 分钟` : '待核验'}`,
+    title: `${item.shop.name} · ${STATUS_TEXT[item.status] || '状态待核验'} · 预计步行 ${item.walk_minutes != null ? `${item.walk_minutes} 分钟` : '待核验'}`,
   }));
-  const bPoints = bShops.map((shop) => ({
+  const bPoints = restShops.map((shop) => ({
     shop,
-    label: 'B',
+    label: '',
     type: 'b',
-    title: `${shop.name} · B 级仅展示，不参与推荐和路线`,
+    title: `${shop.name} · 不在本次备选内${shop.duplicate_of ? ` · 已并入 ${shop.duplicate_of}` : ''}`,
   }));
   const hotelPoint = hotel
     ? { shop: hotel, label: '住', type: 'hotel', title: `${hotel.name} · 当前入住酒店` }
@@ -151,7 +277,7 @@ export function renderHotel(data, onOpenEvidence) {
     node('p', 'hotel-note', `${hotel.booking_url ? '预订链接为公开页面，价格非实时；' : '无预订入口（booking_url: null）；'}附近宵夜距离为估算，限定 1000 米内，最多展示 3 家。`),
   );
   container.append(info);
-  const nearby = (data.nearby || []).filter((item) => item.shop.data_level === 'A').slice(0, 3);
+  const nearby = (data.nearby || []).slice(0, 3);
   if (!nearby.length) {
     container.append(
       append(
@@ -162,11 +288,10 @@ export function renderHotel(data, onOpenEvidence) {
     );
     return;
   }
-  nearby.forEach((item, index) => {
+  nearby.forEach((item) => {
     const card = node('article', 'hotel-card');
     const head = append(
       node('div', 'hotel-card-head'),
-      node('p', 'section-kicker', `NIGHT BITE / 0${index + 1}`),
       node('h3', '', item.shop.name),
       node('span', 'area', `${areaName(item.shop.area_id)} · ${item.shop.category}`),
     );
@@ -181,7 +306,7 @@ export function renderHotel(data, onOpenEvidence) {
     const foot = append(
       node('div', 'hotel-card-foot'),
       node('span', '', `综合分 ${Number.isFinite(item.score) ? item.score.toFixed(1) : '待核验'} · 估算 ${item.estimated_walk_m ?? '—'} 米`),
-      button('证据详情', 'text-btn', () => onOpenEvidence(item.shop.id, item)),
+      button('证据详情', 'text-btn', () => onOpenEvidence(item.shop.id, item), 'evidence'),
     );
     append(card, head, body, foot);
     container.append(card);
@@ -211,13 +336,26 @@ export async function copyText(text) {
   }
 }
 
-export function renderRoute(data, onOpenEvidence) {
+export function renderRoute(data, onOpenEvidence, handlers = {}) {
   state.route = data.route;
   if (!data.route) {
-    panelMessage($('routeContent'), '今晚先不赶路', data.empty_reason || '在当前预算与时长内暂无可完整走完并返回酒店的路线。');
+    const hints = data.empty_hints || [];
+    const empty = node('div', 'empty route-empty');
+    empty.append(
+      node('h3', '', '今晚先不赶路'),
+      node('p', '', data.empty_reason || '在当前预算与时长内暂无可完整走完并返回酒店的路线。'),
+    );
+    if (hints.length) {
+      empty.append(node('p', 'route-empty-lead', '可以试试这样放宽：'));
+      const list = node('ul', 'route-empty-hints');
+      hints.forEach((hint) => list.append(node('li', '', hint)));
+      empty.append(list);
+    }
+    $('routeContent').replaceChildren(empty);
     return;
   }
   const route = data.route;
+  const anchor = routeAnchor(route);
   const box = node('div', 'route-box');
   box.append(node('h3', 'route-title', route.title));
   const summary = node('div', 'route-summary');
@@ -225,7 +363,7 @@ export function renderRoute(data, onOpenEvidence) {
     [`${route.total_minutes} 分钟`, '含用餐与返程'],
     [`${route.total_estimated_walk_m} 米`, '全程估算步行'],
     [money(route.estimated_cost), '预计每人总额'],
-    [time(route.return_at), '预计回到酒店'],
+    [time(route.return_at), '预计回到起点'],
   ].forEach(([value, label]) => summary.append(append(node('div', 'route-stat'), node('b', '', value), node('span', '', label))));
   box.append(summary);
   const list = node('ol', 'route-stops');
@@ -234,34 +372,54 @@ export function renderRoute(data, onOpenEvidence) {
     const description =
       stop.type === 'hotel'
         ? index === 0
-          ? '从入住酒店出发'
-          : '返程到达酒店'
+          ? `从${route.anchor_name || '入住酒店'}出发`
+          : '返程到达起点'
         : `本段估算步行 ${stop.walk_minutes} 分钟 · 停留 ${stop.stay_minutes} 分钟`;
     const info = append(node('div', 'stop-info'), node('h3', '', stop.name), node('p', '', description));
-    if (stop.type === 'shop') info.append(button('查看店铺证据', 'text-btn', () => onOpenEvidence(stop.id)));
+    if (stop.type === 'shop') {
+      const stopActions = node('div', 'stop-actions');
+      stopActions.append(
+        button('查看店铺证据', 'text-btn', () => onOpenEvidence(stop.id), 'evidence'),
+        button('导航到这里', 'text-btn', () => handlers.onNavigate?.(anchor, stop), 'external'),
+      );
+      info.append(stopActions);
+    }
     append(
       el,
-      node('span', 'stop-dot', stop.type === 'hotel' ? '住' : String(index)),
+      node('span', 'stop-dot', stop.type === 'hotel' ? '起' : String(index)),
       info,
       node('div', 'stop-time', `${time(stop.arrival_at)}${stop.departure_at ? ` — ${time(stop.departure_at)}` : ''}`),
     );
     list.append(el);
   });
   box.append(list);
+  if ((route.explanations || []).length) {
+    const detail = node('details', 'route-explain');
+    detail.open = true;
+    detail.append(node('summary', 'route-explain-title', '为什么这样排'));
+    const explanations = node('ul', 'route-explain-list');
+    route.explanations.forEach((text) => explanations.append(node('li', '', text)));
+    detail.append(explanations);
+    box.append(detail);
+  }
   const warnings = node('ul', 'warnings');
   [...(route.warnings || []), '演示路线，示意图非导航。估算步行不考虑实时路况；出发前请再次确认营业。'].forEach((text) =>
     warnings.append(node('li', '', text)),
   );
   box.append(warnings);
+  const firstStop = routeShopStops(route)[0];
   const actions = append(
     node('div', 'route-actions'),
-    button('复制完整路线（含返程）', 'btn btn-primary', () => copyText(route.share_text || routeText(route))),
+    button('去高德导航（第一站）', 'btn btn-primary', () => handlers.onNavigate?.(anchor, firstStop), 'external'),
+    button('在地图上标出站点', 'btn btn-ghost', () => handlers.onShowOnMap?.(route), 'map'),
+    button('复制完整路线（含返程）', 'btn btn-ghost', () => copyText(route.share_text || routeText(route)), 'copy'),
     button('复制分享链接', 'btn btn-ghost', () => {
       syncURL();
       copyText(location.href);
-    }),
+    }, 'link'),
   );
   box.append(actions);
+  box.append(node('p', 'route-nav-note', '导航会在高德地图官方页面打开；本页的路线只是估算示意，不替代实时导航。'));
   $('routeContent').replaceChildren(box);
 }
 
@@ -283,7 +441,19 @@ export function saveBookedHotel(hotel) {
   } catch {
     // 隐私模式下 localStorage 不可写时，仅保留本次页面状态。
   }
+  if (hotel) applyBookedHotelSelection(true);
   syncBookedUI();
+}
+
+// 已订酒店是路线锚点：URL 未显式指定酒店时用它，手动选择酒店后以当前选择为准。
+export function applyBookedHotelSelection(force = false) {
+  const booked = readBookedHotel();
+  const select = $('hotelFilter');
+  if (!booked || !select) return;
+  if (!force && new URLSearchParams(location.search).get('hotel_id')) return;
+  if (![...select.options].some((option) => option.value === booked.id)) return;
+  select.value = booked.id;
+  if (typeof select.dispatchEvent === 'function') select.dispatchEvent(new Event('change'));
 }
 
 export function syncBookedUI() {
@@ -309,16 +479,16 @@ export function syncBookedUI() {
     append(
       node('div', 'booked-copy'),
       node('strong', '', `已订酒店：${booked.name}`),
-      node('span', '', '路线页将以这里为起终点；酒店卡中已高亮。'),
+      node('span', '', '路线默认从这里出发并返回；可在筛选器手动改酒店。'),
     ),
     button('回到酒店卡', 'text-btn', () => {
       document.getElementById('hotelTab').click();
       $('hotelGallery').scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }),
+    }, 'arrowLeft'),
     button('取消已订', 'text-btn', () => {
       saveBookedHotel(null);
       toast('已取消已订酒店');
-    }),
+    }, 'close'),
   );
   show(banner, true);
 }
@@ -400,7 +570,6 @@ export function renderHotelGallery(data, areaId = '') {
       ),
     );
     const tags = node('div', 'hg-tags');
-    if (hotel.family_ok) tags.append(node('span', 'tag', '亲子友好'));
     tags.append(
       node('span', 'tag level-a', `价格观察 ${hotel.price_date}`),
       node('span', 'tag level-a', `1 公里内 ${hotel.nearby_total} 家餐饮`),
@@ -415,14 +584,18 @@ export function renderHotelGallery(data, areaId = '') {
       const open = disclosure.classList.contains('hidden');
       show(disclosure, open);
       toggler.setAttribute('aria-expanded', String(open));
-    });
+    }, 'info');
     toggler.setAttribute('aria-expanded', 'false');
     const foot = append(node('div', 'hg-card-foot'), toggler);
     if (hotel.booking_url) {
-      const link = node('a', 'text-btn hg-link', '打开预订页 ↗');
+      const link = node('a', 'text-btn hg-link', '打开预订页');
       link.href = hotel.booking_url;
       link.target = '_blank';
       link.rel = 'noopener noreferrer';
+      link.append(
+        svgEl('svg', { class: 'ui-icon', viewBox: '0 0 16 16', fill: 'none', stroke: 'currentColor', 'stroke-width': 1.5, 'aria-hidden': 'true' }),
+        svgEl('path', { d: 'M5 11 11 5M6.5 5H11v4.5' }),
+      );
       foot.append(link);
     }
     const bookBtn = button(booked && booked.id === hotel.id ? '已订这家' : '我已订这家', 'text-btn hg-book', () => {
@@ -434,7 +607,7 @@ export function renderHotelGallery(data, areaId = '') {
       }
       saveBookedHotel({ id: hotel.id, name: hotel.name, area_name: hotel.area_name });
       toast(`已记住：${hotel.name}`);
-    });
+    }, 'check');
     bookBtn.dataset.hotelId = hotel.id;
     bookBtn.dataset.hotelName = hotel.name;
     bookBtn.dataset.areaName = hotel.area_name;
@@ -477,7 +650,6 @@ export function renderRouteShowcase(data) {
     card.id = route.id;
     const info = append(
       node('div', 'route-share-info'),
-      node('p', 'section-kicker', `ROUTE / 0${index + 1}`),
       node('h3', 'route-share-title', route.title),
       node('p', 'route-share-anchor', `从 ${route.hotel_name} 出发，最后回到这里。`),
     );
@@ -533,8 +705,8 @@ export function renderRouteShowcase(data) {
         stops: (route.stops || []).map((stop) => ({ arrival_at: stop.arrival, name: stop.name })),
         return_at: route.stops?.[route.stops.length - 1]?.arrival,
         estimated_cost: route.estimated_cost,
-      }))),
-      button('复制分享链接', 'btn btn-ghost', () => copyText(`${location.origin}${location.pathname}#${route.id}`)),
+      })), 'copy'),
+      button('复制分享链接', 'btn btn-ghost', () => copyText(`${location.origin}${location.pathname}#${route.id}`), 'link'),
     );
     append(card, info, share, actions);
     container.append(card);
@@ -609,7 +781,7 @@ export function renderGraphSection(graphData, centerId, onOpenEvidence) {
     li.append(node('span', '', `${src.name} —[${relName}]→ ${dst.name}（证据 ${(edge.evidence_ids || []).join('、') || '未关联'}）`));
     const other = src.id === centerId ? dst : src;
     if (other.id !== centerId && other.type === 'shop') {
-      li.append(button('查看关联店铺', 'text-btn', () => onOpenEvidence(other.id)));
+      li.append(button('查看关联店铺', 'text-btn', () => onOpenEvidence(other.id), 'evidence'));
     }
     list.append(li);
   });
@@ -627,7 +799,7 @@ export function formatShopFacts(shop) {
         : '未申报所列过敏原';
   return [
     `地址与价格：${shop.address || '地址待核验'} · ${money(shop.avg_price)}/人 · ${shop.hours_label || '营业时间待核验'}`,
-    `设施与口味：亲子 ${tri(shop.kid_friendly, '适合', '不建议')} · 堂食座位 ${tri(shop.seating, '有座位', '无座位')} · 辣度 ${tri(shop.spicy, '偏辣', '不辣')}`,
+    `设施与口味：堂食座位 ${tri(shop.seating, '有座位', '无座位')} · 辣度 ${tri(shop.spicy, '偏辣', '不辣')}`,
     `经营年限：${Number.isFinite(shop.heritage_years) ? `${shop.heritage_years} 年（来源见证据）` : '未知（不以 A 级代指老店）'}`,
     `过敏原申报：${allergenText}。申报信息不保证无交叉污染。`,
   ];

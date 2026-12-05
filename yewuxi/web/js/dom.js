@@ -14,7 +14,6 @@ export const fieldLabels = {
   address: '地址',
   other: '其他',
   allergens: '过敏原',
-  family: '亲子',
   quality: '品质',
   distance: '距离',
   value: '性价比',
@@ -37,8 +36,75 @@ export function node(tag, className, text) {
   return el;
 }
 
-export function button(text, className, action) {
-  const el = node('button', className, text);
+// 统一的线性图标集：16px 网格、1.5 描边、跟随 currentColor。
+// `fill: true` 的片段用当前色填充（目前只有品牌月牙）。
+const ICONS = {
+  brand: [
+    { d: 'M7.12 1.21A5.2 5.2 0 1 0 12.44 7.70A4.2 4.2 0 0 1 7.12 1.21Z', fill: true },
+    { d: 'M2.5 12.6c1-.8 2-.8 3 0s2 .8 3 0 2-.8 3 0' },
+  ],
+  map: [{ circle: [8, 8, 5.8] }, { d: 'M10.6 5.4 9.2 9.2 5.4 10.6 6.8 6.8Z' }],
+  bed: [{ d: 'M2 4.5v8M2 9h12M14 12.5V9a2 2 0 0 0-2-2H7v2' }],
+  route: [
+    { circle: [3.6, 12.4, 1.5] },
+    { circle: [12.4, 3.6, 1.5] },
+    { d: 'M3.6 10.9V8.6a2 2 0 0 1 2-2h4.8a2 2 0 0 0 2-2' },
+  ],
+  target: [
+    { circle: [8, 8, 5.4] },
+    { circle: [8, 8, 1.7] },
+    { d: 'M8 1.2v2.2M8 12.6v2.2M1.2 8h2.2M12.6 8h2.2' },
+  ],
+  reset: [{ d: 'M3 8a5 5 0 1 0 1.6-3.7M3 2.8v3.2h3.2' }],
+  clock: [{ circle: [8, 8, 5.8] }, { d: 'M8 4.6V8l2.4 1.6' }],
+  sliders: [
+    { d: 'M2.5 5h2M7.8 5h5.7M2.5 11h5.7M11.8 11h1.7' },
+    { circle: [6.2, 5, 1.7] },
+    { circle: [9.8, 11, 1.7] },
+  ],
+  refresh: [{ d: 'M13 8a5 5 0 1 1-1.6-3.7M13 2.8v3.2H9.8' }],
+  check: [{ d: 'M3.4 8.6 6.4 11.6 12.6 4.8' }],
+  arrowLeft: [{ d: 'M12.6 8H3.4M7 4.4 3.4 8 7 11.6' }],
+  close: [{ d: 'M4 4l8 8M12 4l-8 8' }],
+  evidence: [{ d: 'M4 2.5h5.4L12.5 5.6v7.9H4zM12.5 5.6H9.4V2.5M6 8.6h4M6 11h4' }],
+  copy: [{ d: 'M5.5 5.5h7v8h-7zM3 10.5v-7h7' }],
+  link: [
+    { d: 'M6.7 8.7a3.3 3.3 0 0 0 5 .4l2-2a3.3 3.3 0 0 0-4.7-4.7L7.9 3.5' },
+    { d: 'M9.3 7.3a3.3 3.3 0 0 0-5-.4l-2 2a3.3 3.3 0 0 0 4.7 4.7l1.1-1.1' },
+  ],
+  info: [{ circle: [8, 8, 5.8] }, { d: 'M8 7.3v3.6M8 5v.1' }],
+  external: [{ d: 'M9.2 3.4h3.4v3.4M12.6 3.4 7.2 8.8M10.6 8.6v4H3.4V5.4h4' }],
+};
+
+export function icon(name, className = 'ui-icon') {
+  const svg = svgEl('svg', {
+    class: className,
+    viewBox: '0 0 16 16',
+    fill: 'none',
+    stroke: 'currentColor',
+    'stroke-width': 1.5,
+    'stroke-linecap': 'round',
+    'stroke-linejoin': 'round',
+    'aria-hidden': 'true',
+  });
+  (ICONS[name] || []).forEach((part) => {
+    if (part.circle) {
+      const [cx, cy, r] = part.circle;
+      svg.append(svgEl('circle', { cx, cy, r }));
+      return;
+    }
+    svg.append(svgEl('path', part.fill ? { d: part.d, fill: 'currentColor', stroke: 'none' } : { d: part.d }));
+  });
+  return svg;
+}
+
+export function button(text, className, action, iconName) {
+  const el = node('button', className);
+  if (iconName) {
+    el.append(icon(iconName), node('span', 'btn-label', text));
+  } else {
+    el.textContent = String(text);
+  }
   el.type = 'button';
   el.addEventListener('click', action);
   return el;
@@ -112,7 +178,14 @@ export function toast(message) {
 export function panelMessage(container, title, message, retry) {
   const box = node('div', 'empty');
   append(box, node('h3', '', title), node('p', '', message));
-  if (retry) box.append(button('重新加载 →', 'btn btn-ghost', retry));
+  if (retry) {
+    const action = button('重新加载', 'btn btn-ghost', retry);
+    action.append(
+      svgEl('svg', { class: 'ui-icon', viewBox: '0 0 16 16', fill: 'none', stroke: 'currentColor', 'stroke-width': 1.5, 'aria-hidden': 'true' }),
+      svgEl('path', { d: 'M3 8h10M9 4l4 4-4 4' }),
+    );
+    box.append(action);
+  }
   container.replaceChildren(box);
 }
 
