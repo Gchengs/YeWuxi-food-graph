@@ -56,7 +56,6 @@
 | `lng` / `lat` | number | 是 | GCJ-02 |
 | `price_min` / `price_max` | number | 是 | 非负，且 `price_min <= price_max` |
 | `price_date` | date | 是 | ISO 日期，如 `2026-11-20`，表示价格观察日 |
-| `family_ok` | boolean | 是 | 是否适合亲子 |
 | `booking_url` | string/null | 是 | demo 必须为 `null`；real 必须是 HTTP(S) 且不含账号密码 |
 | `disclosure` | string | 是 | 房价与预订边界说明 |
 | `is_demo` | boolean | 是 | 演示数据为 `true` |
@@ -75,7 +74,6 @@
 | `data_level` | enum | 是 | `A` / `B` / `C` |
 | `hours_label` | string | 是 | 人类可读时段；不得写成“实时营业” |
 | `signature_dishes` | string[] | 是 | 非空字符串列表 |
-| `kid_friendly` | boolean/null | 是 | `null` 表示未知 |
 | `seating` | boolean/null | 是 | `null` 表示未知 |
 | `spicy` | boolean/null | 是 | `null` 表示未知 |
 | `allergens` | string[]/null | 是 | 只能是枚举值；`null` 表示未知 |
@@ -176,7 +174,7 @@
 - 类别、人均价格
 - 一周营业时段（`days` + `open` + `close`，跨午夜用 `close < open` 表示）
 - 招牌菜至少 1 个
-- `kid_friendly` / `seating` / `spicy`：知道就填布尔，不知道填 `null`
+- `seating` / `spicy`：知道就填布尔，不知道填 `null`
 - 过敏原：知道就填枚举数组，不知道填 `null`
 - `stay_minutes`
 - 至少 1 条白名单来源（默认 `official` / `phone` / `platform`）的 `supports` 证据，有效期 ≤ 30 天

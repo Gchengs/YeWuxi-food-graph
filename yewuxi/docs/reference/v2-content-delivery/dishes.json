@@ -1,5 +1,5 @@
 [
-  {"id": "d01", "name": "无锡小笼包", "category": "小笼包", "selling_point": "皮薄汁多，先开窗后喝汤，甜中带鲜是无锡人的晨间标配。", "flavor": "鲜甜", "price_range": "15-25", "suitable_for": "游客/亲子", "cultural_story": "无锡小笼百年传承，以卤汁丰腴、甜咸适口著称。"},
+  {"id": "d01", "name": "无锡小笼包", "category": "小笼包", "selling_point": "皮薄汁多，先开窗后喝汤，甜中带鲜是无锡人的晨间标配。", "flavor": "鲜甜", "price_range": "15-25", "suitable_for": "游客/", "cultural_story": "无锡小笼百年传承，以卤汁丰腴、甜咸适口著称。"},
   {"id": "d02", "name": "开洋馄饨", "category": "馄饨", "selling_point": "虾仁开洋提鲜，汤清馅嫩，夜里来一碗暖胃又落胃。", "flavor": "清鲜", "price_range": "12-20", "suitable_for": "夜宵/单人", "cultural_story": "无锡馄饨的经典做法，开洋即虾米，吊出汤底的鲜味层次。"},
   {"id": "d03", "name": "无锡酱排骨", "category": "酱排骨", "selling_point": "浓油赤酱甜出头，骨酥肉烂，是无锡菜甜咸风格的代表。", "flavor": "甜咸", "price_range": "40-80", "suitable_for": "聚餐/伴手礼", "cultural_story": "三凤桥酱排骨为无锡老字号名菜，入选非物质文化遗产。"},
   {"id": "d04", "name": "玉兰饼", "category": "糕团点心", "selling_point": "外酥内糯、肉馅饱满，趁热咬开一口爆汁。", "flavor": "咸香", "price_range": "5-10", "suitable_for": "街头/随手", "cultural_story": "穆桂英美食的招牌点心，因形似玉兰花而得名。"},
