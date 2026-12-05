@@ -6,7 +6,7 @@
 2. 从高德 POI 快照为 A 级店补齐 address / price 支持证据，使每店至少
    hours + address + price 三条证据（总量 136 -> 200）；
 3. 输出总表、3 份个人表、机动表、证据清单和 validation_report.json；
-4. 不改 data_level，不为 kid_friendly / seating / spicy / allergens 编造值：
+4. 不改 data_level，不为 seating / spicy / allergens 编造值：
    没有商家申报就保留显式 null，这是契约允许且要求的未知表达。
 
 用法：
@@ -59,18 +59,17 @@ CORE = (
     ("hours", "营业时段"),
     ("signature_dishes", "招牌菜"),
     ("stay_minutes", "建议停留"),
-    ("kid_friendly", "亲子"),
     ("seating", "座位"),
     ("spicy", "辣度"),
     ("allergens", "过敏原"),
     ("heritage_years", "历史年限"),
 )
-NULLABLE_ATTRS = ("kid_friendly", "seating", "spicy", "allergens", "heritage_years")
+NULLABLE_ATTRS = ("seating", "spicy", "allergens", "heritage_years")
 
 CSV_COLUMNS = (
     "序号", "批次", "负责人", "店铺ID", "店名", "片区", "地址", "经度", "纬度",
     "类别", "人均_元", "价格带", "评分", "营业时段", "营业说明", "22点后营业",
-    "末班打烊", "招牌菜", "建议停留_分钟", "亲子_kid_friendly", "座位_seating",
+    "末班打烊", "招牌菜", "建议停留_分钟", "座位_seating",
     "辣度_spicy", "过敏原_allergens", "历史年限_heritage_years", "数据等级",
     "临时停业", "证据数", "证据ID", "字段结构完整", "已知值完整", "待核字段",
     "推定字段", "核验状态", "备注",
@@ -307,7 +306,6 @@ def row_for(shop: dict, index: int, batch: str, owner: str, evidence_count: int,
         "末班打烊": late_close,
         "招牌菜": "、".join(shop.get("signature_dishes") or []) or "null",
         "建议停留_分钟": shop.get("stay_minutes"),
-        "亲子_kid_friendly": _null_to_text(shop.get("kid_friendly")),
         "座位_seating": _null_to_text(shop.get("seating")),
         "辣度_spicy": _null_to_text(shop.get("spicy")),
         "过敏原_allergens": _null_to_text(shop.get("allergens")),
@@ -475,7 +473,7 @@ def main(argv=None) -> int:
                 1 for row in data["evidence"]
                 if row.get("field") == field and row.get("result") == "supports"
             )
-            for field in ("hours", "address", "price", "family", "other", "allergens", "heritage")
+            for field in ("hours", "address", "price", "other", "allergens", "heritage")
         },
         "a_min_evidence": min(evidence_counts) if evidence_counts else 0,
         "a_shops_with_ge2_evidence": sum(1 for count in evidence_counts if count >= 2),

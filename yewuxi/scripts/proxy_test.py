@@ -38,10 +38,10 @@ PERSONAS = [
      'task': '南长街 23:00，人均 150 内、步行 20 分钟吃火锅',
      'tool': 'recommend', 'params': {'hotel_id': 'H01', 'at': '2026-12-03T23:00:00+08:00',
                                      'budget': 150, 'max_walk_minutes': 20, 'category': '火锅店'}},
-    {'id': 'P03', 'persona': '亲子家庭·不辣有座位', 'device': '平板',
-     'task': '南长街 22:00，带孩子、不辣、有座位',
+    {'id': 'P03', 'persona': '夜宵·预算宽松', 'device': '平板',
+     'task': '南长街 22:00，人均 200 内，步行 20 分钟',
      'tool': 'recommend', 'params': {'hotel_id': 'H01', 'at': '2026-12-03T22:00:00+08:00',
-                                     'budget': 200, 'max_walk_minutes': 20, 'family': 'true'}},
+                                     'budget': 200, 'max_walk_minutes': 20}},
     {'id': 'P04', 'persona': '海鲜过敏·严格忌口', 'device': '手机',
      'task': '南长街 22:30，避开海鲜，人均 150 内',
      'tool': 'recommend', 'params': {'hotel_id': 'H01', 'at': '2026-12-03T22:30:00+08:00',
@@ -75,8 +75,8 @@ PERSONAS = [
      'tool': 'route', 'params': {'hotel_id': 'H01', 'at': '2026-12-03T22:30:00+08:00',
                                  'budget': 200, 'max_walk_minutes': 20, 'duration': 120}},
     {'id': 'P12', 'persona': '自然语言·问一句', 'device': '手机',
-     'task': '输入“22:30 住清名桥，人均30，步行10分钟内，带孩子”',
-     'tool': 'ask', 'params': {'text': '22:30 住清名桥，人均30，步行10分钟内，带孩子'}},
+     'task': '输入“22:30 住清名桥，人均30，步行10分钟内，不吃海鲜”',
+     'tool': 'ask', 'params': {'text': '22:30 住清名桥，人均30，步行10分钟内，不吃海鲜'}},
 ]
 
 
@@ -137,10 +137,6 @@ def check_items(body: dict, params: dict) -> list[str]:
             blockers.append(f'{shop["id"]} 超预算 {shop["avg_price"]}>{budget:g}')
         if item.get('walk_minutes', 0) > walk_limit:
             blockers.append(f'{shop["id"]} 步行 {item["walk_minutes"]}>{walk_limit} 分钟')
-        if params.get('family') == 'true':
-            if not (shop.get('kid_friendly') is True and shop.get('seating') is True
-                    and shop.get('spicy') is False):
-                blockers.append(f'{shop["id"]} 亲子字段不满足')
         avoid = params.get('avoid')
         if avoid:
             allergens = shop.get('allergens')

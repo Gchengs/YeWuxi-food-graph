@@ -1,7 +1,6 @@
 """把 A 级 34 家的四项申报属性按公开来源回填，并生成缺口核验表。
 
 口径：
-- kid_friendly：平台设施页明确写“儿童餐椅/宝宝椅/儿童座椅”才填 true；
 - seating：平台类型/设施明确为堂食餐厅才填 true；只有“小吃快餐”目录的 S-B108 保持 null；
 - spicy：核心品类/锅底明确为川菜、重庆火锅、香辣/酸辣才填 true；明确清汤锅填 false；
 - allergens：菜单明确含蟹/虾/鱼/龙虾/花甲/鱿鱼/贝类才填 ["seafood"]；没有证据保持 null。
@@ -31,27 +30,24 @@ from scripts.refresh_evidence import best_match, km  # noqa: E402
 CST = timezone(timedelta(hours=8))
 CORE = (
     "name", "area_id", "address", "lng", "lat", "category", "avg_price", "hours",
-    "signature_dishes", "stay_minutes", "kid_friendly", "seating", "spicy",
+    "signature_dishes", "stay_minutes", "seating", "spicy",
     "allergens", "heritage_years",
 )
 LABELS = {
-    "kid_friendly": "亲子",
     "seating": "座位",
     "spicy": "辣度",
     "allergens": "过敏原",
     "heritage_years": "经营年限",
 }
-SUFFIX = {"kid_friendly": "F", "seating": "S", "spicy": "SP", "allergens": "AL", "heritage_years": "Y"}
+SUFFIX = {"seating": "S", "spicy": "SP", "allergens": "AL", "heritage_years": "Y"}
 EVIDENCE_FIELD = {
-    "kid_friendly": "family",
     "seating": "other",
     "spicy": "other",
     "allergens": "allergens",
     "heritage_years": "heritage",
 }
-ATTRIBUTES = ("kid_friendly", "seating", "spicy", "allergens", "heritage_years")
+ATTRIBUTES = ("seating", "spicy", "allergens", "heritage_years")
 QUESTIONS = {
-    "kid_friendly": "电话问：是否有宝宝椅/儿童餐椅/儿童餐？",
     "seating": "电话问：是否堂食、有座位/包厢？",
     "spicy": "电话问：招牌菜辣不辣、能否做不辣？",
     "allergens": "电话问：菜品是否含海鲜/花生/牛奶/鸡蛋？",
@@ -59,7 +55,6 @@ QUESTIONS = {
 }
 PHONE_OVERRIDES = {"A03": "0510-89057777"}
 INFERRED_VALUES = {
-    "kid_friendly": (False, "平台页未列儿童餐椅/儿童餐，按 false 保守处理"),
     "seating": (False, "平台页未列堂食/座位，按 false 保守处理"),
     "spicy": (False, "核心品类/菜单未见辣，按 false 处理"),
     "allergens": ([], "菜单未列常见过敏原，按 []（申报未列出）处理"),
@@ -96,17 +91,11 @@ def spec(value, source_type, url, title, quote, confidence="medium"):
 # 只放已找到明确公开来源的值；seating 另有类型规则自动补。
 RESEARCHED = {
     "A01": {
-        "kid_friendly": spec(True, "platform", TRIP_A01,
-                             "Trip.com·新万鑫银丝面·蟹宴馆(南长街店)",
-                             "Amenities: High chairs；地址南长街贺弄1号", "high"),
         "allergens": spec(["seafood"], "platform", TRIP_A01,
                           "Trip.com·新万鑫银丝面·蟹宴馆(南长街店)",
                           "招牌菜：蟹粉面、三虾面", "high"),
     },
     "A03": {
-        "kid_friendly": spec(True, "ugc", "http://m.toutiao.com/group/7653943780340531718/",
-                             "无锡亲子三日游攻略",
-                             "老牛窝里（南下塘店）…有儿童座椅和宝宝碗", "medium"),
         "seating": spec(True, "platform", CITY8_A03,
                         "城市吧·老牛窝里(南下塘店)",
                         "餐饮美食；中餐厅；堂食", "medium"),
@@ -123,9 +112,6 @@ RESEARCHED = {
                           "虾仁、蹄筋、鳝片", "medium"),
     },
     "B01": {
-        "kid_friendly": spec(True, "platform", TRIP_B01,
-                             "Trip.com·王兴记(中山路店)",
-                             "設施：兒童餐椅", "high"),
         "allergens": spec(["seafood"], "platform", TRIP_B01,
                           "Trip.com·王兴记(中山路店)",
                           "蝦仁餛飩、蟹黃湯包、蟹粉小籠", "high"),
@@ -149,9 +135,6 @@ RESEARCHED = {
                           "特色美食含三文鱼、司康", "medium"),
     },
     "S-A113": {
-        "kid_friendly": spec(True, "platform", TRIP_A113,
-                             "Trip.com·月半弄·无锡菜•江湖菜(南下塘店)",
-                             "High chairs（儿童餐椅）", "high"),
         "spicy": spec(True, "ugc", "https://m.china-xian.com/question/202611/gjmd9kb183.htm",
                       "西安在线·月半弄菜品问答",
                       "香辣虾、藤椒牛蛙；江湖菜", "medium"),
@@ -160,9 +143,6 @@ RESEARCHED = {
                           "熟醉大閘蟹、松鼠鱸魚", "high"),
     },
     "S-A127": {
-        "kid_friendly": spec(True, "platform", APPLE_A127,
-                             "Apple Maps·北步园火锅(南下塘店)",
-                             "High Chairs", "high"),
         "spicy": spec(True, "platform", AMAP_A127,
                       "高德 POI·北步园火锅",
                       "重庆火锅；辣锅辣得过瘾", "high"),
@@ -171,25 +151,16 @@ RESEARCHED = {
                           "锤锤手工虾滑", "high"),
     },
     "S-A130": {
-        "kid_friendly": spec(True, "platform", APPLE_A130,
-                             "Apple Maps·乾堂里·无锡老八鲜(南长街店)",
-                             "宝宝椅；有包厢；卡座；大桌", "high"),
         "allergens": spec(["seafood"], "platform", APPLE_A130,
                           "Apple Maps·乾堂里·无锡老八鲜(南长街店)",
                           "富贵松鼠鱼、清蒸抱腌白鱼、熟醉罗氏虾", "high"),
     },
     "S-A131": {
-        "kid_friendly": spec(True, "platform", TRIP_A131,
-                             "Trip.com·梁溪河畔·吉府花园",
-                             "High chairs；有大厅、包厢、露天座", "high"),
         "allergens": spec(["seafood"], "platform", "https://you.ctrip.com/food/wuxi10/20584872.html",
                           "携程·梁溪河畔·吉府花园",
                           "清蒸石斑鱼、清炒河虾仁、海鲜大咖拼盘", "high"),
     },
     "S-A141": {
-        "kid_friendly": spec(True, "platform", TRIP_A141,
-                             "Trip.com·大枫火锅(南下塘店)",
-                             "Amenities: High chairs, Private rooms", "high"),
         "spicy": spec(True, "platform", TRIP_A141,
                       "Trip.com·大枫火锅(南下塘店)",
                       "Chongqing spicy soup base（重庆辣锅底）", "high"),
@@ -198,9 +169,6 @@ RESEARCHED = {
                           "手工蝦滑、空運千絲蟹柳", "high"),
     },
     "S-A145": {
-        "kid_friendly": spec(True, "ugc", "https://www.b2b168.org/wvn30761864.html",
-                             "B2B168·Nanan嗱喃商家稿",
-                             "服务人员会主动提供儿童餐具与宝宝椅", "medium"),
         "spicy": spec(True, "ugc", "https://mip.b2b168.com/wvs317710862.html",
                       "B2B168·Nanan嗱喃脆肉鲩火锅",
                       "锅底一半鸡汤、一半麻辣锅底", "medium"),
@@ -232,9 +200,6 @@ RESEARCHED = {
                           "海鲜葱饼、韩式海鲜火锅", "medium"),
     },
     "S-B109": {
-        "kid_friendly": spec(True, "platform", TRIP_B109,
-                             "Trip.com·欢喜龙虾·醉蟹(欢喜巷总店)",
-                             "設施：小童餐椅", "high"),
         "spicy": spec(True, "platform", "https://you.ctrip.com/food/ctripyouyoustar10/22494347.html",
                       "携程·欢喜龙虾·醉蟹",
                       "十三香龙虾、香辣蟹、酸辣汤", "high"),
@@ -248,9 +213,6 @@ RESEARCHED = {
                           "三鲜馅有香菇、开洋、胡萝卜", "medium"),
     },
     "S-B114": {
-        "kid_friendly": spec(True, "platform", APPLE_B114,
-                             "Apple Maps·廿一馄饨担(崇宁路店)",
-                             "宝宝椅；宠物友好；木质桌椅", "high"),
         "spicy": spec(True, "platform", APPLE_B114,
                       "Apple Maps·廿一馄饨担(崇宁路店)",
                       "绿汤辣小馄饨、红汤辣小馄饨", "high"),
@@ -355,7 +317,7 @@ def load_manual() -> dict[str, dict[str, dict]]:
         raw = (row.get("值") or "").strip()
         if not attribute or raw.lower() in ("", "null", "unknown", "—"):
             continue
-        if attribute in ("kid_friendly", "seating", "spicy"):
+        if attribute in ("seating", "spicy"):
             if raw.lower() not in ("true", "false"):
                 continue
             value = raw.lower() == "true"

@@ -99,9 +99,6 @@ def audit_recommendation(data: dict, query: Query, item: dict) -> list[str]:
     price = shop.get('avg_price')
     if price is None or price > query.budget + EPS:
         problems.append('预算不符或未知')
-    if query.family and not (shop.get('kid_friendly') is True and shop.get('seating') is True
-                             and shop.get('spicy') is False):
-        problems.append('亲子条件不符或未知')
     if query.avoid and (shop.get('allergens') is None
                         or set(query.avoid).intersection(shop['allergens'])):
         problems.append('忌口冲突或信息未知')
@@ -192,6 +189,10 @@ def score_query(data: dict, spec: dict, label_map: dict) -> dict:
         route = result.get('route')
         entry['returned_ids'] = [s['id'] for s in (route or {}).get('stops', []) if s.get('type') == 'shop']
         entry['empty_reason'] = result.get('empty_reason')
+        entry['empty_kind'] = result.get('empty_kind')
+        if route is not None:
+            entry['backtrack_ratio'] = route.get('backtrack_ratio')
+            entry['backtrack_penalty'] = route.get('backtrack_penalty')
         if spec.get('expected_empty'):
             if route is not None:
                 failures.append('预期空路线，但生成了路线')
@@ -204,10 +205,22 @@ def score_query(data: dict, spec: dict, label_map: dict) -> dict:
             shop_stops = [s for s in route['stops'] if s.get('type') == 'shop']
             if 'min_shop_stops' in assertions and len(shop_stops) < int(assertions['min_shop_stops']):
                 failures.append(f'店铺停靠数 {len(shop_stops)} < {assertions["min_shop_stops"]}')
+            if 'max_shop_stops' in assertions and len(shop_stops) > int(assertions['max_shop_stops']):
+                failures.append(f'店铺停靠数 {len(shop_stops)} > {assertions["max_shop_stops"]}')
             if 'max_cost' in assertions and route['estimated_cost'] > float(assertions['max_cost']) + EPS:
                 failures.append(f'路线总价 {route["estimated_cost"]} > {assertions["max_cost"]}')
             if 'max_minutes' in assertions and route['total_minutes'] > int(assertions['max_minutes']):
                 failures.append(f'路线总时长 {route["total_minutes"]} > {assertions["max_minutes"]}')
+            if assertions.get('require_explanations'):
+                explanations = route.get('explanations') or []
+                if len(explanations) < 5:
+                    failures.append(f'路线字段级解释不足：{len(explanations)} 条')
+                if not any('起终点' in text for text in explanations):
+                    failures.append('路线解释缺少起终点说明')
+                if not any('折返' in text for text in explanations):
+                    failures.append('路线解释缺少折返惩罚说明')
+                if route.get('backtrack_ratio') is None or route.get('backtrack_penalty') is None:
+                    failures.append('路线缺少折返惩罚字段')
     else:
         result = recommend(data, query, max_walk_m=spec.get('max_walk_m'))
         items = result.get('items') or []
@@ -282,11 +295,13 @@ def evaluate(data: dict, queries: dict, labels: dict) -> dict:
     explanation_passed = sum(e['explanation_passed'] for e in entries)
     route_entries = [e for e in entries if e['tool'] == 'route']
     route_passed = sum(1 for e in route_entries if not e['assertion_failures'] and not e['hard_violations'])
+    route_violations = sum(len(e['hard_violations']) for e in route_entries)
     failures = [{'id': e['id'], 'failures': e['assertion_failures'], 'violations': e['hard_violations']}
                 for e in entries if e['assertion_failures'] or e['hard_violations']]
     return {
         'queries': len(entries),
-        'types': {kind: sum(1 for e in entries if e['type'] == kind) for kind in ('常规', '边界', '对抗')},
+        'types': {kind: sum(1 for e in entries if e['type'] == kind)
+                  for kind in sorted({e['type'] for e in entries})},
         'hit_rate_at_5': {
             'value': round(hits / len(retrieval), 4) if retrieval else None,
             'hits': hits,
@@ -316,6 +331,10 @@ def evaluate(data: dict, queries: dict, labels: dict) -> dict:
             'value': round(route_passed / len(route_entries), 4) if route_entries else None,
             'passed': route_passed,
             'denominator': len(route_entries),
+        },
+        'route_hard_violations': {
+            'violations': route_violations,
+            'routes': len(route_entries),
         },
         'failed_queries': failures,
         'per_query': entries,
@@ -359,12 +378,15 @@ def main(argv: list[str] | None = None) -> int:
     print(f'数据：{report["data"]["path"]} · schema {report["data"]["schema_version"]} · '
           f'{report["data"]["shops"]} 店 · sha256 {report["data"]["sha256"][:12]}')
     print(f'标签：{report["label_status"]}（未完成双人签字，指标仅作回归基线）')
-    print(f'查询：{report["queries"]} 条（常规 {report["types"]["常规"]} / 边界 {report["types"]["边界"]} / 对抗 {report["types"]["对抗"]}）')
+    print(f'查询：{report["queries"]} 条（' + ' / '.join(
+        f'{kind} {count}' for kind, count in report['types'].items()) + '）')
     print(f'HitRate@5：{hit["value"]}（{hit["hits"]}/{hit["denominator"]}）')
     print(f'NDCG@5：{ndcg["value"]}（{ndcg["queries"]} 条有标签查询）')
     print(f'硬约束违反率：{violation["value"]}（{violation["violations"]}/{violation["returned_items"]}）')
     print(f'空态正确率：{empty["value"]}（{empty["correct"]}/{empty["denominator"]}）')
     print(f'路线通过率：{route["value"]}（{route["passed"]}/{route["denominator"]}）')
+    print(f'路线硬约束违反：{report["route_hard_violations"]["violations"]}'
+          f'（{report["route_hard_violations"]["routes"]} 条路线）')
     print(f'解释断言通过率：{report["explanation_assertion_rate"]["value"]}'
           f'（{report["explanation_assertion_rate"]["passed"]}/{report["explanation_assertion_rate"]["checks"]}）')
     for item in report['failed_queries']:

@@ -22,59 +22,59 @@ NOW = datetime.now(CST).replace(microsecond=0)
 EXP = (NOW + timedelta(days=15)).isoformat()
 PRICE_DATE = "2026-11-30"
 
-# name, lng, lat, price, address, phone, 来源标题, 来源URL, family_ok, 备注
+# name, lng, lat, price, address, phone, 来源标题, 来源URL, 备注
 HOTELS = [
     ("无锡清名桥英迪格酒店（Hotel Indigo）", 120.320308, 31.551608, 1004, "梁溪区金钩桥南路88号",
-     "+86-510-68188888", "IHG 官方酒店页", "https://www.ihg.com.cn/hotelindigo/hotels/cn/zh/wuxi/wuxqb/hoteldetail", True,
+     "+86-510-68188888", "IHG 官方酒店页", "https://www.ihg.com.cn/hotelindigo/hotels/cn/zh/wuxi/wuxqb/hoteldetail",
      "官方页确认地址与电话；房价取 OTA 2026-12-14 入住起价，单一房型口径。"),
     ("无锡苏宁银河国际酒店（原苏宁凯悦）", 120.303162, 31.575921, 778, "梁溪区人民中路109号苏宁广场北塔",
-     "0510-89891234", "同程酒店列表", "https://m.ly.com/hotel/hotellist?city=229", True,
+     "0510-89891234", "同程酒店列表", "https://m.ly.com/hotel/hotellist?city=229",
      "2025-06-20 起不再由凯悦运营，改挂苏宁自营；OTA 上两个名称并存，订房前核对。"),
     ("无锡南长街太湖广场亚朵S酒店", 120.313323, 31.558594, 481, "梁溪区南长街贺弄7号", "0510-82068888",
-     "同程酒店列表", "https://m.ly.com/hotel/hotellist?city=229", True, "起价口径，非区间；家庭房在售。"),
+     "同程酒店列表", "https://m.ly.com/hotel/hotellist?city=229", "起价口径，非区间。"),
     ("无锡南长古韵漫心府", 120.318111, 31.557041, 409, "梁溪区南下塘花园弄1号", "0510-85729777",
-     "同程酒店列表", "https://m.ly.com/hotel/hotellist?city=229", True, "含亲子房；起价口径，非区间。"),
+     "同程酒店列表", "https://m.ly.com/hotel/hotellist?city=229", "起价口径，非区间。"),
     ("无锡日航饭店", 120.312386, 31.563409, 461, "梁溪区永乐东路9号", "0510-85088888",
-     "同程酒店列表", "https://m.ly.com/hotel/hotellist?city=229", True, "含小黄鸭/海底小纵队亲子套房；起价口径。"),
+     "同程酒店列表", "https://m.ly.com/hotel/hotellist?city=229", "起价口径。"),
     ("云际·高空观景美宿（三阳广场崇安寺店）", 120.303125, 31.576075, 167, "梁溪区人民中路111号苏宁雅悦公寓9楼", "18724057937",
-     "携程酒店详情", "https://m.ctrip.com/webapp/hotels/detail?atime=20261130&days=1&hotelid=29827278", False,
+     "携程酒店详情", "https://m.ctrip.com/webapp/hotels/detail?atime=20261130&days=1&hotelid=29827278",
      "公寓式非标住宿；起价口径，非区间。"),
     ("全季酒店（无锡南长街店）", 120.308669, 31.561940, 315, "梁溪区永乐路29号新天地休闲广场3、5号楼", "0510-88022888",
-     "同程酒店列表", "https://m.ly.com/hotel/hotellist?city=229", True, "起价口径，非区间。"),
+     "同程酒店列表", "https://m.ly.com/hotel/hotellist?city=229", "起价口径，非区间。"),
     ("无锡三阳广场南长街桔子水晶酒店", 120.307969, 31.571109, 300, "梁溪区解放南路727号", "0510-66055588",
-     "同程酒店列表", "https://m.ly.com/hotel/hotellist?city=229", True, "起价口径，非区间。"),
+     "同程酒店列表", "https://m.ly.com/hotel/hotellist?city=229", "起价口径，非区间。"),
     ("美丽豪酒店（无锡三阳广场南长街店）", 120.300725, 31.573485, 278, "梁溪区中山路218号", "0510-86558888",
-     "同程酒店列表", "https://m.ly.com/hotel/hotellist?city=229", True, "含多款亲子主题房；起价口径。"),
+     "同程酒店列表", "https://m.ly.com/hotel/hotellist?city=229", "起价口径。"),
     ("无锡三阳广场崇安寺亚朵酒店", 120.296305, 31.575408, 440, "梁溪区人民中路226-3号", "0510-85329998",
-     "携程酒店详情", "https://m.ctrip.com/webapp/hotels/detail?atime=20261130&days=1&hotelid=29827278", True,
+     "携程酒店详情", "https://m.ctrip.com/webapp/hotels/detail?atime=20261130&days=1&hotelid=29827278",
      "起价口径，非区间。"),
     ("无锡苏宁JW万豪酒店", 120.303104, 31.576225, 808, "梁溪区人民中路109号43楼办入住", "0510-89891234",
-     "携程酒店详情", "https://m.ctrip.com/webapp/hotels/detail?atime=20261130&days=1&hotelid=29827278", True,
+     "携程酒店详情", "https://m.ctrip.com/webapp/hotels/detail?atime=20261130&days=1&hotelid=29827278",
      "与苏宁银河国际同楼不同品牌，订房时注意区分。"),
     ("云玺·高空（无锡三阳广场店）", 120.303502, 31.577412, 187, "梁溪区人民中路118号东岭·锡上A座1509室", "15365295836",
-     "携程酒店详情", "https://m.ctrip.com/webapp/hotels/detail?atime=20261130&days=1&hotelid=29827278", False,
+     "携程酒店详情", "https://m.ctrip.com/webapp/hotels/detail?atime=20261130&days=1&hotelid=29827278",
      "公寓式非标住宿；同程给 245 元，携程给 187 元，取较低的携程起价。"),
     ("璟之悦高空公寓（三阳广场崇安寺店）", 120.303424, 31.577468, 180, "梁溪区人民中路100号东岭锡上公寓楼A塔12楼1206室", "18351563217",
-     "携程酒店详情", "https://m.ctrip.com/webapp/hotels/detail?atime=20261130&days=1&hotelid=29827278", False,
+     "携程酒店详情", "https://m.ctrip.com/webapp/hotels/detail?atime=20261130&days=1&hotelid=29827278",
      "公寓式非标住宿；同程给 208 元，携程给 180 元，取较低的携程起价。"),
     ("网鱼电竞酒店（无锡崇安寺无锡站店）", 120.302635, 31.573584, 277, "梁溪区县前东街88号11层", "13382899455",
-     "携程酒店详情", "https://m.ctrip.com/webapp/hotels/detail?atime=20261130&days=1&hotelid=29827278", False,
-     "电竞主题，房型以双床/四人间为主，不适合亲子；起价口径。"),
+     "携程酒店详情", "https://m.ctrip.com/webapp/hotels/detail?atime=20261130&days=1&hotelid=29827278",
+     "电竞主题，房型以双床/四人间为主；起价口径。"),
     ("绒花酒店（无锡南长街南禅寺景区店）", 120.310050, 31.562722, 237, "梁溪区南长街156号", "0510-85070998",
-     "同程酒店列表", "https://m.ly.com/hotel/hotellist?city=229", True, "含温馨亲子房；起价口径。"),
+     "同程酒店列表", "https://m.ly.com/hotel/hotellist?city=229", "起价口径。"),
     ("柏宜酒店（无锡南长街南禅寺景区店）", 120.315827, 31.564097, 238, "梁溪区永乐东路68号", "0510-66000999",
-     "同程酒店列表", "https://m.ly.com/hotel/hotellist?city=229", True, "含家庭房；坐标为 POI 主点，邻街点位需复核。"),
+     "同程酒店列表", "https://m.ly.com/hotel/hotellist?city=229", "坐标为 POI 主点，邻街点位需复核。"),
     ("如家·neo（无锡南禅寺南长街店）", 120.309504, 31.561753, 206, "梁溪区永乐路58号", "0510-85059222",
-     "同程酒店列表", "https://m.ly.com/hotel/hotellist?city=229", True, "含家庭房；起价口径。"),
+     "同程酒店列表", "https://m.ly.com/hotel/hotellist?city=229", "起价口径。"),
     ("锦江之星品尚酒店（无锡三阳广场南长街店）", 120.309622, 31.578681, 159, "梁溪区人民东路33号", "18961832193",
-     "携程酒店详情", "https://m.ctrip.com/webapp/hotels/detail?atime=20261130&days=1&hotelid=29827278", False,
+     "携程酒店详情", "https://m.ctrip.com/webapp/hotels/detail?atime=20261130&days=1&hotelid=29827278",
      "起价口径，非区间。"),
     ("锦江之星（无锡南长街南禅寺地铁站店）", 120.301646, 31.570990, 118, "梁溪区学前街2号（八佰伴对面）", "0510-66103369",
-     "携程酒店详情", "https://m.ctrip.com/webapp/hotels/detail?atime=20261130&days=1&hotelid=29827278", False,
+     "携程酒店详情", "https://m.ctrip.com/webapp/hotels/detail?atime=20261130&days=1&hotelid=29827278",
      "起价口径，非区间。"),
     ("云舒·美宿（无锡三阳广场崇安寺店）", 120.303452, 31.577539, 237, "梁溪区人民中路108号东岭锡上A座", "13063609180",
-     "携程酒店详情", "https://m.ctrip.com/webapp/hotels/detail?atime=20261130&days=1&hotelid=29827278", False,
-     "公寓式非标住宿，无亲子设施；起价口径。"),
+     "携程酒店详情", "https://m.ctrip.com/webapp/hotels/detail?atime=20261130&days=1&hotelid=29827278",
+     "公寓式非标住宿；起价口径。"),
 ]
 
 # dish name, 所属店名关键词, price, 出处
@@ -135,14 +135,14 @@ def main():
         kept_ev.append(row)
     data["evidence"] = kept_ev
 
-    for idx, (name, lng, lat, price, addr, phone, src, url, fam, note) in enumerate(HOTELS, start=1):
+    for idx, (name, lng, lat, price, addr, phone, src, url, note) in enumerate(HOTELS, start=1):
         hid = f"H{idx:02d}"
         area = "A" if min((("A", abs(lng - 120.31598) + abs(lat - 31.5574)),
                            ("B", abs(lng - 120.305212) + abs(lat - 31.572528))), key=lambda kv: kv[1])[0] == "A" else "B"
         data["hotels"].append({
             "id": hid, "name": name, "area_id": area, "address": addr,
             "lng": lng, "lat": lat, "price_min": price, "price_max": price,
-            "price_date": PRICE_DATE, "family_ok": fam,
+            "price_date": PRICE_DATE,
             "booking_url": url if url.startswith("http") and "awp.meituan" not in url else None,
             "disclosure": f"房价为公开渠道单一『起价』（观察日 {PRICE_DATE}，入住日以 OTA 为准），"
                           f"未取得房型区间上限，故 price_min = price_max；非实时报价，不含税服与早餐差异。{note}",

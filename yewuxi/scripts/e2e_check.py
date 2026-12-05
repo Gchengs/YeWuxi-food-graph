@@ -52,13 +52,12 @@ SCENARIOS = [
         },
     },
     {
-        'name': '亲子 · 面食（午市）',
+        'name': '面食（午市）',
         'params': {
             'hotel_id': 'H03',
             'at': '2026-12-06T12:00:00+08:00',
             'budget': '150',
             'max_walk_minutes': '25',
-            'family': 'true',
             'category': '面食',
             'limit': '50',
             'duration': '120',
@@ -85,8 +84,12 @@ def check(condition, message, checks):
 
 def verify_dataset(data, checks):
     check(data.get('mode') == 'real', '数据集 mode=real', checks)
+    total = len(data['shops'])
+    c_level = sum(1 for s in data['shops'] if s.get('data_level') == 'C')
+    duplicates = sum(1 for s in data['shops'] if s.get('duplicate_of'))
     expected = [s for s in data['shops'] if s.get('data_level') in ('A', 'B') and not s.get('duplicate_of')]
-    check(len(expected) == 97, f'地图可展示店铺 97 家（100 家候选，A/B 98 家，1 家重复标记）（实际 {len(expected)}）', checks)
+    check(len(expected) == total - c_level - duplicates,
+          f'地图可展示店铺 = 候选 {total} - C 级 {c_level} - 重复标记 {duplicates}（实际 {len(expected)}）', checks)
     check(all(isinstance(s.get('lat'), (int, float)) and isinstance(s.get('lng'), (int, float))
               for s in expected), '地图店铺坐标均为数值', checks)
     check(not any(s.get('duplicate_of') for s in expected), '重复门店不进入地图', checks)
@@ -121,9 +124,6 @@ def verify_recommendations(base, data, scenario, checks):
             check(shop['area_id'] == query.area_id, f'{shop["id"]} 属于所选片区', checks)
         if query.category:
             check(shop['category'] == query.category, f'{shop["id"]} 类别匹配', checks)
-        if query.family:
-            check(shop.get('kid_friendly') is True and shop.get('seating') is True and shop.get('spicy') is False,
-                  f'{shop["id"]} 满足亲子条件', checks)
         if query.avoid:
             check(shop.get('allergens') is not None and not set(query.avoid).intersection(shop['allergens']),
                   f'{shop["id"]} 无已知忌口冲突', checks)
@@ -145,18 +145,15 @@ def verify_map_payload(base, data, scenario, payload, checks):
     bootstrap = get_json(base, '/api/bootstrap')
     area = scenario['params'].get('area_id', '')
     a_ids = [item['shop']['id'] for item in payload['items']]
-    b_ids = [shop['id'] for shop in bootstrap['shops']
-             if shop['data_level'] == 'B' and (not area or shop['area_id'] == area)]
-    check(not set(a_ids).intersection(b_ids), '地图 A 点与 B 点不重复', checks)
+    scoped = [shop for shop in bootstrap['shops'] if not area or shop['area_id'] == area]
+    scoped_ids = {shop['id'] for shop in scoped}
+    check(not set(a_ids).intersection({shop['id'] for shop in scoped if shop['data_level'] != 'A'}),
+          '推荐结果不含非 A 级店铺', checks)
     check(len(a_ids) == len(payload['items']), '地图 A 点数与推荐结果一致', checks)
-    expected_b = [shop for shop in data['shops']
-                  if shop.get('data_level') == 'B' and not shop.get('duplicate_of')
-                  and (not area or shop['area_id'] == area)]
-    check(len(b_ids) == len(expected_b), f'地图 B 点数与数据集一致（{len(b_ids)}）', checks)
-    all_ids = set(a_ids) | set(b_ids)
-    check(len(all_ids) == len(a_ids) + len(b_ids), '地图点位 ID 唯一', checks)
-    check(all(any(shop['id'] == shop_id for shop in bootstrap['shops']) for shop_id in all_ids),
-          '地图点位均可从 bootstrap 解析', checks)
+    # 地图要完整展示约定的 100 家：A 级在册未入选、B 级仅展示、C 级营业存疑都上点。
+    expected = [shop for shop in data['shops'] if not area or shop['area_id'] == area]
+    check(len(scoped) == len(expected), f'地图点数与数据集一致（{len(scoped)}）', checks)
+    check(set(a_ids).issubset(scoped_ids), '推荐点位均可从 bootstrap 解析', checks)
 
 
 def verify_route(base, data, scenario, checks):
@@ -198,9 +195,8 @@ def main():
             bootstrap = get_json(base, '/api/bootstrap')
             check(bootstrap.get('schema_version') == data.get('schema_version'),
                   f'数据契约版本一致（{data.get("schema_version")}）', checks)
-            check(len(bootstrap['shops']) == len([s for s in data['shops']
-                                                 if s.get('data_level') in ('A', 'B') and not s.get('duplicate_of')]),
-                  'bootstrap 店铺数与数据集一致', checks)
+            check(len(bootstrap['shops']) == len(data['shops']),
+                  'bootstrap 店铺数与数据集一致（地图要完整展示全部在册店铺）', checks)
             check(len(bootstrap['hotels']) == len(data['hotels']), 'bootstrap 酒店数与数据集一致', checks)
             verify_dataset(data, checks)
 

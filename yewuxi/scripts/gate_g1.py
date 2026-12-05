@@ -29,7 +29,7 @@ from app.domain import parse_at, service_window, valid_evidence
 
 TZ = timezone(timedelta(hours=8))
 CORE_FIELDS = ('name', 'area_id', 'address', 'lng', 'lat', 'category', 'avg_price', 'hours',
-               'signature_dishes', 'stay_minutes', 'kid_friendly', 'seating', 'spicy',
+               'signature_dishes', 'stay_minutes', 'seating', 'spicy',
                'allergens', 'heritage_years')
 
 

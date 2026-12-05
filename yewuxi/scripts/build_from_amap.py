@@ -130,7 +130,7 @@ def main(argv=None):
             "category": cat, "avg_price": item["cost"], "data_level": "B",
             "hours_label": hours_label,
             "signature_dishes": [item["poi"].get("keytag") or cat],
-            "kid_friendly": None, "seating": None, "spicy": None, "allergens": None,
+            "seating": None, "spicy": None, "allergens": None,
             "heritage_years": None, "hours": item["hours"], "stay_minutes": 40,
             "temporarily_closed": bool(item["closed"]),
             "evidence_ids": [eid], "is_demo": False,

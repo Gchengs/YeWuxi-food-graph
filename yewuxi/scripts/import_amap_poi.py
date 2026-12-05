@@ -128,7 +128,7 @@ def convert(pois, now, ttl_days=15, prefix="S"):
             "avg_price": cost, "data_level": "B",
             "hours_label": f"公示 {raw_hours}（POI 快照，非实时）",
             "signature_dishes": [(poi.get("tag") or "").strip() or category_of(poi)],
-            "kid_friendly": None, "seating": None, "spicy": None, "allergens": None,
+            "seating": None, "spicy": None, "allergens": None,
             "heritage_years": None, "hours": hours, "stay_minutes": 40,
             "temporarily_closed": False, "evidence_ids": [eid], "is_demo": False,
         })
