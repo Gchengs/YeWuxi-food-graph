@@ -18,7 +18,7 @@ POLICY = {'timezone': TIMEZONE, 'coordinate_system': COORDINATE_SYSTEM,
           'walk_factor': 1.3, 'walk_speed_m_per_min': 70,
           'evidence_max_age_days': EVIDENCE_MAX_AGE_DAYS, 'ranking_version': '1.0',
           'strong_source_types': STRONG_SOURCES,
-          'weights': {'quality': .40, 'distance': .10, 'value': .22, 'heritage': .18, 'night': .10},
+          'weights': {'quality': .36, 'distance': .10, 'value': .20, 'heritage': .16, 'night': .10, 'hotel': .08},
           'rating_floor': 2.5, 'rating_span': 2.5, 'rating_unknown': .45,
           'chain_penalty': .65, 'ladder_level_a_ratio': .35}
 
@@ -191,6 +191,34 @@ def valid_evidence(data, shop, at, valid_through=None):
     return [e['id'] for e, _ in strong], min(cap for _, cap in strong)
 
 
+def hotel_link(data, shop, hotel_id):
+    """酒店关联：数据集里已核验的 near_hotel 关系（head=酒店，tail=店铺），返回证据编号列表。"""
+    for relation in data.get('relations', []):
+        if relation['relation'] == 'near_hotel' and relation['head_id'] == hotel_id and relation['tail_id'] == shop['id']:
+            return list(relation.get('evidence_ids') or [])
+    return []
+
+
+def return_leg(shop, hotel):
+    """吃完回酒店那一段：与去程同一套直线×1.3 估算口径，非导航。"""
+    d, estimated, minutes = walk(shop, hotel)
+    return {'distance_m': d, 'estimated_walk_m': estimated, 'walk_minutes': minutes}
+
+
+def hotel_factor(link_ids, return_minutes, max_walk_minutes):
+    """酒店关联因子（0..1）：六成看是否有已核验的邻近关系，四成看返程步行是否从容。"""
+    linked = 1.0 if link_ids else 0.0
+    ease = max(0.0, 1 - return_minutes / (2 * max(1, max_walk_minutes)))
+    return 0.6 * linked + 0.4 * ease
+
+
+def hotel_reason(link_ids, back):
+    linked_text = (f'已核验邻近当前入住酒店（证据 {"、".join(link_ids)}）' if link_ids
+                   else '未登记与当前入住酒店的邻近关系')
+    return (f'酒店关联：{linked_text}；吃完返酒店估算步行 {back["walk_minutes"]} 分钟'
+            f'（约 {back["estimated_walk_m"]} 米，非导航）')
+
+
 def candidate(data, shop, query, origin=None, levels=('A',)):
     """只看用户条件：等级/片区/类别/关键词/预算/忌口/步行。不含营业时段与证据。"""
     if shop.get('data_level') not in levels:
@@ -232,21 +260,27 @@ def eligible(data, shop, query, origin=None, departure=None, levels=('A',)):
     if evidence is None:
         return None, '营业证据缺失过期或冲突'
     evidence_ids, fresh_until = evidence
+    hotel = next(h for h in data['hotels'] if h['id'] == query.hotel_id)
+    link_ids = hotel_link(data, shop, query.hotel_id)
+    back = return_leg(shop, hotel)
     factors = {'quality': quality_factor(shop), 'distance': max(0, 1 - minutes / query.max_walk_minutes),
                'value': max(0, 1 - price / query.budget),
                'heritage': min(1, (shop.get('heritage_years') or 0) / 30),
-               'night': min(1, (closes - end).total_seconds() / 7200)}
+               'night': min(1, (closes - end).total_seconds() / 7200),
+               'hotel': hotel_factor(link_ids, back['walk_minutes'], query.max_walk_minutes)}
     score = round(100 * sum(POLICY['weights'][k] * v for k, v in factors.items()), 2)
     reasons = [f'估算步行 {minutes} 分钟（约 {estimated} 米，非导航）',
                f'人均约 {price:g} 元，预算内',
                f'预计 {arrival:%H:%M} 到店，{end:%H:%M} 用餐结束；公示营业至 {closes:%m-%d %H:%M}',
                '招牌：' + '、'.join(shop['signature_dishes']),
+               hotel_reason(link_ids, back),
                f'营业证据 {len(evidence_ids)} 条，有效至 {fresh_until:%Y-%m-%d %H:%M}（非实时）']
     if query.avoid:
         reasons.append('忌口基于申报字段；交叉接触情况须向商家确认')
     return {'shop': shop, 'status': 'open', 'score': score, 'score_breakdown': {k: round(v, 4) for k, v in factors.items()},
             'distance_m': d, 'estimated_walk_m': estimated, 'walk_minutes': minutes,
             'arrival_at': arrival.isoformat(), 'service_end_at': end.isoformat(), 'closes_at': closes.isoformat(),
+            'hotel_linked': bool(link_ids), 'hotel_link_evidence_ids': link_ids, 'return_to_hotel': back,
             'reasons': reasons, 'evidence_ids': evidence_ids, 'fresh_until': fresh_until.isoformat()}, None
 
 
@@ -271,7 +305,10 @@ def unavailable_item(data, shop, query, origin=None, levels=('A',)):
         return None  # 这家其实可去，不该出现在「不可去」里
     factors = {'quality': quality_factor(shop), 'distance': max(0, 1 - minutes / query.max_walk_minutes),
                'value': max(0, 1 - price / query.budget),
-               'heritage': min(1, (shop.get('heritage_years') or 0) / 30), 'night': 0}
+               'heritage': min(1, (shop.get('heritage_years') or 0) / 30), 'night': 0,
+               'hotel': hotel_factor(hotel_link(data, shop, query.hotel_id),
+                                     return_leg(shop, next(h for h in data['hotels'] if h['id'] == query.hotel_id))['walk_minutes'],
+                                     query.max_walk_minutes)}
     score = round(100 * sum(POLICY['weights'][k] * v for k, v in factors.items()), 2)
     reasons = [f'估算步行 {minutes} 分钟（约 {estimated} 米，非导航）',
                f'人均约 {price:g} 元，预算内',
@@ -314,23 +351,27 @@ def empty_reason(excluded):
     return f'没有符合全部条件的店铺（主要排除原因：{reason}，{count} 家）；{hint}'
 
 
-# 备选池：全部满足用户条件（预算/步行/品类/忌口/片区/关键词）的 A+B 级店，不论此刻是否营业，
-# 一律标注营业状态后按综合分排序；数据等级不再参与展示与排序。
+# 备选池：满足用户条件（预算/步行/品类/忌口/片区/关键词）且此刻营业的 A+B 级店，按综合分排序。
+# 打烊与营业证据过期的店一律不进排序结果，只统计家数，供前端说明「已排除」。
 POOL_LEVELS = ('A', 'B')
 
 
 def candidate_pool(data, query, max_walk_m=None, candidate_ids=None, levels=POOL_LEVELS):
-    pool = []
+    """返回 (营业中的排序结果, 因打烊或证据过期被排除的家数)。"""
+    pool, not_open = [], 0
     for shop in data['shops']:
         if candidate_ids is not None and shop['id'] not in candidate_ids:
             continue
         item, _ = eligible(data, shop, query, levels=levels)
         if item is None:
-            item = unavailable_item(data, shop, query, levels=levels)
-        if item and (max_walk_m is None or item['estimated_walk_m'] <= max_walk_m):
-            pool.append(item)
+            if unavailable_item(data, shop, query, levels=levels):
+                not_open += 1
+            continue
+        if max_walk_m is not None and item['estimated_walk_m'] > max_walk_m:
+            continue
+        pool.append(item)
     pool.sort(key=lambda item: (-item['score'], item['shop']['id']))
-    return pool
+    return pool, not_open
 
 
 def recommend(data, query, max_walk_m=None, candidate_ids=None):
@@ -355,9 +396,10 @@ def recommend(data, query, max_walk_m=None, candidate_ids=None):
               'unavailable': unavailable[:query.limit], 'unavailable_total': len(unavailable),
               'query': query.public(), 'empty_reason': None if items else empty_reason(excluded),
               'mode': data.get('mode', 'demo')}
-    pool = candidate_pool(data, query, max_walk_m, candidate_ids)
+    pool, not_open = candidate_pool(data, query, max_walk_m, candidate_ids)
     result['candidates'] = pool[:query.limit]
     result['candidates_total'] = len(pool)
+    result['not_open_total'] = not_open
     if len(items) < RELAX_MIN_ITEMS:
         result['relax'] = relax_suggestions(data, query, len(items), max_walk_m, candidate_ids)
     if not items:

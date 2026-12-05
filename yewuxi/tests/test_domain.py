@@ -44,19 +44,24 @@ class DomainTests(unittest.TestCase):
             self.assertLessEqual(item['walk_minutes'], self.query.max_walk_minutes)
             self.assertEqual(item['shop']['data_level'], 'A')
 
-    def test_candidate_pool_ranks_all_matching_shops_by_score(self):
-        """备选池列出全部满足用户条件的店（含 B 级），只按综合分排序，不区分等级。"""
+    def test_candidate_pool_ranks_only_open_shops_by_score(self):
+        """排序结果只保留营业中的店：打烊与证据过期一律排除，且仍按综合分降序。"""
         result = recommend(self.data, self.query)
         pool = result['candidates']
         self.assertLessEqual(len(pool), result['candidates_total'])
         self.assertGreaterEqual(result['candidates_total'], result['total'])
         scores = [item['score'] for item in pool]
         self.assertEqual(scores, sorted(scores, reverse=True))
-        self.assertTrue(any(item['shop']['data_level'] == 'B' for item in pool))
         for item in pool:
-            self.assertIn(item['status'], ('open', 'closed', 'stale'))
+            self.assertEqual(item['status'], 'open')
+            self.assertIsNotNone(eligible(self.data, item['shop'], self.query, levels=('A', 'B'))[0])
+            self.assertIsNone(unavailable_item(self.data, item['shop'], self.query, levels=('A', 'B')))
             self.assertLessEqual(item['shop']['avg_price'], self.query.budget)
             self.assertLessEqual(item['walk_minutes'], self.query.max_walk_minutes)
+        closed_ids = {item['shop']['id'] for item in result['unavailable']}
+        self.assertFalse(closed_ids.intersection({item['shop']['id'] for item in pool}),
+                         '打烊或证据过期的店不得出现在排序结果里')
+        self.assertGreaterEqual(result['not_open_total'], len(result['unavailable']))
 
     def test_relax_suggestions_are_recomputable(self):
         """结果过少时给出放宽建议，且建议里的家数必须能按建议条件真实复算出来。"""

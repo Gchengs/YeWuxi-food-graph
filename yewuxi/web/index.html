@@ -155,13 +155,7 @@
         </div>
       </section>
 
-      <nav class="tabs" aria-label="主要功能" role="tablist">
-        <button id="exploreTab" class="tab active" data-tab="explore" role="tab" aria-selected="true" aria-controls="explorePanel"><svg class="ui-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="5.8"/><path d="M10.6 5.4 9.2 9.2 5.4 10.6 6.8 6.8Z"/></svg>地图探索</button>
-        <button id="hotelTab" class="tab" data-tab="hotel" role="tab" aria-selected="false" aria-controls="hotelPanel" tabindex="-1"><svg class="ui-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4.5v8M2 9h12M14 12.5V9a2 2 0 0 0-2-2H7v2"/></svg>酒店宵夜卡</button>
-        <button id="routeTab" class="tab" data-tab="route" role="tab" aria-selected="false" aria-controls="routePanel" tabindex="-1"><svg class="ui-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="3.6" cy="12.4" r="1.5"/><circle cx="12.4" cy="3.6" r="1.5"/><path d="M3.6 10.9V8.6a2 2 0 0 1 2-2h4.8a2 2 0 0 0 2-2"/></svg>夜间路线</button>
-      </nav>
-
-      <section id="explorePanel" class="tab-panel active" data-panel="explore" role="tabpanel" aria-labelledby="exploreTab">
+      <section id="explorePanel" class="explore-view" aria-labelledby="filterTitle">
         <div class="content-grid">
           <div class="map-wrap">
             <div class="map-title">
@@ -202,11 +196,15 @@
                 <span><i class="legend-dot b-dot" aria-hidden="true"></i>其他在册店铺</span>
               </div>
               <p class="map-hint">编号对应右侧列表 · 全部 100 家在册店铺均已上点 · 拖动查看，Ctrl + 滚轮缩放</p>
+              <p id="mapCheck" class="map-check" role="status">点位自检：等待地图就绪</p>
             </div>
           </div>
           <aside class="results">
+            <section id="shopDetail" class="shop-detail" aria-live="polite">
+              <p class="detail-placeholder">点任意店铺卡片：这里会展开店铺介绍，并从你的位置规划到店路线。</p>
+            </section>
             <div class="results-head">
-              <h2>推荐 <span id="resultCount">—</span> 家</h2>
+              <h2>营业中 <span id="resultCount">—</span> 家</h2>
               <span id="querySummary" class="muted">按综合分排序</span>
             </div>
             <div id="relaxOptions" class="relax-options hidden" role="group" aria-label="放宽建议"></div>
@@ -226,61 +224,6 @@
         </div>
       </section>
 
-      <section id="hotelPanel" class="tab-panel" data-panel="hotel" role="tabpanel" aria-labelledby="hotelTab" hidden>
-        <div class="page-heading">
-          <div>
-            <h2>住在这里，夜里吃什么？</h2>
-            <p>以当前入住酒店为圆心，给你最多三张估算 1000 米内的宵夜卡。</p>
-          </div>
-          <button class="btn btn-ghost" id="hotelRefresh" type="button"><svg class="ui-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 8a5 5 0 1 1-1.6-3.7M13 2.8v3.2H9.8"/></svg><span class="btn-label">刷新宵夜卡</span></button>
-        </div>
-        <div id="hotelCards" class="hotel-cards"></div>
-
-        <section class="hotel-gallery" aria-labelledby="hotelGalleryTitle">
-          <div class="gallery-head">
-            <div>
-              <h2 id="hotelGalleryTitle">二十间住处，各自的一公里夜食</h2>
-              <p id="hotelGalleryNote" class="gallery-note">正在展开真实采集的酒店卡…</p>
-            </div>
-            <div class="gallery-head-side">
-              <span id="hotelGalleryCount" class="gallery-count">—</span>
-              <div id="hotelGalleryFilter" class="gallery-filter" role="group" aria-label="按片区筛选酒店卡"></div>
-            </div>
-          </div>
-          <div id="hotelGallery" class="hotel-gallery-grid"></div>
-        </section>
-      </section>
-
-      <section id="routePanel" class="tab-panel" data-panel="route" role="tabpanel" aria-labelledby="routeTab" hidden>
-        <div class="page-heading">
-          <div>
-            <h2>把两家店，串成一晚</h2>
-            <p>路线最多两店且必然回到酒店；步行时间、预算与营业时段均为估算。</p>
-          </div>
-          <label class="duration-select">
-            <span>一晚时长</span>
-            <select id="durationFilter">
-              <option value="30">30 分钟</option>
-              <option value="60">60 分钟</option>
-              <option value="90">90 分钟</option>
-              <option value="120" selected>120 分钟</option>
-            </select>
-          </label>
-        </div>
-        <div id="bookedBanner" class="booked-banner hidden" role="status"></div>
-        <div id="routeContent"></div>
-
-        <section class="route-showcase" aria-labelledby="routeShowcaseTitle">
-          <div class="gallery-head">
-            <div>
-              <h2 id="routeShowcaseTitle">两条可打开、可分享的一小时路线</h2>
-              <p class="gallery-note">以一家已采集酒店为起终点，串两家 1 公里内夜宵；分享卡可复制文案与链接。</p>
-            </div>
-            <span id="routeShowcaseCount" class="gallery-count">—</span>
-          </div>
-          <div id="routeShowcase" class="route-showcase-grid"></div>
-        </section>
-      </section>
     </div>
   </main>
 

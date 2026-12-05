@@ -19,6 +19,7 @@ export const fieldLabels = {
   value: '性价比',
   heritage: '传承',
   night: '夜间适配',
+  hotel: '酒店关联',
 };
 export const relationLabels = {
   serves: '招牌菜',

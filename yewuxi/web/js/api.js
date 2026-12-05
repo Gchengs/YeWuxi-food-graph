@@ -5,9 +5,10 @@ import { $, inputAt, localInput } from './dom.js';
 export const state = {
   bootstrap: null,
   items: [],
+  candidates: [],
   hotelContent: null,
   route: null,
-  tab: 'explore',
+  askRoute: null,
   selected: null,
   request: 0,
   detailsRequest: 0,
@@ -55,8 +56,6 @@ export function syncURL(replace = true) {
   if (!state.bootstrap || !inputAt()) return;
   const url = new URL(location.href);
   url.search = params().toString();
-  url.searchParams.set('duration', $('durationFilter').value);
-  url.searchParams.set('tab', state.tab);
   url.hash = '';
   history[replace ? 'replaceState' : 'pushState']({}, '', url);
 }
@@ -93,7 +92,6 @@ export function restoreFilters() {
   $('budgetFilter').max = '200';
   $('budgetFilter').value = String(defaultNumber('budget', 40));
   $('walkFilter').value = String(defaultNumber('max_walk_minutes', 15));
-  $('durationFilter').value = String(defaultNumber('duration', 60));
   const p = new URLSearchParams(location.search);
   const selectValue = (id, value) => {
     if (value && [...$(id).options].some((o) => o.value === value)) $(id).value = value;
@@ -122,13 +120,5 @@ export function restoreFilters() {
   state.origin = p.has('origin_lng') && p.has('origin_lat') && Number.isFinite(originLng) && Number.isFinite(originLat)
     ? { lng: originLng, lat: originLat, name: p.get('origin_name') || '我的位置', source: 'url' }
     : null;
-  const duration = Number(p.get('duration'));
-  if (Number.isInteger(duration) && duration >= 20 && duration <= 120) {
-    if (![...$('durationFilter').options].some((o) => Number(o.value) === duration)) {
-      $('durationFilter').append(new Option(`${duration} 分钟`, String(duration)));
-    }
-    $('durationFilter').value = String(duration);
-  }
-  state.tab = ['explore', 'hotel', 'route'].includes(p.get('tab')) ? p.get('tab') : 'explore';
   updateRangeLabels();
 }

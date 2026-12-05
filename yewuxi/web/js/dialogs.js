@@ -193,7 +193,7 @@ export function openDataCard() {
     node(
       'p',
       'detail-text',
-      `排序权重（v${policy.ranking_version || '1.0'}）：品质 ${weights.quality ?? 0.3} / 距离 ${weights.distance ?? 0.25} / 性价比 ${weights.value ?? 0.2} / 传承 ${weights.heritage ?? 0.1} / 夜间余量 ${weights.night ?? 0.15}。`,
+      `排序权重（v${policy.ranking_version || '1.0'}）：品质 ${weights.quality ?? 0.3} / 距离 ${weights.distance ?? 0.25} / 性价比 ${weights.value ?? 0.2} / 传承 ${weights.heritage ?? 0.1} / 夜间余量 ${weights.night ?? 0.15} / 酒店关联 ${weights.hotel ?? 0.08}。酒店关联 = 是否已核验邻近当前入住酒店 + 吃完返酒店是否从容。`,
     ),
   );
   if (!$('dataCardDialog').open) $('dataCardDialog').showModal();

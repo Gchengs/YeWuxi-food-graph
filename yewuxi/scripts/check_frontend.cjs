@@ -39,10 +39,17 @@ for (const [, targetId] of html.matchAll(/\baria-controls="([^"]+)"/g)) {
 const themeMatch = html.match(/name="theme-color"\s+content="([^"]+)"/);
 assert.ok(themeMatch, 'Missing meta theme-color');
 assert.ok(css.includes(`--bg: ${themeMatch[1]}`), `CSS --bg does not match theme-color ${themeMatch[1]}`);
-for (const requiredClass of ['.hero-action', '.area-chip', '.map-marker', '.graph-svg', '.pending-item', '.hg-book', '.booked-banner']) {
+for (const requiredClass of ['.hero-action', '.area-chip', '.map-marker', '.graph-svg', '.pending-item', '.shop-detail', '.map-check', '.nav-line']) {
   assert.ok(css.includes(requiredClass), `Missing CSS rule for ${requiredClass}`);
 }
+// 手动定位时标记不得拦截点击，且移动端标记与触控热区必须缩小
+assert.ok(css.includes('#map[data-locate="manual"] .map-point'), 'Manual locate must disable marker pointer events');
+assert.ok(/@media \(max-width: 820px\)[\s\S]*?\.map-point \{[^}]*width: 22px/.test(css), 'Mobile markers must shrink to 22px');
+assert.ok(/@media \(max-width: 420px\)[\s\S]*?\.map-point \{[^}]*width: 20px/.test(css), 'Small-phone markers must shrink to 20px');
 assert.match(html, /id="atFilter"[^>]*step="1"/);
+// 单一页面视图：酒店卡与夜间路线不再另开页面
+assert.ok(!/tab-panel|id="hotelPanel"|id="routePanel"|class="tabs"/.test(html), 'Hotel/route must not have standalone panels');
+assert.ok(html.includes('id="shopDetail"') && html.includes('id="mapCheck"'), 'Detail panel and drift self-check must exist');
 
 // 2. Static JS security, IDs, and import resolution
 for (const { filePath, rel, code } of sources) {
@@ -96,7 +103,6 @@ for (const [id, values] of Object.entries({
   hotelFilter: ['H01', 'H02'],
   areaFilter: ['', 'A01'],
   categoryFilter: ['', '馄饨'],
-  durationFilter: ['30', '60', '90', '120'],
 })) {
   elements[id].options = values.map((value) => ({ value }));
 }
@@ -184,57 +190,60 @@ assert.equal(elements.areaFilter.value, '');
 assert.equal(elements.budgetFilter.value, '40');
 assert.equal(elements.budgetFilter.max, '200');
 assert.equal(elements.walkFilter.value, '15');
-assert.equal(elements.durationFilter.value, '60');
 assert.equal(avoid.some((el) => el.checked), false);
 
 const deepText = (el) => [el.textContent || '', ...(el.children || []).map(deepText)].join('');
 
-run("saveBookedHotel({id:'H02',name:'测试酒店',area_name:'B'})");
-assert.equal(run("readBookedHotel().id"), 'H02', 'Booked hotel should persist to localStorage');
-assert.equal(elements.hotelFilter.value, 'H02', 'Booked hotel should become the route anchor');
-assert.ok(deepText(elements.bookedBanner).includes('已订酒店：测试酒店'), 'Route banner should show the booked hotel name');
-context.location.search = '?hotel_id=H01';
-elements.hotelFilter.value = 'H01';
-run('applyBookedHotelSelection()');
-assert.equal(elements.hotelFilter.value, 'H01', 'Explicit hotel_id should win over booked memory');
-context.location.search = '';
-run('saveBookedHotel(null)');
-assert.equal(run('readBookedHotel()'), null, 'Cancelling should clear booked hotel memory');
-assert.equal(elements.bookedBanner.children.length, 0, 'Cancelling should clear the route banner');
-
-run("renderHotelGallery({hotels:[{id:'H01',name:'甲酒店',area_id:'A',area_name:'A区',address:'地址',price_min:100,price_max:200,price_date:'2026-12-01',nearby_total:1,nearby:[]}],observed_at:'2026-12-01',disclaimer:''}, '')");
-const bookBtn = elements.hotelGallery.children[0].children
-  .flatMap((el) => el.children || [])
-  .find((el) => el.className === 'text-btn hg-book');
-assert.equal(deepText(bookBtn), '我已订这家', 'Hotel card should offer a booked-hotel action');
-bookBtn.events.click();
-assert.equal(run('readBookedHotel().id'), 'H01', 'Hotel card action should save the booked hotel');
-assert.equal(elements.hotelFilter.value, 'H01', 'Hotel card action should anchor the route to that hotel');
-run('saveBookedHotel(null)');
+// 排序结果只允许营业中的店：渲染层不得再出现「已打烊 / 证据过期」卡片。
+const renderCode = sources.find((s) => s.rel === 'js/render.js').code;
+assert.ok(!/已打烊|status-badge closed|status-badge stale/.test(renderCode), 'Sorted list must not render closed or stale shops');
+// 标记不得再做像素偏移：缩放时必须钉在真实地理坐标上。
+const mapCode = sources.find((s) => s.rel === 'js/map.js').code;
+assert.ok(!/style\.translate|spreadOverlaps/.test(mapCode), 'Markers must not be offset from their geographic anchor');
+assert.ok(/iconAnchor: \[size \/ 2, size \/ 2\]/.test(mapCode), 'Marker anchor must stay at the icon centre');
 
 const attack = '<img src=x onerror=alert(1)>';
 context.attack = attack;
 assert.equal(run("node('p', '', attack).textContent"), attack);
-run("state.bootstrap.shops = [{id:'B1',name:'B',data_level:'B',area_id:'A01',lng:120,lat:31},{id:'C1',name:'C',data_level:'C',lng:121,lat:32}]; renderMap(() => {});");
+run("state.bootstrap = {demo_at:'2026-11-23T22:30:00+08:00',areas:[],hotels:[],shops:[]}; state.bootstrap.shops = [{id:'B1',name:'B',data_level:'B',area_id:'A01',lng:120,lat:31},{id:'C1',name:'C',data_level:'C',lng:121,lat:32}]; renderMap(() => {});");
 assert.equal(elements.mapPoints.children.length, 2, 'Map must show every in-scope shop, B and C alike');
 assert.deepEqual(elements.mapPoints.children.map((el) => el.textContent), ['', ''], 'Non-candidate shops render as unlabeled dots');
 
 const graphSection = run("renderGraphSection({nodes:[{id:'S01',name:'一碗馄饨',type:'shop'},{id:'D01',name:'鲜肉馄饨',type:'dish'}],edges:[{source:'S01',target:'D01',type:'serves',evidence_ids:['E01']}]}, 'S01', () => {})");
 assert.ok(graphSection.children.length >= 2, 'Graph section should render SVG and list');
 
+// 店铺介绍面板：点卡片后必须给出到店与回酒店两段估算。
+const detailItem = {
+  shop: { id: 'S01', name: '一碗馄饨', area_id: 'A01', address: '地址', category: '馄饨', avg_price: 20, hours_label: '18:00-23:00', signature_dishes: ['鲜肉馄饨'], seating: true, spicy: false, allergens: [], heritage_years: 20 },
+  score: 72.5,
+  score_breakdown: { quality: 0.8, distance: 0.6, value: 0.7, heritage: 0.5, night: 0.4, hotel: 0.9 },
+  walk_minutes: 8,
+  estimated_walk_m: 560,
+  arrival_at: '2026-11-23T22:38:00+08:00',
+  return_to_hotel: { walk_minutes: 9, estimated_walk_m: 630 },
+  reasons: ['估算步行 8 分钟'],
+};
+context.detailItem = detailItem;
+run('renderShopDetail(detailItem, {originName:"我的位置", hotelName:"甲酒店"});');
+const detailText = deepText(elements.shopDetail);
+assert.ok(detailText.includes('一碗馄饨') && detailText.includes('酒店关联'), 'Detail panel must show shop intro and hotel factor');
+assert.ok(detailText.includes('返程') && detailText.includes('甲酒店'), 'Detail panel must show the way back to the hotel');
+run('renderShopDetail(null);');
+assert.ok(deepText(elements.shopDetail).includes('点任意店铺卡片'), 'Detail panel must fall back to a placeholder');
+
 (async () => {
   elements.areaFilter.value = 'A01';
   await run('refresh()');
-  const hotel = new URL(responses.find((url) => url.startsWith('/api/hotels/')), 'http://localhost:8000');
-  assert.equal(hotel.searchParams.get('limit'), '3');
-  assert.equal(hotel.searchParams.get('area_id'), 'A01');
-  assert.equal(hotel.searchParams.get('at'), '2026-11-23T22:30:00+08:00');
   assert.equal(new URL(responses[0], 'http://localhost').searchParams.get('limit'), '50');
+  assert.equal(new URL(responses[0], 'http://localhost').searchParams.get('area_id'), 'A01');
+  assert.equal(new URL(responses[0], 'http://localhost').searchParams.get('at'), '2026-11-23T22:30:00+08:00');
+  assert.ok(!responses.some((url) => url.startsWith('/api/hotels/') || url.startsWith('/api/routes')),
+    'Single view must not request hotel cards or standalone routes');
   const count = responses.length;
   elements.atFilter.value = '';
   await run('refresh()');
   assert.equal(responses.length, count, 'Empty datetime must not issue a request');
-  console.log('Frontend checks passed: ES modules, ARIA/CSS sync, XSS sinks, datetime, URL defaults, map B/C, graph SVG, hotel limit/area, empty-input guard.');
+  console.log('Frontend checks passed: single view, open-only ranking, no marker offsets, detail + navigation, ARIA/CSS sync, XSS sinks, datetime, URL defaults, map B/C, graph SVG, empty-input guard.');
 })().catch((error) => {
   console.error(error);
   process.exitCode = 1;

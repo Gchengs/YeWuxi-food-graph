@@ -1,27 +1,23 @@
 'use strict';
 
-import { $, button, inputAt, labels, loadingPanel, localInput, node, panelMessage, show, svgEl, time, toast } from './js/dom.js';
+import { $, button, inputAt, labels, loadingPanel, localInput, money, node, panelMessage, show, svgEl, time, toast } from './js/dom.js';
 import { api, params, restoreFilters, state, syncURL, updateRangeLabels } from './js/api.js';
 import { initWheels } from './js/wheel.js';
 import { initWelcome } from './js/welcome.js';
 import {
-  applyBookedHotelSelection,
   amapNavigationUrl,
-  initHotelGalleryFilter,
-  renderHotel,
-  renderHotelGallery,
   renderMap,
-  renderMapRouteBar,
+  renderNavBar,
   renderResults,
-  renderRoute,
-  renderRouteShowcase,
-  syncBookedUI,
+  renderShopDetail,
+  selectShop,
 } from './js/render.js';
 import {
   clearMe,
-  clearRoute,
-  drawRoute,
+  clearNavigation,
+  drawNavigation,
   flyToPoint,
+  framePoints,
   initAreaSwitch,
   isManualLocate,
   onMapClick,
@@ -36,7 +32,6 @@ import {
 import { openCorrection, openDataCard, openEvidence, submitCorrection } from './js/dialogs.js';
 
 let debounceTimer;
-let hotelGalleryArea = '';
 let ratingStars = 0;
 const trip = { active: false, routeId: '', pendingPrompt: false };
 
@@ -47,48 +42,12 @@ function syncAvoidChips() {
   });
 }
 
-async function loadHotelContent() {
-  try {
-    const data = await api('/api/hotel-cards');
-    state.hotelContent = data;
-    initHotelGalleryFilter(data, (areaId) => {
-      hotelGalleryArea = areaId;
-      renderHotelGallery(data, hotelGalleryArea);
-    });
-    renderHotelGallery(data, hotelGalleryArea);
-    renderRouteShowcase(data);
-    syncBookedUI();
-    if (location.hash.startsWith('#route-')) {
-      setTab('route', false);
-      requestAnimationFrame(() => document.getElementById(location.hash.slice(1))?.scrollIntoView({ block: 'start' }));
-    }
-  } catch (error) {
-    panelMessage($('hotelGallery'), '酒店卡暂时没有展开', error.message);
-    panelMessage($('routeShowcase'), '精选路线暂时没有展开', error.message);
-  }
-}
-
-export function setTab(tab, update = true) {
-  state.tab = tab;
-  document.querySelectorAll('.tab').forEach((el) => {
-    const active = el.dataset.tab === tab;
-    el.classList.toggle('active', active);
-    el.setAttribute('aria-selected', String(active));
-    el.tabIndex = active ? 0 : -1;
-  });
-  document.querySelectorAll('.tab-panel').forEach((el) => {
-    el.hidden = el.dataset.panel !== tab;
-  });
-  if (tab === 'explore') refreshMapSize();
-  if (update) syncURL();
-}
-
 const ASK_SUGGESTIONS = [
   '22:30 住清名桥，人均30，步行10分钟内，不吃海鲜',
   '凌晨1点吃夜宵，预算50，不吃海鲜',
-  '帮我安排一小时夜宵路线，住崇安寺，人均50',
   '南长街附近有什么营业到23点后的甜品？',
   '步行5分钟能找到人均20以内的馄饨吗？',
+  '崇安寺附近人均60以内有什么？',
 ];
 
 function showAskSuggestions() {
@@ -154,68 +113,110 @@ function renderAskAnswer(data) {
   show($('askAnswer'), true);
 }
 
-// 问句回答不只是一段文字：把可点的结果与动作挂上去，让「问了」之后能直接用。
+// 问句回答不只是一段文字：把可点的结果挂上去，让「问了」之后能直接用。
 function renderAskActions(tool) {
   const host = $('askAnswer');
   if (!host) return;
   const actions = node('div', 'ask-answer-actions');
-  if (tool === 'route' && state.route) {
-    actions.append(
-      button('在地图上标出站点', 'btn btn-ghost btn-compact', () => showRouteOnMap(state.route), 'map'),
-      button('去高德导航', 'btn btn-primary btn-compact', () => {
-        const anchor = state.route.stops.find((stop) => stop.type === 'hotel');
-        const first = state.route.stops.find((stop) => stop.type === 'shop');
-        openAmapNavigation(anchor, first);
-      }, 'external'),
-    );
-  } else {
-    state.items.slice(0, 3).forEach((item) => {
-      actions.append(
-        button(item.shop.name, 'ask-chip', () => openEvidence(item.shop.id, item)),
-      );
-    });
+  (state.candidates || []).slice(0, 3).forEach((item) => {
+    actions.append(button(item.shop.name, 'ask-chip', () => planNavigation(item)));
+  });
+  if (tool === 'route' && state.askRoute) {
+    actions.append(button('在地图上标出整条路线', 'ask-chip', () => showRouteAsNavigation(state.askRoute)));
   }
   if (!actions.childElementCount) return;
   host.append(actions);
 }
 
-let routeShown = false;
+// ---------- 导航：点卡片即从当前位置规划到店；吃完可一键回酒店 ----------
 
-function routeBarHandlers() {
-  return {
-    onNavigate: openAmapNavigation,
-    onClear: () => {
-      routeShown = false;
-      clearRoute();
-      renderMapRouteBar(null);
-    },
-  };
+function currentHotel() {
+  return state.bootstrap?.hotels.find((h) => h.id === $('hotelFilter').value) || null;
 }
 
-function showRouteOnMap(route) {
-  if (!route) {
+// 步行起点：已定位用「我的位置」，否则回落到入住酒店。
+function currentOrigin() {
+  if (state.origin) return { lng: state.origin.lng, lat: state.origin.lat, name: state.origin.name };
+  const hotel = currentHotel();
+  return hotel ? { lng: hotel.lng, lat: hotel.lat, name: hotel.name } : null;
+}
+
+function clearNavigationState() {
+  clearNavigation();
+  renderNavBar(null);
+}
+
+function planNavigation(item) {
+  const origin = currentOrigin();
+  const hotel = currentHotel();
+  if (!item || !origin) return;
+  const shop = item.shop;
+  const to = { lng: shop.lng, lat: shop.lat, name: shop.name };
+  drawNavigation([{ from: origin, to, kind: 'go' }]);
+  framePoints([origin, to]);
+  renderNavBar({
+    title: `${origin.name} → ${shop.name}`,
+    detail: `估算步行 ${item.walk_minutes} 分钟 · 约 ${item.estimated_walk_m} 米（非导航）`,
+    actions: [
+      { label: '去高德导航', primary: true, icon: 'external', run: () => openAmapNavigation(origin, to) },
+      { label: '吃完回酒店', icon: 'bed', run: () => navigateBack(item) },
+    ],
+  }, { onClear: clearNavigationState });
+  renderShopDetail(item, {
+    originName: origin.name,
+    hotelName: hotel?.name,
+    onGo: () => openAmapNavigation(origin, to),
+    onBack: () => navigateBack(item),
+    onEvidence: openEvidence,
+  });
+}
+
+function navigateBack(item) {
+  const hotel = currentHotel();
+  if (!item || !hotel) {
+    toast('没有可返回的入住酒店。');
+    return;
+  }
+  const from = { lng: item.shop.lng, lat: item.shop.lat, name: item.shop.name };
+  const to = { lng: hotel.lng, lat: hotel.lat, name: hotel.name };
+  drawNavigation([{ from, to, kind: 'back' }]);
+  framePoints([from, to]);
+  const back = item.return_to_hotel;
+  renderNavBar({
+    title: `${from.name} → ${to.name}`,
+    detail: back
+      ? `吃完回酒店 · 估算步行 ${back.walk_minutes} 分钟 · 约 ${back.estimated_walk_m} 米（非导航）`
+      : '吃完回酒店',
+    actions: [{ label: '去高德导航', primary: true, icon: 'external', run: () => openAmapNavigation(from, to) }],
+  }, { onClear: clearNavigationState });
+  toast(`已规划回酒店路线：${from.name} → ${to.name}`);
+}
+
+// 问句给出的两店路线也直接画在这张地图上，不再另开页面。
+function showRouteAsNavigation(route) {
+  const stops = route?.stops || [];
+  if (stops.length < 2) {
     toast('当前条件下还没有可展示的路线。');
     return;
   }
-  setTab('explore', false);
-  if (!drawRoute(route)) {
-    toast('地图还没有准备好，请稍后再试。');
-    return;
+  const legs = [];
+  for (let index = 0; index < stops.length - 1; index += 1) {
+    legs.push({
+      from: stops[index],
+      to: stops[index + 1],
+      kind: stops[index + 1].type === 'hotel' ? 'back' : 'go',
+    });
   }
-  routeShown = true;
-  renderMapRouteBar(route, routeBarHandlers());
-}
-
-// 筛选或定位变化后路线会重算：地图上的站点标记要跟着换，路线没了就一起清掉。
-function syncRouteOnMap() {
-  if (!routeShown) return;
-  if (state.route && drawRoute(state.route)) {
-    renderMapRouteBar(state.route, routeBarHandlers());
-    return;
-  }
-  routeShown = false;
-  clearRoute();
-  renderMapRouteBar(null);
+  drawNavigation(legs);
+  framePoints(stops);
+  const first = stops.find((stop) => stop.type === 'shop');
+  renderNavBar({
+    title: route.title || '今晚的路线',
+    detail: `${route.total_minutes} 分钟 · ${route.total_estimated_walk_m} 米 · 人均 ${money(route.estimated_cost)}（估算，非导航）`,
+    actions: first
+      ? [{ label: '去高德导航（第一站）', primary: true, icon: 'external', run: () => openAmapNavigation(stops[0], first) }]
+      : [],
+  }, { onClear: clearNavigationState });
 }
 
 // 导航交给高德官方页面；本页只负责把起点、终点与步行方式传过去，并进入「行程中」。
@@ -225,16 +226,16 @@ function openAmapNavigation(from, to) {
     toast('起点或终点缺失，无法打开高德导航。');
     return;
   }
-  startTrip(state.route);
+  startTrip(`${from.name} → ${to.name}`);
   window.open(url, '_blank', 'noopener');
   toast('已在高德地图打开导航；回到本页可结束行程并评价。');
 }
 
-function startTrip(route) {
+function startTrip(title) {
   trip.active = true;
   trip.pendingPrompt = true;
-  trip.routeId = route?.id || 'route';
-  $('tripText').textContent = `行程进行中 · ${route?.title || '今晚的路线'} · 回到本页即可评价`;
+  trip.routeId = `nav-${Date.now()}`;
+  $('tripText').textContent = `行程进行中 · ${title} · 回到本页即可评价`;
   show($('tripBar'), true);
 }
 
@@ -291,7 +292,7 @@ function openRating() {
   paintStars(0);
   $('ratingComment').value = '';
   $('ratingStatus').textContent = '';
-  $('ratingRoute').textContent = state.route?.title ? `刚结束：${state.route.title}` : '行程已结束';
+  $('ratingRoute').textContent = '刚结束一段导航行程';
   $('ratingHint').textContent = '点星星打分，1 星最差、5 星最好。';
   if (!dialog.open) dialog.showModal();
 }
@@ -393,8 +394,7 @@ function toggleManualLocate() {
     : (state.origin ? `已按「${state.origin.name}」计算步行与路线。` : '未定位：按入住酒店计算步行。'));
 }
 
-
-function applyIntent(fields, tool) {
+function applyIntent(fields) {
   const selectValue = (id, value) => {
     if (value && [...$(id).options].some((option) => option.value === value)) $(id).value = value;
   };
@@ -416,18 +416,9 @@ function applyIntent(fields, tool) {
   if (fields.category) selectValue('categoryFilter', fields.category);
   else $('categoryFilter').value = '';
   $('queryFilter').value = fields.q || '';
-  const duration = Number(fields.duration);
-  if (Number.isInteger(duration) && duration >= 20 && duration <= 120) {
-    if (![...$('durationFilter').options].some((option) => Number(option.value) === duration)) {
-      $('durationFilter').append(new Option(`${duration} 分钟`, String(duration)));
-    }
-    $('durationFilter').value = String(duration);
-  }
   updateRangeLabels();
   syncAvoidChips();
   syncAreaSwitch($('areaFilter').value);
-  // 问句回答后统一回到地图探索：推荐与路线站点都直接标在地图上，不再只留一段文字。
-  setTab('explore', false);
 }
 
 async function submitAsk() {
@@ -442,10 +433,10 @@ async function submitAsk() {
     toast('描述至多 200 字。');
     return;
   }
-  const button = $('askSubmit');
+  const submit = $('askSubmit');
   const answer = $('askAnswer');
-  button.disabled = true;
-  button.textContent = '正在理解…';
+  submit.disabled = true;
+  submit.textContent = '正在理解…';
   show(answer, false);
   hideAskSuggestions();
   try {
@@ -455,19 +446,20 @@ async function submitAsk() {
       body: JSON.stringify({ text }),
     });
     renderAskAnswer(data);
-    applyIntent(data.intent?.fields || {}, data.intent?.tool || 'recommend');
+    applyIntent(data.intent?.fields || {});
+    state.askRoute = data.intent?.tool === 'route' ? data.result?.route || null : null;
     await refresh();
     const tool = data.intent?.tool || 'recommend';
     renderAskActions(tool);
-    if (tool === 'route') showRouteOnMap(state.route);
+    if (state.askRoute) showRouteAsNavigation(state.askRoute);
   } catch (error) {
     answer.replaceChildren(node('p', 'ask-answer-kicker', '没有听懂'),
       node('p', 'ask-answer-text', error.message));
     show(answer, true);
     toast(error.message);
   } finally {
-    button.disabled = false;
-    button.textContent = '问一句';
+    submit.disabled = false;
+    submit.textContent = '问一句';
   }
 }
 
@@ -483,19 +475,23 @@ function updateFilterSummary() {
   ].join(' · ');
 }
 
+function onPickShop(id, scroll = false) {
+  selectShop(id, scroll);
+  const item = (state.candidates || []).find((entry) => entry.shop.id === id);
+  if (item) planNavigation(item);
+}
+
 export async function refresh() {
   clearTimeout(debounceTimer);
   const input = $('atFilter');
   const atValue = input.value;
   if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2})?$/.test(atValue) || !input.validity.valid) {
     toast('请先选择有效的日期和时间（北京时间，精确到秒）。');
-    setTab('explore', false);
     input.focus();
     return;
   }
   if ([...$('queryFilter').value.trim()].length > 100) {
     toast('搜索词至多 100 字。');
-    setTab('explore', false);
     $('queryFilter').focus();
     return;
   }
@@ -507,57 +503,31 @@ export async function refresh() {
   $('resultCount').textContent = '…';
   loadingPanel($('resultsList'));
   show($('emptyResults'), false);
-  loadingPanel($('hotelCards'));
-  loadingPanel($('routeContent'));
+  // 条件变了，之前的到店路线与店铺介绍不再成立，先收起来。
+  clearNavigationState();
+  renderShopDetail(null);
   $('applyFilters').disabled = true;
   $('applyFilters').textContent = '正在寻找…';
-  const hotelQuery = new URLSearchParams(p);
-  hotelQuery.set('limit', '3');
-  const routeQuery = new URLSearchParams(p);
-  routeQuery.set('duration', $('durationFilter').value);
   p.set('limit', '50');
-  await Promise.all([
-    api(`/api/recommendations?${p}`)
-      .then((data) => {
-        if (request !== state.request) return;
-        state.items = data.items || [];
-        state.candidates = data.candidates || [];
-        renderResults(data, openEvidence);
-        renderMap(openEvidence);
-      })
-      .catch((error) => {
-        if (request !== state.request) return;
-        state.items = [];
-        state.candidates = [];
-        $('resultCount').textContent = '—';
-        panelMessage($('resultsList'), '推荐加载失败', error.message, refresh);
-        renderMap(openEvidence);
-      }),
-    api(`/api/hotels/${encodeURIComponent(p.get('hotel_id'))}?${hotelQuery}`)
-      .then((data) => {
-        if (request === state.request) renderHotel(data, openEvidence);
-      })
-      .catch((error) => {
-        if (request === state.request) panelMessage($('hotelCards'), '酒店卡加载失败', error.message, refresh);
-      }),
-    api(`/api/routes?${routeQuery}`)
-      .then((data) => {
-        if (request === state.request) {
-          renderRoute(data, openEvidence, { onNavigate: openAmapNavigation, onShowOnMap: showRouteOnMap });
-          syncRouteOnMap();
-        }
-      })
-      .catch((error) => {
-        if (request === state.request) {
-          state.route = null;
-          panelMessage($('routeContent'), '路线加载失败', error.message, refresh);
-          syncRouteOnMap();
-        }
-      }),
-  ]);
-  if (request === state.request) {
-    $('applyFilters').disabled = false;
-    $('applyFilters').textContent = '找今晚的答案';
+  try {
+    const data = await api(`/api/recommendations?${p}`);
+    if (request !== state.request) return;
+    state.items = data.items || [];
+    state.candidates = data.candidates || [];
+    renderResults(data, { onEvidence: openEvidence, onNavigate: planNavigation });
+    renderMap(openEvidence, onPickShop);
+  } catch (error) {
+    if (request !== state.request) return;
+    state.items = [];
+    state.candidates = [];
+    $('resultCount').textContent = '—';
+    panelMessage($('resultsList'), '推荐加载失败', error.message, refresh);
+    renderMap(openEvidence, onPickShop);
+  } finally {
+    if (request === state.request) {
+      $('applyFilters').disabled = false;
+      $('applyFilters').textContent = '找今晚的答案';
+    }
   }
 }
 
@@ -590,50 +560,22 @@ export async function init() {
     $('globalNotice').textContent = `${data.disclaimer || '全部商户、酒店与证据均为公开采集快照，不代表实时营业状态。'} 路程为估算，非导航；营业信息不是实时状态。忌口为申报信息，不保证无交叉污染。`;
     show($('globalNotice'), true);
     restoreFilters();
-    applyBookedHotelSelection();
     syncAvoidChips();
     syncAreaSwitch($('areaFilter').value);
     updateAreaSummary($('areaFilter').value, data.areas, data.shops);
-    setTab(state.tab, false);
     show($('loading'), false);
     show($('appContent'), true);
     // 滚轮要等容器可见后才能滚动定位，否则 display:none 会吞掉 scrollTop。
     initWheels();
-    await loadHotelContent();
     await refresh();
     syncLocateUI();
+    refreshMapSize();
   } catch (error) {
     show($('loading'), false);
     $('errorMessage').textContent = error.message;
     show($('errorState'), true);
   }
 }
-
-export function resetFilters() {
-  $('areaFilter').value = '';
-  $('hotelFilter').selectedIndex = 0;
-  $('atFilter').value = '';
-  restoreFilters();
-  syncAvoidChips();
-  applyBookedHotelSelection(true);
-  syncAreaSwitch($('areaFilter').value);
-  syncLocateUI();
-  setTab(state.tab, false);
-  refresh();
-}
-
-const tabs = [...document.querySelectorAll('.tab')];
-tabs.forEach((el, index) => {
-  el.addEventListener('click', () => setTab(el.dataset.tab));
-  el.addEventListener('keydown', (event) => {
-    const keyMap = { ArrowRight: 1, ArrowLeft: -1, Home: -index, End: tabs.length - 1 - index };
-    if (!(event.key in keyMap)) return;
-    event.preventDefault();
-    const next = tabs[(index + keyMap[event.key] + tabs.length) % tabs.length];
-    setTab(next.dataset.tab);
-    next.focus();
-  });
-});
 
 document.querySelectorAll('[data-close-dialog]').forEach((el) => el.addEventListener('click', () => el.closest('dialog').close()));
 document.querySelectorAll('dialog').forEach((el) =>
@@ -663,7 +605,6 @@ $('resetFilters').addEventListener('click', () => {
   document.querySelectorAll('.avoid').forEach((el) => {
     el.checked = false;
   });
-  $('durationFilter').value = String(defaultNumber('duration', 60));
   syncAreaSwitch('');
   if (state.bootstrap?.demo_at) {
     const d = new Date(state.bootstrap.demo_at);
@@ -687,7 +628,6 @@ $('resetFilters').addEventListener('click', () => {
   refresh();
 });
 $('retryBtn').addEventListener('click', init);
-$('hotelRefresh').addEventListener('click', refresh);
 $('feedbackBtn').addEventListener('click', () => {
   if (state.bootstrap) openCorrection();
   else toast('请先连接本地服务并加载商户数据。');
@@ -698,7 +638,7 @@ $('dataCardBtn').addEventListener('click', () => {
 });
 $('correctionForm').addEventListener('submit', submitCorrection);
 ['budgetFilter', 'walkFilter'].forEach((id) => $(id).addEventListener('input', updateRangeLabels));
-['areaFilter', 'hotelFilter', 'atFilter', 'categoryFilter', 'budgetFilter', 'walkFilter', 'durationFilter'].forEach((id) =>
+['areaFilter', 'hotelFilter', 'atFilter', 'categoryFilter', 'budgetFilter', 'walkFilter'].forEach((id) =>
   $(id).addEventListener('change', () => {
     clearTimeout(debounceTimer);
     debounceTimer = setTimeout(refresh, 180);
@@ -748,7 +688,6 @@ window.addEventListener('popstate', () => {
     restoreFilters();
     syncAvoidChips();
     syncAreaSwitch($('areaFilter').value);
-    setTab(state.tab, false);
     refresh();
   }
 });

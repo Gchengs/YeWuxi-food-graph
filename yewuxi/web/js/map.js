@@ -9,13 +9,10 @@ const SCOPE_CENTER = [31.540643, 120.280084];
 const Z_BASE = { pick: 600, hotel: 400, a: 300, b: 100, c: 0 };
 // Marker footprints in px; small display dots only need a tight separation.
 const MARKER_SIZE = { pick: 34, hotel: 34, a: 18, b: 14, c: 14 };
-const SPREAD_TYPES = new Set(['pick', 'hotel', 'a']);
-// Markers are 34 px wide; keep their centres at least this far apart so every number stays readable.
-const MIN_GAP = 36;
-const GAP_BY_TYPE = { pick: 36, hotel: 36, a: 22 };
 const markerIndex = new Map();
 const fallbackMarkers = new Map();
 let routeLayer = null;
+let navLayer = null;
 let meLayer = null;
 let meMarker = null;
 let manualLocate = false;
@@ -246,6 +243,8 @@ export function initMap() {
     tiles.addTo(map);
   }
   markerLayer = L.layerGroup().addTo(map);
+  // 缩放/平移结束后复核一次：标记中心必须与地理坐标的投影完全重合。
+  map.on('zoomend moveend', reportDrift);
   map.on('click', (event) => {
     if (!mapClickHandler) return;
     const point = mapPointFromEvent(event);
@@ -254,67 +253,10 @@ export function initMap() {
   return map;
 }
 
-// Recommended shops in the same block are ~33 m apart, so at overview zooms their 34 px
-// markers overlap. Hiding them behind a count badge made the map look like it only had B
-// shops, so overlapping A and hotel markers are pushed apart instead: every number stays
-// visible and clickable.
+// 标记一律钉在真实地理坐标上：divIcon 的 iconAnchor 取图标盒中心，CSS 只负责把可见圆点
+// 居中放进这个盒子，不做任何像素偏移、缩放后重算或过渡动画。缩放时 Leaflet 自己重投影，
+// 标记跟着锚点走，因此从最小到最大缩放级别都不会漂移、错位或抖动。
 //
-// 偏移量只算一次，并且以「屏幕像素」保存、用 CSS translate 施加在标记内部，Leaflet 的
-// 地理坐标始终是真值。这样缩放时标记跟着锚点一起移动，不会像以前那样在每次 zoomend
-// 重新落位而产生漂移。
-function spreadOverlaps() {
-  const L = leaflet();
-  if (!L || !map || !markerLayer) return;
-  const entries = [...markerIndex.values()].filter((entry) => SPREAD_TYPES.has(entry.type));
-  entries.forEach((entry) => {
-    entry.offset = null;
-  });
-  if (entries.length) {
-    const anchors = entries.map((entry) => map.latLngToContainerPoint(entry.home));
-    const points = anchors.map((anchor) => ({ x: anchor.x, y: anchor.y }));
-    const gaps = entries.map((entry) => GAP_BY_TYPE[entry.type] || MIN_GAP);
-    const moved = points.map(() => false);
-    for (let pass = 0; pass < 60; pass += 1) {
-      let adjusted = false;
-      for (let i = 0; i < points.length; i += 1) {
-        for (let j = i + 1; j < points.length; j += 1) {
-          const gap = Math.max(gaps[i], gaps[j]);
-          const dx = points[j].x - points[i].x;
-          const dy = points[j].y - points[i].y;
-          const distance = Math.hypot(dx, dy);
-          if (distance >= gap) continue;
-          adjusted = true;
-          // Coincident markers have no direction to separate along, so derive a stable one.
-          const angle = distance > 0.01 ? Math.atan2(dy, dx) : (i + j) * 1.7;
-          const push = (gap - distance) / 2;
-          const offsetX = Math.cos(angle) * push;
-          const offsetY = Math.sin(angle) * push;
-          points[i].x -= offsetX;
-          points[i].y -= offsetY;
-          points[j].x += offsetX;
-          points[j].y += offsetY;
-          moved[i] = true;
-          moved[j] = true;
-        }
-      }
-      if (!adjusted) break;
-    }
-    entries.forEach((entry, index) => {
-      if (!moved[index]) return;
-      entry.offset = { x: points[index].x - anchors[index].x, y: points[index].y - anchors[index].y };
-    });
-  }
-  entries.forEach(applyOffset);
-}
-
-function applyOffset(entry) {
-  const el = entry.marker.getElement();
-  const label = el && el.querySelector('.map-marker-label');
-  if (!label) return;
-  const offset = entry.offset;
-  label.style.translate = offset ? `${offset.x.toFixed(1)}px ${offset.y.toFixed(1)}px` : '';
-}
-
 function popupFor(point, scene) {
   const shop = point.shop;
   const wrap = node('div', 'map-popup');
@@ -466,12 +408,11 @@ export function renderMapScene(scene) {
       base: Z_BASE[point.type] || 0,
       type: point.type,
       home: L.latLng(point.shop.lat, point.shop.lng),
-      offset: null,
     });
   });
   fitScene(scene);
   syncMapSelection(scene.selected);
-  spreadOverlaps();
+  reportDrift();
 }
 
 export function syncMapSelection(id) {
@@ -514,18 +455,106 @@ export function focusShop(id) {
   map.flyTo(entry.home, zoomTo, { duration: 0.55 });
 }
 
+// ---------- 点位自检：标记中心与地理坐标投影的像素偏差 ----------
+// 每次缩放或平移结束都会重算，偏差写进地图底部状态行，便于肉眼复核「缩放不漂移」。
+export function markerDrift() {
+  if (!map || !leaflet()) return null;
+  const container = map.getContainer();
+  if (!container || !container.getBoundingClientRect) return null;
+  const box = container.getBoundingClientRect();
+  let max = 0;
+  let count = 0;
+  let worst = '';
+  markerIndex.forEach((entry, id) => {
+    const el = entry.marker.getElement();
+    if (!el || !el.getBoundingClientRect) return;
+    const rect = el.getBoundingClientRect();
+    const expected = map.latLngToContainerPoint(entry.home);
+    const cx = rect.left - box.left + rect.width / 2;
+    const cy = rect.top - box.top + rect.height / 2;
+    const distance = Math.hypot(cx - expected.x, cy - expected.y);
+    if (distance > max) {
+      max = distance;
+      worst = `${id}/${entry.type}`;
+    }
+    count += 1;
+  });
+  return { count, max, worst };
+}
+
+// 缩放动画期间标记的 transform 还在过渡，量出来的偏差没有意义；等过渡结束再量一次。
+let driftTimer = null;
+function reportDrift() {
+  if (driftTimer) clearTimeout(driftTimer);
+  driftTimer = setTimeout(() => {
+    const el = $('mapCheck');
+    if (!el) return;
+    const drift = markerDrift();
+    if (!drift || !drift.count) {
+      el.textContent = '点位自检：等待地图就绪';
+      return;
+    }
+    const max = drift.max < 0.05 ? 0 : drift.max;
+    el.textContent = `点位自检：${drift.count} 个标记与地理坐标偏差 ${max.toFixed(1)}px（缩放级别 ${map.getZoom()}）`
+      + (max ? `，最差 ${drift.worst}` : '');
+    el.dataset.drift = max.toFixed(2);
+  }, 380);
+}
+
+// ---------- 导航示意：从当前位置到店、以及吃完回酒店 ----------
+// 这里只画起点到终点的示意线（估算，非导航）；真实最优路线交给高德官方导航页。
+export function drawNavigation(legs) {
+  const L = leaflet();
+  if (!L || !map) return false;
+  if (!navLayer) navLayer = L.layerGroup().addTo(map);
+  navLayer.clearLayers();
+  (legs || []).forEach((leg) => {
+    if (!leg || !leg.from || !leg.to) return;
+    const back = leg.kind === 'back';
+    L.polyline(
+      [[leg.from.lat, leg.from.lng], [leg.to.lat, leg.to.lng]],
+      {
+        className: `nav-line ${back ? 'nav-back' : 'nav-go'}`,
+        color: back ? '#a63d1e' : '#176663',
+        weight: 3,
+        opacity: 0.85,
+        dashArray: back ? '4 7' : '9 6',
+        interactive: false,
+      },
+    ).addTo(navLayer);
+  });
+  return true;
+}
+
+export function clearNavigation() {
+  if (navLayer) navLayer.clearLayers();
+}
+
+// 把起点与终点一起框进视野，缩放上限留在街区级别，避免拉得过近看不清路线。
+export function framePoints(points, maxZoom = 17) {
+  const L = leaflet();
+  if (!L || !map) return;
+  const valid = (points || []).filter((p) => p && Number.isFinite(p.lat) && Number.isFinite(p.lng));
+  if (!valid.length) return;
+  if (valid.length === 1) {
+    map.setView([valid[0].lat, valid[0].lng], Math.max(map.getZoom(), maxZoom));
+    return;
+  }
+  map.fitBounds(L.latLngBounds(valid.map((p) => [p.lat, p.lng])).pad(0.28), { maxZoom });
+}
+
 export function resetMapView() {
   if (!map || !lastScene) return;
   lastFitKey = '__reset__';
   fitScene(lastScene);
-  spreadOverlaps();
+  reportDrift();
 }
 
 export function refreshMapSize() {
   if (!map) return;
   setTimeout(() => {
     map.invalidateSize({ pan: false });
-    spreadOverlaps();
+    reportDrift();
   }, 80);
 }
 
