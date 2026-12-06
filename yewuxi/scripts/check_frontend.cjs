@@ -165,8 +165,8 @@ const run = (code) => vm.runInContext(code, context);
 
 assert.equal(
   elements.askSuggestions.children.filter((el) => el.className === 'ask-suggestion').length,
-  5,
-  'Ask suggestions should render five items',
+  7,
+  'Ask suggestions should render every ASK_SUGGESTIONS entry (currently 7)',
 );
 
 run("state.bootstrap = {demo_at:'2026-11-23T22:30:00+08:00',areas:[],hotels:[],shops:[]}; restoreFilters();");

@@ -208,10 +208,15 @@ def make_handler(repository, assistant=None):
                 return
             if path == '/api/ask':
                 try:
-                    body = self.read_json(2048)
-                    if not isinstance(body, dict) or set(body) != {'text'} or not isinstance(body['text'], str):
-                        raise ValueError('请提交 {"text": "一句话描述"}')
-                    self.json_response(200, assistant.ask(body['text'], repository.readonly_dataset()))
+                    body = self.read_json(4096)
+                    if not isinstance(body, dict) or not isinstance(body.get('text'), str):
+                        raise ValueError('请提交 {"text": "一句话描述"}，可选 origin')
+                    if set(body) - {'text', 'origin'}:
+                        raise ValueError('仅支持 text 与 origin 字段')
+                    origin = body.get('origin')
+                    if origin is not None and not isinstance(origin, dict):
+                        raise ValueError('origin 须为包含 lng、lat 的对象')
+                    self.json_response(200, assistant.ask(body['text'], repository.readonly_dataset(), origin=origin))
                 except (ValueError, UnicodeDecodeError) as exc:
                     self.error(400, 'INVALID_BODY', str(exc))
                 return

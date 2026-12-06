@@ -117,8 +117,16 @@ class AssistantRetrievalTests(unittest.TestCase):
             result = Assistant(api_key='').ask('想吃点有本地人感觉的', self.data)
         self.assertEqual(result['retrieval']['chunks'], 4)
         self.assertIn('[EV01]', result['answer'])
-        self.assertTrue({item['shop']['id'] for item in result['result']['items']}
-                        <= {'A01', 'A02', 'A03'})
+        items = result['result']['items']
+        self.assertTrue(items)
+        # 语义召回只做标注，不再充当硬过滤：满足硬约束的店一个都不能少。
+        for item in items:
+            self.assertIn('semantic_hit', item)
+            if item['shop']['id'] in {'A01', 'A02', 'A03'}:
+                self.assertTrue(item['semantic_hit'])
+                self.assertIn('semantic_score', item)
+            else:
+                self.assertFalse(item['semantic_hit'])
 
     def test_structured_query_does_not_call_rag(self):
         class FakeIndex:

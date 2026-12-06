@@ -178,6 +178,19 @@ class HTTPTests(unittest.TestCase):
         status, _ = self.request('/api/ask', 'POST', {'text': 'hello'}, {'Origin': 'http://other.example'})
         self.assertEqual(status, 403)
 
+    def test_ask_accepts_origin(self):
+        status, data = self.request('/api/ask', 'POST', {
+            'text': '给我推荐几个餐馆', 'origin': {'lng': 120.292, 'lat': 31.566, 'name': '我的位置'}})
+        self.assertEqual(status, 200)
+        self.assertEqual(data['origin']['status'], 'ok')
+        self.assertTrue(data['query']['origin_lng'])
+        self.assertEqual(data['intent']['assumed']['hotel_id'], 'origin')
+
+    def test_ask_rejects_unknown_or_malformed_origin(self):
+        for body in ({'text': 'x', 'extra': 1}, {'text': 'x', 'origin': 'here'}):
+            with self.subTest(body=body):
+                self.assertEqual(self.request('/api/ask', 'POST', body)[0], 400)
+
     def test_cross_origin(self):
         status, _ = self.request('/api/corrections', 'POST', {}, {'Origin': 'http://other.example'})
         self.assertEqual(status, 403)

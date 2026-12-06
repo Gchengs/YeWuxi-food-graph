@@ -31,6 +31,14 @@ import {
 } from './js/map.js';
 import { openCorrection, openDataCard, openEvidence, submitCorrection } from './js/dialogs.js';
 
+const SORT_LABELS = {
+  distance: '离我最近',
+  price: '最便宜',
+  rating: '口碑最好',
+  late: '营业到最晚',
+  heritage: '最老/最地道',
+};
+
 let debounceTimer;
 let ratingStars = 0;
 const trip = { active: false, routeId: '', pendingPrompt: false };
@@ -48,6 +56,8 @@ const ASK_SUGGESTIONS = [
   '南长街附近有什么营业到23点后的甜品？',
   '步行5分钟能找到人均20以内的馄饨吗？',
   '崇安寺附近人均60以内有什么？',
+  '给我推荐几个餐馆',
+  '附近最近的',
 ];
 
 function showAskSuggestions() {
@@ -96,18 +106,26 @@ function renderAskAnswer(data) {
   if ((query.avoid || []).length) chips.push(`避开${query.avoid.map((item) => labels[item] || item).join('、')}`);
   if (query.category) chips.push(query.category);
   if (query.q) chips.push(query.q);
+  if (query.sort && query.sort !== 'score') chips.push(`按${SORT_LABELS[query.sort] || query.sort}排序`);
   if (data.intent?.tool === 'route') chips.push('夜间路线');
+  const origin = data.origin;
+  if (origin?.status === 'ok') chips.push(`起点：${origin.name}`);
+  if (origin?.status === 'out_of_range') chips.push(`起点：${origin.name}`);
   const children = [
     node('p', 'ask-answer-kicker', method + (chips.length ? ` · ${chips.join(' · ')}` : '')),
     node('p', 'ask-answer-text', data.answer || '已按这句话更新筛选。'),
   ];
+  // 系统假设与降级说明必须可见：不能让默认值看起来像用户自己给的条件。
+  (data.intent?.notes || []).slice(0, 3).forEach((note) => {
+    children.push(node('p', 'ask-answer-cite', note));
+  });
   const retrieval = data.retrieval;
   if (retrieval && retrieval.chunks) {
     const refs = (retrieval.citations || [])
       .map((citation) => `[${citation.evidence_id || citation.chunk_id}]`)
       .slice(0, 3);
     children.push(node('p', 'ask-answer-cite',
-      `语义召回 ${retrieval.chunks} 条${refs.length ? ` · 引用 ${refs.join('、')}` : ''}`));
+      `语义召回 ${retrieval.chunks} 条${refs.length ? ` · 引用 ${refs.join('、')}` : ''}（仅标注，不改变硬约束与排序）`));
   }
   $('askAnswer').replaceChildren(...children);
   show($('askAnswer'), true);
@@ -340,7 +358,7 @@ function syncLocateButtons() {
   if (manual) manual.setAttribute('aria-pressed', String(isManualLocate()));
 }
 
-function applyOrigin(point, source) {
+function applyOrigin(point, source, { refreshNow = true } = {}) {
   state.origin = {
     lng: point.lng,
     lat: point.lat,
@@ -352,7 +370,7 @@ function applyOrigin(point, source) {
   flyToPoint(state.origin);
   syncLocateButtons();
   setLocateStatus(`已按「${state.origin.name}」计算步行与路线（${point.lng.toFixed(5)}, ${point.lat.toFixed(5)}）。点「重置筛选」可回到入住酒店。`);
-  refresh();
+  if (refreshNow) refresh();
 }
 
 function syncLocateUI() {
@@ -366,23 +384,42 @@ function syncLocateUI() {
 }
 
 function autoLocate() {
-  if (typeof navigator === 'undefined' || !navigator.geolocation) {
-    setLocateStatus('当前浏览器不支持定位，请改用手动定位。');
-    toast('当前浏览器不支持定位，请改用手动定位。');
-    return;
-  }
-  setLocateStatus('正在获取浏览器定位…');
-  navigator.geolocation.getCurrentPosition(
-    (position) => {
-      const converted = wgs84ToGcj02(position.coords.longitude, position.coords.latitude);
-      applyOrigin(converted, 'gps');
-    },
-    (error) => {
-      setLocateStatus(`自动定位失败：${error?.message || '未授权'}。可点「手动定位」后在地图上落针。`);
-      toast('自动定位失败，可改用手动定位。');
-    },
-    { enableHighAccuracy: true, timeout: 8000, maximumAge: 60000 },
-  );
+  locateOrigin().then((ok) => {
+    if (!ok) toast('自动定位失败，可改用手动定位。');
+  });
+}
+
+// 定位包成 Promise：开放式问句要先拿到位置再问，失败也不能卡住流程。
+function locateOrigin() {
+  return new Promise((resolve) => {
+    if (typeof navigator === 'undefined' || !navigator.geolocation) {
+      setLocateStatus('当前浏览器不支持定位，请改用手动定位。');
+      resolve(false);
+      return;
+    }
+    setLocateStatus('正在获取浏览器定位…');
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        const converted = wgs84ToGcj02(position.coords.longitude, position.coords.latitude);
+        applyOrigin(converted, 'gps', { refreshNow: false });
+        resolve(true);
+      },
+      (error) => {
+        setLocateStatus(`自动定位失败：${error?.message || '未授权'}。已按覆盖区计算；可点「手动定位」后在地图上落针。`);
+        resolve(false);
+      },
+      { enableHighAccuracy: true, timeout: 8000, maximumAge: 60000 },
+    );
+  });
+}
+
+// 无锚点、无参数的开放式问句（如「给我推荐几个餐馆」）才需要自动定位；
+// 说了酒店/片区或给了时间预算步行，就不必打扰用户去授权。
+const ANCHOR_HINT = /住|酒店|民宿|清名桥|南长街|崇安寺|南禅寺|片区/;
+const PARAM_HINT = /\d|人均|预算|步行|走路|分钟|点|元|块/;
+
+function needsAutoLocate(text) {
+  return !state.origin && !ANCHOR_HINT.test(text) && !PARAM_HINT.test(text);
 }
 
 function toggleManualLocate() {
@@ -440,13 +477,29 @@ async function submitAsk() {
   show(answer, false);
   hideAskSuggestions();
   try {
+    // 开放式问句先自动定位：没有位置就只能落到任意一家酒店，结果会误导人。
+    if (needsAutoLocate(text)) {
+      submit.textContent = '正在定位…';
+      await locateOrigin();
+      submit.textContent = '正在理解…';
+    }
+    const body = { text };
+    if (state.origin) {
+      body.origin = {
+        lng: state.origin.lng,
+        lat: state.origin.lat,
+        name: state.origin.name || '我的位置',
+        source: state.origin.source || 'gps',
+      };
+    }
     const data = await api('/api/ask', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ text }),
+      body: JSON.stringify(body),
     });
     renderAskAnswer(data);
     applyIntent(data.intent?.fields || {});
+    state.sort = data.intent?.fields?.sort && data.intent.fields.sort !== 'score' ? data.intent.fields.sort : '';
     state.askRoute = data.intent?.tool === 'route' ? data.result?.route || null : null;
     await refresh();
     const tool = data.intent?.tool || 'recommend';
@@ -622,8 +675,9 @@ $('resetFilters').addEventListener('click', () => {
   }
   updateRangeLabels();
   syncAvoidChips();
-  // 重置筛选同时取消定位起点，回到「按入住酒店计算」。
+  // 重置筛选同时取消定位起点与排序意图，回到「按入住酒店计算」。
   state.origin = null;
+  state.sort = '';
   syncLocateUI();
   refresh();
 });

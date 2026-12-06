@@ -6,6 +6,7 @@ from dataclasses import dataclass, replace
 from datetime import datetime, timedelta, timezone
 from math import asin, ceil, cos, radians, sin, sqrt
 
+from .lexicon import SORT_KEYS
 from .schema import (ALLERGENS, COORDINATE_SYSTEM, DEFAULT_STRONG_SOURCE_TYPES,
                      EVIDENCE_MAX_AGE_DAYS, TIMEZONE)
 
@@ -72,11 +73,12 @@ class Query:
     origin_lng: float = None
     origin_lat: float = None
     origin_name: str = ''
+    sort: str = 'score'
 
     @classmethod
     def from_params(cls, params, data):
         allowed = {'hotel_id', 'at', 'budget', 'max_walk_minutes', 'avoid', 'category', 'q', 'area_id', 'limit', 'duration',
-                   'origin_lng', 'origin_lat', 'origin_name'}
+                   'origin_lng', 'origin_lat', 'origin_name', 'sort'}
         if set(params) - allowed:
             raise ValueError('存在未知筛选参数')
         # 数据集可在顶层声明自己的默认预算/步行/时长；旧 demo/frozen 无此字段时沿用 40/15/60。
@@ -112,6 +114,9 @@ class Query:
         origin_name = params.get('origin_name', '').strip()[:40]
         if origin_lng is not None and not origin_name:
             origin_name = '我的位置'
+        sort = params.get('sort', 'score').strip() or 'score'
+        if sort not in SORT_KEYS:
+            raise ValueError('排序方式不存在')
         return cls(hotel_id=hotel_id, at=parse_at(params.get('at') or data.get('demo_at') or DEMO_AT),
                    budget=number('budget', defaults.get('budget', 40), 1, 1000),
                    max_walk_minutes=number('max_walk_minutes', defaults.get('max_walk_minutes', 15), 1, 60, True),
@@ -119,7 +124,7 @@ class Query:
                    q=params.get('q', '').strip(), area_id=area,
                    limit=number('limit', 10, 1, 50, True),
                    duration=number('duration', defaults.get('duration', 60), 20, 120, True),
-                   origin_lng=origin_lng, origin_lat=origin_lat, origin_name=origin_name)
+                   origin_lng=origin_lng, origin_lat=origin_lat, origin_name=origin_name, sort=sort)
 
     def public(self):
         return {**self.__dict__, 'at': self.at.isoformat(), 'avoid': list(self.avoid)}
@@ -212,11 +217,46 @@ def hotel_factor(link_ids, return_minutes, max_walk_minutes):
     return 0.6 * linked + 0.4 * ease
 
 
-def hotel_reason(link_ids, back):
+def hotel_reason(link_ids, back, anchored=False, anchor_name=''):
+    if anchored:
+        return (f'起点：{anchor_name}（定位起点，与入住酒店无关）；'
+                f'吃完回起点估算步行 {back["walk_minutes"]} 分钟（约 {back["estimated_walk_m"]} 米，非导航）')
     linked_text = (f'已核验邻近当前入住酒店（证据 {"、".join(link_ids)}）' if link_ids
                    else '未登记与当前入住酒店的邻近关系')
     return (f'酒店关联：{linked_text}；吃完返酒店估算步行 {back["walk_minutes"]} 分钟'
             f'（约 {back["estimated_walk_m"]} 米，非导航）')
+
+
+def _anchor(data, query, origin=None):
+    """返回 (步行起点, 是否以用户定位为起点)。
+
+    段内起点（路线第二站从第一站出发）不算定位起点，酒店关联因子保持原口径，
+    以免改动既有路线打分；只有用户真的按「我的位置」出发时，才不再引用他没住的酒店。
+    """
+    hotel = next(h for h in data['hotels'] if h['id'] == query.hotel_id)
+    if origin is not None:
+        return origin, False
+    return query.origin(hotel), query.origin_lng is not None
+
+
+def sort_key(item, sort='score'):
+    """排序主序：默认按可解释综合分；用户明确要「最近/最便宜/口碑/最晚/最老」时切换。
+
+    硬约束、准入与分数计算都不变，这里只换主序，同分仍按综合分与店铺编号兜底，保证确定性。
+    """
+    shop = item['shop']
+    if sort == 'distance':
+        return (item['walk_minutes'], -item['score'], shop['id'])
+    if sort == 'price':
+        return (shop['avg_price'], -item['score'], shop['id'])
+    if sort == 'rating':
+        return (-(shop.get('rating') or 0), -item['score'], shop['id'])
+    if sort == 'late':
+        closes = item.get('closes_at')
+        return (-(parse_at(closes).timestamp() if closes else 0), -item['score'], shop['id'])
+    if sort == 'heritage':
+        return (-(shop.get('heritage_years') or 0), -item['score'], shop['id'])
+    return (-item['score'], shop['id'])
 
 
 def candidate(data, shop, query, origin=None, levels=('A',)):
@@ -260,9 +300,9 @@ def eligible(data, shop, query, origin=None, departure=None, levels=('A',)):
     if evidence is None:
         return None, '营业证据缺失过期或冲突'
     evidence_ids, fresh_until = evidence
-    hotel = next(h for h in data['hotels'] if h['id'] == query.hotel_id)
-    link_ids = hotel_link(data, shop, query.hotel_id)
-    back = return_leg(shop, hotel)
+    anchor, user_anchored = _anchor(data, query, origin)
+    link_ids = [] if user_anchored else hotel_link(data, shop, query.hotel_id)
+    back = return_leg(shop, anchor)
     factors = {'quality': quality_factor(shop), 'distance': max(0, 1 - minutes / query.max_walk_minutes),
                'value': max(0, 1 - price / query.budget),
                'heritage': min(1, (shop.get('heritage_years') or 0) / 30),
@@ -273,7 +313,7 @@ def eligible(data, shop, query, origin=None, departure=None, levels=('A',)):
                f'人均约 {price:g} 元，预算内',
                f'预计 {arrival:%H:%M} 到店，{end:%H:%M} 用餐结束；公示营业至 {closes:%m-%d %H:%M}',
                '招牌：' + '、'.join(shop['signature_dishes']),
-               hotel_reason(link_ids, back),
+               hotel_reason(link_ids, back, user_anchored, anchor['name']),
                f'营业证据 {len(evidence_ids)} 条，有效至 {fresh_until:%Y-%m-%d %H:%M}（非实时）']
     if query.avoid:
         reasons.append('忌口基于申报字段；交叉接触情况须向商家确认')
@@ -281,6 +321,7 @@ def eligible(data, shop, query, origin=None, departure=None, levels=('A',)):
             'distance_m': d, 'estimated_walk_m': estimated, 'walk_minutes': minutes,
             'arrival_at': arrival.isoformat(), 'service_end_at': end.isoformat(), 'closes_at': closes.isoformat(),
             'hotel_linked': bool(link_ids), 'hotel_link_evidence_ids': link_ids, 'return_to_hotel': back,
+            'anchor_name': anchor['name'], 'anchored_on_origin': user_anchored,
             'reasons': reasons, 'evidence_ids': evidence_ids, 'fresh_until': fresh_until.isoformat()}, None
 
 
@@ -306,8 +347,8 @@ def unavailable_item(data, shop, query, origin=None, levels=('A',)):
     factors = {'quality': quality_factor(shop), 'distance': max(0, 1 - minutes / query.max_walk_minutes),
                'value': max(0, 1 - price / query.budget),
                'heritage': min(1, (shop.get('heritage_years') or 0) / 30), 'night': 0,
-               'hotel': hotel_factor(hotel_link(data, shop, query.hotel_id),
-                                     return_leg(shop, next(h for h in data['hotels'] if h['id'] == query.hotel_id))['walk_minutes'],
+               'hotel': hotel_factor([] if _anchor(data, query, origin)[1] else hotel_link(data, shop, query.hotel_id),
+                                     return_leg(shop, _anchor(data, query, origin)[0])['walk_minutes'],
                                      query.max_walk_minutes)}
     score = round(100 * sum(POLICY['weights'][k] * v for k, v in factors.items()), 2)
     reasons = [f'估算步行 {minutes} 分钟（约 {estimated} 米，非导航）',
@@ -370,7 +411,7 @@ def candidate_pool(data, query, max_walk_m=None, candidate_ids=None, levels=POOL
         if max_walk_m is not None and item['estimated_walk_m'] > max_walk_m:
             continue
         pool.append(item)
-    pool.sort(key=lambda item: (-item['score'], item['shop']['id']))
+    pool.sort(key=lambda item: sort_key(item, query.sort))
     return pool, not_open
 
 
@@ -390,7 +431,7 @@ def recommend(data, query, max_walk_m=None, candidate_ids=None):
             alt = unavailable_item(data, shop, query)
             if alt and (max_walk_m is None or alt['estimated_walk_m'] <= max_walk_m):
                 unavailable.append(alt)
-    items.sort(key=lambda item: (-item['score'], item['shop']['id']))
+    items.sort(key=lambda item: sort_key(item, query.sort))
     unavailable.sort(key=lambda item: (item['status'] != 'closed', -item['score'], item['shop']['id']))
     result = {'items': items[:query.limit], 'total': len(items), 'excluded': excluded,
               'unavailable': unavailable[:query.limit], 'unavailable_total': len(unavailable),

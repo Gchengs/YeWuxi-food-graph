@@ -14,7 +14,11 @@ export const state = {
   detailsRequest: 0,
   // 定位起点：自动定位或手动落针后，步行与路线都从这里出发；为空时回落到入住酒店。
   origin: null,
+  // 排序意图：问句里说了「最近的/最便宜的」时由后端给出，其余时候回到综合分。
+  sort: '',
 };
+
+const SORT_KEYS = ['score', 'distance', 'price', 'rating', 'late', 'heritage'];
 
 export async function api(path, options) {
   const response = await fetch(path, options);
@@ -49,6 +53,7 @@ export function params() {
     p.set('origin_lat', String(state.origin.lat));
     p.set('origin_name', state.origin.name || '我的位置');
   }
+  if (state.sort && state.sort !== 'score') p.set('sort', state.sort);
   return p;
 }
 
@@ -120,5 +125,7 @@ export function restoreFilters() {
   state.origin = p.has('origin_lng') && p.has('origin_lat') && Number.isFinite(originLng) && Number.isFinite(originLat)
     ? { lng: originLng, lat: originLat, name: p.get('origin_name') || '我的位置', source: 'url' }
     : null;
+  const sort = p.get('sort');
+  state.sort = SORT_KEYS.includes(sort) ? sort : '';
   updateRangeLabels();
 }

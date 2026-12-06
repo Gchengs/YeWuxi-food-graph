@@ -15,8 +15,8 @@ from urllib.error import HTTPError
 from urllib.parse import urlsplit
 from urllib.request import Request, urlopen
 
-from . import rag
-from .domain import DEMO_AT, TZ, Query, parse_at, plan_route, recommend
+from . import lexicon, rag
+from .domain import DEMO_AT, TZ, Query, distance_m, parse_at, plan_route, recommend
 from .schema import ALLERGENS
 
 DEFAULT_BASE_URL = 'http://127.0.0.1:3001/v1'   # FreeLLMAPI 默认端口；也可指向 DeepSeek 等兼容端点
@@ -24,11 +24,28 @@ DEFAULT_MODEL = 'auto:fast'
 KEY_FILE = Path(__file__).resolve().parents[1] / 'data' / '.llm_key'
 
 STOP_ALIASES = {'酒店', '民宿', '夜栖酒店', '演示', '片区'}
-AVOID_WORDS = {'海鲜': 'seafood', '花生': 'peanut', '牛奶': 'milk', '奶制品': 'milk', '鸡蛋': 'egg'}
 AVOID_LABELS = {'seafood': '海鲜', 'peanut': '花生', 'milk': '乳制品', 'egg': '蛋类'}
+SORT_LABELS = {'distance': '离我最近', 'price': '最便宜', 'rating': '口碑最好',
+               'late': '营业到最晚', 'heritage': '最老/最地道'}
 CN_DIGITS = {'零': 0, '一': 1, '二': 2, '两': 2, '三': 3, '四': 4, '五': 5, '六': 6, '七': 7, '八': 8, '九': 9}
+CN_TOKEN = r'[零一二两三四五六七八九十百\d]'
 QUERY_HINT = re.compile(r'吃|店|夜|住|酒店|人均|预算|步行|路线|行程|推荐|附近|宵夜|夜宵')
 SEMANTIC_HINT = re.compile(r'氛围|本地人|老店|拍照|故事|清淡|特色|巷子|隐藏|宝藏|适合|感觉|地道|传统|热的|甜品|小吃|小笼|面馆')
+
+BUDGET_PATTERNS = (rf'人均\s*({CN_TOKEN}{{1,4}})', rf'预算\s*({CN_TOKEN}{{1,4}})',
+                   rf'不超过\s*({CN_TOKEN}{{1,4}})', rf'({CN_TOKEN}{{1,4}})\s*(?:元|块|块钱)')
+WALK_PATTERNS = (rf'(?:步行|走路|走|溜达)\s*({CN_TOKEN}{{1,3}})\s*分钟',
+                 rf'({CN_TOKEN}{{1,3}})\s*分钟(?:内|以内|之内|路程)')
+LIMIT_PATTERNS = ((r'(?:前|top\s*)?(\d{1,2})\s*家', None), (rf'({CN_TOKEN}{{1,3}})\s*家', None),
+                  (r'几个|几家', 3), (r'两三家|三四家', 3))
+RELATIVE_RE = re.compile(r'(半小时|(\d{1,3}|[零一二两三四五六七八九十]{1,3})\s*个?小时|'
+                         r'(\d{1,3}|[零一二两三四五六七八九十]{1,3})\s*分钟)\s*(?:后|之后|以后)')
+DAY_WORDS = (('后天', 2), ('明天', 1), ('今晚', 0), ('今天', 0))
+
+# 定位锚点：与 domain.Query.from_params 的坐标范围一致；超出覆盖半径就回落到最近片区中心。
+WUXI_BOUNDS = (119.0, 122.5, 30.5, 33.0)
+COVERAGE_RADIUS_KM = 15.0
+AUTO_WALK_TARGETS = (30, 45)
 
 
 def _cn_number(value):
@@ -40,6 +57,43 @@ def _cn_number(value):
         tens, _, ones = value.partition('十')
         return (CN_DIGITS.get(tens, 1) if tens else 1) * 10 + (CN_DIGITS.get(ones, 0) if ones else 0)
     return CN_DIGITS.get(value[0])
+
+
+def _cn_int(token):
+    """阿拉伯数字或中文数字 → int；口语「一百五」按 150 理解。无法解析返回 None。"""
+    if not token:
+        return None
+    token = token.strip()
+    if token.isdigit():
+        return int(token)
+    if '百' in token:
+        hundreds, _, rest = token.partition('百')
+        base = (CN_DIGITS.get(hundreds, 1) if hundreds else 1) * 100
+        if not rest:
+            return base
+        if '十' in rest:
+            return base + (_cn_number(rest) or 0)
+        return base + (CN_DIGITS.get(rest[0], 0) * 10 if len(rest) == 1 else 0)
+    return _cn_number(token)
+
+
+def _parse_relative(text, base):
+    """相对时间：现在 / 今晚 / 明天 / 半小时后 / N 分钟后。只在没有绝对时刻时生效。"""
+    match = RELATIVE_RE.search(text)
+    if match:
+        if match.group(1).startswith('半'):
+            return base + timedelta(minutes=30)
+        value = _cn_int(match.group(2) or match.group(3))
+        if value:
+            return base + timedelta(minutes=value * 60 if match.group(2) else value)
+    if re.search(r'现在|此刻|马上|立刻', text):
+        return base
+    for word, days in DAY_WORDS:
+        if word in text:
+            if days == 0:
+                return base
+            return (base + timedelta(days=days)).replace(hour=19, minute=0, second=0, microsecond=0)
+    return None
 
 
 def _aliases(name):
@@ -101,16 +155,20 @@ def _parse_clock(text, base):
 
 
 def parse_rules(text, data, base=None):
-    """Extract Query fields without any network access. `covered` counts explicit signals."""
+    """Extract Query fields without any network access. `covered` counts explicit signals.
+
+    `given` 记录这句话里用户**真的说了**的槽位；其余槽位一律是系统假设，
+    由 `ask()` 标注来源，避免把默认值说成用户条件。
+    """
     base = base or parse_at(data.get('demo_at') or DEMO_AT)
     notes = []
     covered = 0
+    given = set()
     hotel_id = data['hotels'][0]['id'] if data['hotels'] else 'H01'
     area_id = ''
     defaults = data.get('defaults') if isinstance(data.get('defaults'), dict) else {}
     budget = defaults.get('budget', 40)
     walk_minutes = defaults.get('max_walk_minutes', 15)
-    avoid = []
     category = ''
     q = ''
     limit = 10
@@ -136,85 +194,171 @@ def parse_rules(text, data, base=None):
     if chosen_hotel:
         hotel_id = chosen_hotel[0]
         covered += 1
+        given.add('hotel_id')
     elif chosen_area:
         area_id = chosen_area
         hotel_id = next((h['id'] for h in data['hotels'] if h.get('area_id') == area_id), hotel_id)
         covered += 1
+        given.add('area_id')
 
-    for pattern in (r'人均\s*(\d{1,4})', r'预算\s*(\d{1,4})', r'不超过\s*(\d{1,4})', r'(\d{1,4})\s*(?:元|块)'):
+    for pattern in BUDGET_PATTERNS:
         match = re.search(pattern, text)
         if match:
-            value = int(match.group(1))
-            if 1 <= value <= 1000:
+            value = _cn_int(match.group(1))
+            if value is not None and 1 <= value <= 1000:
                 budget = value
                 covered += 1
+                given.add('budget')
             break
 
     walk_matched = False
-    for pattern in (r'步行\s*(\d{1,2})\s*分钟', r'走\s*(\d{1,2})\s*分钟', r'(\d{1,2})\s*分钟(?:内|以内|之内)'):
+    for pattern in WALK_PATTERNS:
         match = re.search(pattern, text)
         if match:
-            value = int(match.group(1))
-            if 1 <= value <= 60:
+            value = _cn_int(match.group(1))
+            if value is not None and 1 <= value <= 60:
                 walk_minutes = value
                 walk_matched = True
                 covered += 1
+                given.add('max_walk_minutes')
             break
 
-    if re.search(r'不吃|不想吃|忌口|过敏|避免|不能吃', text):
-        for word, code in AVOID_WORDS.items():
-            if word in text and code not in avoid:
-                avoid.append(code)
-        if not avoid and '辣' in text:
-            notes.append('数据没有辣度硬过滤字段，已忽略“不吃辣”')
-        if avoid:
-            covered += 1
+    avoid = list(lexicon.resolve_allergens(text))
+    if avoid:
+        covered += 1
+        given.add('avoid')
+    elif lexicon.AVOID_TRIGGER.search(text) and '辣' in text:
+        notes.append('数据没有辣度硬过滤字段，已忽略“不吃辣”')
 
-    for item in sorted({s['category'] for s in data['shops']}, key=len, reverse=True):
-        if item in ('夜宵', '宵夜'):
-            continue
-        if item in text:
-            category = item
-            covered += 1
-            break
+    # 类别先按数据集真实类别名精确命中，再按口语别名归一；映射不到的说法留给语义召回与模型。
+    category, _, unresolved = lexicon.resolve_category(text, {s['category'] for s in data['shops']})
+    if category:
+        covered += 1
+        given.add('category')
 
     for name in sorted({d['name'] for d in data.get('dishes', [])}, key=len, reverse=True):
         if name in text:
             q = name
             category = ''
             covered += 1
+            given.add('q')
             break
 
+    soft = lexicon.detect_soft(text)
+    if soft:
+        notes.append('「' + '、'.join(lexicon.soft_label(key) for key in soft)
+                     + '」在库内多为未核验字段，只做标注，不作为硬过滤。')
+    sort = lexicon.detect_sort(text)
+    if sort:
+        covered += 1
+        given.add('sort')
+    # 泛指「想吃点什么」和软偏好都不是硬约束，不计入 covered，
+    # 否则会像过去「部分覆盖即放弃模型」那样把模型挡在门外。
+    generic = lexicon.is_generic_food(text)
+
     at = _parse_clock(text, base)
+    at_explicit = bool(at)
     if at:
         covered += 1
+        given.add('at')
+        for word, days in DAY_WORDS:
+            if days and word in text:
+                at = at + timedelta(days=days)
+                break
     else:
-        at = base
+        at = _parse_relative(text, base)
+        if at is not None:
+            covered += 1
+        else:
+            at = base
 
     if re.search(r'路线|行程|安排|规划|怎么走|回酒店|返程|吃完', text):
         tool = 'route'
         covered += 1
+        given.add('tool')
     hours = re.search(r'(\d{1,3}|[一二两三四五六七八九十]{1,3})\s*(?:个)?小时', text)
     if hours:
-        value = int(hours.group(1)) if hours.group(1).isdigit() else _cn_number(hours.group(1))
+        value = _cn_int(hours.group(1))
         if value:
             duration = max(20, min(120, value * 60))
             covered += 1
+            given.add('duration')
     elif tool == 'route' and not walk_matched:
         minutes = re.search(r'(\d{1,3})\s*分钟', text)
         if minutes:
             duration = max(20, min(120, int(minutes.group(1))))
             covered += 1
+            given.add('duration')
 
-    count = re.search(r'(?:前|top\s*)?(\d{1,2})\s*家', text)
-    if count and 1 <= int(count.group(1)) <= 50:
-        limit = int(count.group(1))
-        covered += 1
+    for pattern, fixed in LIMIT_PATTERNS:
+        match = re.search(pattern, text)
+        if not match:
+            continue
+        value = fixed if fixed is not None else _cn_int(match.group(1))
+        if value is not None and 1 <= value <= 50:
+            limit = value
+            covered += 1
+            given.add('limit')
+        break
 
     return {'fields': {'hotel_id': hotel_id, 'area_id': area_id, 'at': at, 'budget': budget,
                        'max_walk_minutes': walk_minutes, 'avoid': tuple(avoid),
-                       'category': category, 'q': q, 'limit': limit, 'duration': duration, 'tool': tool},
-            'covered': covered, 'notes': notes}
+                       'category': category, 'q': q, 'limit': limit, 'duration': duration, 'tool': tool,
+                       'sort': sort or 'score', 'soft': tuple(soft)},
+            'covered': covered, 'notes': notes, 'given': given, 'at_explicit': at_explicit,
+            'unresolved': tuple(unresolved), 'generic': generic}
+
+
+
+def resolve_origin(origin, data):
+    """把前端传来的定位点变成可用锚点。
+
+    坐标越界或远离覆盖区时不报错（远程访问、定位漂移都会发生），改为回落到最近片区中心，
+    并在 `note` 里说明距离；这样「无上下文查询」在任何定位结果下都能给出可读答案。
+    """
+    if not isinstance(origin, dict):
+        return None
+    lng, lat = origin.get('lng'), origin.get('lat')
+    if isinstance(lng, bool) or isinstance(lat, bool):
+        return None
+    if not isinstance(lng, (int, float)) or not isinstance(lat, (int, float)):
+        return None
+    name = str(origin.get('name') or '我的位置').strip()[:40] or '我的位置'
+    areas = data.get('areas') or []
+    point = {'lng': float(lng), 'lat': float(lat)}
+    nearest = min(areas, key=lambda area: distance_m(point, area)) if areas else None
+    distance_km = round(distance_m(point, nearest) / 1000, 1) if nearest else None
+    in_bounds = WUXI_BOUNDS[0] <= lng <= WUXI_BOUNDS[1] and WUXI_BOUNDS[2] <= lat <= WUXI_BOUNDS[3]
+    if in_bounds and (distance_km is None or distance_km <= COVERAGE_RADIUS_KM):
+        return {'status': 'ok', 'lng': float(lng), 'lat': float(lat), 'name': name,
+                'distance_km': distance_km, 'area_id': nearest['id'] if nearest else ''}
+    if nearest is None:
+        return None
+    covered = '、'.join(area['name'] for area in areas)
+    return {'status': 'out_of_range', 'lng': nearest['lng'], 'lat': nearest['lat'],
+            'name': f"{nearest['name']}（片区中心）", 'distance_km': distance_km,
+            'area_id': nearest['id'],
+            'note': (f'你的定位距本库覆盖区约 {distance_km} 公里；本库只覆盖{covered}，'
+                     f'已改按最近的「{nearest["name"]}」中心计算。')}
+
+
+def _infer_budget(data, origin_info, radius_m=3000):
+    """未指定预算时，按起点附近 A 级店价格分布的 75 分位给一个可解释的默认档。"""
+    prices = []
+    for shop in data['shops']:
+        price = shop.get('avg_price')
+        if shop.get('data_level') != 'A' or not isinstance(price, (int, float)):
+            continue
+        if distance_m({'lng': origin_info['lng'], 'lat': origin_info['lat']}, shop) <= radius_m:
+            prices.append(float(price))
+    if not prices:
+        prices = [float(shop['avg_price']) for shop in data['shops']
+                  if shop.get('data_level') == 'A' and isinstance(shop.get('avg_price'), (int, float))]
+    if not prices:
+        return None
+    prices.sort()
+    value = prices[min(len(prices) - 1, int(len(prices) * 0.75))]
+    return max(20, min(200, int(round(value / 10.0) * 10)))
 
 
 class DailyTokenBudget:
@@ -303,7 +447,7 @@ class Assistant:
     def llm_enabled(self):
         return bool(self.api_key)
 
-    def ask(self, text, data):
+    def ask(self, text, data, origin=None):
         if not isinstance(text, str):
             raise ValueError('请用一句话描述需求')
         text = ' '.join(text.split())
@@ -311,21 +455,69 @@ class Assistant:
             raise ValueError('描述须为1至200字')
 
         intent = self._intent(text, data)
-        fields = intent['fields']
+        fields = dict(intent['fields'])
+        given = intent['given']
+        notes = list(intent['notes'])
+
+        origin_info = resolve_origin(origin, data)
+        if origin_info:
+            if origin_info.get('note'):
+                notes.append(origin_info['note'])
+            elif (origin_info.get('distance_km') or 0) > 3:
+                notes.append(f"你距本库覆盖区约 {origin_info['distance_km']} 公里，结果按你的位置计算。")
+
+        # 假设来源：用户说的 / 定位推断 / 系统默认，逐项标注，绝不把默认值说成用户条件。
+        assumed = {key: ('user' if key in given else 'default')
+                   for key in ('hotel_id', 'area_id', 'at', 'budget', 'max_walk_minutes', 'avoid',
+                               'category', 'q', 'limit', 'duration', 'tool', 'sort')}
+        assumed['at'] = 'user' if intent['at_explicit'] else 'snapshot'
+        if origin_info:
+            assumed['hotel_id'] = 'user' if 'hotel_id' in given else 'origin'
+            if 'budget' not in given:
+                inferred = _infer_budget(data, origin_info)
+                if inferred:
+                    fields['budget'] = inferred
+                    assumed['budget'] = 'origin'
+        elif 'hotel_id' not in given and 'area_id' not in given:
+            hotel = next((h for h in data['hotels'] if h['id'] == fields['hotel_id']), None)
+            notes.append(f"未识别到入住酒店或定位，已按「{hotel['name'] if hotel else fields['hotel_id']}」作为步行起点。")
+
         params = {'hotel_id': fields['hotel_id'], 'at': fields['at'].isoformat(),
                   'budget': str(fields['budget']), 'max_walk_minutes': str(fields['max_walk_minutes']),
                   'avoid': ','.join(fields['avoid']),
                   'category': fields['category'], 'q': fields['q'], 'limit': str(fields['limit']),
-                  'duration': str(fields['duration'])}
+                  'duration': str(fields['duration']), 'sort': fields['sort']}
         if fields['area_id']:
             params['area_id'] = fields['area_id']
+        if origin_info:
+            params['origin_lng'] = str(origin_info['lng'])
+            params['origin_lat'] = str(origin_info['lat'])
+            params['origin_name'] = origin_info['name']
         query = Query.from_params(params, data)
-        retrieval, candidate_ids = (None, None)
-        if fields['tool'] != 'route':
-            retrieval, candidate_ids = self._retrieve(text, query)
-        result = (plan_route(data, query) if fields['tool'] == 'route'
-                  else recommend(data, query, candidate_ids=candidate_ids))
-        answer = narrate(result, query, fields)
+
+        open_ended = intent['covered'] == 0 or bool(intent['unresolved']) or intent['generic']
+        retrieval = None if fields['tool'] == 'route' else self._retrieve(text, query, open_ended)
+        if fields['tool'] == 'route':
+            result = plan_route(data, query)
+        else:
+            result = recommend(data, query)
+            # 默认步行范围内没有可去的店时自动放宽一次，并说明是系统放宽的。
+            if not result.get('items') and 'max_walk_minutes' not in given and origin_info:
+                for target in AUTO_WALK_TARGETS:
+                    if target <= fields['max_walk_minutes']:
+                        continue
+                    probe_params = {**params, 'max_walk_minutes': str(target)}
+                    probe_query = Query.from_params(probe_params, data)
+                    probe_result = recommend(data, probe_query)
+                    if probe_result.get('items'):
+                        params, query, result = probe_params, probe_query, probe_result
+                        fields['max_walk_minutes'] = target
+                        assumed['max_walk_minutes'] = 'auto_expanded'
+                        notes.append(f'默认步行范围内没有可去的店，已自动放宽到 {target} 分钟。')
+                        break
+            self._annotate(result, retrieval, fields['soft'])
+
+        answer = narrate(result, query, fields, assumed)
         if retrieval and retrieval.get('chunks') and 'route' not in result:
             citations = retrieval.get('citations', [])
             refs = [citation['evidence_id'] for citation in citations if citation.get('evidence_id')][:3]
@@ -341,40 +533,67 @@ class Assistant:
                 answer = candidate
                 polished = True
 
-        notes = list(intent['notes'])
         if intent['covered'] == 0 and not intent['llm_called']:
-            notes.append('未识别到明确筛选项，已使用默认演示条件')
+            if intent['unresolved']:
+                notes.append('「' + '、'.join(intent['unresolved'])
+                             + '」不在库内品类中，已改用语义召回，硬约束与排序规则不变。')
+            else:
+                notes.append('未识别到明确筛选项，已使用默认演示条件')
         return {'answer': answer,
                 'intent': {'method': intent['method'], 'tool': fields['tool'], 'covered': intent['covered'],
                            'fields': {'hotel_id': fields['hotel_id'], 'area_id': fields['area_id'],
                                       'at': fields['at'].isoformat(), 'budget': fields['budget'],
                                       'max_walk_minutes': fields['max_walk_minutes'],
                                       'avoid': list(fields['avoid']), 'category': fields['category'],
-                                      'q': fields['q'], 'limit': fields['limit'], 'duration': fields['duration']},
+                                      'q': fields['q'], 'limit': fields['limit'], 'duration': fields['duration'],
+                                      'sort': fields['sort'], 'soft': list(fields['soft'])},
+                           'given': sorted(given), 'assumed': assumed,
+                           'unresolved': list(intent['unresolved']), 'generic': intent['generic'],
                            'notes': notes},
+                'origin': origin_info,
                 'query': query.public(), 'result': result, 'retrieval': retrieval,
                 'llm': {'enabled': self.llm_enabled, 'called': intent['llm_called'],
                         'polished': polished, 'tokens_today': self.budget.used},
-                'degraded': intent['covered'] == 0 and not intent['llm_called'], 'mode': data.get('mode', 'demo')}
+                'degraded': (intent['covered'] == 0 and not intent['llm_called']
+                             and not intent['unresolved']),
+                'mode': data.get('mode', 'demo')}
 
-    def _retrieve(self, text, query):
+    def _retrieve(self, text, query, open_ended=False):
+        """语义召回只做「标注 + 引用」，不再充当硬过滤。
+
+        过去召回不足 3 家就整体放弃、够 3 家就变成硬过滤，会把满足硬约束的店挤掉且无法解释；
+        现在硬约束与排序仍完全由 domain 决定，召回结果只写进 `semantic_hit` 供前端展示。
+        """
         index = rag.get_rag_index()
         if not index.available:
-            return None, None
-        if not query.q and not SEMANTIC_HINT.search(text):
-            return None, None
+            return None
+        if not query.q and not open_ended and not SEMANTIC_HINT.search(text):
+            return None
         hits = index.search(text, k=20)
         if hits is None:
-            return None, None
-        if not hits:
-            return {'chunks': 0, 'shop_ids': [], 'citations': []}, None
-        shop_ids = sorted({hit['shop_id'] for hit in hits if hit.get('shop_id')})
-        candidate_ids = set(shop_ids) if len(shop_ids) >= 3 else None
+            return None
+        scores = {}
+        for hit in hits:
+            shop_id = hit.get('shop_id')
+            if shop_id and (shop_id not in scores or hit.get('score', 0) > scores[shop_id]):
+                scores[shop_id] = hit.get('score')
         citations = [{'chunk_id': hit['chunk_id'], 'type': hit.get('type'),
                       'shop_id': hit.get('shop_id'), 'evidence_id': hit.get('evidence_id'),
                       'score': hit.get('score'), 'text': (hit.get('text') or '')[:160]}
                      for hit in hits[:5]]
-        return {'chunks': len(hits), 'shop_ids': shop_ids, 'citations': citations}, candidate_ids
+        return {'chunks': len(hits), 'shop_ids': sorted(scores), 'scores': scores, 'citations': citations}
+
+    @staticmethod
+    def _annotate(result, retrieval, soft):
+        """把语义召回与软偏好写成标注，不改排序、不改准入。"""
+        scores = (retrieval or {}).get('scores') or {}
+        for item in list(result.get('items') or []) + list(result.get('candidates') or []):
+            shop_id = item['shop']['id']
+            item['semantic_hit'] = shop_id in scores
+            if shop_id in scores:
+                item['semantic_score'] = scores[shop_id]
+            if soft:
+                item['soft_matches'] = lexicon.soft_matches(item['shop'], soft)
 
     def _intent(self, text, data):
         key = (id(data), text)
@@ -384,10 +603,14 @@ class Assistant:
             return cached
 
         rules = parse_rules(text, data)
-        fields, method, called = rules['fields'], 'rules', False
+        fields, method, called = dict(rules['fields']), 'rules', False
         notes = list(rules['notes'])
-        if (rules['covered'] == 0 and len(text) >= 4 and QUERY_HINT.search(text)
-                and self.llm_enabled and self.budget.remaining() >= 200):
+        # 规则只覆盖了部分槽位、或口语说法映射不到受控词表时，都要让模型补位；
+        # 过去只有「一个槽位都没识别到」才调用模型，「22:30 想吃火锅」这类句子会直接丢掉类别。
+        needs_llm = bool(rules['unresolved']) or (
+            rules['covered'] == 0 and len(text) >= 4
+            and (QUERY_HINT.search(text) or rules['generic']))
+        if needs_llm and self.llm_enabled and self.budget.remaining() >= 200:
             try:
                 parsed = self._llm_intent(text, data)
             except Exception:
@@ -395,12 +618,17 @@ class Assistant:
             if parsed is not None:
                 called = True
                 if parsed:
-                    fields = {**fields, **parsed}
+                    # 槽位级合并：模型只补用户没明说的槽位，不覆盖规则已经确认的条件。
+                    for name, value in parsed.items():
+                        if name not in rules['given']:
+                            fields[name] = value
                     method = 'llm'
                 else:
                     notes.append('模型未返回可核验字段，已用规则默认值')
         intent = {'fields': fields, 'method': method, 'covered': rules['covered'],
-                  'notes': notes, 'llm_called': called}
+                  'notes': notes, 'llm_called': called, 'given': rules['given'],
+                  'at_explicit': rules['at_explicit'],
+                  'unresolved': rules['unresolved'], 'generic': rules['generic']}
         with self._lock:
             if len(self._cache) >= 128:
                 self._cache.clear()
@@ -422,6 +650,8 @@ class Assistant:
                 '{"hotel_id":"H01","area_id":"A","at":"22:30","budget":30,"max_walk_minutes":10,"tool":"recommend"}\n'
                 '输出字段：hotel_id, area_id, at(HH:MM), budget(1-1000), max_walk_minutes(1-60), '
                 'avoid(array), category, q(只填具体菜名或店名), duration(20-120), '
+                'sort(distance/price/rating/late/heritage 之一，仅在用户明确要「最近/最便宜/口碑最好/最晚/最老」时填), '
+                'soft(array，仅 not_spicy/seating/heritage，仅在用户明确提到不辣/要座位/老字号时填), '
                 'tool(recommend 或 route)。没有把握的字段省略。')
         content = self._chat([{'role': 'system', 'content': system}, {'role': 'user', 'content': user}],
                              max_tokens=400, json_mode=True)
@@ -518,11 +748,16 @@ def _sanitize_llm(value, data, text):
             continue
         if low <= number <= high:
             result[key] = int(number) if integer else number
-    if isinstance(value.get('avoid'), list) and re.search(r'不吃|不想吃|忌口|过敏|避免|不能吃', text):
+    if isinstance(value.get('avoid'), list) and lexicon.AVOID_TRIGGER.search(text):
         result['avoid'] = tuple(sorted({item for item in value['avoid'] if item in ALLERGENS}))
-    categories = {s['category'] for s in data['shops']} - {'夜宵', '宵夜'}
-    if value.get('category') in categories:
+    categories = {s['category'] for s in data['shops']}
+    if value.get('category') in categories - set(lexicon.TIME_PSEUDO_CATEGORIES):
         result['category'] = value['category']
+    elif isinstance(value.get('category'), str) and value['category'].strip():
+        # 模型给的是口语说法（火锅/甜品）时，经词典归一到数据集真实类别；映射不到就丢弃。
+        resolved, _, _ = lexicon.resolve_category(value['category'].strip(), categories)
+        if resolved:
+            result['category'] = resolved
     q = value.get('q')
     if isinstance(q, str) and q.strip():
         token = q.strip()[:100]
@@ -531,6 +766,13 @@ def _sanitize_llm(value, data, text):
                  | {d['name'] for d in data.get('dishes', [])})
         if any(token in name for name in names if name):
             result['q'] = token
+    if value.get('sort') in lexicon.SORT_KEYS:
+        result['sort'] = value['sort']
+    if isinstance(value.get('soft'), list):
+        allowed_soft = {key for key, _, _ in lexicon.SOFT_PREFERENCES}
+        soft = tuple(sorted({item for item in value['soft'] if item in allowed_soft}))
+        if soft:
+            result['soft'] = soft
     if value.get('tool') in ('recommend', 'route'):
         result['tool'] = value['tool']
     return result
@@ -547,8 +789,12 @@ def _safe_polish(candidate, source):
     return all(number in allowed for number in re.findall(r'\d+(?:\.\d+)?', text))
 
 
-def narrate(result, query, fields):
-    """Template-only explanation. Every sentence comes from returned fields."""
+def narrate(result, query, fields, assumed=None):
+    """Template-only explanation. Every sentence comes from returned fields.
+
+    `assumed` 标注每个条件的来源：用户说的条件照常陈述，系统假设的条件必须写明是假设，
+    不能把默认值说成用户条件。
+    """
     if 'route' in result:
         route = result.get('route')
         if route:
@@ -557,10 +803,17 @@ def narrate(result, query, fields):
     items = result.get('items') or []
     if not items:
         return result.get('empty_reason') or '没有符合条件的店铺。'
-    parts = [f"按人均≤{query.budget:g}元、步行≤{query.max_walk_minutes}分钟"]
+    source = assumed or {}
+
+    def clause(key, text):
+        return text if source.get(key, 'user') == 'user' else f'{text}（系统假设，可改）'
+
+    parts = [f"按{clause('budget', f'人均≤{query.budget:g}元')}、"
+             f"{clause('max_walk_minutes', f'步行≤{query.max_walk_minutes}分钟')}"]
     if query.avoid:
         parts.append('、避开' + '、'.join(AVOID_LABELS.get(item, item) for item in query.avoid))
-    parts.append(f"，共 {result['total']} 家符合条件，按可解释评分排序：")
+    order = '按可解释评分排序' if query.sort == 'score' else f'按「{SORT_LABELS.get(query.sort, query.sort)}」排序'
+    parts.append(f"，共 {result['total']} 家符合条件，{order}：")
     for item in items[:3]:
         shop = item['shop']
         parts.append(f"{shop['name']}：人均约{shop['avg_price']:g}元，步行约{item['walk_minutes']}分钟，"
@@ -568,6 +821,8 @@ def narrate(result, query, fields):
                      f"评分{item['score']}。")
     if len(items) > 3:
         parts.append(f"其余 {len(items) - 3} 家见列表。")
+    if source.get('at', 'user') != 'user':
+        parts.append(f'出发时刻取数据快照基准时刻 {_hhmm(query.at.isoformat())}，不是实时状态。')
     parts.append('距离是直线换算的步行估算，非导航；营业信息不是实时状态。')
     return ''.join(parts)
 
