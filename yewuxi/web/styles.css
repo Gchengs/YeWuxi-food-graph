@@ -869,6 +869,28 @@ html.has-welcome {
   font-size: var(--text-2xs);
 }
 
+/* 意图预览：只跑规则层，让用户先看到这句话被理解成了什么。 */
+.ask-preview {
+  margin-top: var(--s-2);
+  padding: var(--s-2) var(--s-3);
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--surface-muted);
+}
+
+.ask-preview-label {
+  margin: 0;
+  color: var(--ink-subtle);
+  font-size: var(--text-2xs);
+  font-weight: 600;
+}
+
+.ask-preview-chips {
+  margin: var(--s-1) 0 0;
+  font-size: var(--text-xs);
+  line-height: 1.6;
+}
+
 /* ---------- tabs ---------- */
 
 .tabs {
@@ -1158,6 +1180,46 @@ input[type="range"]::-moz-range-thumb {
 }
 
 /* ---------- 符合条件但当前不可去的店 / 状态徽标 / 动作条 ---------- */
+
+.near-miss-block {
+  margin-top: var(--s-3);
+  padding-top: var(--s-3);
+  border-top: 1px dashed var(--line-strong);
+  text-align: left;
+}
+
+.near-miss-inner {
+  display: flex;
+  flex-direction: column;
+}
+
+.near-miss-title {
+  margin: 0 0 var(--s-2);
+  color: var(--ink-subtle);
+  font-size: var(--text-2xs);
+  font-weight: 600;
+}
+
+.near-miss-row {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s-1);
+  margin-bottom: var(--s-3);
+}
+
+.near-miss-text {
+  margin: 0;
+  font-size: var(--text-xs);
+  line-height: 1.6;
+}
+
+.near-miss-note {
+  margin: 0;
+  color: var(--ink-subtle);
+  font-size: var(--text-2xs);
+  line-height: 1.6;
+}
 
 .unavailable-block {
   margin-top: var(--s-4);
@@ -1512,6 +1574,19 @@ input[type="range"]::-moz-range-thumb {
 .chip:focus-within {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
+}
+
+/* 系统假设徽标：复用 .chip / .is-on 的配色，只缩到徽标尺寸并去掉按压反馈。 */
+.assumed-badge {
+  min-height: 20px;
+  margin-left: var(--s-2);
+  padding: 0 var(--s-2);
+  font-size: var(--text-2xs);
+  cursor: default;
+}
+
+.assumed-badge:active {
+  transform: none;
 }
 
 .avoid-group {

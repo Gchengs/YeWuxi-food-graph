@@ -396,12 +396,162 @@ def empty_reason(excluded):
 # 打烊与营业证据过期的店一律不进排序结果，只统计家数，供前端说明「已排除」。
 POOL_LEVELS = ('A', 'B')
 
+# 排序结果的独立上限：与 limit 解耦，避免「答案 N 家 / 计数 M 家 / 渲染 K 家」同时出现。
+CANDIDATE_LIMIT = 50
 
-def candidate_pool(data, query, max_walk_m=None, candidate_ids=None, levels=POOL_LEVELS):
+WEEKDAY_LABELS = ('周一', '周二', '周三', '周四', '周五', '周六', '周日')
+NEAR_MISS_LOOKAHEAD_DAYS = 7
+
+
+def day_periods(shop, day):
+    """某一天的全部营业时段，按开始时间排序；跨夜时段的收盘时间落到次日。"""
+    start_day = datetime.combine(day, datetime.min.time(), TZ)
+    windows = []
+    for period in shop.get('hours', []):
+        if day.weekday() not in period['days']:
+            continue
+        start, end = minute(period['open']), minute(period['close'])
+        if start == end:
+            continue
+        if end < start:
+            end += 1440
+        windows.append((start_day + timedelta(minutes=start), start_day + timedelta(minutes=end)))
+    return sorted(windows)
+
+
+def day_hours(shop, at):
+    """查询日当天的营业时段与当天最晚收盘（多时段取 max）。
+
+    必须报「当天」而不是周内最晚：同一 家店周日可能开到更晚，报周内最晚会让人扑空。
+    """
+    local = at.astimezone(TZ)
+    windows = day_periods(shop, local.date())
+    if not windows:
+        return None, None
+    return '、'.join(f'{opens:%H:%M}—{closes:%H:%M}' for opens, closes in windows), max(closes for _, closes in windows)
+
+
+def next_service_window(shop, at, stay, days=NEAR_MISS_LOOKAHEAD_DAYS):
+    """前瞻：按 (day, period) 时间序找第一个还能吃满 `stay` 分钟的窗口。
+
+    不能复用 `service_window`（它只回看 offset in (-1, 0)），也不能只取 max(closes)：
+    两段不互相包含（如 10:00—14:00 与 17:00—22:00）时取 max 会报出一个吃不上的窗口。
+    """
+    local = at.astimezone(TZ)
+    for offset in range(0, days + 1):
+        for opens, closes in day_periods(shop, local.date() + timedelta(days=offset)):
+            begin = max(opens, local)
+            if begin + timedelta(minutes=stay) <= closes:
+                return begin, closes
+    return None
+
+
+def _near_miss_one(data, shop, query, origin):
+    """单店判定：这家店究竟卡在哪几项上（可能同时超步行与超预算）。
+
+    只看与时间/预算/步行无关的用户条件（等级/片区/类别/关键词），其余逐店判定；
+    绝不复用 `empty_reason` 的桶统计——最大桶往往只是分母噪音，会把用户引到错误动作上。
+    「已打烊」只在步行与预算都达标时才报：否则根因在用户条件上，报打烊会让人白改时间。
+    """
+    if shop.get('data_level') not in POOL_LEVELS or shop.get('temporarily_closed'):
+        return []
+    if query.area_id and shop['area_id'] != query.area_id:
+        return []
+    if query.category and shop['category'] != query.category:
+        return []
+    if query.q and query.q.casefold() not in (shop['name'] + ' '.join(shop['signature_dishes'])).casefold():
+        return []
+    price = shop.get('avg_price')
+    if price is None:
+        return []
+    _, estimated, minutes = walk(origin, shop)
+    arrival = query.at + timedelta(minutes=minutes)
+    stay = shop.get('stay_minutes', 20)
+    end = arrival + timedelta(minutes=stay)
+    base = {'shop_id': shop['id'], 'name': shop['name'], 'category': shop['category'],
+            'avg_price': price, 'walk_minutes': minutes, 'estimated_walk_m': estimated,
+            'data_level': shop.get('data_level'), 'arrival_at': arrival.isoformat()}
+    entries = []
+    if minutes > query.max_walk_minutes:
+        entries.append({**base, 'kind': 'walk', 'gap': minutes - query.max_walk_minutes,
+                        'text': f'{shop["name"]} 估算步行 {minutes} 分钟，超过上限 {query.max_walk_minutes} 分钟',
+                        'action': f'放宽步行到 {minutes} 分钟', 'action_kind': 'walk', 'action_value': minutes})
+    if price > query.budget:
+        entries.append({**base, 'kind': 'budget', 'gap': price - query.budget,
+                        'text': f'{shop["name"]} 人均 ¥{price:g}，超过预算 ¥{query.budget:g}',
+                        'action': f'提高预算到 ¥{price:g}', 'action_kind': 'budget', 'action_value': price})
+    if entries:
+        return entries
+    closed = service_window(shop, arrival, stay) is None
+    stale = not closed and valid_evidence(data, shop, query.at, end) is None
+    if not closed and not stale:
+        return []
+    label, latest = day_hours(shop, query.at)
+    weekday = WEEKDAY_LABELS[query.at.astimezone(TZ).weekday()]
+    entry = {**base, 'kind': 'closed' if closed else 'stale',
+             'day_hours': label, 'day_latest_close': latest.isoformat() if latest else None}
+    if closed:
+        entry['text'] = (f'{shop["name"]} 当天（{weekday}）营业 {label or "时段待核验"}，'
+                         f'{arrival:%H:%M} 到店已无法完成 {stay} 分钟用餐')
+    else:
+        entry['text'] = f'{shop["name"]} 的营业证据已过期或存在冲突，无法确认当前是否营业'
+    window = next_service_window(shop, query.at, stay)
+    if window:
+        begin, closes = window
+        entry['gap'] = int((begin - query.at).total_seconds() // 60)
+        entry['action'] = f'改到 {begin:%m-%d %H:%M} 出发（营业至 {closes:%H:%M}）'
+        entry['action_kind'] = 'at'
+        entry['action_value'] = begin.isoformat()
+    else:
+        entry['gap'] = 10 ** 6
+        entry['action'] = f'未来 {NEAR_MISS_LOOKAHEAD_DAYS} 天内没有能吃满 {stay} 分钟的时段，换一家或换日期'
+        entry['action_kind'] = ''
+        entry['action_value'] = None
+    return [entry]
+
+
+def near_miss(data, query, max_walk_m=None, candidate_ids=None, exclude_ids=None):
+    """空结果时给出「最接近的那一家」及可操作的下一步。
+
+    四类原因各自独立成条：已打烊 / 证据过期（改时间，给具体日期+时段）、超步行、超预算，
+    以及库级缺口（该品类没有 A 级店）。每类只留 gap 最小的一家。
+    """
+    if query.at is None:
+        return []
+    hotel = next(h for h in data['hotels'] if h['id'] == query.hotel_id)
+    origin = query.origin(hotel)
+    best = {}
+    for shop in data['shops']:
+        if candidate_ids is not None and shop['id'] not in candidate_ids:
+            continue
+        if exclude_ids and shop['id'] in exclude_ids:
+            continue
+        for entry in _near_miss_one(data, shop, query, origin):
+            if max_walk_m is not None and entry['estimated_walk_m'] > max_walk_m:
+                continue
+            current = best.get(entry['kind'])
+            if current is None or entry['gap'] < current['gap']:
+                best[entry['kind']] = entry
+    entries = [best[kind] for kind in ('closed', 'stale', 'walk', 'budget') if kind in best]
+    if query.category:
+        same = [s for s in data['shops'] if s['category'] == query.category]
+        if same and not any(s.get('data_level') == 'A' for s in same):
+            pool = [s for s in same if s.get('data_level') in POOL_LEVELS]
+            entries.insert(0, {'kind': 'library', 'gap': 0, 'shop_id': '', 'name': '', 'category': query.category,
+                               'text': f'库内「{query.category}」没有 A 级店（另有 {len(pool)} 家 B 级）',
+                               'action': '换品类，或在数据侧补该品类的 A 级核验',
+                               'action_kind': '', 'action_value': None,
+                               'candidates': [s['name'] for s in pool[:3]]})
+    return entries
+
+
+def candidate_pool(data, query, max_walk_m=None, candidate_ids=None, levels=POOL_LEVELS, exclude_ids=None):
     """返回 (营业中的排序结果, 因打烊或证据过期被排除的家数)。"""
     pool, not_open = [], 0
     for shop in data['shops']:
         if candidate_ids is not None and shop['id'] not in candidate_ids:
+            continue
+        if exclude_ids and shop['id'] in exclude_ids:
             continue
         item, _ = eligible(data, shop, query, levels=levels)
         if item is None:
@@ -415,10 +565,12 @@ def candidate_pool(data, query, max_walk_m=None, candidate_ids=None, levels=POOL
     return pool, not_open
 
 
-def recommend(data, query, max_walk_m=None, candidate_ids=None):
+def recommend(data, query, max_walk_m=None, candidate_ids=None, exclude_ids=None):
     items, excluded, unavailable = [], {}, []
     for shop in data['shops']:
         if candidate_ids is not None and shop['id'] not in candidate_ids:
+            continue
+        if exclude_ids and shop['id'] in exclude_ids:
             continue
         item, reason = eligible(data, shop, query)
         if item and max_walk_m is not None and item['estimated_walk_m'] > max_walk_m:
@@ -428,23 +580,26 @@ def recommend(data, query, max_walk_m=None, candidate_ids=None):
         else:
             excluded[reason] = excluded.get(reason, 0) + 1
             # 只因「打烊」或「证据过期」被排除的店仍然符合用户条件，单独列出并标注状态。
-            alt = unavailable_item(data, shop, query)
+            # 口径与排序结果一致（POOL_LEVELS），否则 unavailable / not_open_total / candidates 会造出三个数。
+            alt = unavailable_item(data, shop, query, levels=POOL_LEVELS)
             if alt and (max_walk_m is None or alt['estimated_walk_m'] <= max_walk_m):
                 unavailable.append(alt)
     items.sort(key=lambda item: sort_key(item, query.sort))
     unavailable.sort(key=lambda item: (item['status'] != 'closed', -item['score'], item['shop']['id']))
     result = {'items': items[:query.limit], 'total': len(items), 'excluded': excluded,
-              'unavailable': unavailable[:query.limit], 'unavailable_total': len(unavailable),
+              'unavailable': unavailable, 'unavailable_total': len(unavailable),
               'query': query.public(), 'empty_reason': None if items else empty_reason(excluded),
               'mode': data.get('mode', 'demo')}
-    pool, not_open = candidate_pool(data, query, max_walk_m, candidate_ids)
-    result['candidates'] = pool[:query.limit]
+    pool, not_open = candidate_pool(data, query, max_walk_m, candidate_ids, exclude_ids=exclude_ids)
+    # limit 只作用于 items / 答案叙述；排序结果用独立上限，保证「计数」与「渲染条数」取自同一数组。
+    result['candidates'] = pool[:CANDIDATE_LIMIT]
     result['candidates_total'] = len(pool)
     result['not_open_total'] = not_open
     if len(items) < RELAX_MIN_ITEMS:
-        result['relax'] = relax_suggestions(data, query, len(items), max_walk_m, candidate_ids)
+        result['relax'] = relax_suggestions(data, query, len(items), max_walk_m, candidate_ids, exclude_ids)
     if not items:
-        rescue = earlier_rescue(data, query, max_walk_m, candidate_ids)
+        result['near_miss'] = near_miss(data, query, max_walk_m, candidate_ids, exclude_ids)
+        rescue = earlier_rescue(data, query, max_walk_m, candidate_ids, exclude_ids)
         if rescue:
             result['rescue'] = rescue
     return result
@@ -460,10 +615,12 @@ RELAX_WALK_TARGETS = (15, 20, 25, 30)
 RELAX_BUDGET_TARGETS = (60, 80, 100, 120, 150, 200)
 
 
-def _count_eligible(data, query, max_walk_m=None, candidate_ids=None):
+def _count_eligible(data, query, max_walk_m=None, candidate_ids=None, exclude_ids=None):
     count = 0
     for shop in data['shops']:
         if candidate_ids is not None and shop['id'] not in candidate_ids:
+            continue
+        if exclude_ids and shop['id'] in exclude_ids:
             continue
         item, _ = eligible(data, shop, query)
         if item and (max_walk_m is None or item['estimated_walk_m'] <= max_walk_m):
@@ -471,7 +628,7 @@ def _count_eligible(data, query, max_walk_m=None, candidate_ids=None):
     return count
 
 
-def relax_suggestions(data, query, current_total, max_walk_m=None, candidate_ids=None):
+def relax_suggestions(data, query, current_total, max_walk_m=None, candidate_ids=None, exclude_ids=None):
     """按步行/预算/品类/忌口/出发时间逐项探测，返回能多出几家的最小放宽幅度。"""
     options = []
     if query.at is None:
@@ -479,7 +636,7 @@ def relax_suggestions(data, query, current_total, max_walk_m=None, candidate_ids
     for target in RELAX_WALK_TARGETS:
         if target <= query.max_walk_minutes:
             continue
-        total = _count_eligible(data, replace(query, max_walk_minutes=target), max_walk_m, candidate_ids)
+        total = _count_eligible(data, replace(query, max_walk_minutes=target), max_walk_m, candidate_ids, exclude_ids)
         if total > current_total:
             options.append({'kind': 'walk', 'value': target, 'total': total,
                             'label': f'步行放宽到 {target} 分钟'})
@@ -487,23 +644,23 @@ def relax_suggestions(data, query, current_total, max_walk_m=None, candidate_ids
     for target in RELAX_BUDGET_TARGETS:
         if target <= query.budget:
             continue
-        total = _count_eligible(data, replace(query, budget=target), max_walk_m, candidate_ids)
+        total = _count_eligible(data, replace(query, budget=target), max_walk_m, candidate_ids, exclude_ids)
         if total > current_total:
             options.append({'kind': 'budget', 'value': target, 'total': total,
                             'label': f'预算放宽到 ¥{target}'})
             break
     if query.category:
-        total = _count_eligible(data, replace(query, category=''), max_walk_m, candidate_ids)
+        total = _count_eligible(data, replace(query, category=''), max_walk_m, candidate_ids, exclude_ids)
         if total > current_total:
             options.append({'kind': 'category', 'value': '', 'total': total, 'label': '不限品类'})
     if query.avoid:
-        total = _count_eligible(data, replace(query, avoid=()), max_walk_m, candidate_ids)
+        total = _count_eligible(data, replace(query, avoid=()), max_walk_m, candidate_ids, exclude_ids)
         if total > current_total:
             options.append({'kind': 'avoid', 'value': '', 'total': total, 'label': '取消忌口'})
     for step in range(1, RESCUE_MAX_STEPS + 1):
         minutes = RESCUE_STEP_MINUTES * step
         probe = replace(query, at=query.at - timedelta(minutes=minutes))
-        total = _count_eligible(data, probe, max_walk_m, candidate_ids)
+        total = _count_eligible(data, probe, max_walk_m, candidate_ids, exclude_ids)
         if total > current_total:
             options.append({'kind': 'at', 'value': probe.at.isoformat(), 'minutes_earlier': minutes,
                             'total': total, 'label': f'提前 {minutes} 分钟出发'})
@@ -516,8 +673,10 @@ def relax_suggestions(data, query, current_total, max_walk_m=None, candidate_ids
             if budget_target <= query.budget:
                 continue
             total = _count_eligible(
-                data, replace(query, max_walk_minutes=walk_target, budget=budget_target), max_walk_m, candidate_ids)
-            if total >= RELAX_MIN_ITEMS:
+                data, replace(query, max_walk_minutes=walk_target, budget=budget_target),
+                max_walk_m, candidate_ids, exclude_ids)
+            # 门槛是「比现在多 1 家」而不是「凑满 3 家」：深夜 + 小半径叠加时，凑不满 3 家也该给下一步。
+            if total > current_total:
                 options.append({'kind': 'walk_budget', 'walk': walk_target, 'budget': budget_target, 'total': total,
                                 'label': f'步行 {walk_target} 分钟 + 预算 ¥{budget_target}'})
                 break
@@ -528,7 +687,7 @@ def relax_suggestions(data, query, current_total, max_walk_m=None, candidate_ids
     return options[:3]
 
 
-def earlier_rescue(data, query, max_walk_m=None, candidate_ids=None):
+def earlier_rescue(data, query, max_walk_m=None, candidate_ids=None, exclude_ids=None):
     """空结果时向前找最近一个还能吃上的出发时刻，供前端给出一键补救。
 
     深夜常常空结果：已核验的店多在 22:00 前打烊，或者营业证据已过期。
@@ -542,6 +701,8 @@ def earlier_rescue(data, query, max_walk_m=None, candidate_ids=None):
         count = 0
         for shop in data['shops']:
             if candidate_ids is not None and shop['id'] not in candidate_ids:
+                continue
+            if exclude_ids and shop['id'] in exclude_ids:
                 continue
             item, _ = eligible(data, shop, probe)
             if item and max_walk_m is not None and item['estimated_walk_m'] > max_walk_m:

@@ -1,7 +1,7 @@
 'use strict';
 
 import { $, button, inputAt, labels, loadingPanel, localInput, money, node, panelMessage, show, svgEl, time, toast } from './js/dom.js';
-import { api, params, restoreFilters, state, syncURL, updateRangeLabels } from './js/api.js';
+import { api, areaName, params, restoreFilters, state, syncURL, updateRangeLabels } from './js/api.js';
 import { initWheels } from './js/wheel.js';
 import { initWelcome } from './js/welcome.js';
 import {
@@ -42,6 +42,11 @@ const SORT_LABELS = {
 let debounceTimer;
 let ratingStars = 0;
 const trip = { active: false, routeId: '', pendingPrompt: false };
+// 多轮追问的上下文：上一轮生效的槽位 + 前 5 家 id；点「重置筛选」时清空。
+let askContext = null;
+let askAbort = null;
+let previewTimer;
+let previewAbort = null;
 
 // 忌口是「隐藏 checkbox + 可见小按钮」，程序改值后要同步按钮的按下态。
 function syncAvoidChips() {
@@ -51,14 +56,22 @@ function syncAvoidChips() {
 }
 
 const ASK_SUGGESTIONS = [
-  '22:30 住清名桥，人均30，步行10分钟内，不吃海鲜',
-  '凌晨1点吃夜宵，预算50，不吃海鲜',
-  '南长街附近有什么营业到23点后的甜品？',
-  '步行5分钟能找到人均20以内的馄饨吗？',
+  '22:30 住清名桥，人均80，步行15分钟内，不吃海鲜',
+  '凌晨1点吃夜宵，预算80，不吃海鲜',
+  '22:30 南长街附近还有火锅吗？',
+  '步行15分钟能找到人均80以内的宵夜吗？',
   '崇安寺附近人均60以内有什么？',
   '给我推荐几个餐馆',
   '附近最近的',
 ];
+
+// 按钮里的图标是独立的 SVG 节点：只改 .btn-label，否则第一次点击后图标会被整段替换掉。
+function setButtonLabel(el, text) {
+  if (!el) return;
+  const label = el.querySelector?.('.btn-label');
+  if (label) label.textContent = text;
+  else el.textContent = text;
+}
 
 function showAskSuggestions() {
   show($('askSuggestions'), true);
@@ -68,6 +81,56 @@ function showAskSuggestions() {
 function hideAskSuggestions() {
   show($('askSuggestions'), false);
   $('askInput').setAttribute('aria-expanded', 'false');
+}
+
+// 意图预览只跑规则层（纯函数、无网络）：让用户在看答案前就知道这句话被理解成了什么。
+function renderAskPreview(data) {
+  const host = $('askPreview');
+  if (!host) return;
+  const fields = data.fields || {};
+  const chips = [];
+  if (fields.at) chips.push(`${time(fields.at)} 出发`);
+  if (fields.area_id) chips.push(areaName(fields.area_id));
+  if (fields.budget) chips.push(`人均 ¥${fields.budget}`);
+  if (fields.max_walk_minutes) chips.push(`步行 ${fields.max_walk_minutes} 分钟`);
+  (fields.avoid || []).forEach((item) => chips.push(`避开${labels[item] || item}`));
+  if (fields.category) chips.push(fields.category);
+  if (fields.q) chips.push(fields.q);
+  const understood = data.covered > 0;
+  host.replaceChildren(
+    node('p', 'ask-preview-label', understood ? '识别到' : '这句暂时没听懂，提交后会走语义召回'),
+    node('p', 'ask-preview-chips', understood ? (chips.join(' · ') || '暂无可展示的筛选项') : '规则层没有识别到筛选项'),
+  );
+  show(host, true);
+}
+
+function scheduleAskPreview() {
+  const host = $('askPreview');
+  const input = $('askInput');
+  if (!host || !input) return;
+  clearTimeout(previewTimer);
+  const text = input.value.trim();
+  if (!text) {
+    show(host, false);
+    return;
+  }
+  previewTimer = setTimeout(async () => {
+    previewAbort?.abort();
+    const controller = typeof AbortController === 'function' ? new AbortController() : null;
+    previewAbort = controller;
+    try {
+      const body = { text };
+      if (askContext) body.context = askContext;
+      renderAskPreview(await api('/api/ask/preview', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+        signal: controller?.signal,
+      }));
+    } catch (error) {
+      if (error?.name !== 'AbortError') show(host, false);
+    }
+  }, 300);
 }
 
 function initAsk() {
@@ -88,6 +151,7 @@ function initAsk() {
   });
   input.addEventListener('focus', showAskSuggestions);
   input.addEventListener('click', showAskSuggestions);
+  input.addEventListener('input', scheduleAskPreview);
   input.addEventListener('keydown', (event) => {
     if (event.key === 'Escape') hideAskSuggestions();
   });
@@ -126,6 +190,29 @@ function renderAskAnswer(data) {
       .slice(0, 3);
     children.push(node('p', 'ask-answer-cite',
       `语义召回 ${retrieval.chunks} 条${refs.length ? ` · 引用 ${refs.join('、')}` : ''}（仅标注，不改变硬约束与排序）`));
+  }
+  // 假设项必须说清「已被这句话重置」还是「沿用上一句」，并给出可点 chip 定位到对应控件。
+  const assumed = data.intent?.assumed || {};
+  const assumedList = assumedControls(assumed);
+  if (assumedList.length) {
+    const reset = assumedList.filter(({ key }) => assumed[key] !== 'context');
+    const inherited = assumedList.filter(({ key }) => assumed[key] === 'context');
+    if (reset.length) {
+      children.push(node('p', 'ask-answer-cite',
+        `已按这句话重置了${reset.map(({ label }) => label).join('、')}（系统假设，可改）：`));
+    }
+    if (inherited.length) {
+      children.push(node('p', 'ask-answer-cite',
+        `沿用上一句的${inherited.map(({ label }) => label).join('、')}：`));
+    }
+    const assumedChips = node('div', 'ask-answer-actions');
+    assumedList.forEach(({ key, label, focus }) => {
+      const kept = assumed[key] === 'context';
+      assumedChips.append(button(`${label}（${kept ? '沿用上一句' : '系统假设'}）`, 'ask-chip',
+        () => focusControl(focus)));
+      assumedChips.lastChild.dataset.assumed = String(assumed[key]);
+    });
+    children.push(assumedChips);
   }
   $('askAnswer').replaceChildren(...children);
   show($('askAnswer'), true);
@@ -458,6 +545,47 @@ function applyIntent(fields) {
   syncAreaSwitch($('areaFilter').value);
 }
 
+// 问句会全量写回控件（否则答案按假设值生成、列表按控件值渲染，又会出现两个家数），
+// 但没被用户说出口的槽位必须打上「系统假设」标记，不能看起来像用户自己改的。
+const ASSUMED_CONTROLS = [
+  { key: 'hotel_id', label: '入住酒店', host: 'hotelFilter', focus: 'hotelFilter' },
+  { key: 'area_id', label: '片区', host: 'areaFilter', focus: 'areaSwitch', container: 'areaBar' },
+  { key: 'at', label: '出发时间', host: 'atFilter', focus: 'atFilter' },
+  { key: 'budget', label: '预算', host: 'budgetFilter', focus: 'budgetWheel' },
+  { key: 'max_walk_minutes', label: '步行', host: 'walkFilter', focus: 'walkWheel' },
+  { key: 'avoid', label: '忌口', host: 'avoidGroup', focus: 'avoidGroup' },
+  { key: 'category', label: '类别', host: 'categoryFilter', focus: 'categoryWheel' },
+  { key: 'q', label: '搜索词', host: 'queryFilter', focus: 'queryFilter' },
+];
+
+function assumedControls(assumed) {
+  return ASSUMED_CONTROLS.filter(({ key }) => assumed[key] && assumed[key] !== 'user');
+}
+
+function focusControl(id) {
+  const el = $(id);
+  if (!el) return;
+  el.scrollIntoView?.({ behavior: 'smooth', block: 'center' });
+  el.focus?.({ preventScroll: true });
+}
+
+function markAssumed(assumed) {
+  ASSUMED_CONTROLS.forEach(({ key, host, container: containerId }) => {
+    const control = $(host);
+    if (!control) return;
+    const container = (containerId && $(containerId)) || control.closest?.('.field, .avoid-group, .search') || null;
+    const source = assumed[key];
+    const on = Boolean(source) && source !== 'user';
+    if (on) control.setAttribute('data-assumed', String(source));
+    else control.removeAttribute?.('data-assumed');
+    container?.querySelector?.('.assumed-badge')?.remove?.();
+    if (on && container) {
+      container.append(node('span', 'chip is-on assumed-badge',
+        source === 'context' ? '沿用上一句' : '系统假设'));
+    }
+  });
+}
+
 async function submitAsk() {
   const input = $('askInput');
   const text = input.value.trim();
@@ -473,15 +601,20 @@ async function submitAsk() {
   const submit = $('askSubmit');
   const answer = $('askAnswer');
   submit.disabled = true;
-  submit.textContent = '正在理解…';
+  setButtonLabel(submit, '正在理解…');
   show(answer, false);
   hideAskSuggestions();
+  show($('askPreview'), false);
+  // 上一次问句还没回来就又问一次：直接掐掉旧请求，避免旧答案覆盖新答案。
+  askAbort?.abort();
+  const controller = typeof AbortController === 'function' ? new AbortController() : null;
+  askAbort = controller;
   try {
     // 开放式问句先自动定位：没有位置就只能落到任意一家酒店，结果会误导人。
     if (needsAutoLocate(text)) {
-      submit.textContent = '正在定位…';
+      setButtonLabel(submit, '正在定位…');
       await locateOrigin();
-      submit.textContent = '正在理解…';
+      setButtonLabel(submit, '正在理解…');
     }
     const body = { text };
     if (state.origin) {
@@ -492,27 +625,37 @@ async function submitAsk() {
         source: state.origin.source || 'gps',
       };
     }
+    // 多轮追问：只回传上一轮的槽位与前 5 家 id，不回传整个 result。
+    if (askContext) body.context = askContext;
     const data = await api('/api/ask', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(body),
+      signal: controller?.signal,
     });
     renderAskAnswer(data);
     applyIntent(data.intent?.fields || {});
+    markAssumed(data.intent?.assumed || {});
     state.sort = data.intent?.fields?.sort && data.intent.fields.sort !== 'score' ? data.intent.fields.sort : '';
     state.askRoute = data.intent?.tool === 'route' ? data.result?.route || null : null;
+    askContext = {
+      fields: data.intent?.fields || {},
+      top_ids: (data.result?.items || []).slice(0, 5).map((item) => item.shop.id),
+    };
     await refresh();
     const tool = data.intent?.tool || 'recommend';
     renderAskActions(tool);
     if (state.askRoute) showRouteAsNavigation(state.askRoute);
   } catch (error) {
+    if (error?.name === 'AbortError') return;
     answer.replaceChildren(node('p', 'ask-answer-kicker', '没有听懂'),
       node('p', 'ask-answer-text', error.message));
     show(answer, true);
     toast(error.message);
   } finally {
+    if (askAbort === controller) askAbort = null;
     submit.disabled = false;
-    submit.textContent = '问一句';
+    setButtonLabel(submit, '问一句');
   }
 }
 
@@ -560,7 +703,7 @@ export async function refresh() {
   clearNavigationState();
   renderShopDetail(null);
   $('applyFilters').disabled = true;
-  $('applyFilters').textContent = '正在寻找…';
+  setButtonLabel($('applyFilters'), '正在寻找…');
   p.set('limit', '50');
   try {
     const data = await api(`/api/recommendations?${p}`);
@@ -579,7 +722,7 @@ export async function refresh() {
   } finally {
     if (request === state.request) {
       $('applyFilters').disabled = false;
-      $('applyFilters').textContent = '找今晚的答案';
+      setButtonLabel($('applyFilters'), '找今晚的答案');
     }
   }
 }
@@ -675,6 +818,8 @@ $('resetFilters').addEventListener('click', () => {
   }
   updateRangeLabels();
   syncAvoidChips();
+  markAssumed({});
+  askContext = null;
   // 重置筛选同时取消定位起点与排序意图，回到「按入住酒店计算」。
   state.origin = null;
   state.sort = '';

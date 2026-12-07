@@ -203,20 +203,27 @@ def make_handler(repository, assistant=None):
                 self.error(403, 'ORIGIN_DENIED', '仅接受同源提交')
                 return
             path = urlsplit(self.path).path
-            if path not in ('/api/corrections', '/api/ask', '/api/ratings'):
+            if path not in ('/api/corrections', '/api/ask', '/api/ask/preview', '/api/ratings'):
                 self.error(404, 'NOT_FOUND', '接口不存在')
                 return
-            if path == '/api/ask':
+            if path in ('/api/ask', '/api/ask/preview'):
                 try:
-                    body = self.read_json(4096)
+                    body = self.read_json(8192)
                     if not isinstance(body, dict) or not isinstance(body.get('text'), str):
                         raise ValueError('请提交 {"text": "一句话描述"}，可选 origin')
-                    if set(body) - {'text', 'origin'}:
-                        raise ValueError('仅支持 text 与 origin 字段')
+                    if set(body) - {'text', 'origin', 'context'}:
+                        raise ValueError('仅支持 text、origin 与 context 字段')
                     origin = body.get('origin')
                     if origin is not None and not isinstance(origin, dict):
                         raise ValueError('origin 须为包含 lng、lat 的对象')
-                    self.json_response(200, assistant.ask(body['text'], repository.readonly_dataset(), origin=origin))
+                    context = body.get('context')
+                    if context is not None and not isinstance(context, dict):
+                        raise ValueError('context 须为包含 fields 与 top_ids 的对象')
+                    dataset = repository.readonly_dataset()
+                    if path == '/api/ask/preview':
+                        self.json_response(200, assistant.preview(body['text'], dataset, context=context))
+                    else:
+                        self.json_response(200, assistant.ask(body['text'], dataset, origin=origin, context=context))
                 except (ValueError, UnicodeDecodeError) as exc:
                     self.error(400, 'INVALID_BODY', str(exc))
                 return

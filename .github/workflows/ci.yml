@@ -51,3 +51,8 @@ jobs:
       - name: 全链路联调
         working-directory: yewuxi
         run: python scripts/e2e_check.py
+
+      # 6. NLU 回归集：7 条示例问句不许变成死路，空态不许只复述最大桶，多轮追问与预览不许退化
+      - name: NLU 回归集
+        working-directory: yewuxi
+        run: python -m unittest tests.test_nlu_regression -v

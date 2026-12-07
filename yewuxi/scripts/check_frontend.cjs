@@ -194,9 +194,16 @@ assert.equal(avoid.some((el) => el.checked), false);
 
 const deepText = (el) => [el.textContent || '', ...(el.children || []).map(deepText)].join('');
 
-// 排序结果只允许营业中的店：渲染层不得再出现「已打烊 / 证据过期」卡片。
+// 排序结果只允许营业中的店：排序卡片渲染层不得再出现「已打烊 / 证据过期」。
+// 符合条件但此刻去不了的店必须单独成块（unavailable-*），不混进排序结果。
 const renderCode = sources.find((s) => s.rel === 'js/render.js').code;
-assert.ok(!/已打烊|status-badge closed|status-badge stale/.test(renderCode), 'Sorted list must not render closed or stale shops');
+const sortedCardCode = renderCode.slice(
+  renderCode.indexOf('function resultCard'),
+  renderCode.indexOf('export function renderResults'),
+);
+assert.ok(sortedCardCode.length > 0, 'Sorted card renderer must exist');
+assert.ok(!/已打烊|status-badge closed|status-badge stale/.test(sortedCardCode), 'Sorted list must not render closed or stale shops');
+assert.ok(/unavailable-block|renderUnavailable/.test(renderCode), 'Unavailable shops must be rendered in their own block');
 // 标记不得再做像素偏移：缩放时必须钉在真实地理坐标上。
 const mapCode = sources.find((s) => s.rel === 'js/map.js').code;
 assert.ok(!/style\.translate|spreadOverlaps/.test(mapCode), 'Markers must not be offset from their geographic anchor');

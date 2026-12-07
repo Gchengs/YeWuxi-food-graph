@@ -109,7 +109,95 @@ export function renderResults(data, handlers) {
   } else {
     show(rescue, false);
   }
+  renderUnavailable(data);
+  renderNearMiss(data);
   renderRelax(data);
+}
+
+// 空结果时按单店说明「最接近的那一家差在哪」，四类原因各自给可操作的下一步。
+// 不复用 empty_reason 的桶统计：最大桶常常只是分母噪音，会把人引到错误动作上。
+function renderNearMiss(data) {
+  const host = $('nearMissBlock');
+  if (!host) return;
+  host.replaceChildren();
+  const list = data.near_miss || [];
+  if (!list.length) {
+    show(host, false);
+    return;
+  }
+  const block = node('div', 'near-miss-inner');
+  block.append(node('p', 'near-miss-title', '最接近的一家差在哪'));
+  list.forEach((entry) => {
+    const row = node('div', 'near-miss-row');
+    row.append(node('p', 'near-miss-text', entry.text));
+    if ((entry.candidates || []).length) {
+      row.append(node('p', 'near-miss-note', `B 级候选：${entry.candidates.join('、')}`));
+    }
+    if (entry.action_kind) {
+      row.append(button(entry.action, 'btn btn-ghost btn-compact',
+        () => applyRelax({ kind: entry.action_kind, value: entry.action_value })));
+    } else {
+      row.append(node('p', 'near-miss-note', entry.action));
+    }
+    block.append(row);
+  });
+  host.append(block);
+  show(host, true);
+}
+
+// 符合预算/步行/品类条件、但此刻去不了的店：单独成块，不混进上面的排序结果。
+const UNAVAILABLE_SHOWN = 6;
+
+function unavailableCard(item, index) {
+  const shop = item.shop;
+  const card = node('article', 'result-card unavailable-card');
+  const indexBadge = node('span', 'result-index unavailable-index', String(index + 1).padStart(2, '0'));
+  indexBadge.setAttribute('aria-hidden', 'true');
+  const body = node('div', 'result-body');
+  const top = node('div', 'result-top');
+  const closed = item.status === 'closed';
+  const title = append(
+    node('div'),
+    append(node('h3', 'result-name', shop.name),
+      node('span', closed ? 'status-badge closed' : 'status-badge stale', closed ? '已打烊' : '营业证据过期')),
+    node('div', 'result-area', `${areaName(shop.area_id)} · ${shop.address || '地址待核验'}`),
+  );
+  append(top, title);
+  const reasons = node('ul', 'reasons');
+  (item.reasons || []).forEach((reason) => reasons.append(node('li', '', reason)));
+  const why = node('details', 'why');
+  why.append(node('summary', 'why-title', '为什么去不了'), reasons);
+  const foot = append(
+    node('div', 'result-foot'),
+    node('span', '', `预计到店 ${time(item.arrival_at)}`),
+    node('span', '', `时刻表 ${shop.hours_label || '待核验'}`),
+  );
+  append(body, top, tagsFor(item), why, foot);
+  append(card, indexBadge, body);
+  return card;
+}
+
+function renderUnavailable(data) {
+  const host = $('unavailableBlock');
+  if (!host) return;
+  const list = data.unavailable || [];
+  const total = data.unavailable_total ?? list.length;
+  host.replaceChildren();
+  if (!list.length) {
+    show(host, false);
+    return;
+  }
+  const shown = list.slice(0, UNAVAILABLE_SHOWN);
+  host.append(
+    node('h3', 'unavailable-title', `符合条件但此刻去不了 · ${total} 家`),
+    node('p', 'unavailable-note',
+      '这些店满足预算、步行与品类条件，但到店或用餐时段超出公示营业时间，或营业证据已过期；换个时间或换一家即可。'),
+  );
+  shown.forEach((item, index) => host.append(unavailableCard(item, index)));
+  if (total > shown.length) {
+    host.append(node('p', 'unavailable-note', `其余 ${total - shown.length} 家未展开。`));
+  }
+  show(host, true);
 }
 
 // 结果过少时展示「放宽哪一项能多出几家」的一键建议；家数来自后端真实探测，不放宽任何硬约束。

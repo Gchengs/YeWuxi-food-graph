@@ -20,6 +20,7 @@ from .domain import DEMO_AT, TZ, Query, distance_m, parse_at, plan_route, recomm
 from .schema import ALLERGENS
 
 DEFAULT_BASE_URL = 'http://127.0.0.1:3001/v1'   # FreeLLMAPI 默认端口；也可指向 DeepSeek 等兼容端点
+LOOPBACK_HOSTS = {'127.0.0.1', 'localhost', '::1'}
 DEFAULT_MODEL = 'auto:fast'
 KEY_FILE = Path(__file__).resolve().parents[1] / 'data' / '.llm_key'
 
@@ -154,26 +155,104 @@ def _parse_clock(text, base):
     return _combine(base, hour, minute, text, match.group(1) or '')
 
 
-def parse_rules(text, data, base=None):
+def _context_key(context):
+    """多轮上下文的缓存键：只取 fields 与 top_ids，顺序稳定。"""
+    if not isinstance(context, dict):
+        return ''
+    try:
+        return json.dumps({'fields': context.get('fields') or {}, 'top_ids': context.get('top_ids') or []},
+                          sort_keys=True, ensure_ascii=False, default=str)
+    except (TypeError, ValueError):
+        return ''
+
+
+def _baseline_at(baseline):
+    """上一轮的出发时刻（ISO 字符串）；解析不了就当没有。"""
+    value = baseline.get('at')
+    if not isinstance(value, str) or not value:
+        return None
+    try:
+        return parse_at(value)
+    except ValueError:
+        return None
+
+
+FOLLOWUP_CHEAPER = re.compile(r'便宜|实惠|省钱|少花')
+FOLLOWUP_CLOSER = re.compile(r'近一?点|更近|少走')
+FOLLOWUP_FARTHER = re.compile(r'远一?点|更远|多走|不介意走')
+FOLLOWUP_ANOTHER = re.compile(r'换一批|换几家|再来几家|换一家|别的几家|其他几家')
+FOLLOWUP_NTH = re.compile(r'第\s*([零一二两三四五六七八九十\d]{1,2})\s*家')
+
+
+def _resolve_followup(text, fields, given, context, data):
+    """规则先行的指代消解：把「便宜点 / 近点 / 换一批 / 第 N 家」映射成对上一轮槽位的增量修改。
+
+    只在这句话没明说对应槽位时生效；模型兜底仍由 `_intent` 的 needs_llm 负责。
+    返回 (fields, notes, exclude_ids)。
+    """
+    notes, exclude_ids = [], None
+    if not isinstance(context, dict):
+        return fields, notes, exclude_ids
+    baseline = context.get('fields') or {}
+    top_ids = [item for item in (context.get('top_ids') or []) if isinstance(item, str)]
+    if 'budget' not in given and FOLLOWUP_CHEAPER.search(text):
+        base_budget = baseline.get('budget', fields['budget'])
+        try:
+            value = max(10, int(float(base_budget) * 0.8 // 10 * 10))
+        except (TypeError, ValueError):
+            value = None
+        if value and value < fields['budget']:
+            fields['budget'] = value
+            notes.append(f'按上一句的预算 ¥{float(base_budget):g} 再降一档，已调到 ¥{value}。')
+    if 'max_walk_minutes' not in given:
+        if FOLLOWUP_CLOSER.search(text):
+            value = max(5, int(fields['max_walk_minutes'] * 0.7))
+            if value < fields['max_walk_minutes']:
+                fields['max_walk_minutes'] = value
+                notes.append(f'按上一句的步行上限收窄到 {value} 分钟。')
+        elif FOLLOWUP_FARTHER.search(text):
+            value = min(60, int(fields['max_walk_minutes'] * 1.5) + 1)
+            if value > fields['max_walk_minutes']:
+                fields['max_walk_minutes'] = value
+                notes.append(f'按上一句的步行上限放宽到 {value} 分钟。')
+    nth = FOLLOWUP_NTH.search(text)
+    if nth and 'q' not in given and top_ids:
+        index = _cn_int(nth.group(1))
+        if index and 1 <= index <= len(top_ids):
+            shop = next((s for s in data['shops'] if s['id'] == top_ids[index - 1]), None)
+            if shop:
+                fields['q'] = shop['name']
+                fields['category'] = ''
+                notes.append(f'「第 {index} 家」按上一句的排序结果理解为「{shop["name"]}」。')
+    if FOLLOWUP_ANOTHER.search(text) and top_ids:
+        exclude_ids = set(top_ids)
+        notes.append(f'已排除上一句的前 {len(top_ids)} 家，换一批。')
+    return fields, notes, exclude_ids
+
+
+def parse_rules(text, data, base=None, baseline=None):
     """Extract Query fields without any network access. `covered` counts explicit signals.
 
     `given` 记录这句话里用户**真的说了**的槽位；其余槽位一律是系统假设，
     由 `ask()` 标注来源，避免把默认值说成用户条件。
+    `baseline` 是上一轮已经生效的槽位（多轮追问）：这句话没提到的槽位沿用它，
+    而不是回落到 `data.defaults`——否则「便宜点」会把上一句的预算一起丢掉。
     """
     base = base or parse_at(data.get('demo_at') or DEMO_AT)
+    baseline = baseline if isinstance(baseline, dict) else {}
     notes = []
     covered = 0
     given = set()
-    hotel_id = data['hotels'][0]['id'] if data['hotels'] else 'H01'
-    area_id = ''
+    hotel_id = baseline.get('hotel_id') or (data['hotels'][0]['id'] if data['hotels'] else 'H01')
+    area_id = baseline.get('area_id', '')
     defaults = data.get('defaults') if isinstance(data.get('defaults'), dict) else {}
-    budget = defaults.get('budget', 40)
-    walk_minutes = defaults.get('max_walk_minutes', 15)
-    category = ''
-    q = ''
-    limit = 10
-    duration = defaults.get('duration', 60)
-    tool = 'recommend'
+    budget = baseline.get('budget', defaults.get('budget', 40))
+    walk_minutes = baseline.get('max_walk_minutes', defaults.get('max_walk_minutes', 15))
+    category = baseline.get('category', '')
+    q = baseline.get('q', '')
+    limit = baseline.get('limit', 10)
+    duration = baseline.get('duration', defaults.get('duration', 60))
+    tool = baseline.get('tool', 'recommend')
 
     matches = []
     for hotel in data['hotels']:
@@ -193,6 +272,7 @@ def parse_rules(text, data, base=None):
             break
     if chosen_hotel:
         hotel_id = chosen_hotel[0]
+        area_id = ''
         covered += 1
         given.add('hotel_id')
     elif chosen_area:
@@ -227,8 +307,10 @@ def parse_rules(text, data, base=None):
     if avoid:
         covered += 1
         given.add('avoid')
-    elif lexicon.AVOID_TRIGGER.search(text) and '辣' in text:
-        notes.append('数据没有辣度硬过滤字段，已忽略“不吃辣”')
+    else:
+        avoid = list(baseline.get('avoid') or ())
+        if lexicon.AVOID_TRIGGER.search(text) and '辣' in text:
+            notes.append('数据没有辣度硬过滤字段，已忽略“不吃辣”')
 
     # 类别先按数据集真实类别名精确命中，再按口语别名归一；映射不到的说法留给语义召回与模型。
     category, _, unresolved = lexicon.resolve_category(text, {s['category'] for s in data['shops']})
@@ -248,8 +330,8 @@ def parse_rules(text, data, base=None):
     if soft:
         notes.append('「' + '、'.join(lexicon.soft_label(key) for key in soft)
                      + '」在库内多为未核验字段，只做标注，不作为硬过滤。')
-    sort = lexicon.detect_sort(text)
-    if sort:
+    sort = lexicon.detect_sort(text) or baseline.get('sort', 'score')
+    if lexicon.detect_sort(text):
         covered += 1
         given.add('sort')
     # 泛指「想吃点什么」和软偏好都不是硬约束，不计入 covered，
@@ -270,7 +352,7 @@ def parse_rules(text, data, base=None):
         if at is not None:
             covered += 1
         else:
-            at = base
+            at = _baseline_at(baseline) or base
 
     if re.search(r'路线|行程|安排|规划|怎么走|回酒店|返程|吃完', text):
         tool = 'route'
@@ -412,15 +494,21 @@ def _load_config():
         except (OSError, ValueError):
             pass
     try:
-        timeout = float(os.environ.get('YEWUXI_LLM_TIMEOUT', '30'))
+        # 规则层已覆盖大部分句子，网关卡住时不该让用户盯着「正在理解…」等半分钟。
+        timeout = float(os.environ.get('YEWUXI_LLM_TIMEOUT', '8'))
     except ValueError:
-        timeout = 30.0
+        timeout = 8.0
     try:
         daily_tokens = int(os.environ.get('YEWUXI_LLM_DAILY_TOKENS', '200000'))
     except ValueError:
         daily_tokens = 200000
     narrate = os.environ.get('YEWUXI_LLM_NARRATE', '0').lower() in ('1', 'true', 'yes')
-    if urlsplit(base_url or DEFAULT_BASE_URL).scheme not in ('http', 'https'):
+    parsed = urlsplit(base_url or DEFAULT_BASE_URL)
+    if parsed.scheme not in ('http', 'https'):
+        base_url = DEFAULT_BASE_URL
+    elif parsed.scheme == 'http' and (parsed.hostname or '').lower() not in LOOPBACK_HOSTS:
+        # 明文 HTTP 会把 Authorization: Bearer <key> 暴露在链路上：拒绝该配置，降级为纯规则。
+        api_key = ''
         base_url = DEFAULT_BASE_URL
     return {'api_key': api_key, 'base_url': base_url or DEFAULT_BASE_URL,
             'model': model or DEFAULT_MODEL, 'timeout': timeout,
@@ -447,17 +535,18 @@ class Assistant:
     def llm_enabled(self):
         return bool(self.api_key)
 
-    def ask(self, text, data, origin=None):
+    def ask(self, text, data, origin=None, context=None):
         if not isinstance(text, str):
             raise ValueError('请用一句话描述需求')
         text = ' '.join(text.split())
         if not 1 <= len(text) <= 200:
             raise ValueError('描述须为1至200字')
 
-        intent = self._intent(text, data)
+        intent = self._intent(text, data, context)
         fields = dict(intent['fields'])
         given = intent['given']
         notes = list(intent['notes'])
+        exclude_ids = intent.get('exclude_ids')
 
         origin_info = resolve_origin(origin, data)
         if origin_info:
@@ -466,11 +555,12 @@ class Assistant:
             elif (origin_info.get('distance_km') or 0) > 3:
                 notes.append(f"你距本库覆盖区约 {origin_info['distance_km']} 公里，结果按你的位置计算。")
 
-        # 假设来源：用户说的 / 定位推断 / 系统默认，逐项标注，绝不把默认值说成用户条件。
-        assumed = {key: ('user' if key in given else 'default')
+        # 假设来源：用户说的 / 沿用上一句 / 定位推断 / 系统默认，逐项标注，绝不把默认值说成用户条件。
+        baseline = context.get('fields') if isinstance(context, dict) else None
+        assumed = {key: ('user' if key in given else ('context' if isinstance(baseline, dict) and key in baseline else 'default'))
                    for key in ('hotel_id', 'area_id', 'at', 'budget', 'max_walk_minutes', 'avoid',
                                'category', 'q', 'limit', 'duration', 'tool', 'sort')}
-        assumed['at'] = 'user' if intent['at_explicit'] else 'snapshot'
+        assumed['at'] = 'user' if intent['at_explicit'] else ('context' if baseline and baseline.get('at') else 'snapshot')
         if origin_info:
             assumed['hotel_id'] = 'user' if 'hotel_id' in given else 'origin'
             if 'budget' not in given:
@@ -478,7 +568,7 @@ class Assistant:
                 if inferred:
                     fields['budget'] = inferred
                     assumed['budget'] = 'origin'
-        elif 'hotel_id' not in given and 'area_id' not in given:
+        elif 'hotel_id' not in given and 'area_id' not in given and not baseline:
             hotel = next((h for h in data['hotels'] if h['id'] == fields['hotel_id']), None)
             notes.append(f"未识别到入住酒店或定位，已按「{hotel['name'] if hotel else fields['hotel_id']}」作为步行起点。")
 
@@ -500,7 +590,12 @@ class Assistant:
         if fields['tool'] == 'route':
             result = plan_route(data, query)
         else:
-            result = recommend(data, query)
+            result = recommend(data, query, exclude_ids=exclude_ids)
+            # 「换一批」把上一句那几家排除掉后可能直接空掉：符合条件的一共就这些，不能假装还有下一批。
+            if exclude_ids and not result.get('items'):
+                result = recommend(data, query)
+                notes.append('符合当前条件的店上一句已经全部列出，没有更多可换。')
+                exclude_ids = None
             # 默认步行范围内没有可去的店时自动放宽一次，并说明是系统放宽的。
             if not result.get('items') and 'max_walk_minutes' not in given and origin_info:
                 for target in AUTO_WALK_TARGETS:
@@ -508,7 +603,7 @@ class Assistant:
                         continue
                     probe_params = {**params, 'max_walk_minutes': str(target)}
                     probe_query = Query.from_params(probe_params, data)
-                    probe_result = recommend(data, probe_query)
+                    probe_result = recommend(data, probe_query, exclude_ids=exclude_ids)
                     if probe_result.get('items'):
                         params, query, result = probe_params, probe_query, probe_result
                         fields['max_walk_minutes'] = target
@@ -516,6 +611,8 @@ class Assistant:
                         notes.append(f'默认步行范围内没有可去的店，已自动放宽到 {target} 分钟。')
                         break
             self._annotate(result, retrieval, fields['soft'])
+            # 前端只读 result.route（列表由 refresh() 重新取），裁掉 candidates 免得响应体随口径变大。
+            result.pop('candidates', None)
 
         answer = narrate(result, query, fields, assumed)
         if retrieval and retrieval.get('chunks') and 'route' not in result:
@@ -537,6 +634,8 @@ class Assistant:
             if intent['unresolved']:
                 notes.append('「' + '、'.join(intent['unresolved'])
                              + '」不在库内品类中，已改用语义召回，硬约束与排序规则不变。')
+            elif baseline:
+                notes.append('这句没有新增筛选条件，已沿用上一句的筛选。')
             else:
                 notes.append('未识别到明确筛选项，已使用默认演示条件')
         return {'answer': answer,
@@ -595,16 +694,20 @@ class Assistant:
             if soft:
                 item['soft_matches'] = lexicon.soft_matches(item['shop'], soft)
 
-    def _intent(self, text, data):
-        key = (id(data), text)
+    def _intent(self, text, data, context=None):
+        # 缓存键必须带上下文：同一句「便宜点」在不同上一轮下含义不同，只按 (id(data), text) 会串味。
+        key = (id(data), text, _context_key(context))
         with self._lock:
             cached = self._cache.get(key)
         if cached is not None:
             return cached
 
-        rules = parse_rules(text, data)
+        baseline = context.get('fields') if isinstance(context, dict) else None
+        rules = parse_rules(text, data, baseline=baseline)
         fields, method, called = dict(rules['fields']), 'rules', False
         notes = list(rules['notes'])
+        fields, follow_notes, exclude_ids = _resolve_followup(text, fields, rules['given'], context, data)
+        notes.extend(follow_notes)
         # 规则只覆盖了部分槽位、或口语说法映射不到受控词表时，都要让模型补位；
         # 过去只有「一个槽位都没识别到」才调用模型，「22:30 想吃火锅」这类句子会直接丢掉类别。
         needs_llm = bool(rules['unresolved']) or (
@@ -627,13 +730,36 @@ class Assistant:
                     notes.append('模型未返回可核验字段，已用规则默认值')
         intent = {'fields': fields, 'method': method, 'covered': rules['covered'],
                   'notes': notes, 'llm_called': called, 'given': rules['given'],
-                  'at_explicit': rules['at_explicit'],
+                  'at_explicit': rules['at_explicit'], 'exclude_ids': exclude_ids,
                   'unresolved': rules['unresolved'], 'generic': rules['generic']}
         with self._lock:
             if len(self._cache) >= 128:
                 self._cache.clear()
             self._cache[key] = intent
         return intent
+
+    def preview(self, text, data, context=None):
+        """只跑规则层的意图预览：纯函数、无网络，实测单次 0.15–0.25ms。
+
+        预览不代替真实 `ask`：`covered == 0` 时真实问句还会走语义召回与模型补位，
+        前端必须把「这句暂时没听懂」如实说出来。
+        """
+        if not isinstance(text, str):
+            raise ValueError('请用一句话描述需求')
+        text = ' '.join(text.split())
+        if not 1 <= len(text) <= 200:
+            raise ValueError('描述须为1至200字')
+        baseline = context.get('fields') if isinstance(context, dict) else None
+        rules = parse_rules(text, data, baseline=baseline)
+        fields = dict(rules['fields'])
+        fields, notes, _ = _resolve_followup(text, fields, rules['given'], context, data)
+        return {'fields': {'at': fields['at'].isoformat(), 'budget': fields['budget'],
+                           'max_walk_minutes': fields['max_walk_minutes'], 'avoid': list(fields['avoid']),
+                           'category': fields['category'], 'q': fields['q'], 'area_id': fields['area_id'],
+                           'hotel_id': fields['hotel_id'], 'limit': fields['limit'], 'sort': fields['sort']},
+                'given': sorted(rules['given']), 'covered': rules['covered'],
+                'unresolved': list(rules['unresolved']), 'generic': rules['generic'],
+                'notes': list(rules['notes']) + notes}
 
     def _llm_intent(self, text, data):
         hotels = [{'id': h['id'], 'name': h['name']} for h in data['hotels']]
@@ -802,11 +928,21 @@ def narrate(result, query, fields, assumed=None):
         return result.get('empty_reason') or '没有找到符合条件的路线。'
     items = result.get('items') or []
     if not items:
+        # 空态优先报「最接近的那一家差在哪」：empty_reason 的最大桶常常只是分母噪音。
+        miss = result.get('near_miss') or []
+        if miss:
+            return '没有符合条件的店铺。' + '；'.join(
+                f'{entry["text"]}——{entry["action"]}' for entry in miss[:3]) + '。'
         return result.get('empty_reason') or '没有符合条件的店铺。'
     source = assumed or {}
 
     def clause(key, text):
-        return text if source.get(key, 'user') == 'user' else f'{text}（系统假设，可改）'
+        source_key = source.get(key, 'user')
+        if source_key == 'user':
+            return text
+        if source_key == 'context':
+            return f'{text}（沿用上一句的筛选，可改）'
+        return f'{text}（系统假设：已按这句话重置，可改）'
 
     parts = [f"按{clause('budget', f'人均≤{query.budget:g}元')}、"
              f"{clause('max_walk_minutes', f'步行≤{query.max_walk_minutes}分钟')}"]
@@ -819,9 +955,11 @@ def narrate(result, query, fields, assumed=None):
         parts.append(f"{shop['name']}：人均约{shop['avg_price']:g}元，步行约{item['walk_minutes']}分钟，"
                      f"营业至{_hhmm(item['closes_at'])}，招牌{'、'.join(shop['signature_dishes'])}；"
                      f"评分{item['score']}。")
-    if len(items) > 3:
-        parts.append(f"其余 {len(items) - 3} 家见列表。")
-    if source.get('at', 'user') != 'user':
+    # 用 total 而不是 len(items)：limit 截断时 items 只有前 N 家，答案仍要说明列表里还有多少家。
+    rest = result.get('total', len(items)) - 3
+    if rest > 0:
+        parts.append(f"其余 {rest} 家见列表。")
+    if source.get('at', 'user') not in ('user', 'context'):
         parts.append(f'出发时刻取数据快照基准时刻 {_hhmm(query.at.isoformat())}，不是实时状态。')
     parts.append('距离是直线换算的步行估算，非导航；营业信息不是实时状态。')
     return ''.join(parts)

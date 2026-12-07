@@ -95,6 +95,7 @@
         <button id="askSubmit" class="btn btn-primary" type="submit"><svg class="ui-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="currentColor" stroke="none" d="M7.12 1.21A5.2 5.2 0 1 0 12.44 7.7A4.2 4.2 0 0 1 7.12 1.21Z"/><path d="M2.5 12.6c1-.8 2-.8 3 0s2 .8 3 0 2-.8 3 0"/></svg><span class="btn-label">问一句</span></button>
       </form>
       <div id="askSuggestions" class="ask-suggestions hidden" role="listbox" aria-label="猜你想问"></div>
+      <div id="askPreview" class="ask-preview hidden" role="status"></div>
       <div id="askAnswer" class="ask-answer hidden" role="status" aria-live="polite"></div>
       <p id="askHelp" class="ask-help">示例基于真实采集候选快照；未配置模型时只做规则解析，不会联网。</p>
     </section>
@@ -140,7 +141,7 @@
           </div>
         </div>
         <div class="filter-bottom">
-          <div class="avoid-group" role="group" aria-label="过敏原避开">
+          <div class="avoid-group" id="avoidGroup" role="group" aria-label="过敏原避开">
             <span class="avoid-label">避开</span>
             <label class="chip"><input type="checkbox" value="seafood" class="avoid"><span>海鲜</span></label>
             <label class="chip"><input type="checkbox" value="peanut" class="avoid"><span>花生</span></label>
@@ -167,7 +168,7 @@
                 <button id="mapReset" class="text-btn map-reset" type="button"><svg class="ui-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="5.4"/><circle cx="8" cy="8" r="1.7"/><path d="M8 1.2v2.2M8 12.6v2.2M1.2 8h2.2M12.6 8h2.2"/></svg><span class="btn-label">重置视野</span></button>
               </div>
             </div>
-            <div class="area-bar">
+            <div class="area-bar" id="areaBar">
               <div id="areaSwitch" class="area-switch" role="group" aria-label="切换入住片区"></div>
               <span id="areaSummary" class="area-summary">正在读取片区…</span>
             </div>
@@ -209,6 +210,8 @@
             </div>
             <div id="relaxOptions" class="relax-options hidden" role="group" aria-label="放宽建议"></div>
             <div id="resultsList" class="results-list"></div>
+            <div id="unavailableBlock" class="unavailable-block hidden"></div>
+            <div id="nearMissBlock" class="near-miss-block hidden"></div>
             <div id="emptyResults" class="empty hidden">
               <div class="state-icon" aria-hidden="true">
                 <svg class="ui-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10" cy="10" r="7.5"/><path d="M12.5 7.5 11 11l-3.5 1.5L9 9l3.5-1.5Z"/></svg>

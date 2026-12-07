@@ -4,8 +4,8 @@ import unittest
 from datetime import timedelta
 from pathlib import Path
 
-from app.domain import (DEMO_AT, Query, eligible, parse_at, plan_route,
-                        recommend, service_window, unavailable_item, valid_evidence, walk)
+from app.domain import (DEMO_AT, Query, day_hours, eligible, next_service_window, parse_at, plan_route,
+                        recommend, relax_suggestions, service_window, unavailable_item, valid_evidence, walk)
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -32,8 +32,9 @@ class DomainTests(unittest.TestCase):
         for item in result['unavailable']:
             self.assertIn(item['status'], ('closed', 'stale'))
             self.assertNotIn(item['shop']['id'], open_ids)
-            self.assertEqual(eligible(self.data, item['shop'], self.query)[0], None)
-            self.assertIsNotNone(unavailable_item(self.data, item['shop'], self.query))
+            # unavailable 与排序结果同为 A+B 口径：这里必须显式传 levels，否则断言会退化成空转。
+            self.assertEqual(eligible(self.data, item['shop'], self.query, levels=('A', 'B'))[0], None)
+            self.assertIsNotNone(unavailable_item(self.data, item['shop'], self.query, levels=('A', 'B')))
         self.assertEqual(result['unavailable_total'], len(result['unavailable']))
 
     def test_unavailable_only_lists_matching_conditions(self):
@@ -42,7 +43,7 @@ class DomainTests(unittest.TestCase):
         for item in result['unavailable']:
             self.assertLessEqual(item['shop']['avg_price'], self.query.budget)
             self.assertLessEqual(item['walk_minutes'], self.query.max_walk_minutes)
-            self.assertEqual(item['shop']['data_level'], 'A')
+            self.assertIn(item['shop']['data_level'], ('A', 'B'))
 
     def test_candidate_pool_ranks_only_open_shops_by_score(self):
         """排序结果只保留营业中的店：打烊与证据过期一律排除，且仍按综合分降序。"""
@@ -262,6 +263,102 @@ class DomainTests(unittest.TestCase):
         route = plan_route(self.data, self.query)['route']
         ids = [s['id'] for s in route['stops'] if s['type'] == 'shop']
         self.assertEqual(len(ids), len(set(ids)))
+
+
+class CandidatesUnavailableTests(unittest.TestCase):
+    """demo.json 默认查询下 unavailable 为空，上面那组断言今天空转；这里用 candidates.json 真实覆盖。"""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.data = json.loads((ROOT / 'data/candidates.json').read_text(encoding='utf-8'))
+
+    def test_unavailable_uses_pool_levels_and_is_not_truncated(self):
+        query = Query.from_params({}, self.data)
+        result = recommend(self.data, query)
+        self.assertTrue(result['unavailable'], 'candidates.json 默认查询应有此刻去不了的店')
+        self.assertEqual(result['unavailable_total'], len(result['unavailable']))
+        pool_ids = {item['shop']['id'] for item in result['candidates']}
+        for item in result['unavailable']:
+            with self.subTest(shop=item['shop']['id']):
+                self.assertIn(item['status'], ('closed', 'stale'))
+                self.assertIn(item['shop']['data_level'], ('A', 'B'))
+                self.assertLessEqual(item['shop']['avg_price'], query.budget)
+                self.assertLessEqual(item['walk_minutes'], query.max_walk_minutes)
+                self.assertIsNone(eligible(self.data, item['shop'], query, levels=('A', 'B'))[0])
+                self.assertIsNotNone(unavailable_item(self.data, item['shop'], query, levels=('A', 'B')))
+                self.assertNotIn(item['shop']['id'], pool_ids)
+        self.assertLessEqual(len(result['unavailable']), result['not_open_total'])
+
+    def test_candidates_are_not_truncated_by_limit(self):
+        """方案 A：limit 只作用于 items / 答案叙述，排序结果用独立上限。"""
+        query = Query.from_params({'limit': '3'}, self.data)
+        result = recommend(self.data, query)
+        self.assertEqual(len(result['items']), 3)
+        self.assertEqual(len(result['candidates']), result['candidates_total'])
+        self.assertGreaterEqual(result['candidates_total'], result['total'])
+
+
+class NearMissTests(unittest.TestCase):
+    """空结果时按单店判定原因，不得复用 empty_reason 的桶统计（最大桶常只是分母噪音）。"""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.data = json.loads((ROOT / 'data/candidates.json').read_text(encoding='utf-8'))
+
+    def test_next_service_window_takes_first_fitting_period(self):
+        """两段不互相包含时按时间序取第一个能吃满 stay 的窗口，不能取 max(closes)。"""
+        shop = {'hours': [{'days': list(range(7)), 'open': '10:00', 'close': '14:00'},
+                          {'days': list(range(7)), 'open': '17:00', 'close': '22:00'}]}
+        begin, closes = next_service_window(shop, parse_at('2026-12-05T13:50:00+08:00'), 20)
+        self.assertEqual(begin, parse_at('2026-12-05T17:00:00+08:00'))
+        self.assertEqual(closes, parse_at('2026-12-05T22:00:00+08:00'))
+        begin, _ = next_service_window(shop, parse_at('2026-12-05T15:00:00+08:00'), 20)
+        self.assertEqual(begin, parse_at('2026-12-05T17:00:00+08:00'))
+
+    def test_day_hours_reports_query_day_not_week_latest(self):
+        """「已打烊」必须报查询日当天时段：同一 家店别的日子可能开到更晚，报周内最晚会让人扑空。"""
+        shop = next((s for s in self.data['shops'] if s['name'] == '博物馆咖啡'), None)
+        if shop is None:
+            self.skipTest('数据集里没有博物馆咖啡')
+        label, latest = day_hours(shop, parse_at('2026-12-05T22:30:00+08:00'))
+        self.assertIn('19:30', label)
+        self.assertEqual(latest, parse_at('2026-12-05T19:30:00+08:00'))
+
+    def test_closed_beats_area_bucket(self):
+        """崇安寺晚上 7 点馄饨：最大桶是「片区不符」，真瓶颈是停留窗口放不下。"""
+        query = Query.from_params({'hotel_id': 'H02', 'area_id': 'B', 'category': '小笼馄饨',
+                                   'at': '2026-12-05T19:00:00+08:00'}, self.data)
+        result = recommend(self.data, query)
+        self.assertEqual(result['items'], [])
+        self.assertIn('片区不符', result['empty_reason'])
+        closed = next(e for e in result['near_miss'] if e['kind'] == 'closed')
+        self.assertEqual(closed['name'], '王兴记（中山路总店）')
+        self.assertIn('19:30', closed['text'])
+        self.assertEqual(closed['action_kind'], 'at')
+        self.assertTrue(closed['action_value'])
+
+    def test_walk_and_budget_are_listed_separately(self):
+        query = Query.from_params({'category': '小笼馄饨', 'max_walk_minutes': '5', 'budget': '20'}, self.data)
+        result = recommend(self.data, query)
+        kinds = {e['kind'] for e in result['near_miss']}
+        self.assertIn('walk', kinds)
+        self.assertIn('budget', kinds)
+
+    def test_library_gap_lists_b_level_candidates(self):
+        query = Query.from_params({'category': '咖啡厅'}, self.data)
+        result = recommend(self.data, query)
+        first = result['near_miss'][0]
+        self.assertEqual(first['kind'], 'library')
+        self.assertTrue(first['candidates'])
+
+    def test_relax_walk_budget_needs_only_one_more(self):
+        """门槛是「比现在多 1 家」而不是「凑满 3 家」：深夜 + 小半径叠加时也要给下一步。"""
+        query = Query.from_params({'max_walk_minutes': '5', 'budget': '20'}, self.data)
+        options = relax_suggestions(self.data, query, 0)
+        combo = next((o for o in options if o['kind'] == 'walk_budget'), None)
+        self.assertIsNotNone(combo, '凑不满 3 家但能多出 1 家时也要给出组合放宽')
+        self.assertLess(combo['total'], 3)
+        self.assertGreater(combo['total'], 0)
 
 
 if __name__ == '__main__':
