@@ -542,6 +542,24 @@ def near_miss(data, query, max_walk_m=None, candidate_ids=None, exclude_ids=None
                                'action': '换品类，或在数据侧补该品类的 A 级核验',
                                'action_kind': '', 'action_value': None,
                                'candidates': [s['name'] for s in pool[:3]]})
+    # 片区缺口：该品类有 A+B 级店，但一家都不在所选片区。`empty_reason` 的最大桶这时会说「换品类」，
+    # 那是错的——用户该做的是不限片区。必须按单店判定，不能复用桶统计。
+    if query.area_id:
+        outside = [s for s in data['shops'] if s['category'] == query.category and s.get('avg_price') is not None
+                   and s.get('data_level') in POOL_LEVELS and not s.get('temporarily_closed')
+                   and s['area_id'] != query.area_id]
+        if outside and not any(s['area_id'] == query.area_id and s['category'] == query.category
+                               and s.get('data_level') in POOL_LEVELS for s in data['shops']):
+            nearest = min(outside, key=lambda s: (walk(origin, s)[2], s['id']))
+            _, estimated, minutes = walk(origin, nearest)
+            area_name = next((a['name'] for a in data['areas'] if a['id'] == nearest['area_id']), nearest['area_id'])
+            entries.insert(0, {'kind': 'area', 'gap': minutes, 'shop_id': nearest['id'], 'name': nearest['name'],
+                               'category': nearest['category'], 'avg_price': nearest.get('avg_price'),
+                               'walk_minutes': minutes, 'estimated_walk_m': estimated,
+                               'data_level': nearest.get('data_level'), 'arrival_at': '',
+                               'text': f'{nearest["name"]} 在{area_name}，不在所选片区（估算步行 {minutes} 分钟）',
+                               'action': '不限片区', 'action_kind': 'area', 'action_value': '',
+                               'candidates': [s['name'] for s in outside[:3]]})
     return entries
 
 
@@ -615,14 +633,16 @@ RELAX_WALK_TARGETS = (15, 20, 25, 30)
 RELAX_BUDGET_TARGETS = (60, 80, 100, 120, 150, 200)
 
 
-def _count_eligible(data, query, max_walk_m=None, candidate_ids=None, exclude_ids=None):
+def _count_eligible(data, query, max_walk_m=None, candidate_ids=None, exclude_ids=None, levels=POOL_LEVELS):
+    """口径必须与 `recommend` 的排序结果一致（POOL_LEVELS）：用 A 级探测却拿 A+B 的家数当门槛，
+    放宽建议会系统性漏项——用户看到「放宽也没用」，其实只是探测口径更严。"""
     count = 0
     for shop in data['shops']:
         if candidate_ids is not None and shop['id'] not in candidate_ids:
             continue
         if exclude_ids and shop['id'] in exclude_ids:
             continue
-        item, _ = eligible(data, shop, query)
+        item, _ = eligible(data, shop, query, levels=levels)
         if item and (max_walk_m is None or item['estimated_walk_m'] <= max_walk_m):
             count += 1
     return count
@@ -653,6 +673,10 @@ def relax_suggestions(data, query, current_total, max_walk_m=None, candidate_ids
         total = _count_eligible(data, replace(query, category=''), max_walk_m, candidate_ids, exclude_ids)
         if total > current_total:
             options.append({'kind': 'category', 'value': '', 'total': total, 'label': '不限品类'})
+    if query.area_id:
+        total = _count_eligible(data, replace(query, area_id=''), max_walk_m, candidate_ids, exclude_ids)
+        if total > current_total:
+            options.append({'kind': 'area', 'value': '', 'total': total, 'label': '不限片区'})
     if query.avoid:
         total = _count_eligible(data, replace(query, avoid=()), max_walk_m, candidate_ids, exclude_ids)
         if total > current_total:

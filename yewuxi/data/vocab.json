@@ -1,0 +1,4622 @@
+{
+  "schema_version": 1,
+  "generated_from": {
+    "data": "data/candidates.json",
+    "fingerprint": "96cf9c8b3c682b12"
+  },
+  "note": "召回层词表：先按 surface 取 top-N 候选，再让小模型在候选枚举里选 q/soft/sort。target 均为数据或受控枚举中的真实值。",
+  "stats": {
+    "total": 603,
+    "surfaces": 507,
+    "by_source": {
+      "derived": 317,
+      "expanded": 77,
+      "curated": 209
+    },
+    "by_kind": {
+      "category": 41,
+      "dish": 172,
+      "concept": 74,
+      "time": 7,
+      "shop": 146,
+      "allergen": 57,
+      "soft": 33,
+      "sort": 73
+    },
+    "ambiguous_surfaces": 30,
+    "dropped": 0
+  },
+  "index": {
+    "1点点": [
+      {
+        "kind": "shop",
+        "target": "1点点(苏宁广场店)",
+        "source": "expanded"
+      }
+    ],
+    "1点点(苏宁广场店)": [
+      {
+        "kind": "shop",
+        "target": "1点点(苏宁广场店)",
+        "source": "derived"
+      }
+    ],
+    "97LIVE HOUSE旗舰店": [
+      {
+        "kind": "shop",
+        "target": "97LIVE HOUSE旗舰店",
+        "source": "derived"
+      }
+    ],
+    "AA": [
+      {
+        "kind": "sort",
+        "target": "price",
+        "source": "curated"
+      }
+    ],
+    "COMMUNE幻师(南长街店)": [
+      {
+        "kind": "shop",
+        "target": "COMMUNE幻师(南长街店)",
+        "source": "derived"
+      }
+    ],
+    "CoCo都可茶饮(无锡三阳地铁店)": [
+      {
+        "kind": "shop",
+        "target": "CoCo都可茶饮(无锡三阳地铁店)",
+        "source": "derived"
+      }
+    ],
+    "Decent Espresso": [
+      {
+        "kind": "shop",
+        "target": "Decent Espresso",
+        "source": "derived"
+      }
+    ],
+    "Dragon Pizza圆脸龙披萨牛排餐厅": [
+      {
+        "kind": "shop",
+        "target": "Dragon Pizza圆脸龙披萨牛排餐厅",
+        "source": "derived"
+      }
+    ],
+    "Maru韩国料理": [
+      {
+        "kind": "shop",
+        "target": "Maru韩国料理",
+        "source": "derived"
+      }
+    ],
+    "Nanan嗱喃中山脆肉鲩火锅(无锡专门店)": [
+      {
+        "kind": "shop",
+        "target": "Nanan嗱喃中山脆肉鲩火锅(无锡专门店)",
+        "source": "derived"
+      }
+    ],
+    "livehouse": [
+      {
+        "kind": "dish",
+        "target": "livehouse",
+        "source": "derived"
+      }
+    ],
+    "一只蹄胖伴只鸡(置业新天地店)": [
+      {
+        "kind": "shop",
+        "target": "一只蹄胖伴只鸡(置业新天地店)",
+        "source": "derived"
+      }
+    ],
+    "一碗面": [
+      {
+        "kind": "concept",
+        "target": "noodle",
+        "source": "derived"
+      }
+    ],
+    "一缕炊烟": [
+      {
+        "kind": "shop",
+        "target": "一缕炊烟(南长街店)",
+        "source": "expanded"
+      }
+    ],
+    "一缕炊烟(南长街店)": [
+      {
+        "kind": "shop",
+        "target": "一缕炊烟(南长街店)",
+        "source": "derived"
+      }
+    ],
+    "万潮记": [
+      {
+        "kind": "shop",
+        "target": "万潮记(小娄巷历史文化街区店)",
+        "source": "expanded"
+      }
+    ],
+    "万潮记(小娄巷历史文化街区店)": [
+      {
+        "kind": "shop",
+        "target": "万潮记(小娄巷历史文化街区店)",
+        "source": "derived"
+      }
+    ],
+    "三凤桥": [
+      {
+        "kind": "shop",
+        "target": "三凤桥（中山路店）",
+        "source": "expanded"
+      }
+    ],
+    "三凤桥（中山路店）": [
+      {
+        "kind": "shop",
+        "target": "三凤桥（中山路店）",
+        "source": "derived"
+      }
+    ],
+    "三宁茶馆": [
+      {
+        "kind": "shop",
+        "target": "三宁茶馆",
+        "source": "derived"
+      }
+    ],
+    "三文鱼": [
+      {
+        "kind": "allergen",
+        "target": "seafood",
+        "source": "curated"
+      }
+    ],
+    "三明治": [
+      {
+        "kind": "dish",
+        "target": "三明治",
+        "source": "derived"
+      }
+    ],
+    "三皇街鸿运大包后西溪总店": [
+      {
+        "kind": "shop",
+        "target": "三皇街鸿运大包后西溪总店",
+        "source": "derived"
+      }
+    ],
+    "三顾冒菜·麻辣烫(梁溪苏宁店)": [
+      {
+        "kind": "shop",
+        "target": "三顾冒菜·麻辣烫(梁溪苏宁店)",
+        "source": "derived"
+      }
+    ],
+    "三鲜面筋": [
+      {
+        "kind": "dish",
+        "target": "三鲜面筋",
+        "source": "derived"
+      }
+    ],
+    "三鲜馄饨": [
+      {
+        "kind": "dish",
+        "target": "三鲜馄饨",
+        "source": "derived"
+      }
+    ],
+    "下夜班": [
+      {
+        "kind": "sort",
+        "target": "late",
+        "source": "curated"
+      }
+    ],
+    "不吃辣": [
+      {
+        "kind": "soft",
+        "target": "not_spicy",
+        "source": "curated"
+      }
+    ],
+    "不想走": [
+      {
+        "kind": "sort",
+        "target": "distance",
+        "source": "curated"
+      }
+    ],
+    "不想走太远": [
+      {
+        "kind": "sort",
+        "target": "distance",
+        "source": "curated"
+      }
+    ],
+    "不要辣": [
+      {
+        "kind": "soft",
+        "target": "not_spicy",
+        "source": "derived"
+      }
+    ],
+    "不贵": [
+      {
+        "kind": "sort",
+        "target": "price",
+        "source": "curated"
+      }
+    ],
+    "不辣": [
+      {
+        "kind": "soft",
+        "target": "not_spicy",
+        "source": "derived"
+      }
+    ],
+    "不远": [
+      {
+        "kind": "sort",
+        "target": "distance",
+        "source": "curated"
+      }
+    ],
+    "中餐": [
+      {
+        "kind": "category",
+        "target": "中餐厅",
+        "source": "expanded"
+      }
+    ],
+    "中餐厅": [
+      {
+        "kind": "category",
+        "target": "中餐厅",
+        "source": "derived"
+      }
+    ],
+    "串串": [
+      {
+        "kind": "concept",
+        "target": "bbq",
+        "source": "derived"
+      }
+    ],
+    "乳": [
+      {
+        "kind": "allergen",
+        "target": "milk",
+        "source": "curated"
+      }
+    ],
+    "乳制品": [
+      {
+        "kind": "allergen",
+        "target": "milk",
+        "source": "derived"
+      }
+    ],
+    "乳糖": [
+      {
+        "kind": "allergen",
+        "target": "milk",
+        "source": "derived"
+      }
+    ],
+    "乾堂里·无锡老八鲜(南长街店)": [
+      {
+        "kind": "shop",
+        "target": "乾堂里·无锡老八鲜(南长街店)",
+        "source": "derived"
+      }
+    ],
+    "人多": [
+      {
+        "kind": "sort",
+        "target": "rating",
+        "source": "curated"
+      }
+    ],
+    "人多的": [
+      {
+        "kind": "sort",
+        "target": "rating",
+        "source": "curated"
+      }
+    ],
+    "人气旺": [
+      {
+        "kind": "sort",
+        "target": "rating",
+        "source": "curated"
+      }
+    ],
+    "人气最高": [
+      {
+        "kind": "sort",
+        "target": "rating",
+        "source": "curated"
+      }
+    ],
+    "什锦两面黄": [
+      {
+        "kind": "dish",
+        "target": "什锦两面黄",
+        "source": "derived"
+      }
+    ],
+    "休闲餐饮": [
+      {
+        "kind": "category",
+        "target": "休闲餐饮场所",
+        "source": "expanded"
+      }
+    ],
+    "休闲餐饮场所": [
+      {
+        "kind": "category",
+        "target": "休闲餐饮场所",
+        "source": "derived"
+      }
+    ],
+    "传统": [
+      {
+        "kind": "soft",
+        "target": "heritage",
+        "source": "derived"
+      }
+    ],
+    "便宜": [
+      {
+        "kind": "sort",
+        "target": "price",
+        "source": "curated"
+      }
+    ],
+    "便宜的": [
+      {
+        "kind": "sort",
+        "target": "price",
+        "source": "curated"
+      }
+    ],
+    "倒倒满·烧烤酒馆(南下塘店)": [
+      {
+        "kind": "shop",
+        "target": "倒倒满·烧烤酒馆(南下塘店)",
+        "source": "derived"
+      }
+    ],
+    "免辣": [
+      {
+        "kind": "soft",
+        "target": "not_spicy",
+        "source": "derived"
+      }
+    ],
+    "兰州牛肉拉面": [
+      {
+        "kind": "shop",
+        "target": "兰州牛肉拉面(后西溪店)",
+        "source": "expanded"
+      }
+    ],
+    "兰州牛肉拉面(后西溪店)": [
+      {
+        "kind": "shop",
+        "target": "兰州牛肉拉面(后西溪店)",
+        "source": "derived"
+      }
+    ],
+    "养胃": [
+      {
+        "kind": "soft",
+        "target": "not_spicy",
+        "source": "curated"
+      }
+    ],
+    "冰品": [
+      {
+        "kind": "concept",
+        "target": "dessert",
+        "source": "derived"
+      }
+    ],
+    "冰淇淋": [
+      {
+        "kind": "concept",
+        "target": "dessert",
+        "source": "derived"
+      }
+    ],
+    "冰饮": [
+      {
+        "kind": "concept",
+        "target": "cold",
+        "source": "derived"
+      }
+    ],
+    "冷饮": [
+      {
+        "kind": "category",
+        "target": "冷饮店",
+        "source": "expanded"
+      },
+      {
+        "kind": "concept",
+        "target": "cold",
+        "source": "derived"
+      }
+    ],
+    "冷饮店": [
+      {
+        "kind": "category",
+        "target": "冷饮店",
+        "source": "derived"
+      }
+    ],
+    "凌晨还开": [
+      {
+        "kind": "sort",
+        "target": "late",
+        "source": "curated"
+      }
+    ],
+    "划算": [
+      {
+        "kind": "sort",
+        "target": "price",
+        "source": "curated"
+      }
+    ],
+    "别太贵": [
+      {
+        "kind": "sort",
+        "target": "price",
+        "source": "curated"
+      }
+    ],
+    "别放辣": [
+      {
+        "kind": "soft",
+        "target": "not_spicy",
+        "source": "derived"
+      }
+    ],
+    "别走太远": [
+      {
+        "kind": "sort",
+        "target": "distance",
+        "source": "curated"
+      }
+    ],
+    "刺身": [
+      {
+        "kind": "concept",
+        "target": "japanese",
+        "source": "derived"
+      }
+    ],
+    "加班狗": [
+      {
+        "kind": "sort",
+        "target": "late",
+        "source": "curated"
+      }
+    ],
+    "包厢": [
+      {
+        "kind": "concept",
+        "target": "banquet",
+        "source": "derived"
+      }
+    ],
+    "包子": [
+      {
+        "kind": "concept",
+        "target": "wonton",
+        "source": "derived"
+      }
+    ],
+    "北京涮羊肉": [
+      {
+        "kind": "shop",
+        "target": "老北京涮羊肉(通扬路店)",
+        "source": "expanded"
+      }
+    ],
+    "北步园火锅": [
+      {
+        "kind": "shop",
+        "target": "北步园火锅(南下塘店)",
+        "source": "expanded"
+      }
+    ],
+    "北步园火锅(南下塘店)": [
+      {
+        "kind": "shop",
+        "target": "北步园火锅(南下塘店)",
+        "source": "derived"
+      }
+    ],
+    "匠牛户·神户烧肉(中山路八佰伴店)": [
+      {
+        "kind": "shop",
+        "target": "匠牛户·神户烧肉(中山路八佰伴店)",
+        "source": "derived"
+      }
+    ],
+    "半夜吃": [
+      {
+        "kind": "time",
+        "target": "",
+        "source": "curated"
+      }
+    ],
+    "半夜还开": [
+      {
+        "kind": "sort",
+        "target": "late",
+        "source": "curated"
+      }
+    ],
+    "南长街圣塘里中国茶叶&遇见T下午茶": [
+      {
+        "kind": "shop",
+        "target": "南长街圣塘里中国茶叶&遇见T下午茶",
+        "source": "derived"
+      }
+    ],
+    "博物馆咖啡": [
+      {
+        "kind": "shop",
+        "target": "博物馆咖啡",
+        "source": "derived"
+      }
+    ],
+    "卜岩面馆馆": [
+      {
+        "kind": "shop",
+        "target": "卜岩面馆馆(和园店)",
+        "source": "expanded"
+      }
+    ],
+    "卜岩面馆馆(和园店)": [
+      {
+        "kind": "shop",
+        "target": "卜岩面馆馆(和园店)",
+        "source": "derived"
+      }
+    ],
+    "卤味本帮菜": [
+      {
+        "kind": "category",
+        "target": "卤味本帮菜",
+        "source": "derived"
+      }
+    ],
+    "卤蛋": [
+      {
+        "kind": "allergen",
+        "target": "egg",
+        "source": "curated"
+      }
+    ],
+    "叁步梯": [
+      {
+        "kind": "shop",
+        "target": "叁步梯(南长街店)",
+        "source": "expanded"
+      }
+    ],
+    "叁步梯(南长街店)": [
+      {
+        "kind": "shop",
+        "target": "叁步梯(南长街店)",
+        "source": "derived"
+      }
+    ],
+    "口碑最好": [
+      {
+        "kind": "sort",
+        "target": "rating",
+        "source": "curated"
+      }
+    ],
+    "古窑": [
+      {
+        "kind": "shop",
+        "target": "古窑餐厅(南长街店)",
+        "source": "expanded"
+      }
+    ],
+    "古窑餐厅(南长街店)": [
+      {
+        "kind": "shop",
+        "target": "古窑餐厅(南长街店)",
+        "source": "derived"
+      }
+    ],
+    "可道面馆": [
+      {
+        "kind": "shop",
+        "target": "可道面馆(小娄巷历史文化街区店)",
+        "source": "expanded"
+      }
+    ],
+    "可道面馆(小娄巷历史文化街区店)": [
+      {
+        "kind": "shop",
+        "target": "可道面馆(小娄巷历史文化街区店)",
+        "source": "derived"
+      }
+    ],
+    "吃土": [
+      {
+        "kind": "sort",
+        "target": "price",
+        "source": "curated"
+      }
+    ],
+    "吃面": [
+      {
+        "kind": "concept",
+        "target": "noodle",
+        "source": "derived"
+      }
+    ],
+    "合风谷·料理食堂(南下塘店)": [
+      {
+        "kind": "shop",
+        "target": "合风谷·料理食堂(南下塘店)",
+        "source": "derived"
+      }
+    ],
+    "含蛋": [
+      {
+        "kind": "allergen",
+        "target": "egg",
+        "source": "derived"
+      }
+    ],
+    "周边": [
+      {
+        "kind": "sort",
+        "target": "distance",
+        "source": "curated"
+      }
+    ],
+    "和悦·运河无锡菜(南下塘店)": [
+      {
+        "kind": "shop",
+        "target": "和悦·运河无锡菜(南下塘店)",
+        "source": "derived"
+      }
+    ],
+    "咖啡": [
+      {
+        "kind": "category",
+        "target": "咖啡厅",
+        "source": "expanded"
+      },
+      {
+        "kind": "concept",
+        "target": "coffee",
+        "source": "derived"
+      }
+    ],
+    "咖啡厅": [
+      {
+        "kind": "category",
+        "target": "咖啡厅",
+        "source": "derived"
+      }
+    ],
+    "咸": [
+      {
+        "kind": "dish",
+        "target": "无锡酱排骨",
+        "source": "curated"
+      },
+      {
+        "kind": "dish",
+        "target": "无锡酱排骨（小份）",
+        "source": "curated"
+      },
+      {
+        "kind": "dish",
+        "target": "熏鱼",
+        "source": "curated"
+      },
+      {
+        "kind": "dish",
+        "target": "酱排骨",
+        "source": "curated"
+      },
+      {
+        "kind": "dish",
+        "target": "酱牛肉",
+        "source": "curated"
+      }
+    ],
+    "响油鳝糊面": [
+      {
+        "kind": "dish",
+        "target": "响油鳝糊面",
+        "source": "derived"
+      }
+    ],
+    "唛秆绳老街油赞子（南长街326号）": [
+      {
+        "kind": "shop",
+        "target": "唛秆绳老街油赞子（南长街326号）",
+        "source": "derived"
+      }
+    ],
+    "喝茶": [
+      {
+        "kind": "concept",
+        "target": "tea",
+        "source": "derived"
+      }
+    ],
+    "回族": [
+      {
+        "kind": "concept",
+        "target": "halal",
+        "source": "derived"
+      }
+    ],
+    "地道": [
+      {
+        "kind": "soft",
+        "target": "heritage",
+        "source": "derived"
+      }
+    ],
+    "地锅三国地锅鸡(八佰伴店)": [
+      {
+        "kind": "shop",
+        "target": "地锅三国地锅鸡(八佰伴店)",
+        "source": "derived"
+      }
+    ],
+    "坐下": [
+      {
+        "kind": "soft",
+        "target": "seating",
+        "source": "derived"
+      }
+    ],
+    "坐会儿": [
+      {
+        "kind": "soft",
+        "target": "seating",
+        "source": "derived"
+      }
+    ],
+    "坐着": [
+      {
+        "kind": "soft",
+        "target": "seating",
+        "source": "curated"
+      }
+    ],
+    "坐着吃": [
+      {
+        "kind": "soft",
+        "target": "seating",
+        "source": "derived"
+      }
+    ],
+    "坚果": [
+      {
+        "kind": "allergen",
+        "target": "peanut",
+        "source": "derived"
+      }
+    ],
+    "基围虾": [
+      {
+        "kind": "allergen",
+        "target": "seafood",
+        "source": "curated"
+      }
+    ],
+    "堂食": [
+      {
+        "kind": "soft",
+        "target": "seating",
+        "source": "derived"
+      }
+    ],
+    "夏威夷果": [
+      {
+        "kind": "allergen",
+        "target": "peanut",
+        "source": "curated"
+      }
+    ],
+    "夜宵": [
+      {
+        "kind": "time",
+        "target": "",
+        "source": "derived"
+      }
+    ],
+    "夜里": [
+      {
+        "kind": "time",
+        "target": "",
+        "source": "curated"
+      }
+    ],
+    "夜里吃": [
+      {
+        "kind": "time",
+        "target": "",
+        "source": "curated"
+      }
+    ],
+    "大公桥弄堂生煎": [
+      {
+        "kind": "shop",
+        "target": "大公桥弄堂生煎",
+        "source": "derived"
+      }
+    ],
+    "大家推荐": [
+      {
+        "kind": "sort",
+        "target": "rating",
+        "source": "curated"
+      }
+    ],
+    "大枫火锅": [
+      {
+        "kind": "shop",
+        "target": "大枫火锅(南下塘店)",
+        "source": "expanded"
+      }
+    ],
+    "大枫火锅(南下塘店)": [
+      {
+        "kind": "shop",
+        "target": "大枫火锅(南下塘店)",
+        "source": "derived"
+      }
+    ],
+    "大肉包": [
+      {
+        "kind": "dish",
+        "target": "大肉包（3只）",
+        "source": "expanded"
+      }
+    ],
+    "大肉包（3只）": [
+      {
+        "kind": "dish",
+        "target": "大肉包（3只）",
+        "source": "derived"
+      }
+    ],
+    "大虾": [
+      {
+        "kind": "allergen",
+        "target": "seafood",
+        "source": "curated"
+      }
+    ],
+    "太湖白鱼": [
+      {
+        "kind": "dish",
+        "target": "太湖白鱼",
+        "source": "derived"
+      }
+    ],
+    "太贵": [
+      {
+        "kind": "sort",
+        "target": "price",
+        "source": "curated"
+      }
+    ],
+    "头疗": [
+      {
+        "kind": "dish",
+        "target": "头疗",
+        "source": "derived"
+      }
+    ],
+    "奶": [
+      {
+        "kind": "allergen",
+        "target": "milk",
+        "source": "curated"
+      }
+    ],
+    "奶制品": [
+      {
+        "kind": "allergen",
+        "target": "milk",
+        "source": "derived"
+      }
+    ],
+    "奶昔": [
+      {
+        "kind": "allergen",
+        "target": "milk",
+        "source": "curated"
+      }
+    ],
+    "奶油": [
+      {
+        "kind": "allergen",
+        "target": "milk",
+        "source": "derived"
+      }
+    ],
+    "奶茶": [
+      {
+        "kind": "concept",
+        "target": "dessert",
+        "source": "derived"
+      }
+    ],
+    "奶茶/茶饮": [
+      {
+        "kind": "dish",
+        "target": "奶茶/茶饮",
+        "source": "derived"
+      }
+    ],
+    "奶酪": [
+      {
+        "kind": "allergen",
+        "target": "milk",
+        "source": "derived"
+      }
+    ],
+    "好评": [
+      {
+        "kind": "sort",
+        "target": "rating",
+        "source": "curated"
+      }
+    ],
+    "娘舅生煎": [
+      {
+        "kind": "shop",
+        "target": "老娘舅生煎(南市桥巷店)",
+        "source": "expanded"
+      }
+    ],
+    "学生党": [
+      {
+        "kind": "sort",
+        "target": "price",
+        "source": "curated"
+      }
+    ],
+    "实惠": [
+      {
+        "kind": "sort",
+        "target": "price",
+        "source": "curated"
+      }
+    ],
+    "宴席": [
+      {
+        "kind": "concept",
+        "target": "banquet",
+        "source": "derived"
+      }
+    ],
+    "宵夜": [
+      {
+        "kind": "time",
+        "target": "",
+        "source": "curated"
+      }
+    ],
+    "寿司": [
+      {
+        "kind": "concept",
+        "target": "japanese",
+        "source": "derived"
+      }
+    ],
+    "小吃": [
+      {
+        "kind": "category",
+        "target": "小吃",
+        "source": "derived"
+      }
+    ],
+    "小吃快餐": [
+      {
+        "kind": "dish",
+        "target": "小吃快餐",
+        "source": "derived"
+      }
+    ],
+    "小巷有戏": [
+      {
+        "kind": "shop",
+        "target": "小巷有戏(小娄巷历史文化街区店)",
+        "source": "expanded"
+      }
+    ],
+    "小巷有戏(小娄巷历史文化街区店)": [
+      {
+        "kind": "shop",
+        "target": "小巷有戏(小娄巷历史文化街区店)",
+        "source": "derived"
+      }
+    ],
+    "小歇茶": [
+      {
+        "kind": "shop",
+        "target": "小歇茶餐厅",
+        "source": "expanded"
+      }
+    ],
+    "小歇茶餐厅": [
+      {
+        "kind": "shop",
+        "target": "小歇茶餐厅",
+        "source": "derived"
+      }
+    ],
+    "小笼": [
+      {
+        "kind": "concept",
+        "target": "wonton",
+        "source": "derived"
+      }
+    ],
+    "小笼包": [
+      {
+        "kind": "dish",
+        "target": "无锡小笼包",
+        "source": "expanded"
+      }
+    ],
+    "小笼馄饨": [
+      {
+        "kind": "category",
+        "target": "小笼馄饨",
+        "source": "derived"
+      }
+    ],
+    "小笼（4只）": [
+      {
+        "kind": "dish",
+        "target": "无锡小笼（4只）",
+        "source": "expanded"
+      }
+    ],
+    "小龙虾": [
+      {
+        "kind": "allergen",
+        "target": "seafood",
+        "source": "curated"
+      }
+    ],
+    "少走点": [
+      {
+        "kind": "sort",
+        "target": "distance",
+        "source": "curated"
+      },
+      {
+        "kind": "sort",
+        "target": "distance",
+        "source": "curated"
+      }
+    ],
+    "少走路": [
+      {
+        "kind": "sort",
+        "target": "distance",
+        "source": "curated"
+      }
+    ],
+    "少辣": [
+      {
+        "kind": "soft",
+        "target": "not_spicy",
+        "source": "curated"
+      }
+    ],
+    "尚善堂茶馆": [
+      {
+        "kind": "shop",
+        "target": "尚善堂茶馆(南下塘店)",
+        "source": "expanded"
+      }
+    ],
+    "尚善堂茶馆(南下塘店)": [
+      {
+        "kind": "shop",
+        "target": "尚善堂茶馆(南下塘店)",
+        "source": "derived"
+      }
+    ],
+    "就近": [
+      {
+        "kind": "sort",
+        "target": "distance",
+        "source": "curated"
+      }
+    ],
+    "岛COFFEE(镇巷小区店)": [
+      {
+        "kind": "shop",
+        "target": "岛COFFEE(镇巷小区店)",
+        "source": "derived"
+      }
+    ],
+    "崔姐老火锅(总店)": [
+      {
+        "kind": "shop",
+        "target": "崔姐老火锅(总店)",
+        "source": "derived"
+      }
+    ],
+    "川菜": [
+      {
+        "kind": "dish",
+        "target": "川菜",
+        "source": "derived"
+      }
+    ],
+    "巷子口": [
+      {
+        "kind": "shop",
+        "target": "巷子口(无锡梁溪区店)",
+        "source": "expanded"
+      }
+    ],
+    "巷子口(无锡梁溪区店)": [
+      {
+        "kind": "shop",
+        "target": "巷子口(无锡梁溪区店)",
+        "source": "derived"
+      }
+    ],
+    "带鱼": [
+      {
+        "kind": "allergen",
+        "target": "seafood",
+        "source": "curated"
+      }
+    ],
+    "平价": [
+      {
+        "kind": "sort",
+        "target": "price",
+        "source": "curated"
+      }
+    ],
+    "廿一馄饨担": [
+      {
+        "kind": "shop",
+        "target": "廿一馄饨担(崇宁路店)",
+        "source": "expanded"
+      }
+    ],
+    "廿一馄饨担(崇宁路店)": [
+      {
+        "kind": "shop",
+        "target": "廿一馄饨担(崇宁路店)",
+        "source": "derived"
+      }
+    ],
+    "开到半夜": [
+      {
+        "kind": "sort",
+        "target": "late",
+        "source": "curated"
+      }
+    ],
+    "开到最晚": [
+      {
+        "kind": "sort",
+        "target": "late",
+        "source": "curated"
+      }
+    ],
+    "开洋馄饨": [
+      {
+        "kind": "dish",
+        "target": "开洋馄饨",
+        "source": "derived"
+      },
+      {
+        "kind": "dish",
+        "target": "开洋馄饨（10只）",
+        "source": "expanded"
+      }
+    ],
+    "开洋馄饨（10只）": [
+      {
+        "kind": "dish",
+        "target": "开洋馄饨（10只）",
+        "source": "derived"
+      }
+    ],
+    "微辣": [
+      {
+        "kind": "soft",
+        "target": "not_spicy",
+        "source": "derived"
+      }
+    ],
+    "快餐": [
+      {
+        "kind": "category",
+        "target": "快餐厅",
+        "source": "expanded"
+      },
+      {
+        "kind": "concept",
+        "target": "fastfood",
+        "source": "derived"
+      }
+    ],
+    "快餐厅": [
+      {
+        "kind": "category",
+        "target": "快餐厅",
+        "source": "derived"
+      }
+    ],
+    "怕辣": [
+      {
+        "kind": "soft",
+        "target": "not_spicy",
+        "source": "derived"
+      }
+    ],
+    "怡红园酒家": [
+      {
+        "kind": "shop",
+        "target": "怡红园酒家(南市桥巷小区店)",
+        "source": "expanded"
+      }
+    ],
+    "怡红园酒家(南市桥巷小区店)": [
+      {
+        "kind": "shop",
+        "target": "怡红园酒家(南市桥巷小区店)",
+        "source": "derived"
+      }
+    ],
+    "性价比": [
+      {
+        "kind": "sort",
+        "target": "price",
+        "source": "curated"
+      }
+    ],
+    "惠山泥人咖啡": [
+      {
+        "kind": "shop",
+        "target": "惠山泥人咖啡(南长街店)",
+        "source": "expanded"
+      }
+    ],
+    "惠山泥人咖啡(南长街店)": [
+      {
+        "kind": "shop",
+        "target": "惠山泥人咖啡(南长街店)",
+        "source": "derived"
+      }
+    ],
+    "意面": [
+      {
+        "kind": "concept",
+        "target": "western",
+        "source": "derived"
+      }
+    ],
+    "憺园·寻味江南(南长街店)": [
+      {
+        "kind": "shop",
+        "target": "憺园·寻味江南(南长街店)",
+        "source": "derived"
+      }
+    ],
+    "成盛窝窝头": [
+      {
+        "kind": "shop",
+        "target": "成盛窝窝头(朝阳农贸市场店)",
+        "source": "expanded"
+      }
+    ],
+    "成盛窝窝头(朝阳农贸市场店)": [
+      {
+        "kind": "shop",
+        "target": "成盛窝窝头(朝阳农贸市场店)",
+        "source": "derived"
+      }
+    ],
+    "扇贝": [
+      {
+        "kind": "allergen",
+        "target": "seafood",
+        "source": "derived"
+      }
+    ],
+    "手冲": [
+      {
+        "kind": "concept",
+        "target": "coffee",
+        "source": "derived"
+      }
+    ],
+    "手头紧": [
+      {
+        "kind": "sort",
+        "target": "price",
+        "source": "curated"
+      }
+    ],
+    "手工油赞子": [
+      {
+        "kind": "dish",
+        "target": "手工油赞子",
+        "source": "derived"
+      }
+    ],
+    "扒房": [
+      {
+        "kind": "concept",
+        "target": "western",
+        "source": "derived"
+      }
+    ],
+    "打边炉": [
+      {
+        "kind": "concept",
+        "target": "hotpot",
+        "source": "derived"
+      }
+    ],
+    "披萨": [
+      {
+        "kind": "concept",
+        "target": "western",
+        "source": "derived"
+      }
+    ],
+    "拉面": [
+      {
+        "kind": "concept",
+        "target": "japanese",
+        "source": "derived"
+      }
+    ],
+    "拌面": [
+      {
+        "kind": "concept",
+        "target": "noodle",
+        "source": "derived"
+      }
+    ],
+    "拿铁": [
+      {
+        "kind": "concept",
+        "target": "coffee",
+        "source": "derived"
+      }
+    ],
+    "排队": [
+      {
+        "kind": "sort",
+        "target": "rating",
+        "source": "curated"
+      }
+    ],
+    "撸串": [
+      {
+        "kind": "concept",
+        "target": "bbq",
+        "source": "derived"
+      }
+    ],
+    "文良羊肉店": [
+      {
+        "kind": "shop",
+        "target": "文良羊肉店(学前街老店)",
+        "source": "expanded"
+      }
+    ],
+    "文良羊肉店(学前街老店)": [
+      {
+        "kind": "shop",
+        "target": "文良羊肉店(学前街老店)",
+        "source": "derived"
+      }
+    ],
+    "新万鑫银丝面·蟹宴馆（南长街店）": [
+      {
+        "kind": "shop",
+        "target": "新万鑫银丝面·蟹宴馆（南长街店）",
+        "source": "derived"
+      }
+    ],
+    "新疆菜": [
+      {
+        "kind": "dish",
+        "target": "新疆菜",
+        "source": "derived"
+      }
+    ],
+    "方文泉鲜活牛肉店·夜宵": [
+      {
+        "kind": "shop",
+        "target": "方文泉鲜活牛肉店·夜宵",
+        "source": "derived"
+      }
+    ],
+    "旁边": [
+      {
+        "kind": "sort",
+        "target": "distance",
+        "source": "curated"
+      }
+    ],
+    "无锡小笼": [
+      {
+        "kind": "dish",
+        "target": "无锡小笼（4只）",
+        "source": "expanded"
+      }
+    ],
+    "无锡小笼包": [
+      {
+        "kind": "dish",
+        "target": "无锡小笼包",
+        "source": "derived"
+      }
+    ],
+    "无锡小笼（4只）": [
+      {
+        "kind": "dish",
+        "target": "无锡小笼（4只）",
+        "source": "derived"
+      }
+    ],
+    "无锡苏宁JW万豪酒店-大堂酒廊": [
+      {
+        "kind": "shop",
+        "target": "无锡苏宁JW万豪酒店-大堂酒廊",
+        "source": "derived"
+      }
+    ],
+    "无锡菜": [
+      {
+        "kind": "concept",
+        "target": "local",
+        "source": "derived"
+      }
+    ],
+    "无锡酒家·百年无锡菜(南下塘店)": [
+      {
+        "kind": "shop",
+        "target": "无锡酒家·百年无锡菜(南下塘店)",
+        "source": "derived"
+      }
+    ],
+    "无锡酱排骨": [
+      {
+        "kind": "dish",
+        "target": "无锡酱排骨",
+        "source": "derived"
+      },
+      {
+        "kind": "dish",
+        "target": "无锡酱排骨（小份）",
+        "source": "expanded"
+      }
+    ],
+    "无锡酱排骨（小份）": [
+      {
+        "kind": "dish",
+        "target": "无锡酱排骨（小份）",
+        "source": "derived"
+      }
+    ],
+    "日料": [
+      {
+        "kind": "concept",
+        "target": "japanese",
+        "source": "derived"
+      }
+    ],
+    "日本料理": [
+      {
+        "kind": "category",
+        "target": "日本料理",
+        "source": "derived"
+      },
+      {
+        "kind": "concept",
+        "target": "japanese",
+        "source": "derived"
+      }
+    ],
+    "早餐": [
+      {
+        "kind": "dish",
+        "target": "早餐",
+        "source": "derived"
+      }
+    ],
+    "时令青团": [
+      {
+        "kind": "dish",
+        "target": "时令青团（盒）",
+        "source": "expanded"
+      }
+    ],
+    "时令青团（盒）": [
+      {
+        "kind": "dish",
+        "target": "时令青团（盒）",
+        "source": "derived"
+      }
+    ],
+    "昊来了寿司": [
+      {
+        "kind": "shop",
+        "target": "昊来了寿司(槐树巷店)",
+        "source": "expanded"
+      }
+    ],
+    "昊来了寿司(槐树巷店)": [
+      {
+        "kind": "shop",
+        "target": "昊来了寿司(槐树巷店)",
+        "source": "derived"
+      }
+    ],
+    "星巴克咖啡": [
+      {
+        "kind": "category",
+        "target": "星巴克咖啡",
+        "source": "derived"
+      }
+    ],
+    "星巴克臻选": [
+      {
+        "kind": "shop",
+        "target": "星巴克臻选(无锡南长街二期店)",
+        "source": "expanded"
+      }
+    ],
+    "星巴克臻选(无锡南长街二期店)": [
+      {
+        "kind": "shop",
+        "target": "星巴克臻选(无锡南长街二期店)",
+        "source": "derived"
+      }
+    ],
+    "星巴克臻选无锡八佰伴店": [
+      {
+        "kind": "shop",
+        "target": "星巴克臻选无锡八佰伴店",
+        "source": "derived"
+      }
+    ],
+    "晚间": [
+      {
+        "kind": "time",
+        "target": "",
+        "source": "curated"
+      }
+    ],
+    "曹张手推馄饨": [
+      {
+        "kind": "shop",
+        "target": "曹张手推馄饨(崇宁路店)",
+        "source": "expanded"
+      }
+    ],
+    "曹张手推馄饨(崇宁路店)": [
+      {
+        "kind": "shop",
+        "target": "曹张手推馄饨(崇宁路店)",
+        "source": "derived"
+      }
+    ],
+    "最传统": [
+      {
+        "kind": "sort",
+        "target": "heritage",
+        "source": "curated"
+      }
+    ],
+    "最便宜": [
+      {
+        "kind": "sort",
+        "target": "price",
+        "source": "curated"
+      }
+    ],
+    "最划算": [
+      {
+        "kind": "sort",
+        "target": "price",
+        "source": "curated"
+      }
+    ],
+    "最地道": [
+      {
+        "kind": "sort",
+        "target": "heritage",
+        "source": "curated"
+      }
+    ],
+    "最好吃": [
+      {
+        "kind": "sort",
+        "target": "rating",
+        "source": "curated"
+      }
+    ],
+    "最晚打烊": [
+      {
+        "kind": "sort",
+        "target": "late",
+        "source": "curated"
+      }
+    ],
+    "最火": [
+      {
+        "kind": "sort",
+        "target": "rating",
+        "source": "curated"
+      }
+    ],
+    "最老": [
+      {
+        "kind": "sort",
+        "target": "heritage",
+        "source": "curated"
+      }
+    ],
+    "最近的": [
+      {
+        "kind": "sort",
+        "target": "distance",
+        "source": "curated"
+      }
+    ],
+    "月半弄·无锡菜•江湖菜(南下塘店)": [
+      {
+        "kind": "shop",
+        "target": "月半弄·无锡菜•江湖菜(南下塘店)",
+        "source": "derived"
+      }
+    ],
+    "月底": [
+      {
+        "kind": "sort",
+        "target": "price",
+        "source": "curated"
+      }
+    ],
+    "有位置": [
+      {
+        "kind": "soft",
+        "target": "seating",
+        "source": "derived"
+      }
+    ],
+    "有凳子": [
+      {
+        "kind": "soft",
+        "target": "seating",
+        "source": "curated"
+      }
+    ],
+    "有年头": [
+      {
+        "kind": "soft",
+        "target": "heritage",
+        "source": "curated"
+      }
+    ],
+    "有座位": [
+      {
+        "kind": "soft",
+        "target": "seating",
+        "source": "derived"
+      }
+    ],
+    "有点糯": [
+      {
+        "kind": "shop",
+        "target": "有点糯",
+        "source": "derived"
+      }
+    ],
+    "本地人": [
+      {
+        "kind": "soft",
+        "target": "heritage",
+        "source": "derived"
+      }
+    ],
+    "本地人常去": [
+      {
+        "kind": "sort",
+        "target": "heritage",
+        "source": "curated"
+      }
+    ],
+    "本地菜": [
+      {
+        "kind": "concept",
+        "target": "local",
+        "source": "derived"
+      }
+    ],
+    "本帮": [
+      {
+        "kind": "concept",
+        "target": "local",
+        "source": "derived"
+      }
+    ],
+    "本帮菜": [
+      {
+        "kind": "category",
+        "target": "本帮菜",
+        "source": "derived"
+      }
+    ],
+    "杏仁": [
+      {
+        "kind": "allergen",
+        "target": "peanut",
+        "source": "curated"
+      }
+    ],
+    "杭帮": [
+      {
+        "kind": "concept",
+        "target": "local",
+        "source": "derived"
+      }
+    ],
+    "松子": [
+      {
+        "kind": "allergen",
+        "target": "peanut",
+        "source": "curated"
+      }
+    ],
+    "松子牛肉炒年糕": [
+      {
+        "kind": "dish",
+        "target": "松子牛肉炒年糕",
+        "source": "derived"
+      }
+    ],
+    "柴熹港式苏韵海鲜火锅(小娄巷历史文化街区店)": [
+      {
+        "kind": "shop",
+        "target": "柴熹港式苏韵海鲜火锅(小娄巷历史文化街区店)",
+        "source": "derived"
+      }
+    ],
+    "核桃": [
+      {
+        "kind": "allergen",
+        "target": "peanut",
+        "source": "curated"
+      }
+    ],
+    "桂满陇": [
+      {
+        "kind": "shop",
+        "target": "桂满陇(无锡八佰伴)",
+        "source": "expanded"
+      }
+    ],
+    "桂满陇(无锡八佰伴)": [
+      {
+        "kind": "shop",
+        "target": "桂满陇(无锡八佰伴)",
+        "source": "derived"
+      }
+    ],
+    "梁溪河畔·吉府花园": [
+      {
+        "kind": "shop",
+        "target": "梁溪河畔·吉府花园",
+        "source": "derived"
+      }
+    ],
+    "梁溪脆鳝": [
+      {
+        "kind": "dish",
+        "target": "梁溪脆鳝",
+        "source": "derived"
+      }
+    ],
+    "梅汁排条": [
+      {
+        "kind": "dish",
+        "target": "梅汁排条",
+        "source": "derived"
+      }
+    ],
+    "椒盐麻花": [
+      {
+        "kind": "dish",
+        "target": "椒盐麻花",
+        "source": "derived"
+      }
+    ],
+    "楼下": [
+      {
+        "kind": "sort",
+        "target": "distance",
+        "source": "curated"
+      }
+    ],
+    "槐古大饼店": [
+      {
+        "kind": "shop",
+        "target": "槐古大饼店",
+        "source": "derived"
+      }
+    ],
+    "欢喜巷·龙虾·醉蟹(欢喜巷总店)": [
+      {
+        "kind": "shop",
+        "target": "欢喜巷·龙虾·醉蟹(欢喜巷总店)",
+        "source": "derived"
+      }
+    ],
+    "江南米香小酒馆(南下塘店)": [
+      {
+        "kind": "shop",
+        "target": "江南米香小酒馆(南下塘店)",
+        "source": "derived"
+      }
+    ],
+    "江浙菜": [
+      {
+        "kind": "concept",
+        "target": "local",
+        "source": "derived"
+      }
+    ],
+    "江苏菜": [
+      {
+        "kind": "category",
+        "target": "江苏菜",
+        "source": "derived"
+      },
+      {
+        "kind": "concept",
+        "target": "local",
+        "source": "derived"
+      }
+    ],
+    "汤": [
+      {
+        "kind": "dish",
+        "target": "三鲜面筋",
+        "source": "curated"
+      },
+      {
+        "kind": "dish",
+        "target": "三鲜馄饨",
+        "source": "curated"
+      },
+      {
+        "kind": "dish",
+        "target": "什锦两面黄",
+        "source": "curated"
+      },
+      {
+        "kind": "dish",
+        "target": "响油鳝糊面",
+        "source": "curated"
+      },
+      {
+        "kind": "dish",
+        "target": "开洋馄饨",
+        "source": "curated"
+      },
+      {
+        "kind": "dish",
+        "target": "开洋馄饨（10只）",
+        "source": "curated"
+      },
+      {
+        "kind": "dish",
+        "target": "沙茶面",
+        "source": "curated"
+      },
+      {
+        "kind": "dish",
+        "target": "油面筋塞肉",
+        "source": "curated"
+      },
+      {
+        "kind": "dish",
+        "target": "红汤辣馄饨",
+        "source": "curated"
+      },
+      {
+        "kind": "dish",
+        "target": "老式面",
+        "source": "curated"
+      },
+      {
+        "kind": "dish",
+        "target": "肉酿面筋（6只）",
+        "source": "curated"
+      },
+      {
+        "kind": "dish",
+        "target": "葱油金钩拌面",
+        "source": "curated"
+      },
+      {
+        "kind": "dish",
+        "target": "蟹粉银丝面",
+        "source": "curated"
+      },
+      {
+        "kind": "dish",
+        "target": "阳春面",
+        "source": "curated"
+      },
+      {
+        "kind": "dish",
+        "target": "鸡汤银丝面",
+        "source": "curated"
+      }
+    ],
+    "汤包": [
+      {
+        "kind": "concept",
+        "target": "wonton",
+        "source": "derived"
+      }
+    ],
+    "汤面": [
+      {
+        "kind": "concept",
+        "target": "noodle",
+        "source": "derived"
+      }
+    ],
+    "汽水": [
+      {
+        "kind": "concept",
+        "target": "cold",
+        "source": "derived"
+      }
+    ],
+    "沐庭轩SPA": [
+      {
+        "kind": "shop",
+        "target": "沐庭轩SPA",
+        "source": "derived"
+      }
+    ],
+    "沙茶": [
+      {
+        "kind": "concept",
+        "target": "fujian",
+        "source": "derived"
+      }
+    ],
+    "沙茶面": [
+      {
+        "kind": "dish",
+        "target": "沙茶面",
+        "source": "derived"
+      }
+    ],
+    "油赞子": [
+      {
+        "kind": "dish",
+        "target": "手工油赞子",
+        "source": "expanded"
+      }
+    ],
+    "油酥饼": [
+      {
+        "kind": "dish",
+        "target": "油酥饼（5只）",
+        "source": "expanded"
+      }
+    ],
+    "油酥饼（5只）": [
+      {
+        "kind": "dish",
+        "target": "油酥饼（5只）",
+        "source": "derived"
+      }
+    ],
+    "油面筋塞肉": [
+      {
+        "kind": "dish",
+        "target": "油面筋塞肉",
+        "source": "derived"
+      }
+    ],
+    "浙江菜": [
+      {
+        "kind": "category",
+        "target": "浙江菜",
+        "source": "derived"
+      }
+    ],
+    "海产": [
+      {
+        "kind": "allergen",
+        "target": "seafood",
+        "source": "derived"
+      }
+    ],
+    "海参": [
+      {
+        "kind": "allergen",
+        "target": "seafood",
+        "source": "curated"
+      }
+    ],
+    "海带": [
+      {
+        "kind": "allergen",
+        "target": "seafood",
+        "source": "curated"
+      }
+    ],
+    "海底捞火锅": [
+      {
+        "kind": "shop",
+        "target": "海底捞火锅(苏宁广场店)",
+        "source": "expanded"
+      }
+    ],
+    "海底捞火锅(苏宁广场店)": [
+      {
+        "kind": "shop",
+        "target": "海底捞火锅(苏宁广场店)",
+        "source": "derived"
+      }
+    ],
+    "海鲜": [
+      {
+        "kind": "allergen",
+        "target": "seafood",
+        "source": "derived"
+      }
+    ],
+    "海鲜火锅": [
+      {
+        "kind": "dish",
+        "target": "海鲜火锅",
+        "source": "derived"
+      }
+    ],
+    "涮羊肉": [
+      {
+        "kind": "dish",
+        "target": "涮羊肉",
+        "source": "derived"
+      }
+    ],
+    "涮锅": [
+      {
+        "kind": "concept",
+        "target": "hotpot",
+        "source": "derived"
+      }
+    ],
+    "淘米水私房菜": [
+      {
+        "kind": "shop",
+        "target": "淘米水私房菜(向阳路店)",
+        "source": "expanded"
+      }
+    ],
+    "淘米水私房菜(向阳路店)": [
+      {
+        "kind": "shop",
+        "target": "淘米水私房菜(向阳路店)",
+        "source": "derived"
+      }
+    ],
+    "淡口": [
+      {
+        "kind": "soft",
+        "target": "not_spicy",
+        "source": "curated"
+      }
+    ],
+    "深夜食堂": [
+      {
+        "kind": "time",
+        "target": "",
+        "source": "curated"
+      }
+    ],
+    "清名桥面馆": [
+      {
+        "kind": "shop",
+        "target": "清名桥面馆（南长街店）",
+        "source": "expanded"
+      },
+      {
+        "kind": "shop",
+        "target": "清名桥面馆",
+        "source": "derived"
+      }
+    ],
+    "清名桥面馆（南长街店）": [
+      {
+        "kind": "shop",
+        "target": "清名桥面馆（南长街店）",
+        "source": "derived"
+      }
+    ],
+    "清淡": [
+      {
+        "kind": "soft",
+        "target": "not_spicy",
+        "source": "derived"
+      }
+    ],
+    "清炒虾仁": [
+      {
+        "kind": "dish",
+        "target": "清炒虾仁",
+        "source": "derived"
+      }
+    ],
+    "清真": [
+      {
+        "kind": "concept",
+        "target": "halal",
+        "source": "derived"
+      }
+    ],
+    "清真菜": [
+      {
+        "kind": "category",
+        "target": "清真菜馆",
+        "source": "expanded"
+      }
+    ],
+    "清真菜馆": [
+      {
+        "kind": "category",
+        "target": "清真菜馆",
+        "source": "derived"
+      }
+    ],
+    "清补凉": [
+      {
+        "kind": "dish",
+        "target": "清补凉",
+        "source": "derived"
+      }
+    ],
+    "清谈": [
+      {
+        "kind": "soft",
+        "target": "not_spicy",
+        "source": "curated"
+      }
+    ],
+    "渔棠赋·河景": [
+      {
+        "kind": "shop",
+        "target": "渔棠赋·河景餐厅(南长街店)",
+        "source": "expanded"
+      }
+    ],
+    "渔棠赋·河景餐厅(南长街店)": [
+      {
+        "kind": "shop",
+        "target": "渔棠赋·河景餐厅(南长街店)",
+        "source": "derived"
+      }
+    ],
+    "源麦甜·品质千层(梁溪店)": [
+      {
+        "kind": "shop",
+        "target": "源麦甜·品质千层(梁溪店)",
+        "source": "derived"
+      }
+    ],
+    "火锅": [
+      {
+        "kind": "category",
+        "target": "火锅店",
+        "source": "expanded"
+      },
+      {
+        "kind": "concept",
+        "target": "hotpot",
+        "source": "derived"
+      }
+    ],
+    "火锅店": [
+      {
+        "kind": "category",
+        "target": "火锅店",
+        "source": "derived"
+      }
+    ],
+    "炭烤": [
+      {
+        "kind": "concept",
+        "target": "bbq",
+        "source": "derived"
+      }
+    ],
+    "炸": [
+      {
+        "kind": "dish",
+        "target": "手工油赞子",
+        "source": "curated"
+      },
+      {
+        "kind": "dish",
+        "target": "梅汁排条",
+        "source": "curated"
+      },
+      {
+        "kind": "dish",
+        "target": "椒盐麻花",
+        "source": "curated"
+      },
+      {
+        "kind": "dish",
+        "target": "油酥饼（5只）",
+        "source": "curated"
+      }
+    ],
+    "炼乳": [
+      {
+        "kind": "allergen",
+        "target": "milk",
+        "source": "curated"
+      }
+    ],
+    "烤": [
+      {
+        "kind": "dish",
+        "target": "烤肉",
+        "source": "curated"
+      }
+    ],
+    "烤串": [
+      {
+        "kind": "concept",
+        "target": "bbq",
+        "source": "derived"
+      }
+    ],
+    "烤肉": [
+      {
+        "kind": "dish",
+        "target": "烤肉",
+        "source": "derived"
+      }
+    ],
+    "烧烤": [
+      {
+        "kind": "concept",
+        "target": "bbq",
+        "source": "derived"
+      }
+    ],
+    "無猜融合菜": [
+      {
+        "kind": "shop",
+        "target": "無猜融合菜",
+        "source": "derived"
+      }
+    ],
+    "熏鱼": [
+      {
+        "kind": "dish",
+        "target": "熏鱼",
+        "source": "derived"
+      }
+    ],
+    "熙盛源": [
+      {
+        "kind": "shop",
+        "target": "熙盛源（南禅寺店）",
+        "source": "expanded"
+      }
+    ],
+    "熙盛源（南禅寺店）": [
+      {
+        "kind": "shop",
+        "target": "熙盛源（南禅寺店）",
+        "source": "derived"
+      }
+    ],
+    "熬夜": [
+      {
+        "kind": "sort",
+        "target": "late",
+        "source": "curated"
+      }
+    ],
+    "牛奶": [
+      {
+        "kind": "allergen",
+        "target": "milk",
+        "source": "derived"
+      }
+    ],
+    "牛扒店(扒房)": [
+      {
+        "kind": "category",
+        "target": "牛扒店(扒房)",
+        "source": "derived"
+      }
+    ],
+    "牛排": [
+      {
+        "kind": "concept",
+        "target": "western",
+        "source": "derived"
+      }
+    ],
+    "牛窝里": [
+      {
+        "kind": "shop",
+        "target": "老牛窝里（南下塘店）",
+        "source": "expanded"
+      },
+      {
+        "kind": "shop",
+        "target": "老牛窝里总店",
+        "source": "expanded"
+      }
+    ],
+    "牛脾气": [
+      {
+        "kind": "shop",
+        "target": "牛脾气(新生路)",
+        "source": "expanded"
+      }
+    ],
+    "牛脾气(新生路)": [
+      {
+        "kind": "shop",
+        "target": "牛脾气(新生路)",
+        "source": "derived"
+      }
+    ],
+    "特色/地方风味餐": [
+      {
+        "kind": "category",
+        "target": "特色/地方风味餐厅",
+        "source": "expanded"
+      }
+    ],
+    "特色/地方风味餐厅": [
+      {
+        "kind": "category",
+        "target": "特色/地方风味餐厅",
+        "source": "derived"
+      }
+    ],
+    "猪肚鸡": [
+      {
+        "kind": "dish",
+        "target": "猪肚鸡",
+        "source": "derived"
+      }
+    ],
+    "玉兰饼": [
+      {
+        "kind": "dish",
+        "target": "玉兰饼",
+        "source": "derived"
+      },
+      {
+        "kind": "dish",
+        "target": "玉兰饼（3只）",
+        "source": "expanded"
+      }
+    ],
+    "玉兰饼（3只）": [
+      {
+        "kind": "dish",
+        "target": "玉兰饼（3只）",
+        "source": "derived"
+      }
+    ],
+    "王兴记": [
+      {
+        "kind": "shop",
+        "target": "王兴记（中山路总店）",
+        "source": "expanded"
+      }
+    ],
+    "王兴记（中山路总店）": [
+      {
+        "kind": "shop",
+        "target": "王兴记（中山路总店）",
+        "source": "derived"
+      }
+    ],
+    "玖峰里烤肉·夜宵(南长街店)": [
+      {
+        "kind": "shop",
+        "target": "玖峰里烤肉·夜宵(南长街店)",
+        "source": "derived"
+      }
+    ],
+    "班岚": [
+      {
+        "kind": "shop",
+        "target": "班岚(无锡八佰伴店)",
+        "source": "expanded"
+      }
+    ],
+    "班岚(无锡八佰伴店)": [
+      {
+        "kind": "shop",
+        "target": "班岚(无锡八佰伴店)",
+        "source": "derived"
+      }
+    ],
+    "甜": [
+      {
+        "kind": "dish",
+        "target": "梅汁排条",
+        "source": "curated"
+      },
+      {
+        "kind": "dish",
+        "target": "糖醋排骨",
+        "source": "curated"
+      }
+    ],
+    "甜品": [
+      {
+        "kind": "category",
+        "target": "甜品店",
+        "source": "expanded"
+      },
+      {
+        "kind": "concept",
+        "target": "dessert",
+        "source": "derived"
+      }
+    ],
+    "甜品店": [
+      {
+        "kind": "category",
+        "target": "甜品店",
+        "source": "derived"
+      }
+    ],
+    "甜点": [
+      {
+        "kind": "concept",
+        "target": "dessert",
+        "source": "derived"
+      }
+    ],
+    "甜食": [
+      {
+        "kind": "concept",
+        "target": "dessert",
+        "source": "derived"
+      }
+    ],
+    "生煎": [
+      {
+        "kind": "concept",
+        "target": "wonton",
+        "source": "derived"
+      }
+    ],
+    "生蚝": [
+      {
+        "kind": "allergen",
+        "target": "seafood",
+        "source": "derived"
+      }
+    ],
+    "疆小喜·新疆炒米粉(八佰伴店)": [
+      {
+        "kind": "shop",
+        "target": "疆小喜·新疆炒米粉(八佰伴店)",
+        "source": "derived"
+      }
+    ],
+    "百年": [
+      {
+        "kind": "soft",
+        "target": "heritage",
+        "source": "derived"
+      }
+    ],
+    "皮蛋": [
+      {
+        "kind": "allergen",
+        "target": "egg",
+        "source": "curated"
+      }
+    ],
+    "盒饭": [
+      {
+        "kind": "concept",
+        "target": "fastfood",
+        "source": "derived"
+      }
+    ],
+    "省钱": [
+      {
+        "kind": "sort",
+        "target": "price",
+        "source": "curated"
+      }
+    ],
+    "碗面": [
+      {
+        "kind": "concept",
+        "target": "noodle",
+        "source": "derived"
+      }
+    ],
+    "祖传": [
+      {
+        "kind": "soft",
+        "target": "heritage",
+        "source": "curated"
+      }
+    ],
+    "福建菜": [
+      {
+        "kind": "category",
+        "target": "福建菜",
+        "source": "derived"
+      },
+      {
+        "kind": "concept",
+        "target": "fujian",
+        "source": "derived"
+      }
+    ],
+    "福昌盛肉骨烧": [
+      {
+        "kind": "shop",
+        "target": "福昌盛肉骨烧(南长街店)",
+        "source": "expanded"
+      }
+    ],
+    "福昌盛肉骨烧(南长街店)": [
+      {
+        "kind": "shop",
+        "target": "福昌盛肉骨烧(南长街店)",
+        "source": "derived"
+      }
+    ],
+    "离我近": [
+      {
+        "kind": "sort",
+        "target": "distance",
+        "source": "curated"
+      }
+    ],
+    "私房菜": [
+      {
+        "kind": "dish",
+        "target": "私房菜",
+        "source": "derived"
+      }
+    ],
+    "穆桂英美食": [
+      {
+        "kind": "shop",
+        "target": "穆桂英美食（南禅寺店）",
+        "source": "expanded"
+      }
+    ],
+    "穆桂英美食（南禅寺店）": [
+      {
+        "kind": "shop",
+        "target": "穆桂英美食（南禅寺店）",
+        "source": "derived"
+      }
+    ],
+    "穷": [
+      {
+        "kind": "sort",
+        "target": "price",
+        "source": "curated"
+      }
+    ],
+    "穷学生": [
+      {
+        "kind": "sort",
+        "target": "price",
+        "source": "curated"
+      }
+    ],
+    "简餐": [
+      {
+        "kind": "concept",
+        "target": "fastfood",
+        "source": "derived"
+      }
+    ],
+    "粤式茶点": [
+      {
+        "kind": "dish",
+        "target": "粤式茶点",
+        "source": "derived"
+      }
+    ],
+    "粤菜": [
+      {
+        "kind": "dish",
+        "target": "粤菜",
+        "source": "derived"
+      }
+    ],
+    "糕团小吃": [
+      {
+        "kind": "category",
+        "target": "糕团小吃",
+        "source": "derived"
+      }
+    ],
+    "糕饼": [
+      {
+        "kind": "category",
+        "target": "糕饼店",
+        "source": "expanded"
+      }
+    ],
+    "糕饼店": [
+      {
+        "kind": "category",
+        "target": "糕饼店",
+        "source": "derived"
+      }
+    ],
+    "糖水": [
+      {
+        "kind": "concept",
+        "target": "dessert",
+        "source": "derived"
+      }
+    ],
+    "糖芋头": [
+      {
+        "kind": "dish",
+        "target": "糖芋头",
+        "source": "derived"
+      }
+    ],
+    "糖醋排骨": [
+      {
+        "kind": "dish",
+        "target": "糖醋排骨",
+        "source": "derived"
+      }
+    ],
+    "素": [
+      {
+        "kind": "dish",
+        "target": "川菜",
+        "source": "curated"
+      },
+      {
+        "kind": "dish",
+        "target": "新疆菜",
+        "source": "curated"
+      },
+      {
+        "kind": "dish",
+        "target": "私房菜",
+        "source": "curated"
+      },
+      {
+        "kind": "dish",
+        "target": "粤菜",
+        "source": "curated"
+      },
+      {
+        "kind": "dish",
+        "target": "菜猪油麻饼（3只）",
+        "source": "curated"
+      },
+      {
+        "kind": "dish",
+        "target": "融合菜",
+        "source": "curated"
+      },
+      {
+        "kind": "dish",
+        "target": "锡帮辣菜",
+        "source": "curated"
+      },
+      {
+        "kind": "dish",
+        "target": "雪菜肉丝",
+        "source": "curated"
+      }
+    ],
+    "紫菜": [
+      {
+        "kind": "allergen",
+        "target": "seafood",
+        "source": "curated"
+      }
+    ],
+    "红姐养生猪肚鸡·野生菌火锅": [
+      {
+        "kind": "shop",
+        "target": "红姐养生猪肚鸡·野生菌火锅",
+        "source": "derived"
+      }
+    ],
+    "红汤辣馄饨": [
+      {
+        "kind": "dish",
+        "target": "红汤辣馄饨",
+        "source": "derived"
+      }
+    ],
+    "综合酒楼": [
+      {
+        "kind": "category",
+        "target": "综合酒楼",
+        "source": "derived"
+      }
+    ],
+    "网红": [
+      {
+        "kind": "sort",
+        "target": "rating",
+        "source": "curated"
+      }
+    ],
+    "美式": [
+      {
+        "kind": "concept",
+        "target": "coffee",
+        "source": "derived"
+      }
+    ],
+    "老北京涮羊肉(通扬路店)": [
+      {
+        "kind": "shop",
+        "target": "老北京涮羊肉(通扬路店)",
+        "source": "derived"
+      }
+    ],
+    "老味道": [
+      {
+        "kind": "soft",
+        "target": "heritage",
+        "source": "derived"
+      }
+    ],
+    "老娘舅生煎(南市桥巷店)": [
+      {
+        "kind": "shop",
+        "target": "老娘舅生煎(南市桥巷店)",
+        "source": "derived"
+      }
+    ],
+    "老字号": [
+      {
+        "kind": "soft",
+        "target": "heritage",
+        "source": "derived"
+      },
+      {
+        "kind": "sort",
+        "target": "heritage",
+        "source": "curated"
+      }
+    ],
+    "老字号店": [
+      {
+        "kind": "soft",
+        "target": "heritage",
+        "source": "curated"
+      }
+    ],
+    "老店": [
+      {
+        "kind": "soft",
+        "target": "heritage",
+        "source": "derived"
+      }
+    ],
+    "老式面": [
+      {
+        "kind": "dish",
+        "target": "老式面",
+        "source": "derived"
+      }
+    ],
+    "老派": [
+      {
+        "kind": "soft",
+        "target": "heritage",
+        "source": "curated"
+      }
+    ],
+    "老牛窝里总店": [
+      {
+        "kind": "shop",
+        "target": "老牛窝里总店",
+        "source": "derived"
+      }
+    ],
+    "老牛窝里（南下塘店）": [
+      {
+        "kind": "shop",
+        "target": "老牛窝里（南下塘店）",
+        "source": "derived"
+      }
+    ],
+    "老谢茶馆(南下塘店)": [
+      {
+        "kind": "shop",
+        "target": "老谢茶馆(南下塘店)",
+        "source": "derived"
+      }
+    ],
+    "肉": [
+      {
+        "kind": "dish",
+        "target": "响油鳝糊面",
+        "source": "curated"
+      },
+      {
+        "kind": "dish",
+        "target": "大肉包（3只）",
+        "source": "curated"
+      },
+      {
+        "kind": "dish",
+        "target": "太湖白鱼",
+        "source": "curated"
+      },
+      {
+        "kind": "dish",
+        "target": "无锡酱排骨",
+        "source": "curated"
+      },
+      {
+        "kind": "dish",
+        "target": "无锡酱排骨（小份）",
+        "source": "curated"
+      },
+      {
+        "kind": "dish",
+        "target": "松子牛肉炒年糕",
+        "source": "curated"
+      },
+      {
+        "kind": "dish",
+        "target": "梁溪脆鳝",
+        "source": "curated"
+      },
+      {
+        "kind": "dish",
+        "target": "油面筋塞肉",
+        "source": "curated"
+      },
+      {
+        "kind": "dish",
+        "target": "涮羊肉",
+        "source": "curated"
+      },
+      {
+        "kind": "dish",
+        "target": "烤肉",
+        "source": "curated"
+      },
+      {
+        "kind": "dish",
+        "target": "熏鱼",
+        "source": "curated"
+      },
+      {
+        "kind": "dish",
+        "target": "猪肚鸡",
+        "source": "curated"
+      },
+      {
+        "kind": "dish",
+        "target": "糖醋排骨",
+        "source": "curated"
+      },
+      {
+        "kind": "dish",
+        "target": "肉酿面筋（6只）",
+        "source": "curated"
+      },
+      {
+        "kind": "dish",
+        "target": "酱排骨",
+        "source": "curated"
+      },
+      {
+        "kind": "dish",
+        "target": "酱牛肉",
+        "source": "curated"
+      },
+      {
+        "kind": "dish",
+        "target": "银鱼炒蛋",
+        "source": "curated"
+      },
+      {
+        "kind": "dish",
+        "target": "雪菜肉丝",
+        "source": "curated"
+      },
+      {
+        "kind": "dish",
+        "target": "鱼火锅",
+        "source": "curated"
+      },
+      {
+        "kind": "dish",
+        "target": "鲜肉小笼（4只）",
+        "source": "curated"
+      },
+      {
+        "kind": "dish",
+        "target": "鸡汤银丝面",
+        "source": "curated"
+      },
+      {
+        "kind": "dish",
+        "target": "鸡肉",
+        "source": "curated"
+      }
+    ],
+    "肉酿面筋": [
+      {
+        "kind": "dish",
+        "target": "肉酿面筋（6只）",
+        "source": "expanded"
+      }
+    ],
+    "肉酿面筋（6只）": [
+      {
+        "kind": "dish",
+        "target": "肉酿面筋（6只）",
+        "source": "derived"
+      }
+    ],
+    "能坐": [
+      {
+        "kind": "soft",
+        "target": "seating",
+        "source": "derived"
+      }
+    ],
+    "能坐着": [
+      {
+        "kind": "soft",
+        "target": "seating",
+        "source": "curated"
+      }
+    ],
+    "腰果": [
+      {
+        "kind": "allergen",
+        "target": "peanut",
+        "source": "curated"
+      }
+    ],
+    "腿累": [
+      {
+        "kind": "sort",
+        "target": "distance",
+        "source": "curated"
+      }
+    ],
+    "芝士": [
+      {
+        "kind": "allergen",
+        "target": "milk",
+        "source": "derived"
+      }
+    ],
+    "芦庄超王记": [
+      {
+        "kind": "shop",
+        "target": "芦庄超王记(槐古店)",
+        "source": "expanded"
+      }
+    ],
+    "芦庄超王记(槐古店)": [
+      {
+        "kind": "shop",
+        "target": "芦庄超王记(槐古店)",
+        "source": "derived"
+      }
+    ],
+    "花生": [
+      {
+        "kind": "allergen",
+        "target": "peanut",
+        "source": "derived"
+      }
+    ],
+    "花生酱": [
+      {
+        "kind": "allergen",
+        "target": "peanut",
+        "source": "derived"
+      }
+    ],
+    "苏菜": [
+      {
+        "kind": "concept",
+        "target": "local",
+        "source": "derived"
+      }
+    ],
+    "茶座": [
+      {
+        "kind": "dish",
+        "target": "茶座",
+        "source": "derived"
+      }
+    ],
+    "茶艺": [
+      {
+        "kind": "category",
+        "target": "茶艺馆",
+        "source": "expanded"
+      },
+      {
+        "kind": "concept",
+        "target": "tea",
+        "source": "derived"
+      }
+    ],
+    "茶艺馆": [
+      {
+        "kind": "category",
+        "target": "茶艺馆",
+        "source": "derived"
+      }
+    ],
+    "茶餐": [
+      {
+        "kind": "category",
+        "target": "茶餐厅",
+        "source": "expanded"
+      }
+    ],
+    "茶餐厅": [
+      {
+        "kind": "category",
+        "target": "茶餐厅",
+        "source": "derived"
+      },
+      {
+        "kind": "concept",
+        "target": "tea",
+        "source": "derived"
+      }
+    ],
+    "茶馆": [
+      {
+        "kind": "concept",
+        "target": "tea",
+        "source": "derived"
+      }
+    ],
+    "菜猪油麻饼": [
+      {
+        "kind": "dish",
+        "target": "菜猪油麻饼（3只）",
+        "source": "expanded"
+      }
+    ],
+    "菜猪油麻饼（3只）": [
+      {
+        "kind": "dish",
+        "target": "菜猪油麻饼（3只）",
+        "source": "derived"
+      }
+    ],
+    "营业到最晚": [
+      {
+        "kind": "sort",
+        "target": "late",
+        "source": "curated"
+      }
+    ],
+    "葱油金钩拌面": [
+      {
+        "kind": "dish",
+        "target": "葱油金钩拌面",
+        "source": "derived"
+      }
+    ],
+    "蒸饺": [
+      {
+        "kind": "concept",
+        "target": "wonton",
+        "source": "derived"
+      }
+    ],
+    "蓉蓉饺子馆": [
+      {
+        "kind": "shop",
+        "target": "蓉蓉饺子馆(崇宁路店)",
+        "source": "expanded"
+      }
+    ],
+    "蓉蓉饺子馆(崇宁路店)": [
+      {
+        "kind": "shop",
+        "target": "蓉蓉饺子馆(崇宁路店)",
+        "source": "derived"
+      }
+    ],
+    "藏书羊肉": [
+      {
+        "kind": "shop",
+        "target": "藏书羊肉(中国著名商业街店)",
+        "source": "expanded"
+      }
+    ],
+    "藏书羊肉(中国著名商业街店)": [
+      {
+        "kind": "shop",
+        "target": "藏书羊肉(中国著名商业街店)",
+        "source": "derived"
+      }
+    ],
+    "虎当家三明治": [
+      {
+        "kind": "shop",
+        "target": "虎当家三明治",
+        "source": "derived"
+      }
+    ],
+    "虾": [
+      {
+        "kind": "allergen",
+        "target": "seafood",
+        "source": "derived"
+      }
+    ],
+    "蚬": [
+      {
+        "kind": "allergen",
+        "target": "seafood",
+        "source": "curated"
+      }
+    ],
+    "蛋": [
+      {
+        "kind": "allergen",
+        "target": "egg",
+        "source": "curated"
+      }
+    ],
+    "蛋制品": [
+      {
+        "kind": "allergen",
+        "target": "egg",
+        "source": "curated"
+      }
+    ],
+    "蛋清": [
+      {
+        "kind": "allergen",
+        "target": "egg",
+        "source": "derived"
+      }
+    ],
+    "蛋白": [
+      {
+        "kind": "allergen",
+        "target": "egg",
+        "source": "curated"
+      }
+    ],
+    "蛋类": [
+      {
+        "kind": "allergen",
+        "target": "egg",
+        "source": "derived"
+      }
+    ],
+    "蛋糕": [
+      {
+        "kind": "concept",
+        "target": "dessert",
+        "source": "derived"
+      }
+    ],
+    "蛋糕店": [
+      {
+        "kind": "dish",
+        "target": "蛋糕店",
+        "source": "derived"
+      }
+    ],
+    "蛋黄": [
+      {
+        "kind": "allergen",
+        "target": "egg",
+        "source": "derived"
+      }
+    ],
+    "蛤": [
+      {
+        "kind": "allergen",
+        "target": "seafood",
+        "source": "curated"
+      }
+    ],
+    "蛤蜊": [
+      {
+        "kind": "allergen",
+        "target": "seafood",
+        "source": "derived"
+      }
+    ],
+    "螃蟹": [
+      {
+        "kind": "allergen",
+        "target": "seafood",
+        "source": "curated"
+      }
+    ],
+    "融合菜": [
+      {
+        "kind": "dish",
+        "target": "融合菜",
+        "source": "derived"
+      }
+    ],
+    "蟹": [
+      {
+        "kind": "allergen",
+        "target": "seafood",
+        "source": "derived"
+      }
+    ],
+    "蟹粉小笼": [
+      {
+        "kind": "dish",
+        "target": "蟹粉小笼",
+        "source": "derived"
+      },
+      {
+        "kind": "dish",
+        "target": "蟹粉小笼（4只）",
+        "source": "expanded"
+      }
+    ],
+    "蟹粉小笼（4只）": [
+      {
+        "kind": "dish",
+        "target": "蟹粉小笼（4只）",
+        "source": "derived"
+      }
+    ],
+    "蟹粉银丝面": [
+      {
+        "kind": "dish",
+        "target": "蟹粉银丝面",
+        "source": "derived"
+      }
+    ],
+    "蟹黄小笼": [
+      {
+        "kind": "dish",
+        "target": "蟹黄小笼（4只）",
+        "source": "expanded"
+      }
+    ],
+    "蟹黄小笼（4只）": [
+      {
+        "kind": "dish",
+        "target": "蟹黄小笼（4只）",
+        "source": "derived"
+      }
+    ],
+    "西施豆腐花": [
+      {
+        "kind": "shop",
+        "target": "西施豆腐花(中国著名商业街店)",
+        "source": "expanded"
+      }
+    ],
+    "西施豆腐花(中国著名商业街店)": [
+      {
+        "kind": "shop",
+        "target": "西施豆腐花(中国著名商业街店)",
+        "source": "derived"
+      }
+    ],
+    "西餐": [
+      {
+        "kind": "concept",
+        "target": "western",
+        "source": "derived"
+      }
+    ],
+    "西餐厅": [
+      {
+        "kind": "category",
+        "target": "西餐厅(综合风味)",
+        "source": "expanded"
+      }
+    ],
+    "西餐厅(综合风味)": [
+      {
+        "kind": "category",
+        "target": "西餐厅(综合风味)",
+        "source": "derived"
+      }
+    ],
+    "记小甜江南甜酒酿(清明桥店)": [
+      {
+        "kind": "shop",
+        "target": "记小甜江南甜酒酿(清明桥店)",
+        "source": "derived"
+      }
+    ],
+    "评分最高": [
+      {
+        "kind": "sort",
+        "target": "rating",
+        "source": "curated"
+      }
+    ],
+    "评分高": [
+      {
+        "kind": "sort",
+        "target": "rating",
+        "source": "curated"
+      }
+    ],
+    "谢茶馆": [
+      {
+        "kind": "shop",
+        "target": "老谢茶馆(南下塘店)",
+        "source": "expanded"
+      }
+    ],
+    "谷田稻香": [
+      {
+        "kind": "shop",
+        "target": "谷田稻香(百盛店)",
+        "source": "expanded"
+      }
+    ],
+    "谷田稻香(百盛店)": [
+      {
+        "kind": "shop",
+        "target": "谷田稻香(百盛店)",
+        "source": "derived"
+      }
+    ],
+    "豪客来牛排": [
+      {
+        "kind": "shop",
+        "target": "豪客来牛排(无锡崇安寺餐厅)",
+        "source": "expanded"
+      }
+    ],
+    "豪客来牛排(无锡崇安寺餐厅)": [
+      {
+        "kind": "shop",
+        "target": "豪客来牛排(无锡崇安寺餐厅)",
+        "source": "derived"
+      }
+    ],
+    "贝壳": [
+      {
+        "kind": "allergen",
+        "target": "seafood",
+        "source": "curated"
+      }
+    ],
+    "贝类": [
+      {
+        "kind": "allergen",
+        "target": "seafood",
+        "source": "derived"
+      }
+    ],
+    "贡梅老面馆": [
+      {
+        "kind": "shop",
+        "target": "贡梅老面馆",
+        "source": "derived"
+      }
+    ],
+    "货德转重庆江湖菜(南长街店)": [
+      {
+        "kind": "shop",
+        "target": "货德转重庆江湖菜(南长街店)",
+        "source": "derived"
+      }
+    ],
+    "走不动": [
+      {
+        "kind": "sort",
+        "target": "distance",
+        "source": "curated"
+      }
+    ],
+    "走少点路": [
+      {
+        "kind": "sort",
+        "target": "distance",
+        "source": "curated"
+      }
+    ],
+    "走路过去": [
+      {
+        "kind": "sort",
+        "target": "distance",
+        "source": "curated"
+      }
+    ],
+    "走路近": [
+      {
+        "kind": "sort",
+        "target": "distance",
+        "source": "curated"
+      }
+    ],
+    "赶稿": [
+      {
+        "kind": "sort",
+        "target": "late",
+        "source": "curated"
+      }
+    ],
+    "路边摊串烧酒场炭炉鸡煲": [
+      {
+        "kind": "shop",
+        "target": "路边摊串烧酒场炭炉鸡煲",
+        "source": "derived"
+      }
+    ],
+    "辣": [
+      {
+        "kind": "dish",
+        "target": "红汤辣馄饨",
+        "source": "curated"
+      },
+      {
+        "kind": "dish",
+        "target": "锡帮辣菜",
+        "source": "curated"
+      }
+    ],
+    "近一点": [
+      {
+        "kind": "sort",
+        "target": "distance",
+        "source": "curated"
+      }
+    ],
+    "近便": [
+      {
+        "kind": "sort",
+        "target": "distance",
+        "source": "curated"
+      }
+    ],
+    "近点": [
+      {
+        "kind": "sort",
+        "target": "distance",
+        "source": "curated"
+      }
+    ],
+    "还开着": [
+      {
+        "kind": "sort",
+        "target": "late",
+        "source": "curated"
+      }
+    ],
+    "通宵": [
+      {
+        "kind": "sort",
+        "target": "late",
+        "source": "curated"
+      }
+    ],
+    "通宵加班": [
+      {
+        "kind": "sort",
+        "target": "late",
+        "source": "curated"
+      }
+    ],
+    "酒吧": [
+      {
+        "kind": "dish",
+        "target": "酒吧",
+        "source": "derived"
+      }
+    ],
+    "酒楼": [
+      {
+        "kind": "concept",
+        "target": "banquet",
+        "source": "derived"
+      }
+    ],
+    "酱排骨": [
+      {
+        "kind": "dish",
+        "target": "酱排骨",
+        "source": "derived"
+      },
+      {
+        "kind": "dish",
+        "target": "无锡酱排骨",
+        "source": "expanded"
+      }
+    ],
+    "酱排骨（小份）": [
+      {
+        "kind": "dish",
+        "target": "无锡酱排骨（小份）",
+        "source": "expanded"
+      }
+    ],
+    "酱牛肉": [
+      {
+        "kind": "dish",
+        "target": "酱牛肉",
+        "source": "derived"
+      }
+    ],
+    "酸": [
+      {
+        "kind": "dish",
+        "target": "梅汁排条",
+        "source": "curated"
+      },
+      {
+        "kind": "dish",
+        "target": "糖醋排骨",
+        "source": "curated"
+      }
+    ],
+    "酸奶": [
+      {
+        "kind": "allergen",
+        "target": "milk",
+        "source": "curated"
+      }
+    ],
+    "重庆小楼火锅": [
+      {
+        "kind": "shop",
+        "target": "重庆小楼火锅",
+        "source": "derived"
+      }
+    ],
+    "重庆火锅": [
+      {
+        "kind": "dish",
+        "target": "重庆火锅",
+        "source": "derived"
+      }
+    ],
+    "重庆瑞君香老火锅": [
+      {
+        "kind": "shop",
+        "target": "重庆瑞君香老火锅",
+        "source": "derived"
+      }
+    ],
+    "金枪鱼": [
+      {
+        "kind": "allergen",
+        "target": "seafood",
+        "source": "curated"
+      }
+    ],
+    "铜锅": [
+      {
+        "kind": "concept",
+        "target": "hotpot",
+        "source": "derived"
+      }
+    ],
+    "银丝面": [
+      {
+        "kind": "concept",
+        "target": "noodle",
+        "source": "derived"
+      }
+    ],
+    "银鱼炒蛋": [
+      {
+        "kind": "dish",
+        "target": "银鱼炒蛋",
+        "source": "derived"
+      }
+    ],
+    "锡味缘": [
+      {
+        "kind": "shop",
+        "target": "锡味缘",
+        "source": "derived"
+      }
+    ],
+    "锡帮": [
+      {
+        "kind": "concept",
+        "target": "local",
+        "source": "derived"
+      }
+    ],
+    "锡帮辣菜": [
+      {
+        "kind": "dish",
+        "target": "锡帮辣菜",
+        "source": "derived"
+      }
+    ],
+    "门口": [
+      {
+        "kind": "sort",
+        "target": "distance",
+        "source": "curated"
+      }
+    ],
+    "闽喃沙茶面": [
+      {
+        "kind": "shop",
+        "target": "闽喃沙茶面(百岁苑小区店)",
+        "source": "expanded"
+      }
+    ],
+    "闽喃沙茶面(百岁苑小区店)": [
+      {
+        "kind": "shop",
+        "target": "闽喃沙茶面(百岁苑小区店)",
+        "source": "derived"
+      }
+    ],
+    "闽菜": [
+      {
+        "kind": "concept",
+        "target": "fujian",
+        "source": "derived"
+      }
+    ],
+    "阳春面": [
+      {
+        "kind": "concept",
+        "target": "noodle",
+        "source": "derived"
+      },
+      {
+        "kind": "dish",
+        "target": "阳春面",
+        "source": "derived"
+      }
+    ],
+    "阿福茶馆": [
+      {
+        "kind": "shop",
+        "target": "阿福茶馆",
+        "source": "derived"
+      }
+    ],
+    "雪菜肉丝": [
+      {
+        "kind": "dish",
+        "target": "雪菜肉丝",
+        "source": "derived"
+      }
+    ],
+    "面": [
+      {
+        "kind": "dish",
+        "target": "三鲜面筋",
+        "source": "curated"
+      },
+      {
+        "kind": "dish",
+        "target": "什锦两面黄",
+        "source": "curated"
+      },
+      {
+        "kind": "dish",
+        "target": "响油鳝糊面",
+        "source": "curated"
+      },
+      {
+        "kind": "dish",
+        "target": "沙茶面",
+        "source": "curated"
+      },
+      {
+        "kind": "dish",
+        "target": "油面筋塞肉",
+        "source": "curated"
+      },
+      {
+        "kind": "dish",
+        "target": "老式面",
+        "source": "curated"
+      },
+      {
+        "kind": "dish",
+        "target": "肉酿面筋（6只）",
+        "source": "curated"
+      },
+      {
+        "kind": "dish",
+        "target": "葱油金钩拌面",
+        "source": "curated"
+      },
+      {
+        "kind": "dish",
+        "target": "蟹粉银丝面",
+        "source": "curated"
+      },
+      {
+        "kind": "dish",
+        "target": "阳春面",
+        "source": "curated"
+      },
+      {
+        "kind": "dish",
+        "target": "鸡汤银丝面",
+        "source": "curated"
+      }
+    ],
+    "面包新语(苏宁广场店)": [
+      {
+        "kind": "shop",
+        "target": "面包新语(苏宁广场店)",
+        "source": "derived"
+      }
+    ],
+    "面条": [
+      {
+        "kind": "concept",
+        "target": "noodle",
+        "source": "derived"
+      }
+    ],
+    "面食": [
+      {
+        "kind": "category",
+        "target": "面食",
+        "source": "derived"
+      },
+      {
+        "kind": "concept",
+        "target": "noodle",
+        "source": "derived"
+      }
+    ],
+    "面馆": [
+      {
+        "kind": "concept",
+        "target": "noodle",
+        "source": "derived"
+      }
+    ],
+    "韩国料理": [
+      {
+        "kind": "dish",
+        "target": "韩国料理",
+        "source": "derived"
+      }
+    ],
+    "预算紧": [
+      {
+        "kind": "sort",
+        "target": "price",
+        "source": "curated"
+      }
+    ],
+    "食宜鲜炖": [
+      {
+        "kind": "shop",
+        "target": "食宜鲜炖",
+        "source": "derived"
+      }
+    ],
+    "餐饮": [
+      {
+        "kind": "category",
+        "target": "餐饮相关",
+        "source": "expanded"
+      }
+    ],
+    "餐饮相关": [
+      {
+        "kind": "category",
+        "target": "餐饮相关",
+        "source": "derived"
+      }
+    ],
+    "饮品": [
+      {
+        "kind": "dish",
+        "target": "饮品",
+        "source": "derived"
+      }
+    ],
+    "馄饨": [
+      {
+        "kind": "concept",
+        "target": "wonton",
+        "source": "derived"
+      }
+    ],
+    "鱼": [
+      {
+        "kind": "allergen",
+        "target": "seafood",
+        "source": "derived"
+      }
+    ],
+    "鱼火锅": [
+      {
+        "kind": "dish",
+        "target": "鱼火锅",
+        "source": "derived"
+      }
+    ],
+    "鱿鱼": [
+      {
+        "kind": "allergen",
+        "target": "seafood",
+        "source": "derived"
+      }
+    ],
+    "鲍鱼": [
+      {
+        "kind": "allergen",
+        "target": "seafood",
+        "source": "curated"
+      }
+    ],
+    "鲜": [
+      {
+        "kind": "dish",
+        "target": "三鲜面筋",
+        "source": "curated"
+      },
+      {
+        "kind": "dish",
+        "target": "三鲜馄饨",
+        "source": "curated"
+      },
+      {
+        "kind": "dish",
+        "target": "太湖白鱼",
+        "source": "curated"
+      },
+      {
+        "kind": "dish",
+        "target": "海鲜火锅",
+        "source": "curated"
+      },
+      {
+        "kind": "dish",
+        "target": "清炒虾仁",
+        "source": "curated"
+      },
+      {
+        "kind": "dish",
+        "target": "熏鱼",
+        "source": "curated"
+      },
+      {
+        "kind": "dish",
+        "target": "蟹粉小笼",
+        "source": "curated"
+      },
+      {
+        "kind": "dish",
+        "target": "蟹粉小笼（4只）",
+        "source": "curated"
+      },
+      {
+        "kind": "dish",
+        "target": "蟹粉银丝面",
+        "source": "curated"
+      },
+      {
+        "kind": "dish",
+        "target": "蟹黄小笼（4只）",
+        "source": "curated"
+      },
+      {
+        "kind": "dish",
+        "target": "银鱼炒蛋",
+        "source": "curated"
+      },
+      {
+        "kind": "dish",
+        "target": "鱼火锅",
+        "source": "curated"
+      },
+      {
+        "kind": "dish",
+        "target": "鲜肉小笼（4只）",
+        "source": "curated"
+      },
+      {
+        "kind": "dish",
+        "target": "鸡汤银丝面",
+        "source": "curated"
+      }
+    ],
+    "鲜肉小笼": [
+      {
+        "kind": "dish",
+        "target": "鲜肉小笼（4只）",
+        "source": "expanded"
+      }
+    ],
+    "鲜肉小笼（4只）": [
+      {
+        "kind": "dish",
+        "target": "鲜肉小笼（4只）",
+        "source": "derived"
+      }
+    ],
+    "鳗": [
+      {
+        "kind": "allergen",
+        "target": "seafood",
+        "source": "curated"
+      }
+    ],
+    "鳗鱼": [
+      {
+        "kind": "allergen",
+        "target": "seafood",
+        "source": "curated"
+      }
+    ],
+    "鸡汤银丝面": [
+      {
+        "kind": "dish",
+        "target": "鸡汤银丝面",
+        "source": "derived"
+      }
+    ],
+    "鸡肉": [
+      {
+        "kind": "dish",
+        "target": "鸡肉",
+        "source": "derived"
+      }
+    ],
+    "鸡蛋": [
+      {
+        "kind": "allergen",
+        "target": "egg",
+        "source": "derived"
+      }
+    ],
+    "麻辣烫": [
+      {
+        "kind": "concept",
+        "target": "hotpot",
+        "source": "derived"
+      }
+    ],
+    "黄油": [
+      {
+        "kind": "allergen",
+        "target": "milk",
+        "source": "curated"
+      }
+    ]
+  },
+  "ambiguous": {
+    "冷饮": [
+      [
+        "category",
+        "冷饮店"
+      ],
+      [
+        "concept",
+        "cold"
+      ]
+    ],
+    "咖啡": [
+      [
+        "category",
+        "咖啡厅"
+      ],
+      [
+        "concept",
+        "coffee"
+      ]
+    ],
+    "咸": [
+      [
+        "dish",
+        "无锡酱排骨"
+      ],
+      [
+        "dish",
+        "无锡酱排骨（小份）"
+      ],
+      [
+        "dish",
+        "熏鱼"
+      ],
+      [
+        "dish",
+        "酱排骨"
+      ],
+      [
+        "dish",
+        "酱牛肉"
+      ]
+    ],
+    "开洋馄饨": [
+      [
+        "dish",
+        "开洋馄饨"
+      ],
+      [
+        "dish",
+        "开洋馄饨（10只）"
+      ]
+    ],
+    "快餐": [
+      [
+        "category",
+        "快餐厅"
+      ],
+      [
+        "concept",
+        "fastfood"
+      ]
+    ],
+    "无锡酱排骨": [
+      [
+        "dish",
+        "无锡酱排骨"
+      ],
+      [
+        "dish",
+        "无锡酱排骨（小份）"
+      ]
+    ],
+    "日本料理": [
+      [
+        "category",
+        "日本料理"
+      ],
+      [
+        "concept",
+        "japanese"
+      ]
+    ],
+    "江苏菜": [
+      [
+        "category",
+        "江苏菜"
+      ],
+      [
+        "concept",
+        "local"
+      ]
+    ],
+    "汤": [
+      [
+        "dish",
+        "三鲜面筋"
+      ],
+      [
+        "dish",
+        "三鲜馄饨"
+      ],
+      [
+        "dish",
+        "什锦两面黄"
+      ],
+      [
+        "dish",
+        "响油鳝糊面"
+      ],
+      [
+        "dish",
+        "开洋馄饨"
+      ],
+      [
+        "dish",
+        "开洋馄饨（10只）"
+      ],
+      [
+        "dish",
+        "沙茶面"
+      ],
+      [
+        "dish",
+        "油面筋塞肉"
+      ],
+      [
+        "dish",
+        "红汤辣馄饨"
+      ],
+      [
+        "dish",
+        "老式面"
+      ],
+      [
+        "dish",
+        "肉酿面筋（6只）"
+      ],
+      [
+        "dish",
+        "葱油金钩拌面"
+      ],
+      [
+        "dish",
+        "蟹粉银丝面"
+      ],
+      [
+        "dish",
+        "阳春面"
+      ],
+      [
+        "dish",
+        "鸡汤银丝面"
+      ]
+    ],
+    "清名桥面馆": [
+      [
+        "shop",
+        "清名桥面馆"
+      ],
+      [
+        "shop",
+        "清名桥面馆（南长街店）"
+      ]
+    ],
+    "火锅": [
+      [
+        "category",
+        "火锅店"
+      ],
+      [
+        "concept",
+        "hotpot"
+      ]
+    ],
+    "炸": [
+      [
+        "dish",
+        "手工油赞子"
+      ],
+      [
+        "dish",
+        "梅汁排条"
+      ],
+      [
+        "dish",
+        "椒盐麻花"
+      ],
+      [
+        "dish",
+        "油酥饼（5只）"
+      ]
+    ],
+    "牛窝里": [
+      [
+        "shop",
+        "老牛窝里总店"
+      ],
+      [
+        "shop",
+        "老牛窝里（南下塘店）"
+      ]
+    ],
+    "玉兰饼": [
+      [
+        "dish",
+        "玉兰饼"
+      ],
+      [
+        "dish",
+        "玉兰饼（3只）"
+      ]
+    ],
+    "甜": [
+      [
+        "dish",
+        "梅汁排条"
+      ],
+      [
+        "dish",
+        "糖醋排骨"
+      ]
+    ],
+    "甜品": [
+      [
+        "category",
+        "甜品店"
+      ],
+      [
+        "concept",
+        "dessert"
+      ]
+    ],
+    "福建菜": [
+      [
+        "category",
+        "福建菜"
+      ],
+      [
+        "concept",
+        "fujian"
+      ]
+    ],
+    "素": [
+      [
+        "dish",
+        "川菜"
+      ],
+      [
+        "dish",
+        "新疆菜"
+      ],
+      [
+        "dish",
+        "私房菜"
+      ],
+      [
+        "dish",
+        "粤菜"
+      ],
+      [
+        "dish",
+        "菜猪油麻饼（3只）"
+      ],
+      [
+        "dish",
+        "融合菜"
+      ],
+      [
+        "dish",
+        "锡帮辣菜"
+      ],
+      [
+        "dish",
+        "雪菜肉丝"
+      ]
+    ],
+    "老字号": [
+      [
+        "soft",
+        "heritage"
+      ],
+      [
+        "sort",
+        "heritage"
+      ]
+    ],
+    "肉": [
+      [
+        "dish",
+        "响油鳝糊面"
+      ],
+      [
+        "dish",
+        "大肉包（3只）"
+      ],
+      [
+        "dish",
+        "太湖白鱼"
+      ],
+      [
+        "dish",
+        "无锡酱排骨"
+      ],
+      [
+        "dish",
+        "无锡酱排骨（小份）"
+      ],
+      [
+        "dish",
+        "松子牛肉炒年糕"
+      ],
+      [
+        "dish",
+        "梁溪脆鳝"
+      ],
+      [
+        "dish",
+        "油面筋塞肉"
+      ],
+      [
+        "dish",
+        "涮羊肉"
+      ],
+      [
+        "dish",
+        "烤肉"
+      ],
+      [
+        "dish",
+        "熏鱼"
+      ],
+      [
+        "dish",
+        "猪肚鸡"
+      ],
+      [
+        "dish",
+        "糖醋排骨"
+      ],
+      [
+        "dish",
+        "肉酿面筋（6只）"
+      ],
+      [
+        "dish",
+        "酱排骨"
+      ],
+      [
+        "dish",
+        "酱牛肉"
+      ],
+      [
+        "dish",
+        "银鱼炒蛋"
+      ],
+      [
+        "dish",
+        "雪菜肉丝"
+      ],
+      [
+        "dish",
+        "鱼火锅"
+      ],
+      [
+        "dish",
+        "鲜肉小笼（4只）"
+      ],
+      [
+        "dish",
+        "鸡汤银丝面"
+      ],
+      [
+        "dish",
+        "鸡肉"
+      ]
+    ],
+    "茶艺": [
+      [
+        "category",
+        "茶艺馆"
+      ],
+      [
+        "concept",
+        "tea"
+      ]
+    ],
+    "茶餐厅": [
+      [
+        "category",
+        "茶餐厅"
+      ],
+      [
+        "concept",
+        "tea"
+      ]
+    ],
+    "蟹粉小笼": [
+      [
+        "dish",
+        "蟹粉小笼"
+      ],
+      [
+        "dish",
+        "蟹粉小笼（4只）"
+      ]
+    ],
+    "辣": [
+      [
+        "dish",
+        "红汤辣馄饨"
+      ],
+      [
+        "dish",
+        "锡帮辣菜"
+      ]
+    ],
+    "酱排骨": [
+      [
+        "dish",
+        "无锡酱排骨"
+      ],
+      [
+        "dish",
+        "酱排骨"
+      ]
+    ],
+    "酸": [
+      [
+        "dish",
+        "梅汁排条"
+      ],
+      [
+        "dish",
+        "糖醋排骨"
+      ]
+    ],
+    "阳春面": [
+      [
+        "concept",
+        "noodle"
+      ],
+      [
+        "dish",
+        "阳春面"
+      ]
+    ],
+    "面": [
+      [
+        "dish",
+        "三鲜面筋"
+      ],
+      [
+        "dish",
+        "什锦两面黄"
+      ],
+      [
+        "dish",
+        "响油鳝糊面"
+      ],
+      [
+        "dish",
+        "沙茶面"
+      ],
+      [
+        "dish",
+        "油面筋塞肉"
+      ],
+      [
+        "dish",
+        "老式面"
+      ],
+      [
+        "dish",
+        "肉酿面筋（6只）"
+      ],
+      [
+        "dish",
+        "葱油金钩拌面"
+      ],
+      [
+        "dish",
+        "蟹粉银丝面"
+      ],
+      [
+        "dish",
+        "阳春面"
+      ],
+      [
+        "dish",
+        "鸡汤银丝面"
+      ]
+    ],
+    "面食": [
+      [
+        "category",
+        "面食"
+      ],
+      [
+        "concept",
+        "noodle"
+      ]
+    ],
+    "鲜": [
+      [
+        "dish",
+        "三鲜面筋"
+      ],
+      [
+        "dish",
+        "三鲜馄饨"
+      ],
+      [
+        "dish",
+        "太湖白鱼"
+      ],
+      [
+        "dish",
+        "海鲜火锅"
+      ],
+      [
+        "dish",
+        "清炒虾仁"
+      ],
+      [
+        "dish",
+        "熏鱼"
+      ],
+      [
+        "dish",
+        "蟹粉小笼"
+      ],
+      [
+        "dish",
+        "蟹粉小笼（4只）"
+      ],
+      [
+        "dish",
+        "蟹粉银丝面"
+      ],
+      [
+        "dish",
+        "蟹黄小笼（4只）"
+      ],
+      [
+        "dish",
+        "银鱼炒蛋"
+      ],
+      [
+        "dish",
+        "鱼火锅"
+      ],
+      [
+        "dish",
+        "鲜肉小笼（4只）"
+      ],
+      [
+        "dish",
+        "鸡汤银丝面"
+      ]
+    ]
+  }
+}

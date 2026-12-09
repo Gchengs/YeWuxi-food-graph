@@ -1,6 +1,6 @@
 'use strict';
 
-import { $, button, inputAt, labels, loadingPanel, localInput, money, node, panelMessage, show, svgEl, time, toast } from './js/dom.js';
+import { $, button, inputAt, labels, loadingPanel, localInput, money, node, panelMessage, show, sortLabels, svgEl, time, toast } from './js/dom.js';
 import { api, areaName, params, restoreFilters, state, syncURL, updateRangeLabels } from './js/api.js';
 import { initWheels } from './js/wheel.js';
 import { initWelcome } from './js/welcome.js';
@@ -31,14 +31,6 @@ import {
 } from './js/map.js';
 import { openCorrection, openDataCard, openEvidence, submitCorrection } from './js/dialogs.js';
 
-const SORT_LABELS = {
-  distance: '离我最近',
-  price: '最便宜',
-  rating: '口碑最好',
-  late: '营业到最晚',
-  heritage: '最老/最地道',
-};
-
 let debounceTimer;
 let ratingStars = 0;
 const trip = { active: false, routeId: '', pendingPrompt: false };
@@ -64,6 +56,24 @@ const ASK_SUGGESTIONS = [
   '给我推荐几个餐馆',
   '附近最近的',
 ];
+
+// 假设来源的用户可见措辞：必须与后端 `app/assistant.py` 的 `ASSUMED_NOTES` 保持同一套话。
+// 关键约束：只有 `context` 是「沿用」，其余都是「这句没提」——不能写成「已按这句话重置」。
+const ASSUMED_NOTES = {
+  context: '沿用上一句的筛选',
+  snapshot: '这句没提时间，按演示快照',
+  origin: '这句没提，按定位推断',
+  auto_expanded: '默认范围内没有可去的店，系统自动放宽',
+  default: '这句没提，按系统默认',
+};
+
+const ASSUMED_CHIPS = {
+  context: '沿用上一句',
+  snapshot: '演示快照',
+  origin: '按定位推断',
+  auto_expanded: '系统放宽',
+  default: '系统默认',
+};
 
 // 按钮里的图标是独立的 SVG 节点：只改 .btn-label，否则第一次点击后图标会被整段替换掉。
 function setButtonLabel(el, text) {
@@ -138,23 +148,62 @@ function initAsk() {
   const list = $('askSuggestions');
   if (!input || !list) return;
   list.replaceChildren(node('p', 'ask-suggestions-label', '猜你想问'));
-  ASK_SUGGESTIONS.forEach((text) => {
+  const options = ASK_SUGGESTIONS.map((text, index) => {
     const item = node('button', 'ask-suggestion', text);
     item.type = 'button';
+    item.id = `askSuggestion${index}`;
     item.setAttribute('role', 'option');
+    item.setAttribute('aria-selected', 'false');
     item.addEventListener('click', () => {
       input.value = text;
       hideAskSuggestions();
       submitAsk();
     });
     list.append(item);
+    return item;
   });
-  input.addEventListener('focus', showAskSuggestions);
-  input.addEventListener('click', showAskSuggestions);
+  let active = -1;
+  const setActive = (index) => {
+    active = index;
+    options.forEach((item, position) => item.setAttribute('aria-selected', String(position === index)));
+    if (index >= 0) input.setAttribute('aria-activedescendant', options[index].id);
+    else input.removeAttribute?.('aria-activedescendant');
+  };
+  const open = () => {
+    showAskSuggestions();
+    setActive(-1);
+  };
+  input.addEventListener('focus', open);
+  input.addEventListener('click', open);
   input.addEventListener('input', scheduleAskPreview);
   input.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape') hideAskSuggestions();
+    if (event.key === 'Escape') {
+      hideAskSuggestions();
+      setActive(-1);
+      return;
+    }
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault();
+      showAskSuggestions();
+      const step = event.key === 'ArrowDown' ? 1 : -1;
+      const next = active < 0
+        ? (step > 0 ? 0 : options.length - 1)
+        : (active + step + options.length) % options.length;
+      setActive(next);
+      return;
+    }
+    if (event.key === 'Enter' && active >= 0) {
+      event.preventDefault();
+      options[active].click();
+    }
   });
+  // 面板过去只在 focus/click/Esc 时开关：点到别处或失焦后会一直挂在输入框下面。
+  document.addEventListener?.('click', (event) => {
+    if (event.target !== input && !list.contains?.(event.target)) hideAskSuggestions();
+  });
+  if (typeof setTimeout === 'function') {
+    input.addEventListener('blur', () => setTimeout(hideAskSuggestions, 150));
+  }
   $('askForm').addEventListener('submit', (event) => {
     event.preventDefault();
     submitAsk();
@@ -170,7 +219,7 @@ function renderAskAnswer(data) {
   if ((query.avoid || []).length) chips.push(`避开${query.avoid.map((item) => labels[item] || item).join('、')}`);
   if (query.category) chips.push(query.category);
   if (query.q) chips.push(query.q);
-  if (query.sort && query.sort !== 'score') chips.push(`按${SORT_LABELS[query.sort] || query.sort}排序`);
+  if (query.sort && query.sort !== 'score') chips.push(`按${sortLabels[query.sort] || query.sort}排序`);
   if (data.intent?.tool === 'route') chips.push('夜间路线');
   const origin = data.origin;
   if (origin?.status === 'ok') chips.push(`起点：${origin.name}`);
@@ -179,6 +228,12 @@ function renderAskAnswer(data) {
     node('p', 'ask-answer-kicker', method + (chips.length ? ` · ${chips.join(' · ')}` : '')),
     node('p', 'ask-answer-text', data.answer || '已按这句话更新筛选。'),
   ];
+  // 降级必须说出口：品类不在库内（走语义召回）与一个槽位都没识别到是两种不同的问题。
+  if (data.degraded_reason === 'unresolved_category') {
+    children.push(node('p', 'ask-answer-degraded', '这句提到的品类不在库内：结果来自语义召回，可能不完整。'));
+  } else if (data.degraded_reason === 'no_slot_recognized') {
+    children.push(node('p', 'ask-answer-degraded', '这句没有识别到筛选条件：已按默认演示条件作答。'));
+  }
   // 系统假设与降级说明必须可见：不能让默认值看起来像用户自己给的条件。
   (data.intent?.notes || []).slice(0, 3).forEach((note) => {
     children.push(node('p', 'ask-answer-cite', note));
@@ -191,24 +246,25 @@ function renderAskAnswer(data) {
     children.push(node('p', 'ask-answer-cite',
       `语义召回 ${retrieval.chunks} 条${refs.length ? ` · 引用 ${refs.join('、')}` : ''}（仅标注，不改变硬约束与排序）`));
   }
-  // 假设项必须说清「已被这句话重置」还是「沿用上一句」，并给出可点 chip 定位到对应控件。
+  // 假设项必须说清来源：沿用上一句 / 这句没提（按默认、定位或演示快照）/ 系统自动放宽，
+  // 并给出可点 chip 定位到对应控件。措辞与后端 `ASSUMED_NOTES` 同源，改动两边一起改。
   const assumed = data.intent?.assumed || {};
   const assumedList = assumedControls(assumed);
   if (assumedList.length) {
-    const reset = assumedList.filter(({ key }) => assumed[key] !== 'context');
-    const inherited = assumedList.filter(({ key }) => assumed[key] === 'context');
-    if (reset.length) {
+    const groups = new Map();
+    assumedList.forEach((entry) => {
+      const source = ASSUMED_NOTES[assumed[entry.key]] ? assumed[entry.key] : 'default';
+      if (!groups.has(source)) groups.set(source, []);
+      groups.get(source).push(entry);
+    });
+    groups.forEach((entries, source) => {
       children.push(node('p', 'ask-answer-cite',
-        `已按这句话重置了${reset.map(({ label }) => label).join('、')}（系统假设，可改）：`));
-    }
-    if (inherited.length) {
-      children.push(node('p', 'ask-answer-cite',
-        `沿用上一句的${inherited.map(({ label }) => label).join('、')}：`));
-    }
+        `${ASSUMED_NOTES[source]}：${entries.map(({ label }) => label).join('、')}`));
+    });
     const assumedChips = node('div', 'ask-answer-actions');
     assumedList.forEach(({ key, label, focus }) => {
-      const kept = assumed[key] === 'context';
-      assumedChips.append(button(`${label}（${kept ? '沿用上一句' : '系统假设'}）`, 'ask-chip',
+      const source = ASSUMED_NOTES[assumed[key]] ? assumed[key] : 'default';
+      assumedChips.append(button(`${label}（${ASSUMED_CHIPS[source]}）`, 'ask-chip',
         () => focusControl(focus)));
       assumedChips.lastChild.dataset.assumed = String(assumed[key]);
     });
@@ -638,6 +694,8 @@ async function submitAsk() {
     markAssumed(data.intent?.assumed || {});
     state.sort = data.intent?.fields?.sort && data.intent.fields.sort !== 'score' ? data.intent.fields.sort : '';
     state.askRoute = data.intent?.tool === 'route' ? data.result?.route || null : null;
+    // 语义召回只做标注：把命中的店 id 记下来，列表重新取回来时照样能标。
+    state.semantic = { key: params().toString(), ids: new Set(data.retrieval?.shop_ids || []) };
     askContext = {
       fields: data.intent?.fields || {},
       top_ids: (data.result?.items || []).slice(0, 5).map((item) => item.shop.id),
@@ -677,6 +735,13 @@ function onPickShop(id, scroll = false) {
   if (item) planNavigation(item);
 }
 
+// 列表刷新完成前，排序标签必须先跟上本次请求的参数：否则问句返回后会出现
+// 「答案按距离排、列表上方还写着综合分排序」的短暂不一致。「已排除 N 家」要等响应才知道，先不写。
+function syncQuerySummarySort(p) {
+  const sortLabel = sortLabels[p.get('sort')] || sortLabels.score;
+  $('querySummary').textContent = `${time(p.get('at'))} 出发 · 按${sortLabel}排序`;
+}
+
 export async function refresh() {
   clearTimeout(debounceTimer);
   const input = $('atFilter');
@@ -693,12 +758,18 @@ export async function refresh() {
   }
   const request = ++state.request;
   const p = params();
+  syncQuerySummarySort(p);
   syncURL();
   updateFilterSummary();
   updateAreaSummary($('areaFilter').value, state.bootstrap?.areas || [], state.bootstrap?.shops || []);
   $('resultCount').textContent = '…';
+  $('resultsList').setAttribute('aria-busy', 'true');
   loadingPanel($('resultsList'));
   show($('emptyResults'), false);
+  // 条件变了，上一轮的「不可去」与「最接近的一家」不再成立：响应回来前先收起来，
+  // 否则问句已经换了条件，页面上还挂着上一轮的解释。
+  show($('unavailableBlock'), false);
+  show($('nearMissBlock'), false);
   // 条件变了，之前的到店路线与店铺介绍不再成立，先收起来。
   clearNavigationState();
   renderShopDetail(null);
@@ -721,6 +792,7 @@ export async function refresh() {
     renderMap(openEvidence, onPickShop);
   } finally {
     if (request === state.request) {
+      $('resultsList').setAttribute('aria-busy', 'false');
       $('applyFilters').disabled = false;
       setButtonLabel($('applyFilters'), '找今晚的答案');
     }

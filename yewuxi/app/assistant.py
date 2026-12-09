@@ -9,25 +9,42 @@ import json
 import os
 import re
 import threading
+import time
 from datetime import datetime, timedelta
-from pathlib import Path
 from urllib.error import HTTPError
 from urllib.parse import urlsplit
 from urllib.request import Request, urlopen
 
-from . import lexicon, rag
+from . import lexicon, rag, tools, vocab
 from .domain import DEMO_AT, TZ, Query, distance_m, parse_at, plan_route, recommend
-from .schema import ALLERGENS
 
-DEFAULT_BASE_URL = 'http://127.0.0.1:3001/v1'   # FreeLLMAPI 默认端口；也可指向 DeepSeek 等兼容端点
+# 路线 C：本地 llama-server（2C2G，仅做工具选择）。SSH 隧道也映射到 loopback，
+# 所以服务端永远只接受本机地址，不接受任何外部端点或明文密钥。
+DEFAULT_BASE_URL = 'http://127.0.0.1:8080/v1'
 LOOPBACK_HOSTS = {'127.0.0.1', 'localhost', '::1'}
-DEFAULT_MODEL = 'auto:fast'
-KEY_FILE = Path(__file__).resolve().parents[1] / 'data' / '.llm_key'
+DEFAULT_MODEL = 'yewuxi-intent'
+# 四道闸门：缓存（_intent 里已有）、并发信号量、熔断、日预算。
+CONCURRENCY_WAIT = 0.4      # 排队上限，超时记 kind='busy' 并回落规则
+BREAKER_THRESHOLD = 3       # 连续失败次数
+BREAKER_COOLDOWN = 30.0     # 熔断冷却秒数
+MIN_CALL_TOKENS = 200       # 日预算剩余低于该值就不再调用模型
 
 STOP_ALIASES = {'酒店', '民宿', '夜栖酒店', '演示', '片区'}
 AVOID_LABELS = {'seafood': '海鲜', 'peanut': '花生', 'milk': '乳制品', 'egg': '蛋类'}
-SORT_LABELS = {'distance': '离我最近', 'price': '最便宜', 'rating': '口碑最好',
-               'late': '营业到最晚', 'heritage': '最老/最地道'}
+# 必须与前端 `web/js/dom.js` 的 `sortLabels` 保持同一套措辞：答案正文、答案区 chip 与列表上方的
+# 排序标签三处说不同的话，用户会以为排错了。值里不带「排序」，由使用方统一拼成「按 X 排序」。
+# 假设来源的用户可见措辞：必须与前端 `web/app.js` 的 `ASSUMED_NOTES` 保持同一套话。
+# 关键约束：只有 `context` 是「沿用」，其余都是「这句没提」——不能写成「已按这句话重置」。
+ASSUMED_NOTES = {
+    'context': '沿用上一句的筛选',
+    'snapshot': '这句没提时间，按演示快照',
+    'origin': '这句没提，按定位推断',
+    'auto_expanded': '默认范围内没有可去的店，系统自动放宽',
+    'default': '这句没提，按系统默认',
+}
+
+SORT_LABELS = {'score': '综合分', 'distance': '距离最近', 'price': '价格',
+               'rating': '评分', 'late': '营业到最晚', 'heritage': '最老最地道'}
 CN_DIGITS = {'零': 0, '一': 1, '二': 2, '两': 2, '三': 3, '四': 4, '五': 5, '六': 6, '七': 7, '八': 8, '九': 9}
 CN_TOKEN = r'[零一二两三四五六七八九十百\d]'
 QUERY_HINT = re.compile(r'吃|店|夜|住|酒店|人均|预算|步行|路线|行程|推荐|附近|宵夜|夜宵')
@@ -153,6 +170,13 @@ def _parse_clock(text, base):
         else:
             minute = _cn_number(tail) or 0
     return _combine(base, hour, minute, text, match.group(1) or '')
+
+
+def _data_key(data):
+    """数据集指纹：对象回收重建后 `id()` 可能复用，只用 `id(data)` 会让旧答案串到新数据上。"""
+    shops = data.get('shops') or []
+    return (data.get('schema_version'), data.get('demo_at'), data.get('mode'), len(shops),
+            tuple(shop.get('id') for shop in shops))
 
 
 def _context_key(context):
@@ -303,7 +327,14 @@ def parse_rules(text, data, base=None, baseline=None):
                 given.add('max_walk_minutes')
             break
 
-    avoid = list(lexicon.resolve_allergens(text))
+    # 词表召回只算一次：忌口、排序、软偏好、q 候选都从同一份命中结果里取，
+    # 避免同一句话被匹配三遍（本层目标是 0.2ms 内完成）。
+    vocab_hits = vocab.match(text)
+
+    # 忌口 = 规则词表 + 召回层的否定判定。后者覆盖「带鱼/三文鱼」这类规则层没有的别名，
+    # 且已做过否定范围判定（「海鲜面」里的海鲜不是忌口），可以直接合并。
+    avoid = sorted(set(lexicon.resolve_allergens(text))
+                   | {h.target for h in vocab_hits if h.negated and h.kind in vocab.NEGATABLE_KINDS})
     if avoid:
         covered += 1
         given.add('avoid')
@@ -326,14 +357,33 @@ def parse_rules(text, data, base=None, baseline=None):
             given.add('q')
             break
 
+    # 规则层没给出 q 时，用召回层的真实菜名/店名补位（不会编造词）。
+    # 候选只取 dish/shop：偏好派生的店名已按 docs 第 8 节从词表删除，不会把结果收窄成一家。
+    if not q:
+        hit = next((h for h in vocab_hits if h.kind in ('dish', 'shop')), None)
+        if hit:
+            q = hit.target
+            category = ''
+            covered += 1
+            given.add('q')
+
     soft = lexicon.detect_soft(text)
+    if not soft:
+        soft = tuple(sorted({h.target for h in vocab_hits if h.kind == 'soft'}))
     if soft:
         notes.append('「' + '、'.join(lexicon.soft_label(key) for key in soft)
                      + '」在库内多为未核验字段，只做标注，不作为硬过滤。')
-    sort = lexicon.detect_sort(text) or baseline.get('sort', 'score')
-    if lexicon.detect_sort(text):
+    sort = lexicon.detect_sort(text)
+    if sort:
         covered += 1
         given.add('sort')
+    else:
+        sort = next((h.target for h in vocab_hits if h.kind == 'sort' and h.target != 'score'), '')
+        if sort:
+            covered += 1
+            given.add('sort')
+        else:
+            sort = baseline.get('sort', 'score')
     # 泛指「想吃点什么」和软偏好都不是硬约束，不计入 covered，
     # 否则会像过去「部分覆盖即放弃模型」那样把模型挡在门外。
     generic = lexicon.is_generic_food(text)
@@ -478,62 +528,74 @@ class DailyTokenBudget:
 
 
 def _load_config():
-    api_key = os.environ.get('YEWUXI_LLM_API_KEY', '').strip()
-    base_url = os.environ.get('YEWUXI_LLM_BASE_URL', '').strip()
-    model = os.environ.get('YEWUXI_LLM_MODEL', '').strip()
-    if KEY_FILE.is_file():
-        try:
-            raw = KEY_FILE.read_text(encoding='utf-8').strip()
-            if raw.startswith('{'):
-                data = json.loads(raw)
-                api_key = api_key or str(data.get('api_key', '')).strip()
-                base_url = base_url or str(data.get('base_url', '')).strip()
-                model = model or str(data.get('model', '')).strip()
-            elif not api_key:
-                api_key = raw
-        except (OSError, ValueError):
-            pass
+    base_url = os.environ.get('YEWUXI_LLM_BASE_URL', '').strip() or DEFAULT_BASE_URL
+    model = os.environ.get('YEWUXI_LLM_MODEL', '').strip() or DEFAULT_MODEL
+    # 默认关闭：CI 与普通演示都不应该去连一个不存在的本地端口。
+    enabled = os.environ.get('YEWUXI_LLM_ENABLED', '0').lower() in ('1', 'true', 'yes')
     try:
-        # 规则层已覆盖大部分句子，网关卡住时不该让用户盯着「正在理解…」等半分钟。
-        timeout = float(os.environ.get('YEWUXI_LLM_TIMEOUT', '8'))
+        # 本地小模型只做三选一：2.5s 还答不出来，就不值得让用户继续等。
+        timeout = float(os.environ.get('YEWUXI_LLM_TIMEOUT', '2.5'))
     except ValueError:
-        timeout = 8.0
+        timeout = 2.5
     try:
         daily_tokens = int(os.environ.get('YEWUXI_LLM_DAILY_TOKENS', '200000'))
     except ValueError:
         daily_tokens = 200000
-    narrate = os.environ.get('YEWUXI_LLM_NARRATE', '0').lower() in ('1', 'true', 'yes')
-    parsed = urlsplit(base_url or DEFAULT_BASE_URL)
-    if parsed.scheme not in ('http', 'https'):
+    parsed = urlsplit(base_url)
+    if parsed.scheme not in ('http', 'https') or (parsed.hostname or '').lower() not in LOOPBACK_HOSTS:
+        # 小模型只跑在本机（SSH 隧道也落地到 loopback）：远程地址一律关闭，避免误连外网。
+        enabled = False
         base_url = DEFAULT_BASE_URL
-    elif parsed.scheme == 'http' and (parsed.hostname or '').lower() not in LOOPBACK_HOSTS:
-        # 明文 HTTP 会把 Authorization: Bearer <key> 暴露在链路上：拒绝该配置，降级为纯规则。
-        api_key = ''
-        base_url = DEFAULT_BASE_URL
-    return {'api_key': api_key, 'base_url': base_url or DEFAULT_BASE_URL,
-            'model': model or DEFAULT_MODEL, 'timeout': timeout,
-            'daily_tokens': daily_tokens, 'narrate': narrate}
+    return {'enabled': enabled, 'base_url': base_url, 'model': model,
+            'timeout': timeout, 'daily_tokens': daily_tokens}
 
 
 class Assistant:
-    """Rule-first intent parsing plus optional OpenAI-compatible completion."""
+    """Rule-first intent parsing plus an optional local tool-selection model."""
 
-    def __init__(self, *, api_key=None, base_url=None, model=None, timeout=None,
-                 daily_tokens=None, narrate=None):
+    def __init__(self, *, enabled=None, base_url=None, model=None, timeout=None,
+                 daily_tokens=None):
         config = _load_config()
-        self.api_key = (config['api_key'] if api_key is None else api_key).strip()
+        self.enabled = config['enabled'] if enabled is None else bool(enabled)
         self.base_url = (config['base_url'] if base_url is None else base_url).rstrip('/')
         self.model = config['model'] if model is None else model
         self.timeout = config['timeout'] if timeout is None else timeout
         self.daily_tokens = config['daily_tokens'] if daily_tokens is None else daily_tokens
-        self.narrate = config['narrate'] if narrate is None else narrate
         self.budget = DailyTokenBudget(self.daily_tokens)
         self._cache = {}
         self._lock = threading.Lock()
+        # 闸门 1 是上面的意图缓存；闸门 2 是并发信号量：llama-server 默认 --parallel 1，
+        # 并发打进去只会互相拖慢，排队超过 CONCURRENCY_WAIT 就直接回落规则。
+        self._slot = threading.BoundedSemaphore(1)
+        self._gate_lock = threading.Lock()
+        self._breaker_failures = 0
+        self._breaker_open_until = 0.0
+        # 模型失败原因按线程记录：429、超时、截断、越界全部要能归因，不能被压成 None。
+        # server 是多线程的，所以用 thread-local 而不是普通属性。
+        self._errors = threading.local()
+
+    def _note_error(self, stage, kind, detail='', status=None):
+        """记录一次模型失败。stage=post/chat/intent/polish，kind 见各调用点。
+
+        用列表而不是单值：一次 ask 里意图补位与润色各可能失败一次，单值会让后者覆盖前者。
+        """
+        items = getattr(self._errors, 'items', None)
+        if items is None:
+            items = self._errors.items = []
+        items.append({'stage': stage, 'kind': kind, 'detail': str(detail)[:240], 'status': status})
+
+    def _take_errors(self):
+        """取出并清空本线程的失败记录，供一次 ask 的响应带回。"""
+        items = getattr(self._errors, 'items', None) or []
+        self._errors.items = []
+        return items
+
+    def _clear_errors(self):
+        self._errors.items = []
 
     @property
     def llm_enabled(self):
-        return bool(self.api_key)
+        return bool(self.enabled)
 
     def ask(self, text, data, origin=None, context=None):
         if not isinstance(text, str):
@@ -541,6 +603,7 @@ class Assistant:
         text = ' '.join(text.split())
         if not 1 <= len(text) <= 200:
             raise ValueError('描述须为1至200字')
+        self._clear_errors()  # 上一轮的失败原因不能算到这一次头上
 
         intent = self._intent(text, data, context)
         fields = dict(intent['fields'])
@@ -623,13 +686,6 @@ class Assistant:
             if refs:
                 answer += ' 语义参考：' + '、'.join(f'[{ref}]' for ref in refs)
 
-        polished = False
-        if self.narrate and self.llm_enabled and self.budget.remaining() > 0:
-            candidate = self._polish(answer)
-            if candidate and _safe_polish(candidate, answer):
-                answer = candidate
-                polished = True
-
         if intent['covered'] == 0 and not intent['llm_called']:
             if intent['unresolved']:
                 notes.append('「' + '、'.join(intent['unresolved'])
@@ -638,6 +694,14 @@ class Assistant:
                 notes.append('这句没有新增筛选条件，已沿用上一句的筛选。')
             else:
                 notes.append('未识别到明确筛选项，已使用默认演示条件')
+        # 降级必须细分：品类不在库内（走语义召回）与一个槽位都没识别到是两种不同的问题，
+        # 过去 `unresolved` 非空时 degraded 恒为 False，会让「吃点烧烤」回一个看起来正常的答案。
+        if intent['unresolved']:
+            degraded_reason = 'unresolved_category'
+        elif intent['covered'] == 0 and not intent['llm_called']:
+            degraded_reason = 'no_slot_recognized'
+        else:
+            degraded_reason = ''
         return {'answer': answer,
                 'intent': {'method': intent['method'], 'tool': fields['tool'], 'covered': intent['covered'],
                            'fields': {'hotel_id': fields['hotel_id'], 'area_id': fields['area_id'],
@@ -652,9 +716,9 @@ class Assistant:
                 'origin': origin_info,
                 'query': query.public(), 'result': result, 'retrieval': retrieval,
                 'llm': {'enabled': self.llm_enabled, 'called': intent['llm_called'],
-                        'polished': polished, 'tokens_today': self.budget.used},
-                'degraded': (intent['covered'] == 0 and not intent['llm_called']
-                             and not intent['unresolved']),
+                        'tokens_today': self.budget.used, 'errors': self._take_errors()},
+                'degraded': bool(degraded_reason),
+                'degraded_reason': degraded_reason,
                 'mode': data.get('mode', 'demo')}
 
     def _retrieve(self, text, query, open_ended=False):
@@ -692,11 +756,11 @@ class Assistant:
             if shop_id in scores:
                 item['semantic_score'] = scores[shop_id]
             if soft:
-                item['soft_matches'] = lexicon.soft_matches(item['shop'], soft)
+                item['soft_matches'] = [lexicon.soft_label(key) for key in lexicon.soft_matches(item['shop'], soft)]
 
     def _intent(self, text, data, context=None):
-        # 缓存键必须带上下文：同一句「便宜点」在不同上一轮下含义不同，只按 (id(data), text) 会串味。
-        key = (id(data), text, _context_key(context))
+        # 缓存键必须带上下文与数据指纹：同一句「便宜点」在不同上一轮下含义不同。
+        key = (_data_key(data), text, _context_key(context))
         with self._lock:
             cached = self._cache.get(key)
         if cached is not None:
@@ -708,26 +772,30 @@ class Assistant:
         notes = list(rules['notes'])
         fields, follow_notes, exclude_ids = _resolve_followup(text, fields, rules['given'], context, data)
         notes.extend(follow_notes)
-        # 规则只覆盖了部分槽位、或口语说法映射不到受控词表时，都要让模型补位；
-        # 过去只有「一个槽位都没识别到」才调用模型，「22:30 想吃火锅」这类句子会直接丢掉类别。
-        needs_llm = bool(rules['unresolved']) or (
-            rules['covered'] == 0 and len(text) >= 4
-            and (QUERY_HINT.search(text) or rules['generic']))
-        if needs_llm and self.llm_enabled and self.budget.remaining() >= 200:
+        # 路线 C：只有「规则定不了 tool」时才问模型，参数 q/sort/soft 仍是词表 enum。
+        # 句子里点了具体店/菜（q 非空）、品类映射不到、或整句没识别到槽位，三种都要模型三选一。
+        needs_tool = 'tool' not in rules['given'] and (
+            bool(fields['q']) or bool(rules['unresolved'])
+            or (rules['covered'] == 0 and len(text) >= 4
+                and (QUERY_HINT.search(text) or rules['generic'])))
+        if needs_tool and self.llm_enabled and self.budget.remaining() >= MIN_CALL_TOKENS:
             try:
-                parsed = self._llm_intent(text, data)
+                call = self._llm_intent(text, data)
             except Exception:
-                parsed = None
-            if parsed is not None:
+                call = None
+            if call is not None:
                 called = True
-                if parsed:
-                    # 槽位级合并：模型只补用户没明说的槽位，不覆盖规则已经确认的条件。
-                    for name, value in parsed.items():
-                        if name not in rules['given']:
-                            fields[name] = value
-                    method = 'llm'
-                else:
-                    notes.append('模型未返回可核验字段，已用规则默认值')
+                # 槽位级合并：模型只能补用户没明说的槽位，且 search 在业务层就是 recommend。
+                if 'tool' not in rules['given']:
+                    fields['tool'] = 'recommend' if call['tool'] == 'search' else call['tool']
+                if call['q'] and 'q' not in rules['given']:
+                    fields['q'] = call['q']
+                    fields['category'] = ''
+                if call['sort'] and 'sort' not in rules['given']:
+                    fields['sort'] = call['sort']
+                if call['soft'] and 'soft' not in rules['given']:
+                    fields['soft'] = tuple(sorted(call['soft']))
+                method = 'llm'
         intent = {'fields': fields, 'method': method, 'covered': rules['covered'],
                   'notes': notes, 'llm_called': called, 'given': rules['given'],
                   'at_explicit': rules['at_explicit'], 'exclude_ids': exclude_ids,
@@ -762,157 +830,81 @@ class Assistant:
                 'notes': list(rules['notes']) + notes}
 
     def _llm_intent(self, text, data):
-        hotels = [{'id': h['id'], 'name': h['name']} for h in data['hotels']]
-        areas = [{'id': a['id'], 'name': a['name']} for a in data['areas']]
-        categories = sorted({s['category'] for s in data['shops']})
-        dishes = sorted({d['name'] for d in data.get('dishes', [])})[:40]
-        system = ('你是 JSON 解析器。只输出一个 JSON 对象，不要解释、不要 Markdown、不要输出思考过程。'
-                  '只能使用给定清单里的酒店/片区/类别；无法判断的字段直接省略，不得编造。'
-                  '只有用户明确提到忌口/过敏时才填 avoid；不要把“清淡”“特色”等形容词填进 q。')
-        user = (f'用户输入：{text}\n可选酒店：{json.dumps(hotels, ensure_ascii=False)}\n'
-                f'可选片区：{json.dumps(areas, ensure_ascii=False)}\n可选类别：{json.dumps(categories, ensure_ascii=False)}\n'
-                f'菜品候选：{json.dumps(dishes, ensure_ascii=False)}\n忌口枚举：seafood,peanut,milk,egg\n'
-                '示例：用户说“22:30 住清名桥，人均30，步行10分钟” → '
-                '{"hotel_id":"H01","area_id":"A","at":"22:30","budget":30,"max_walk_minutes":10,"tool":"recommend"}\n'
-                '输出字段：hotel_id, area_id, at(HH:MM), budget(1-1000), max_walk_minutes(1-60), '
-                'avoid(array), category, q(只填具体菜名或店名), duration(20-120), '
-                'sort(distance/price/rating/late/heritage 之一，仅在用户明确要「最近/最便宜/口碑最好/最晚/最老」时填), '
-                'soft(array，仅 not_spicy/seating/heritage，仅在用户明确提到不辣/要座位/老字号时填), '
-                'tool(recommend 或 route)。没有把握的字段省略。')
-        content = self._chat([{'role': 'system', 'content': system}, {'role': 'user', 'content': user}],
-                             max_tokens=400, json_mode=True)
-        return _sanitize_llm(_json_object(content), data, text)
+        """受限工具选择：search / route / detail 三选一，q/sort/soft 由 enum 锁定。
 
-    def _polish(self, answer):
+        四道闸门在这里收口：缓存（`_intent` 外层）、并发信号量、熔断、日预算（调用方预检）。
+        模型只是「规则定不了 tool」时的补位，任何失败都必须原样抛给调用方回落规则。
+        """
+        if not self._breaker_allows():
+            self._note_error('intent', 'circuit_open')
+            raise RuntimeError('circuit open')
+        if not self._slot.acquire(timeout=CONCURRENCY_WAIT):
+            self._note_error('intent', 'busy')
+            raise TimeoutError('model busy')
         try:
-            content = self._chat([{'role': 'system', 'content':
-                                   '只做中文改写：保留所有数字、店名、时间与结论，不新增任何事实或商家；'
-                                   '输出不超过300字、单段纯文本。'},
-                                  {'role': 'user', 'content': answer}], max_tokens=400)
-        except Exception:
-            return ''
-        return content.strip() if isinstance(content, str) else ''
+            try:
+                content = self._chat(tools.build_messages(text), max_tokens=64,
+                                     schema=tools.tool_schema(text))
+                call = tools.parse_call(content, text)
+            except Exception as exc:
+                self._breaker_fail()
+                if not isinstance(exc, (HTTPError, TimeoutError, OSError)):
+                    # 网络层失败已在 `_chat` 记过；这里只补「输出不合法」这一类。
+                    self._note_error('intent', 'parse', exc)
+                raise
+            self._breaker_success()
+            return call
+        finally:
+            self._slot.release()
 
-    def _chat(self, messages, max_tokens, json_mode=False):
+    def _breaker_allows(self):
+        with self._gate_lock:
+            return time.monotonic() >= self._breaker_open_until
+
+    def _breaker_fail(self):
+        with self._gate_lock:
+            self._breaker_failures += 1
+            if self._breaker_failures >= BREAKER_THRESHOLD:
+                self._breaker_open_until = time.monotonic() + BREAKER_COOLDOWN
+                self._breaker_failures = 0
+
+    def _breaker_success(self):
+        with self._gate_lock:
+            self._breaker_failures = 0
+            self._breaker_open_until = 0.0
+
+    def _chat(self, messages, max_tokens, schema=None):
         payload = {'model': self.model, 'messages': messages, 'temperature': 0, 'max_tokens': max_tokens}
-        if json_mode:
-            payload['response_format'] = {'type': 'json_object'}
+        if schema:
+            payload['response_format'] = {'type': 'json_schema', 'json_schema': {'schema': schema}}
         try:
             return self._post(payload)
         except HTTPError as exc:
-            if json_mode and exc.code in (400, 404, 422):
-                payload.pop('response_format', None)
-                return self._post(payload)
+            # 429 是本地服务拒绝（并发打满/限流），与超时分开记录，避免误判成上游慢。
+            kind = 'rate_limit' if exc.code == 429 else 'http'
+            self._note_error('chat', kind, f'{exc.code} {exc.reason}', status=exc.code)
+            raise
+        except TimeoutError as exc:
+            self._note_error('chat', 'timeout', exc)
+            raise
+        except OSError as exc:
+            self._note_error('chat', 'network', exc)
             raise
 
     def _post(self, payload):
         url = self.base_url + '/chat/completions'
+        # 本地 llama-server 不需要鉴权：不再发 Authorization，避免把密钥写进任何链路。
         request = Request(url, data=json.dumps(payload, ensure_ascii=False).encode('utf-8'),
-                          headers={'Content-Type': 'application/json',
-                                   'Authorization': 'Bearer ' + self.api_key}, method='POST')
+                          headers={'Content-Type': 'application/json'}, method='POST')
         with urlopen(request, timeout=self.timeout) as response:
             body = json.loads(response.read().decode('utf-8'))
         usage = body.get('usage') or {}
         self.budget.add(usage.get('total_tokens'))
         message = body['choices'][0]['message']
         content = message.get('content')
+        if not isinstance(content, str) or not content.strip():
+            self._note_error('post', 'empty_content', f'content={content!r}')
         return content if isinstance(content, str) else ''
-
-
-def _json_object(content):
-    if not isinstance(content, str):
-        raise ValueError('empty completion')
-    text = content.strip()
-    if text.startswith('```'):
-        text = re.sub(r'^```[a-zA-Z]*\s*', '', text)
-        text = re.sub(r'\s*```$', '', text)
-    start, end = text.find('{'), text.rfind('}')
-    if start < 0 or end <= start:
-        raise ValueError('no JSON object')
-    value = json.loads(text[start:end + 1])
-    if not isinstance(value, dict):
-        raise ValueError('JSON is not an object')
-    return value
-
-
-def _sanitize_llm(value, data, text):
-    """Whitelist every model-provided field against the dataset and the raw sentence."""
-    result = {}
-    hotels = {h['id']: h for h in data['hotels']}
-    areas = {a['id']: a for a in data['areas']}
-    if value.get('hotel_id') in hotels:
-        result['hotel_id'] = value['hotel_id']
-    if value.get('area_id') in areas:
-        result['area_id'] = value['area_id']
-        if 'hotel_id' not in result:
-            hotel = next((h for h in data['hotels'] if h.get('area_id') == result['area_id']), None)
-            if hotel:
-                result['hotel_id'] = hotel['id']
-    if 'hotel_id' in result and 'area_id' in result and hotels[result['hotel_id']].get('area_id') != result['area_id']:
-        result.pop('area_id')
-    if isinstance(value.get('at'), str):
-        match = re.fullmatch(r'(\d{1,2})\s*[:：]\s*(\d{2})', value['at'].strip())
-        if match:
-            at = _combine(parse_at(data.get('demo_at') or DEMO_AT), int(match.group(1)), int(match.group(2)), '', '')
-            if at:
-                result['at'] = at
-        else:
-            try:
-                at = datetime.fromisoformat(value['at'])
-                if at.tzinfo:
-                    result['at'] = at.astimezone(TZ)
-            except ValueError:
-                pass
-    for key, low, high, integer in (('budget', 1, 1000, False), ('max_walk_minutes', 1, 60, True),
-                                    ('duration', 20, 120, True)):
-        number = value.get(key)
-        if isinstance(number, str) and number.strip().isdigit():
-            number = int(number.strip())
-        if isinstance(number, bool) or not isinstance(number, (int, float)):
-            continue
-        if integer and number != int(number):
-            continue
-        if low <= number <= high:
-            result[key] = int(number) if integer else number
-    if isinstance(value.get('avoid'), list) and lexicon.AVOID_TRIGGER.search(text):
-        result['avoid'] = tuple(sorted({item for item in value['avoid'] if item in ALLERGENS}))
-    categories = {s['category'] for s in data['shops']}
-    if value.get('category') in categories - set(lexicon.TIME_PSEUDO_CATEGORIES):
-        result['category'] = value['category']
-    elif isinstance(value.get('category'), str) and value['category'].strip():
-        # 模型给的是口语说法（火锅/甜品）时，经词典归一到数据集真实类别；映射不到就丢弃。
-        resolved, _, _ = lexicon.resolve_category(value['category'].strip(), categories)
-        if resolved:
-            result['category'] = resolved
-    q = value.get('q')
-    if isinstance(q, str) and q.strip():
-        token = q.strip()[:100]
-        names = ({s['name'] for s in data['shops']}
-                 | {dish for s in data['shops'] for dish in s.get('signature_dishes', [])}
-                 | {d['name'] for d in data.get('dishes', [])})
-        if any(token in name for name in names if name):
-            result['q'] = token
-    if value.get('sort') in lexicon.SORT_KEYS:
-        result['sort'] = value['sort']
-    if isinstance(value.get('soft'), list):
-        allowed_soft = {key for key, _, _ in lexicon.SOFT_PREFERENCES}
-        soft = tuple(sorted({item for item in value['soft'] if item in allowed_soft}))
-        if soft:
-            result['soft'] = soft
-    if value.get('tool') in ('recommend', 'route'):
-        result['tool'] = value['tool']
-    return result
-
-
-def _safe_polish(candidate, source):
-    """Reject rewrites that invent numbers, change length drastically, or are empty."""
-    if not isinstance(candidate, str):
-        return False
-    text = candidate.strip()
-    if not text or len(text) > 400:
-        return False
-    allowed = set(re.findall(r'\d+(?:\.\d+)?', source))
-    return all(number in allowed for number in re.findall(r'\d+(?:\.\d+)?', text))
 
 
 def narrate(result, query, fields, assumed=None):
@@ -940,15 +932,16 @@ def narrate(result, query, fields, assumed=None):
         source_key = source.get(key, 'user')
         if source_key == 'user':
             return text
-        if source_key == 'context':
-            return f'{text}（沿用上一句的筛选，可改）'
-        return f'{text}（系统假设：已按这句话重置，可改）'
+        # 措辞必须与来源一致：问句没提的槽位说成「已按这句话重置」是错的——那句话里根本没有这个值。
+        # 与前端 `web/app.js` 的 `ASSUMED_NOTES` 同源，改动两边一起改。
+        note = ASSUMED_NOTES.get(source_key, ASSUMED_NOTES['default'])
+        return f'{text}（{note}，可改）'
 
     parts = [f"按{clause('budget', f'人均≤{query.budget:g}元')}、"
              f"{clause('max_walk_minutes', f'步行≤{query.max_walk_minutes}分钟')}"]
     if query.avoid:
         parts.append('、避开' + '、'.join(AVOID_LABELS.get(item, item) for item in query.avoid))
-    order = '按可解释评分排序' if query.sort == 'score' else f'按「{SORT_LABELS.get(query.sort, query.sort)}」排序'
+    order = f'按{SORT_LABELS.get(query.sort, query.sort)}排序'
     parts.append(f"，共 {result['total']} 家符合条件，{order}：")
     for item in items[:3]:
         shop = item['shop']

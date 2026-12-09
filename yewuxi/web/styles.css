@@ -837,6 +837,13 @@ html.has-welcome {
   color: var(--accent);
 }
 
+/* 方向键导航的当前项：键盘用户必须看得到焦点在哪一条上。 */
+.ask-suggestion[aria-selected="true"] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
 .ask-answer {
   margin-top: var(--s-3);
   padding: var(--s-3) var(--s-4);
@@ -861,6 +868,17 @@ html.has-welcome {
   margin-top: var(--s-2);
   color: var(--teal);
   font-size: var(--text-2xs);
+}
+
+/* 降级提示：品类不在库内 / 一个槽位都没识别到，必须显眼但不能盖过答案。 */
+.ask-answer-degraded {
+  margin-top: var(--s-2);
+  padding: var(--s-2) var(--s-3);
+  border-left: 3px solid var(--amber);
+  background: var(--amber-soft);
+  color: var(--ink);
+  font-size: var(--text-2xs);
+  line-height: 1.6;
 }
 
 .ask-help {
@@ -2484,6 +2502,18 @@ input[type="range"]::-moz-range-thumb {
 .tag.hg-late {
   background: var(--accent-soft);
   color: var(--accent);
+}
+
+/* 语义召回 / 软偏好标注：只解释「为什么它会出现」，不参与准入与排序。 */
+.tag-semantic {
+  background: var(--surface-muted);
+  color: var(--ink-muted);
+  border: 1px dashed var(--line-strong);
+}
+
+.tag-soft {
+  background: var(--amber-soft);
+  color: var(--amber);
 }
 
 .why {

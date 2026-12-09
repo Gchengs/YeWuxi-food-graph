@@ -134,7 +134,7 @@ curl -X POST http://127.0.0.1:8000/api/ask `
 
 页面顶部同样有「问一句」输入框：聚焦后展开 5 条示例问题，提交后会把识别出的时间、预算、步行、忌口与类别同步到下方筛选器，并更新地图、酒店卡和路线。
 
-只有规则识别不到明确条件时才会调用模型；接口兼容 OpenAI，默认指向本机 FreeLLMAPI（`http://127.0.0.1:3001/v1`）。配置项：`YEWUXI_LLM_API_KEY`、`YEWUXI_LLM_BASE_URL`、`YEWUXI_LLM_MODEL`（默认 `auto:fast`）、`YEWUXI_LLM_DAILY_TOKENS`（默认 20 万）、`YEWUXI_LLM_NARRATE=1`（可选文案润色，默认关闭）。也可把密钥写进已忽略的 `data/.llm_key`（纯文本，或 `{"api_key":...,"base_url":...,"model":...}`）。模型不参与排序与证据判定，失败/超时/超预算自动降级。启用模型时，用户输入的那句话会发送到所配置的端点；不配置则完全不联网。
+只有规则定不了「该走哪个工具」时才会调用本地小模型；接口兼容 OpenAI，默认指向本机 llama-server（`http://127.0.0.1:8080/v1`，模型名 `yewuxi-intent`）。配置项：`YEWUXI_LLM_ENABLED`（默认 0，关闭）、`YEWUXI_LLM_BASE_URL`、`YEWUXI_LLM_MODEL`、`YEWUXI_LLM_TIMEOUT`（默认 2.5 秒）、`YEWUXI_LLM_DAILY_TOKENS`（默认 20 万）。服务只接受 loopback 地址（SSH 隧道也落地到 127.0.0.1），不发 `Authorization` 头。模型只在 `search / route / detail` 三选一，`q / sort / soft` 从词表 enum 里挑；越界输出整次作废。模型不参与排序与证据判定，失败、超时、超预算、排队超过 0.4 秒或连续 3 次失败（熔断 30 秒）都会自动降级为规则。
 
 可选的语义召回（RAG，只做候选召回与引用，不参与排序）：
 

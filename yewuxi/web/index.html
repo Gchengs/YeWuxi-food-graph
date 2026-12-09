@@ -90,7 +90,7 @@
       <form id="askForm" class="ask-form" autocomplete="off">
         <label class="ask-input-wrap">
           <span class="visually-hidden">用一句话描述你的夜宵需求</span>
-          <input id="askInput" type="text" maxlength="200" placeholder="例如：22:30 住清名桥，人均30，步行10分钟内，不吃海鲜" aria-describedby="askHelp" aria-expanded="false" aria-controls="askSuggestions">
+          <input id="askInput" type="text" maxlength="200" placeholder="例如：22:30 住清名桥，人均30，步行10分钟内，不吃海鲜" role="combobox" aria-autocomplete="list" aria-describedby="askHelp" aria-expanded="false" aria-controls="askSuggestions">
         </label>
         <button id="askSubmit" class="btn btn-primary" type="submit"><svg class="ui-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="currentColor" stroke="none" d="M7.12 1.21A5.2 5.2 0 1 0 12.44 7.7A4.2 4.2 0 0 1 7.12 1.21Z"/><path d="M2.5 12.6c1-.8 2-.8 3 0s2 .8 3 0 2-.8 3 0"/></svg><span class="btn-label">问一句</span></button>
       </form>
@@ -205,11 +205,11 @@
               <p class="detail-placeholder">点任意店铺卡片：这里会展开店铺介绍，并从你的位置规划到店路线。</p>
             </section>
             <div class="results-head">
-              <h2>营业中 <span id="resultCount">—</span> 家</h2>
+              <h2 aria-live="polite">营业中 <span id="resultCount">—</span> 家</h2>
               <span id="querySummary" class="muted">按综合分排序</span>
             </div>
             <div id="relaxOptions" class="relax-options hidden" role="group" aria-label="放宽建议"></div>
-            <div id="resultsList" class="results-list"></div>
+            <div id="resultsList" class="results-list" aria-busy="false"></div>
             <div id="unavailableBlock" class="unavailable-block hidden"></div>
             <div id="nearMissBlock" class="near-miss-block hidden"></div>
             <div id="emptyResults" class="empty hidden">

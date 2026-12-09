@@ -3,7 +3,7 @@ import unittest
 from datetime import timedelta
 from pathlib import Path
 
-from app.assistant import Assistant, _safe_polish, _sanitize_llm, narrate, parse_rules, resolve_origin
+from app.assistant import Assistant, narrate, parse_rules, resolve_origin
 from app.domain import Query, parse_at, recommend
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -82,20 +82,41 @@ class OpenQueryParsingTests(unittest.TestCase):
         self.assertNotIn('max_walk_minutes', rule['given'])
 
 
+class VocabAvoidTests(unittest.TestCase):
+    """词表补充的忌口别名必须真正生效，且不许把菜名里的食材误判成忌口。"""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.data = json.loads((ROOT / 'data/candidates.json').read_text(encoding='utf-8'))
+
+    def test_alias_only_in_vocab_is_recognized(self):
+        rule = parse_rules('我不吃带鱼', self.data)
+        self.assertEqual(rule['fields']['avoid'], ('seafood',))
+        self.assertIn('avoid', rule['given'])
+
+    def test_dish_containing_allergen_is_not_avoided(self):
+        rule = parse_rules('来碗海鲜面', self.data)
+        self.assertEqual(rule['fields']['avoid'], ())
+        self.assertNotIn('avoid', rule['given'])
+
+    def test_rules_and_vocab_merge_without_duplicates(self):
+        self.assertEqual(parse_rules('不吃海鲜，也不要带鱼', self.data)['fields']['avoid'], ('seafood',))
+
+
 class AssistantTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.data = json.loads((ROOT / 'data/demo.json').read_text(encoding='utf-8'))
 
     def test_rules_first_without_llm(self):
-        result = Assistant(api_key='').ask('22:30 人均40 步行15分钟', self.data)
+        result = Assistant().ask('22:30 人均40 步行15分钟', self.data)
         self.assertEqual(result['intent']['method'], 'rules')
         self.assertFalse(result['llm']['called'])
         self.assertIn('items', result['result'])
         self.assertIn(result['result']['items'][0]['shop']['name'], result['answer'])
 
     def test_llm_failure_degrades_to_rules(self):
-        assistant = Assistant(api_key='test-key', base_url='http://127.0.0.1:9/v1', timeout=0.2)
+        assistant = Assistant(enabled=True, base_url='http://127.0.0.1:9/v1', timeout=0.2)
 
         def boom(text, data):
             raise RuntimeError('offline')
@@ -106,7 +127,7 @@ class AssistantTests(unittest.TestCase):
         self.assertIn('items', result['result'])
 
     def test_cache_skips_second_llm_call(self):
-        assistant = Assistant(api_key='test-key')
+        assistant = Assistant(enabled=True)
         calls = []
 
         def fake(text, data):
@@ -118,7 +139,7 @@ class AssistantTests(unittest.TestCase):
         self.assertEqual(len(calls), 1)
 
     def test_daily_budget_blocks_llm(self):
-        assistant = Assistant(api_key='test-key', daily_tokens=0)
+        assistant = Assistant(enabled=True, daily_tokens=0)
         calls = []
 
         def fake(text, data):
@@ -130,41 +151,30 @@ class AssistantTests(unittest.TestCase):
         self.assertFalse(result['llm']['called'])
         self.assertTrue(result['degraded'])
 
-    def test_llm_intent_is_whitelisted(self):
-        assistant = Assistant(api_key='test-key')
-        assistant._chat = lambda messages, max_tokens, json_mode=False: json.dumps(
-            {'hotel_id': 'H02', 'budget': 25, 'max_walk_minutes': 10, 'at': '22:30',
-             'category': '馄饨', 'tool': 'route', 'duration': 90, 'limit': 50,
-             'unknown': 'dropped'}, ensure_ascii=False)
+    def test_llm_tool_call_is_enum_constrained(self):
+        """路线 C：模型只回 tool/q/sort/soft，业务层把 search 映射成 recommend。"""
+        assistant = Assistant(enabled=True)
+        assistant._chat = lambda messages, max_tokens, schema=None: json.dumps(
+            {'tool': 'search', 'q': '', 'sort': '', 'soft': []}, ensure_ascii=False)
         result = assistant.ask('第一次来无锡，想吃点好的', self.data)
         self.assertEqual(result['intent']['method'], 'llm')
-        fields = result['intent']['fields']
-        self.assertEqual(fields['hotel_id'], 'H02')
-        self.assertEqual(fields['budget'], 25)
-        self.assertEqual(fields['duration'], 90)
-        self.assertEqual(fields['limit'], 10)
-        self.assertEqual(result['intent']['tool'], 'route')
+        self.assertTrue(result['llm']['called'])
+        self.assertEqual(result['intent']['tool'], 'recommend')
 
-    def test_llm_sanitizer_drops_vague_or_unsupported_fields(self):
-        fields = _sanitize_llm({'q': '清淡', 'category': '夜宵', 'avoid': ['seafood'],
-                                'budget': 30}, self.data, '想吃点清淡的夜宵')
-        self.assertNotIn('q', fields)
-        self.assertNotIn('category', fields)
-        self.assertNotIn('avoid', fields)
-        self.assertEqual(fields['budget'], 30)
-        kept = _sanitize_llm({'avoid': ['seafood'], 'q': '馄饨'},
-                             self.data, '不吃海鲜，想吃馄饨')
-        self.assertEqual(kept['avoid'], ('seafood',))
-        self.assertEqual(kept['q'], '馄饨')
+    def test_out_of_enum_model_output_is_discarded(self):
+        """模型给出候选之外的 q：整次作废、回落规则，绝不半信半疑地用。"""
+        assistant = Assistant(enabled=True)
+        assistant._chat = lambda messages, max_tokens, schema=None: json.dumps(
+            {'tool': 'detail', 'q': '库里没有的店', 'sort': '', 'soft': []}, ensure_ascii=False)
+        result = assistant.ask('第一次来无锡，想吃点好的', self.data)
+        self.assertEqual(result['intent']['method'], 'rules')
+        self.assertTrue(any(e['stage'] == 'intent' and e['kind'] == 'parse'
+                            for e in result['llm']['errors']))
 
     def test_route_intent_uses_route_tool(self):
-        result = Assistant(api_key='').ask('帮我安排一小时夜宵路线', self.data)
+        result = Assistant().ask('帮我安排一小时夜宵路线', self.data)
         self.assertEqual(result['intent']['tool'], 'route')
         self.assertIn('route', result['result'])
-
-    def test_polish_guard(self):
-        self.assertTrue(_safe_polish('人均 40 元，步行 15 分钟', '人均 40 元，步行 15 分钟'))
-        self.assertFalse(_safe_polish('人均 45 元', '人均 40 元'))
 
     def test_narration_uses_fields(self):
         query = Query.from_params({}, self.data)
@@ -186,7 +196,8 @@ class AssistantTests(unittest.TestCase):
         query = Query.from_params({}, self.data)
         result = recommend(self.data, query)
         text = narrate(result, query, {}, {'budget': 'default', 'max_walk_minutes': 'default', 'at': 'snapshot'})
-        self.assertIn('系统假设', text)
+        self.assertIn('这句没提，按系统默认', text)
+        self.assertNotIn('已按这句话重置', text)
         self.assertIn('数据快照基准时刻', text)
 
 
@@ -199,15 +210,16 @@ class OpenQueryAskTests(unittest.TestCase):
         cls.hotel = cls.data['hotels'][0]
 
     def test_open_query_without_origin_discloses_anchor(self):
-        result = Assistant(api_key='').ask('给我推荐几个餐馆', self.data)
+        result = Assistant().ask('给我推荐几个餐馆', self.data)
         self.assertIsNone(result['origin'])
         self.assertEqual(result['intent']['assumed']['hotel_id'], 'default')
         self.assertTrue(any('步行起点' in note for note in result['intent']['notes']))
-        self.assertIn('系统假设', result['answer'])
+        self.assertIn('这句没提，按系统默认', result['answer'])
+        self.assertNotIn('已按这句话重置', result['answer'])
 
     def test_origin_becomes_anchor_and_infers_budget(self):
         origin = {'lng': self.hotel['lng'] + 0.001, 'lat': self.hotel['lat'] + 0.001, 'name': '我的位置'}
-        result = Assistant(api_key='').ask('给我推荐几个餐馆', self.data, origin=origin)
+        result = Assistant().ask('给我推荐几个餐馆', self.data, origin=origin)
         self.assertEqual(result['origin']['status'], 'ok')
         self.assertEqual(result['intent']['assumed']['hotel_id'], 'origin')
         self.assertEqual(result['intent']['assumed']['budget'], 'origin')
@@ -216,7 +228,7 @@ class OpenQueryAskTests(unittest.TestCase):
 
     def test_out_of_range_origin_degrades_instead_of_failing(self):
         origin = {'lng': 118.78, 'lat': 32.06, 'name': '南京'}
-        result = Assistant(api_key='').ask('给我推荐几个餐馆', self.data, origin=origin)
+        result = Assistant().ask('给我推荐几个餐馆', self.data, origin=origin)
         self.assertEqual(result['origin']['status'], 'out_of_range')
         self.assertIn('片区中心', result['origin']['name'])
         self.assertTrue(any('覆盖区' in note for note in result['intent']['notes']))
@@ -225,35 +237,36 @@ class OpenQueryAskTests(unittest.TestCase):
     def test_invalid_origin_is_ignored(self):
         for origin in ({'lng': 'x', 'lat': 1}, {'lng': True, 'lat': 1}, 'origin', {'lng': 120.3}):
             with self.subTest(origin=origin):
-                result = Assistant(api_key='').ask('给我推荐几个餐馆', self.data, origin=origin)
+                result = Assistant().ask('给我推荐几个餐馆', self.data, origin=origin)
                 self.assertIsNone(result['origin'])
 
     def test_sort_intent_changes_order(self):
-        result = Assistant(api_key='').ask('附近最近的', self.data)
+        result = Assistant().ask('附近最近的', self.data)
         self.assertEqual(result['intent']['fields']['sort'], 'distance')
         walks = [item['walk_minutes'] for item in result['result']['items']]
         self.assertEqual(walks, sorted(walks))
 
     def test_unresolved_saying_calls_llm_even_when_partially_covered(self):
-        assistant = Assistant(api_key='test-key')
+        assistant = Assistant(enabled=True)
         calls = []
 
         def fake(text, data):
             calls.append(text)
-            return {'category': '馄饨'}
+            return {'tool': 'search', 'q': '', 'sort': '', 'soft': []}
         assistant._llm_intent = fake
-        # 过去「22:30 想吃烧烤」因为时间被识别就永不调用模型，类别直接丢失。
+        # 「22:30 想吃烧烤」时间已识别，但品类映射不到：仍要问模型该走哪个工具。
         result = assistant.ask('22:30 想吃烧烤', self.data)
         self.assertEqual(calls, ['22:30 想吃烧烤'])
         self.assertEqual(result['intent']['method'], 'llm')
-        self.assertEqual(result['intent']['fields']['category'], '馄饨')
+        # 路线 C：模型不能凭空补 category，未映射的品类仍按降级处理。
+        self.assertEqual(result['intent']['fields']['category'], '')
+        self.assertEqual(result['degraded_reason'], 'unresolved_category')
 
     def test_llm_never_overrides_explicit_slot(self):
-        assistant = Assistant(api_key='test-key')
-        assistant._llm_intent = lambda text, data: {'budget': 999, 'category': '馄饨'}
-        result = assistant.ask('人均30，想吃烧烤', self.data)
-        self.assertEqual(result['intent']['fields']['budget'], 30)
-        self.assertEqual(result['intent']['fields']['category'], '馄饨')
+        assistant = Assistant(enabled=True)
+        assistant._llm_intent = lambda text, data: {'tool': 'detail', 'q': '', 'sort': 'price', 'soft': []}
+        result = assistant.ask('附近最近的，想吃烧烤', self.data)
+        self.assertEqual(result['intent']['fields']['sort'], 'distance')
 
     def test_resolve_origin_bounds(self):
         self.assertIsNone(resolve_origin(None, self.data))

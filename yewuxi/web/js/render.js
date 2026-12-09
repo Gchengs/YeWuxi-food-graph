@@ -12,6 +12,7 @@ import {
   node,
   relationLabels,
   show,
+  sortLabels,
   svgEl,
   time,
   toast,
@@ -23,6 +24,12 @@ export function tagsFor(item) {
   const tags = node('div', 'tags');
   append(tags, node('span', 'tag', item.shop.category), node('span', 'tag', `${money(item.shop.avg_price)}/人`));
   if (item.walk_minutes != null) tags.append(node('span', 'tag', `估算步行 ${item.walk_minutes} 分钟`));
+  // 语义召回与软偏好只是标注：它们不参与准入与排序，但用户有权看到「为什么它会出现」。
+  // 列表是重新取的，item 上没有 ask 的标注时按查询串回查 state.semantic。
+  const semantic = item.semantic_hit
+    ?? (state.semantic?.key === params().toString() && state.semantic.ids.has(item.shop.id));
+  if (semantic) tags.append(node('span', 'tag tag-semantic', '语义相关'));
+  (item.soft_matches || []).forEach((label) => tags.append(node('span', 'tag tag-soft', label)));
   return tags;
 }
 
@@ -92,7 +99,8 @@ export function renderResults(data, handlers) {
   const pool = data.candidates || [];
   $('resultCount').textContent = String(data.candidates_total ?? pool.length);
   const excluded = data.not_open_total ?? 0;
-  $('querySummary').textContent = `${time(params().get('at'))} 出发 · 综合分排序`
+  const sortLabel = sortLabels[data.query?.sort] || sortLabels.score;
+  $('querySummary').textContent = `${time(params().get('at'))} 出发 · 按${sortLabel}排序`
     + (excluded ? ` · 已排除打烊/证据过期 ${excluded} 家` : '');
   $('resultsList').replaceChildren();
   pool.forEach((item, index) => $('resultsList').append(resultCard(item, index, handlers)));
@@ -222,6 +230,7 @@ function applyRelax(option) {
   if (option.kind === 'walk') targets.push(setValue('walkFilter', option.value));
   if (option.kind === 'budget') targets.push(setValue('budgetFilter', option.value));
   if (option.kind === 'category') targets.push(setValue('categoryFilter', option.value));
+  if (option.kind === 'area') targets.push(setValue('areaFilter', option.value));
   if (option.kind === 'at') targets.push(setValue('atFilter', localInput(option.value)));
   if (option.kind === 'walk_budget') {
     targets.push(setValue('walkFilter', option.walk));

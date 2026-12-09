@@ -6,10 +6,13 @@
 import json
 import re
 import unittest
+from dataclasses import replace
 from pathlib import Path
 from unittest import mock
+from urllib.error import HTTPError
 
-from app.assistant import Assistant, _load_config, parse_rules
+from app import domain
+from app.assistant import ASSUMED_NOTES, SORT_LABELS, Assistant, _load_config, parse_rules
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -36,7 +39,7 @@ class ExampleQueryRegressionTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.data = json.loads((ROOT / 'data/candidates.json').read_text(encoding='utf-8'))
-        cls.assistant = Assistant(api_key='')
+        cls.assistant = Assistant()
 
     def test_examples_are_never_dead_ends(self):
         """7 条示例：total > 0 或 relax 非空 或 near_miss 非空，三者至少一个成立。"""
@@ -72,18 +75,67 @@ class ExampleQueryRegressionTests(unittest.TestCase):
         self.assertRegex(closed['action'], r'\d{2}-\d{2} \d{2}:\d{2}')
 
     def test_assumptions_are_never_presented_as_user_conditions(self):
-        """没被用户说出口的槽位必须标成系统假设，答案里也要写明。"""
+        """没被用户说出口的槽位必须标出来源，且不能说成「已按这句话重置」——那句话里没有这个值。"""
         result = self.assistant.ask('给我推荐几个餐馆', self.data)
         assumed = result['intent']['assumed']
         self.assertEqual(assumed['budget'], 'default')
-        self.assertIn('系统假设', result['answer'])
+        self.assertIn('这句没提，按系统默认', result['answer'])
+        self.assertNotIn('已按这句话重置', result['answer'])
+
+    def test_narration_uses_shared_sort_labels(self):
+        """答案正文、答案区 chip 与列表上方标签必须同一套排序措辞。"""
+        result = self.assistant.ask('22:30 住清名桥，按距离最近的', self.data)
+        self.assertIn('按距离最近排序', result['answer'])
+        self.assertNotIn('离我最近', result['answer'])
+        default = self.assistant.ask('22:30 住清名桥，人均120', self.data)
+        self.assertIn('按综合分排序', default['answer'])
+        self.assertNotIn('排序排序', default['answer'])
+
+    def test_sort_labels_match_frontend(self):
+        """前后端各有一份排序文案，改一边忘了另一边就会说不同的话。"""
+        source = (ROOT / 'web/js/dom.js').read_text(encoding='utf-8')
+        block = re.search(r'export const sortLabels = \{(.*?)\};', source, re.S)
+        self.assertIsNotNone(block, 'dom.js 里必须还有 sortLabels')
+        frontend = dict(re.findall(r"(\w+):\s*'([^']+)'", block.group(1)))
+        self.assertEqual(frontend, SORT_LABELS)
+
+    def test_assumed_notes_match_frontend(self):
+        """前后端各有一份假设来源文案，改一边忘了另一边就会说不同的话。"""
+        source = (ROOT / 'web/app.js').read_text(encoding='utf-8')
+        block = re.search(r'const ASSUMED_NOTES = \{(.*?)\};', source, re.S)
+        self.assertIsNotNone(block, 'app.js 里必须还有 ASSUMED_NOTES')
+        frontend = dict(re.findall(r"(\w+):\s*'([^']+)'", block.group(1)))
+        self.assertEqual(frontend, ASSUMED_NOTES)
+
+    def test_area_gap_is_not_reported_as_category_gap(self):
+        """该品类的店都在别的片区时，必须给「不限片区」，不能只说「换品类」。"""
+        result = self.assistant.ask('晚上7点 南长街附近馄饨，人均30，步行10分钟', self.data)['result']
+        area = next((e for e in result['near_miss'] if e['kind'] == 'area'), None)
+        self.assertIsNotNone(area, f'应给出片区缺口条目，实际：{[e["kind"] for e in result["near_miss"]]}')
+        self.assertEqual(area['action_kind'], 'area')
+        self.assertIn('崇安寺', area['text'])
+
+    def test_relax_totals_match_rendered_count(self):
+        """放宽建议里的家数必须与放宽后真实渲染的条数同口径（A+B），否则用户点完数字对不上。"""
+        query = domain.Query(hotel_id='H01', at=domain.parse_at('2026-12-05T22:30:00+08:00'),
+                             budget=30, max_walk_minutes=10, area_id='A')
+        options = domain.relax_suggestions(self.data, query, 0)
+        self.assertTrue(options, '这个条件应当有可放宽的方向')
+        for option in options:
+            if option['kind'] == 'walk':
+                probe = replace(query, max_walk_minutes=option['value'])
+            elif option['kind'] == 'budget':
+                probe = replace(query, budget=option['value'])
+            else:
+                continue
+            self.assertEqual(option['total'], len(domain.candidate_pool(self.data, probe)[0]))
 
 
 class FollowUpTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.data = json.loads((ROOT / 'data/candidates.json').read_text(encoding='utf-8'))
-        cls.assistant = Assistant(api_key='')
+        cls.assistant = Assistant()
 
     def context(self, text):
         first = self.assistant.ask(text, self.data)
@@ -129,7 +181,7 @@ class FollowUpTests(unittest.TestCase):
 
     def test_context_changes_cache_key(self):
         """同一句「便宜点」在不同上一轮下含义不同，缓存必须带上下文。"""
-        assistant = Assistant(api_key='')
+        assistant = Assistant()
         calls = []
         assistant._llm_intent = lambda text, data: calls.append(text)
         rich = self.context('22:30 住清名桥，人均200，步行20分钟')
@@ -143,7 +195,7 @@ class PreviewTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.data = json.loads((ROOT / 'data/candidates.json').read_text(encoding='utf-8'))
-        cls.assistant = Assistant(api_key='')
+        cls.assistant = Assistant()
 
     def test_preview_only_runs_rules(self):
         result = self.assistant.preview('22:30 住清名桥，人均80，不吃海鲜', self.data)
@@ -171,28 +223,129 @@ class PreviewTests(unittest.TestCase):
         self.assertNotIn('max_walk_minutes', rules['given'])
 
 
-class PlaintextHttpGuardTests(unittest.TestCase):
-    def test_remote_plaintext_http_is_rejected(self):
-        with mock.patch('app.assistant.KEY_FILE', Path('nonexistent-key-file')), \
-                mock.patch.dict('os.environ', {'YEWUXI_LLM_BASE_URL': 'http://api.deepseek.com/v1',
-                                               'YEWUXI_LLM_API_KEY': 'secret'}):
+class DegradedAndPolishTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.data = json.loads((ROOT / 'data/candidates.json').read_text(encoding='utf-8'))
+        cls.assistant = Assistant()
+
+    def test_unresolved_category_is_degraded(self):
+        """「吃点烧烤」这种库里没有的品类必须标降级，不能回一个看起来正常的答案。"""
+        result = self.assistant.ask('吃点烧烤', self.data)
+        self.assertTrue(result['intent']['unresolved'])
+        self.assertTrue(result['degraded'])
+        self.assertEqual(result['degraded_reason'], 'unresolved_category')
+
+    def test_no_slot_recognized_is_degraded(self):
+        result = self.assistant.ask('随便看看', self.data)
+        self.assertTrue(result['degraded'])
+        self.assertEqual(result['degraded_reason'], 'no_slot_recognized')
+
+    def test_normal_query_is_not_degraded(self):
+        result = self.assistant.ask('22:30 住清名桥，人均80，不吃海鲜', self.data)
+        self.assertFalse(result['degraded'])
+        self.assertEqual(result['degraded_reason'], '')
+
+    def test_cache_key_survives_dataset_rebuild(self):
+        """数据集对象重建后 id() 可能复用：指纹不同就不得命中旧缓存。"""
+        assistant = Assistant()
+        first = assistant.ask('给我推荐几个餐馆', self.data)
+        drop = first['result']['items'][0]['shop']['id']
+        clone = json.loads(json.dumps(self.data))
+        clone['shops'] = [shop for shop in clone['shops'] if shop['id'] != drop]
+        second = assistant.ask('给我推荐几个餐馆', clone)
+        self.assertEqual(first['result']['total'] - 1, second['result']['total'])
+
+
+class LoopbackOnlyConfigTests(unittest.TestCase):
+    """本地小模型只允许 loopback；开关默认关闭，CI 不会误连。"""
+
+    def test_remote_endpoint_disables_llm(self):
+        with mock.patch.dict('os.environ', {'YEWUXI_LLM_BASE_URL': 'http://api.deepseek.com/v1',
+                                            'YEWUXI_LLM_ENABLED': '1'}):
             config = _load_config()
-        self.assertEqual(config['api_key'], '', '明文 HTTP 不得携带 Bearer key')
+        self.assertFalse(config['enabled'], '远程端点必须直接关闭模型')
         self.assertTrue(config['base_url'].startswith('http://127.0.0.1'))
 
-    def test_loopback_http_is_allowed(self):
-        with mock.patch('app.assistant.KEY_FILE', Path('nonexistent-key-file')), \
-                mock.patch.dict('os.environ', {'YEWUXI_LLM_BASE_URL': 'http://127.0.0.1:3001/v1',
-                                               'YEWUXI_LLM_API_KEY': 'secret'}):
+    def test_loopback_endpoint_is_allowed(self):
+        with mock.patch.dict('os.environ', {'YEWUXI_LLM_BASE_URL': 'http://127.0.0.1:8080/v1',
+                                            'YEWUXI_LLM_ENABLED': '1'}):
             config = _load_config()
-        self.assertEqual(config['api_key'], 'secret')
+        self.assertTrue(config['enabled'])
+        self.assertEqual(config['model'], 'yewuxi-intent')
+        self.assertEqual(config['timeout'], 2.5)
 
-    def test_https_is_allowed(self):
-        with mock.patch('app.assistant.KEY_FILE', Path('nonexistent-key-file')), \
-                mock.patch.dict('os.environ', {'YEWUXI_LLM_BASE_URL': 'https://api.deepseek.com/v1',
-                                               'YEWUXI_LLM_API_KEY': 'secret'}):
+    def test_switch_defaults_off(self):
+        with mock.patch.dict('os.environ', {}, clear=True):
             config = _load_config()
-        self.assertEqual(config['api_key'], 'secret')
+        self.assertFalse(config['enabled'])
+
+
+class LlmFailureRecordingTests(unittest.TestCase):
+    """模型失败必须可归因：429 / 超时 / 越界输出分别记录 stage 与 kind。"""
+
+    def setUp(self):
+        self.data = json.loads((ROOT / 'data/candidates.json').read_text(encoding='utf-8'))
+        self.assistant = Assistant(enabled=True)
+
+    def _kinds(self, result, stage=None):
+        return [e['kind'] for e in result['llm']['errors'] if stage is None or e['stage'] == stage]
+
+    def test_rate_limit_is_recorded_not_swallowed(self):
+        def boom(payload):
+            raise HTTPError('http://127.0.0.1:8080/v1/chat/completions', 429, 'Too Many Requests', {}, None)
+        self.assistant._post = boom
+        result = self.assistant.ask('想吃点辣的', self.data)
+        self.assertIn('rate_limit', self._kinds(result))
+        self.assertEqual(result['intent']['method'], 'rules')
+        self.assertTrue(result['answer'])  # 规则文案必须完好
+
+    def test_timeout_is_recorded(self):
+        def boom(payload):
+            raise TimeoutError('timed out')
+        self.assistant._post = boom
+        result = self.assistant.ask('想吃点辣的', self.data)
+        self.assertIn('timeout', self._kinds(result))
+
+    def test_truncated_json_is_recorded_as_parse(self):
+        self.assistant._post = lambda payload: '{"tool": "search", "q": "王兴'
+        result = self.assistant.ask('想吃点辣的', self.data)
+        self.assertEqual(self._kinds(result, 'intent'), ['parse'])
+
+    def test_out_of_enum_value_is_recorded_as_parse(self):
+        self.assistant._post = lambda payload: '{"tool":"search","q":"库里没有的店","sort":"","soft":[]}'
+        result = self.assistant.ask('想吃点辣的', self.data)
+        self.assertEqual(self._kinds(result, 'intent'), ['parse'])
+        self.assertEqual(result['intent']['method'], 'rules')
+
+    def test_errors_do_not_leak_across_asks(self):
+        self.assistant._post = lambda payload: '{"tool": "search", "q": "王兴'
+        first = self.assistant.ask('想吃点辣的', self.data)
+        self.assertEqual(self._kinds(first, 'intent'), ['parse'])
+        clean = self.assistant.ask('22:30 住清名桥，人均80，步行15分钟内，不吃海鲜', self.data)
+        self.assertEqual(clean['llm']['errors'], [])
+
+    def test_concurrency_gate_records_busy(self):
+        self.assistant._slot.acquire()
+        try:
+            result = self.assistant.ask('想吃点辣的', self.data)
+        finally:
+            self.assistant._slot.release()
+        self.assertIn('busy', self._kinds(result))
+        self.assertEqual(result['intent']['method'], 'rules')
+
+    def test_circuit_breaker_stops_calls_after_three_failures(self):
+        def boom(payload):
+            raise TimeoutError('timed out')
+        self.assistant._post = boom
+        for _ in range(3):
+            with self.assertRaises(TimeoutError):
+                self.assistant._llm_intent('给我推荐几个餐馆', self.data)
+        self.assistant._clear_errors()
+        with self.assertRaises(RuntimeError):
+            self.assistant._llm_intent('给我推荐几个餐馆', self.data)
+        kinds = [e['kind'] for e in self.assistant._take_errors()]
+        self.assertIn('circuit_open', kinds)
 
 
 if __name__ == '__main__':

@@ -23,7 +23,7 @@ class HTTPTests(unittest.TestCase):
         def serve():
             try:
                 repo = Repository(Path(cls.temp.name) / 'test.sqlite3', ROOT / 'data/demo.json')
-                handler = make_handler(repo, Assistant(api_key=''))
+                handler = make_handler(repo, Assistant())
                 handler.log_message = lambda *args: None
                 cls.server = HTTPServer(('127.0.0.1', 0), handler)
                 cls.port = cls.server.server_port

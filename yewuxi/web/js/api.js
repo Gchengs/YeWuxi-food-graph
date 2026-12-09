@@ -16,6 +16,9 @@ export const state = {
   origin: null,
   // 排序意图：问句里说了「最近的/最便宜的」时由后端给出，其余时候回到综合分。
   sort: '',
+  // 语义召回标注：{ key: 当时的查询串, ids: 命中的店 id }。列表是重新取的，拿不到 ask 的标注，
+  // 所以按查询串绑定——条件一变标注自动失效，不会把上一句的召回结果挂到新列表上。
+  semantic: null,
 };
 
 const SORT_KEYS = ['score', 'distance', 'price', 'rating', 'late', 'heritage'];

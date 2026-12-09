@@ -114,7 +114,7 @@ class AssistantRetrievalTests(unittest.TestCase):
                 ]
 
         with mock.patch('app.rag.get_rag_index', return_value=FakeIndex()):
-            result = Assistant(api_key='').ask('想吃点有本地人感觉的', self.data)
+            result = Assistant().ask('想吃点有本地人感觉的', self.data)
         self.assertEqual(result['retrieval']['chunks'], 4)
         self.assertIn('[EV01]', result['answer'])
         items = result['result']['items']
@@ -137,7 +137,7 @@ class AssistantRetrievalTests(unittest.TestCase):
                 return []
 
         with mock.patch('app.rag.get_rag_index', return_value=FakeIndex()):
-            result = Assistant(api_key='').ask('22:30 人均30 步行10分钟', self.data)
+            result = Assistant().ask('22:30 人均30 步行10分钟', self.data)
         self.assertIsNone(result['retrieval'])
         self.assertEqual(FakeIndex.calls, 0)
 

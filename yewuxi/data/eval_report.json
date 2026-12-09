@@ -1,0 +1,42 @@
+{
+  "cases": 54,
+  "ask_back": 3,
+  "modes": {
+    "rules": {
+      "overall": {
+        "n": 54,
+        "tool": "85%",
+        "q": "100%",
+        "sort": "100%",
+        "soft": "100%",
+        "all": "85%"
+      },
+      "on_rules_wrong": {
+        "n": 8,
+        "tool": "0%",
+        "q": "100%",
+        "sort": "100%",
+        "soft": "100%",
+        "all": "0%"
+      }
+    },
+    "rules+vocab": {
+      "overall": {
+        "n": 54,
+        "tool": "85%",
+        "q": "100%",
+        "sort": "100%",
+        "soft": "100%",
+        "all": "85%"
+      },
+      "on_rules_wrong": {
+        "n": 8,
+        "tool": "0%",
+        "q": "100%",
+        "sort": "100%",
+        "soft": "100%",
+        "all": "0%"
+      }
+    }
+  }
+}

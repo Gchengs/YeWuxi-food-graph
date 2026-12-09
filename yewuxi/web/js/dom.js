@@ -7,6 +7,17 @@ const SVG_NS = 'http://www.w3.org/2000/svg';
 export const $ = (id) => document.getElementById(id);
 
 export const labels = { seafood: '海鲜', peanut: '花生', milk: '乳制品', egg: '蛋类' };
+
+// 排序说明只有一份：答案区的意图 chip、答案正文与列表上方的排序标签必须同源。
+// 值里不带「排序」二字，由使用方统一拼成「按 X 排序」，否则 score 会出现「按综合分排序排序」。
+export const sortLabels = {
+  score: '综合分',
+  distance: '距离最近',
+  price: '价格',
+  rating: '评分',
+  late: '营业到最晚',
+  heritage: '最老最地道',
+};
 export const sourceLabels = { official: '官方资料', phone: '电话核验', platform: '平台资料', ugc: '用户内容' };
 export const fieldLabels = {
   hours: '营业时间',
