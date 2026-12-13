@@ -65,8 +65,19 @@
     </div>
   </div>
 
+  <div class="ambient" aria-hidden="true">
+    <span class="ambient-glow is-moon"></span>
+    <span class="ambient-glow is-lantern is-1"></span>
+    <span class="ambient-glow is-lantern is-2"></span>
+    <span class="ambient-glow is-lantern is-3"></span>
+    <svg class="ambient-water" viewBox="0 0 2880 96" preserveAspectRatio="none" focusable="false">
+      <path class="ambient-wave is-back" d="M0 48c120-26 240-26 360 0s240 26 360 0c120-26 240-26 360 0s240 26 360 0c120-26 240-26 360 0s240 26 360 0c120-26 240-26 360 0s240 26 360 0v48H0Z"/>
+      <path class="ambient-wave is-front" d="M0 60c120-20 240-20 360 0s240 20 360 0c120-20 240-20 360 0s240 20 360 0c120-20 240-20 360 0s240 20 360 0c120-20 240-20 360 0s240 20 360 0v36H0Z"/>
+    </svg>
+  </div>
+
   <header class="topbar">
-    <a class="brand" href="#explorePanel" aria-label="夜无锡食味图谱首页">
+    <a class="brand" href="#explorePanel" data-view="explore" aria-label="夜无锡食味图谱首页">
       <svg class="brand-logo" viewBox="0 0 40 40" fill="none" aria-hidden="true">
         <path class="brand-logo-moon" d="M19.37 4.51A11.5 11.5 0 1 0 29.57 20.54A9.5 9.5 0 0 1 19.37 4.51Z"/>
         <path class="brand-logo-water" d="M8 29.5c2-1.6 4-1.6 6 0s4 1.6 6 0 4-1.6 6 0"/>
@@ -74,6 +85,11 @@
       </svg>
       <span class="brand-copy"><strong>夜无锡</strong><small>食味图谱 / FIELD NOTES</small></span>
     </a>
+    <nav class="topnav" aria-label="主导航">
+      <button class="topnav-tab" type="button" data-view="explore" aria-current="page"><svg class="ui-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="5.8"/><path d="M10.6 5.4 9.2 9.2 5.4 10.6 6.8 6.8Z"/></svg><span class="topnav-tab-label">今晚找店</span></button>
+      <button class="topnav-tab" type="button" data-view="ask"><svg class="ui-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3.5h10v7H7.2L4.6 13v-2.5H3Z"/><path d="M6 6.4h4M6 8.3h2.6"/></svg><span class="topnav-tab-label">问一句</span></button>
+      <button class="topnav-tab" type="button" data-view="data"><svg class="ui-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 13.5h11"/><path d="M4.5 13.5V8.6M8 13.5V4.2M11.5 13.5V6.6"/></svg><span class="topnav-tab-label">数据可视化</span></button>
+    </nav>
     <div class="top-meta">
       <span class="live-dot" aria-hidden="true"></span>
       <span id="demoAt">基准时刻加载中</span>
@@ -82,24 +98,6 @@
   </header>
 
   <main id="main" class="shell" data-amap-base="https://uri.amap.com/navigation">
-    <section class="ask" aria-labelledby="askTitle">
-      <div class="ask-head">
-        <h2 id="askTitle">不想填表？直接说今晚怎么吃。</h2>
-        <span class="ask-hint">规则优先 · 模型可选 · 结果可核对</span>
-      </div>
-      <form id="askForm" class="ask-form" autocomplete="off">
-        <label class="ask-input-wrap">
-          <span class="visually-hidden">用一句话描述你的夜宵需求</span>
-          <input id="askInput" type="text" maxlength="200" placeholder="例如：22:30 住清名桥，人均30，步行10分钟内，不吃海鲜" role="combobox" aria-autocomplete="list" aria-describedby="askHelp" aria-expanded="false" aria-controls="askSuggestions">
-        </label>
-        <button id="askSubmit" class="btn btn-primary" type="submit"><svg class="ui-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="currentColor" stroke="none" d="M7.12 1.21A5.2 5.2 0 1 0 12.44 7.7A4.2 4.2 0 0 1 7.12 1.21Z"/><path d="M2.5 12.6c1-.8 2-.8 3 0s2 .8 3 0 2-.8 3 0"/></svg><span class="btn-label">问一句</span></button>
-      </form>
-      <div id="askSuggestions" class="ask-suggestions hidden" role="listbox" aria-label="猜你想问"></div>
-      <div id="askPreview" class="ask-preview hidden" role="status"></div>
-      <div id="askAnswer" class="ask-answer hidden" role="status" aria-live="polite"></div>
-      <p id="askHelp" class="ask-help">示例基于真实采集候选快照；未配置模型时只做规则解析，不会联网。</p>
-    </section>
-
     <div id="globalNotice" class="notice hidden" role="status"></div>
     <section id="loading" class="state-panel"><div class="spinner" aria-hidden="true"></div><p>正在展开今晚的风味图谱…</p></section>
     <section id="errorState" class="state-panel hidden" aria-live="polite">
@@ -112,13 +110,17 @@
     </section>
 
     <div id="appContent" class="hidden">
-      <section class="filter-card" aria-labelledby="filterTitle">
+      <section class="view-panel" data-view-panel="explore">
+        <section class="filter-card" aria-labelledby="filterTitle">
         <div class="filter-head">
           <div>
             <h2 id="filterTitle">先告诉我们今晚的边界</h2>
             <p id="filterSummary" class="filter-summary">正在读取基准时刻…</p>
           </div>
-          <button class="text-btn" id="resetFilters" type="button"><svg class="ui-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a5 5 0 1 0 1.6-3.7M3 2.8v3.2h3.2"/></svg><span class="btn-label">重置筛选</span></button>
+          <div class="filter-head-actions">
+            <button class="text-btn" id="askShortcut" type="button"><svg class="ui-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="currentColor" stroke="none" d="M7.12 1.21A5.2 5.2 0 1 0 12.44 7.7A4.2 4.2 0 0 1 7.12 1.21Z"/><path d="M2.5 12.6c1-.8 2-.8 3 0s2 .8 3 0 2-.8 3 0"/></svg><span class="btn-label">不想填表？问一句</span></button>
+            <button class="text-btn" id="resetFilters" type="button"><svg class="ui-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a5 5 0 1 0 1.6-3.7M3 2.8v3.2h3.2"/></svg><span class="btn-label">重置筛选</span></button>
+          </div>
         </div>
         <select id="areaFilter" class="state-only" tabindex="-1" aria-hidden="true"><option value="">全部片区</option></select>
         <div class="filter-grid">
@@ -225,8 +227,65 @@
             </div>
           </aside>
         </div>
+        </section>
       </section>
 
+      <section class="view-panel chat-view" data-view-panel="ask" hidden aria-labelledby="askTitle">
+        <div class="ask-head">
+          <h2 id="askTitle">不想填表？直接说今晚怎么吃。</h2>
+          <span class="ask-hint">规则优先 · 模型可选 · 结果可核对</span>
+        </div>
+        <div class="chat-layout">
+          <div class="chat-panel">
+            <div id="chatLog" class="chat-log" role="log" aria-live="polite" aria-label="对话记录"></div>
+            <div class="chat-composer">
+              <div id="askChips" class="ask-chips" role="group" aria-label="示例问句"></div>
+              <form id="askForm" class="ask-form" autocomplete="off">
+                <label class="ask-input-wrap">
+                  <span class="visually-hidden">用一句话描述你的夜宵需求</span>
+                  <input id="askInput" type="text" maxlength="200" placeholder="例如：22:30 住清名桥，人均30，步行10分钟内，不吃海鲜" role="combobox" aria-autocomplete="list" aria-describedby="askHelp" aria-expanded="false" aria-controls="askSuggestions">
+                </label>
+                <button id="askSubmit" class="btn btn-primary" type="submit"><svg class="ui-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="currentColor" stroke="none" d="M7.12 1.21A5.2 5.2 0 1 0 12.44 7.7A4.2 4.2 0 0 1 7.12 1.21Z"/><path d="M2.5 12.6c1-.8 2-.8 3 0s2 .8 3 0 2-.8 3 0"/></svg><span class="btn-label">问一句</span></button>
+              </form>
+              <div id="askSuggestions" class="ask-suggestions hidden" role="listbox" aria-label="猜你想问"></div>
+              <div id="askPreview" class="ask-preview hidden" role="status"></div>
+              <p id="askHelp" class="ask-help">示例基于真实采集候选快照；未配置模型时只做规则解析，不会联网。</p>
+            </div>
+          </div>
+          <aside class="chat-side" aria-labelledby="chatFilterTitle">
+            <section class="chat-side-block" aria-labelledby="chatFilterTitle">
+              <h3 id="chatFilterTitle">当前筛选</h3>
+              <p class="chat-side-note">对话只是把话说成条件，真正决定结果的是这组筛选。</p>
+              <div id="chatFilterChips" class="chat-filter-chips" role="group" aria-label="当前生效的筛选条件"></div>
+              <button class="text-btn" id="chatToFilters" type="button"><svg class="ui-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 5h2M7.8 5h5.7M2.5 11h5.7M11.8 11h1.7"/><circle cx="6.2" cy="5" r="1.7"/><circle cx="9.8" cy="11" r="1.7"/></svg><span class="btn-label">去改筛选</span></button>
+            </section>
+            <section class="chat-side-block" aria-labelledby="chatSideTitle">
+              <h3 id="chatSideTitle">这句能问什么</h3>
+              <ul class="dot-list">
+                <li>住在哪家酒店、哪个片区</li>
+                <li>几点出发、最多走几分钟</li>
+                <li>人均预算、想吃什么、避开什么</li>
+                <li>「最近的」「最便宜的」这类排序</li>
+                <li>从酒店出发的夜间路线</li>
+              </ul>
+            </section>
+            <div class="honest-box">
+              <strong>先说清楚边界</strong>
+              <p>问句只负责把条件写回筛选；准入与排序仍由规则引擎按证据计算，结果可以逐条核对。</p>
+              <p id="chatLevelNote">正在读取数据分级…</p>
+            </div>
+            <button id="chatClear" class="text-btn" type="button"><svg class="ui-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a5 5 0 1 0 1.6-3.7M3 2.8v3.2h3.2"/></svg><span class="btn-label">清空对话</span></button>
+          </aside>
+        </div>
+      </section>
+
+      <section class="view-panel data-view" data-view-panel="data" hidden aria-labelledby="dataViewTitle">
+        <div class="ask-head">
+          <h2 id="dataViewTitle">数据可视化</h2>
+          <span class="ask-hint">快照 · 非实时 · 可复算</span>
+        </div>
+        <div id="dataViewBody" class="data-view-body"></div>
+      </section>
     </div>
   </main>
 
@@ -238,7 +297,7 @@
     <div class="footer-actions">
       <span>© 2026 真实采集快照 · 非实时</span>
       <button id="feedbackBtn" class="footer-link" type="button"><svg class="ui-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="5.8"/><path d="M8 7.3v3.6M8 5v.1"/></svg><span class="btn-label">提交纠错与待审记录</span></button>
-      <button id="dataCardBtn" class="footer-link" type="button"><svg class="ui-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="5.8"/><path d="M8 7.3v3.6M8 5v.1"/></svg><span class="btn-label">数据与边界说明</span></button>
+      <button id="dataCardBtn" class="footer-link" type="button"><svg class="ui-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="5.8"/><path d="M8 7.3v3.6M8 5v.1"/></svg><span class="btn-label">数据可视化</span></button>
     </div>
   </footer>
 
@@ -272,16 +331,6 @@
     </form>
   </dialog>
 
-  <dialog id="dataCardDialog" class="dialog small-dialog" aria-labelledby="dataCardTitle">
-    <div class="dialog-head">
-      <h2 id="dataCardTitle">数据说明与算法口径</h2>
-      <button class="icon-btn" data-close-dialog type="button" aria-label="关闭数据说明">
-        <svg class="ui-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>
-      </button>
-    </div>
-    <div id="dataCardBody"></div>
-  </dialog>
-
   <dialog id="ratingDialog" class="dialog rating-dialog" aria-labelledby="ratingTitle">
     <div class="dialog-head">
       <h2 id="ratingTitle">这趟行程怎么样？</h2>
@@ -305,6 +354,7 @@
     <button id="tripEnd" class="btn btn-primary trip-end" type="button"><svg class="ui-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.4 8.6 6.4 11.6 12.6 4.8"/></svg><span class="btn-label">结束行程</span></button>
   </div>
 
+  <div id="chartTip" class="chart-tip" role="tooltip"></div>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <script src="vendor/leaflet/leaflet.js" defer></script>
   <script type="module" src="app.js"></script>

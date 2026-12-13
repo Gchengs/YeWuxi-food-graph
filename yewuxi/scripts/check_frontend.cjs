@@ -18,6 +18,8 @@ const jsFiles = [
   path.join(webDir, 'js', 'map.js'),
   path.join(webDir, 'js', 'render.js'),
   path.join(webDir, 'js', 'dialogs.js'),
+  path.join(webDir, 'js', 'charts.js'),
+  path.join(webDir, 'js', 'chat.js'),
   path.join(webDir, 'app.js'),
 ];
 
@@ -47,8 +49,25 @@ assert.ok(css.includes('#map[data-locate="manual"] .map-point'), 'Manual locate 
 assert.ok(/@media \(max-width: 820px\)[\s\S]*?\.map-point \{[^}]*width: 22px/.test(css), 'Mobile markers must shrink to 22px');
 assert.ok(/@media \(max-width: 420px\)[\s\S]*?\.map-point \{[^}]*width: 20px/.test(css), 'Small-phone markers must shrink to 20px');
 assert.match(html, /id="atFilter"[^>]*step="1"/);
-// 单一页面视图：酒店卡与夜间路线不再另开页面
+// 单一页面视图：酒店卡与夜间路线不再另开页面；顶部导航只在「找店 / 问一句 / 数据与边界」之间切。
 assert.ok(!/tab-panel|id="hotelPanel"|id="routePanel"|class="tabs"/.test(html), 'Hotel/route must not have standalone panels');
+assert.deepEqual(
+  [...new Set([...html.matchAll(/data-view="([^"]+)"/g)].map((m) => m[1]))].sort(),
+  ['ask', 'data', 'explore'],
+  'Top nav must expose exactly the three views',
+);
+assert.deepEqual(
+  [...new Set([...html.matchAll(/data-view-panel="([^"]+)"/g)].map((m) => m[1]))].sort(),
+  ['ask', 'data', 'explore'],
+  'Every nav view needs a matching panel',
+);
+assert.ok(html.includes('id="chatLog"') && html.includes('id="askChips"'), 'Chat view must keep a log and example chips');
+assert.ok(html.includes('id="chatFilterChips"'), 'Chat side must show the live filter state instead of a blank panel');
+assert.ok(html.includes('id="budgetWheel"') && html.includes('id="walkWheel"') && html.includes('id="avoidGroup"'),
+  'The structured filter card must stay intact');
+for (const requiredClass of ['.topnav-tab', '.chat-panel', '.chat-msg', '.chat-bubble', '.ask-chips', '.trust-tile', '.chat-filter-chips', '.chart-card', '.chart-svg']) {
+  assert.ok(css.includes(requiredClass), `Missing CSS rule for ${requiredClass}`);
+}
 assert.ok(html.includes('id="shopDetail"') && html.includes('id="mapCheck"'), 'Detail panel and drift self-check must exist');
 
 // 2. Static JS security, IDs, and import resolution
@@ -79,6 +98,7 @@ class Element {
     this.dataset = {};
     this.events = {};
     this.attributes = {};
+    this.parentNode = null;
   }
   set selectedIndex(i) {
     this.value = this.options[i]?.value || '';
@@ -87,10 +107,26 @@ class Element {
     this.events[type] = fn;
   }
   append(...children) {
+    children.forEach((child) => {
+      child.parentNode = this;
+    });
     this.children.push(...children);
   }
   replaceChildren(...children) {
-    this.children = children;
+    this.children = [];
+    this.append(...children);
+  }
+  remove() {
+    const parent = this.parentNode;
+    if (!parent) return;
+    const index = parent.children.indexOf(this);
+    if (index >= 0) parent.children.splice(index, 1);
+    this.parentNode = null;
+  }
+  // 只支持类选择器：够覆盖对话气泡与标记撤回这两处用法。
+  querySelector(selector) {
+    if (!selector.startsWith('.')) return undefined;
+    return this.children.find((child) => child.className === selector.slice(1));
   }
   setAttribute(k, v) {
     this.attributes[k] = String(v);
@@ -237,6 +273,34 @@ assert.ok(detailText.includes('一碗馄饨') && detailText.includes('酒店关�
 assert.ok(detailText.includes('返程') && detailText.includes('甲酒店'), 'Detail panel must show the way back to the hotel');
 run('renderShopDetail(null);');
 assert.ok(deepText(elements.shopDetail).includes('点任意店铺卡片'), 'Detail panel must fall back to a placeholder');
+
+// 对话记录：问句与答案都落进气泡，答案必须带上系统假设与降级说明；被掐掉的旧问答整对撤回。
+run('resetChat(); appendBotMessage(chatGreeting());');
+assert.equal(elements.chatLog.children.length, 1, 'Chat log must open with one greeting bubble');
+context.askedBubble = run("appendUserMessage('住清名桥，22:30');");
+context.pendingBubble = run('appendBotMessage([typingNode()]);');
+assert.equal(elements.chatLog.children.length, 3, 'Each question must add a user bubble and an answer slot');
+context.answerNodes = run("askAnswerNodes({answer:'已按这句话更新筛选。', llm:{enabled:false}, query:{}, intent:{method:'rule', assumed:{budget:'default'}}, degraded_reason:'no_slot_recognized'})");
+const answerText = deepText({ textContent: '', children: context.answerNodes });
+assert.ok(answerText.includes('已按这句话更新筛选。'), 'Answer bubble must keep the answer text');
+assert.ok(answerText.includes('系统默认') && answerText.includes('预算'), 'Assumed slots must stay visible in the chat answer');
+assert.ok(answerText.includes('没有识别到筛选条件'), 'Degraded reason must stay visible in the chat answer');
+context.answerBubble = run('updateMessage(pendingBubble, answerNodes);');
+run('renderAskActions("recommend", answerBubble);');
+assert.ok(deepText(context.answerBubble).includes('回到今晚找店'), 'Answer must offer a way back to the list and map');
+run('removeMessage(askedBubble); removeMessage(pendingBubble);');
+assert.equal(elements.chatLog.children.length, 1, 'Aborted question and answer must be withdrawn together');
+
+// 图表口径：酒店覆盖只数 A 级且在半径内，价格分档与品类排序必须可复算。
+context.coverage = run("hotelCoverage([{id:'H1',name:'甲酒店',lng:120.3,lat:31.55}], [{id:'S1',name:'近店',data_level:'A',lng:120.3005,lat:31.55},{id:'S2',name:'远店',data_level:'A',lng:120.32,lat:31.55},{id:'S3',name:'B店',data_level:'B',lng:120.3002,lat:31.55}], 800)");
+assert.equal(context.coverage[0].count, 1, 'Coverage must count only A-level shops inside the radius');
+const buckets = run("priceBuckets([{avg_price:18,data_level:'A'},{avg_price:18,data_level:'B'},{avg_price:90,data_level:'A'},{avg_price:0,data_level:'A'}])");
+assert.equal(JSON.stringify(buckets.map((b) => b.total)), '[2,0,0,0,1,0]', 'Price buckets must be mutually exclusive and cover every shop');
+assert.deepEqual(buckets[0].a, 1, 'Price buckets must split A and B levels');
+const categories = run("categoryRows([{category:'面食',data_level:'A'},{category:'面食',data_level:'B'},{category:'火锅店',data_level:'A'}], 8)");
+assert.equal(categories[0].name, '面食', 'Category rows must sort by total desc');
+assert.equal(categories[0].total, 2, 'Category rows must count every level');
+assert.equal(run('median([10, 30, 20])'), 20, 'Median must sort before picking');
 
 (async () => {
   elements.areaFilter.value = 'A01';

@@ -29,7 +29,18 @@ import {
   updateAreaSummary,
   wgs84ToGcj02,
 } from './js/map.js';
-import { openCorrection, openDataCard, openEvidence, submitCorrection } from './js/dialogs.js';
+import {
+  appendBotMessage,
+  appendUserMessage,
+  initNav,
+  removeMessage,
+  resetChat,
+  scrollChat,
+  switchView,
+  typingNode,
+  updateMessage,
+} from './js/chat.js';
+import { openCorrection, openEvidence, renderDataView, submitCorrection } from './js/dialogs.js';
 
 let debounceTimer;
 let ratingStars = 0;
@@ -55,6 +66,14 @@ const ASK_SUGGESTIONS = [
   '崇安寺附近人均60以内有什么？',
   '给我推荐几个餐馆',
   '附近最近的',
+];
+
+// 对话视图里的示例问句：短标签 + 完整问句，点一下就问，问句与 ASK_SUGGESTIONS 同源。
+const ASK_CHIPS = [
+  { label: '住清名桥 · 22:30', text: ASK_SUGGESTIONS[0] },
+  { label: '凌晨 1 点吃夜宵', text: ASK_SUGGESTIONS[1] },
+  { label: '南长街还有火锅吗', text: ASK_SUGGESTIONS[2] },
+  { label: '人均 80 以内', text: ASK_SUGGESTIONS[3] },
 ];
 
 // 假设来源的用户可见措辞：必须与后端 `app/assistant.py` 的 `ASSUMED_NOTES` 保持同一套话。
@@ -162,6 +181,21 @@ function initAsk() {
     list.append(item);
     return item;
   });
+  // 对话视图里的示例问句常驻在输入框上方：不用先聚焦再从下拉里挑。
+  const chips = $('askChips');
+  if (chips) {
+    chips.replaceChildren(node('span', 'ask-chips-label', '试试这句'));
+    ASK_CHIPS.forEach(({ label, text }) => {
+      const chip = node('button', 'ask-suggestion', label);
+      chip.type = 'button';
+      chip.title = text;
+      chip.addEventListener('click', () => {
+        input.value = text;
+        submitAsk();
+      });
+      chips.append(chip);
+    });
+  }
   let active = -1;
   const setActive = (index) => {
     active = index;
@@ -210,7 +244,8 @@ function initAsk() {
   });
 }
 
-function renderAskAnswer(data) {
+// 答案不再写进一块固定区域，而是作为一条气泡落进对话记录：原样保留口径、降级与假设说明。
+function askAnswerNodes(data) {
   const query = data.query || {};
   const method = data.intent?.method === 'llm'
     ? '模型解析意图 · 结果仍由规则引擎生成'
@@ -264,29 +299,60 @@ function renderAskAnswer(data) {
     const assumedChips = node('div', 'ask-answer-actions');
     assumedList.forEach(({ key, label, focus }) => {
       const source = ASSUMED_NOTES[assumed[key]] ? assumed[key] : 'default';
-      assumedChips.append(button(`${label}（${ASSUMED_CHIPS[source]}）`, 'ask-chip',
-        () => focusControl(focus)));
-      assumedChips.lastChild.dataset.assumed = String(assumed[key]);
+      // 控件在「今晚找店」视图：先切过去，再把对应的筛选项滚到眼前。
+      const chip = button(`${label}（${ASSUMED_CHIPS[source]}）`, 'ask-chip',
+        () => {
+          switchView('explore');
+          focusControl(focus);
+        });
+      chip.dataset.assumed = String(assumed[key]);
+      assumedChips.append(chip);
     });
     children.push(assumedChips);
   }
-  $('askAnswer').replaceChildren(...children);
-  show($('askAnswer'), true);
+  return children;
 }
 
 // 问句回答不只是一段文字：把可点的结果挂上去，让「问了」之后能直接用。
-function renderAskActions(tool) {
-  const host = $('askAnswer');
-  if (!host) return;
+function renderAskActions(tool, bubble) {
+  if (!bubble) return;
   const actions = node('div', 'ask-answer-actions');
   (state.candidates || []).slice(0, 3).forEach((item) => {
-    actions.append(button(item.shop.name, 'ask-chip', () => planNavigation(item)));
+    actions.append(button(item.shop.name, 'ask-chip', () => {
+      switchView('explore');
+      planNavigation(item);
+    }));
   });
   if (tool === 'route' && state.askRoute) {
-    actions.append(button('在地图上标出整条路线', 'ask-chip', () => showRouteAsNavigation(state.askRoute)));
+    actions.append(button('在地图上标出整条路线', 'ask-chip', () => {
+      switchView('explore');
+      showRouteAsNavigation(state.askRoute);
+    }));
   }
-  if (!actions.childElementCount) return;
-  host.append(actions);
+  // 答案留在对话里，列表与地图在「今晚找店」视图：必须给一个明确的出口，否则问完看不到店。
+  const count = (state.items || []).length;
+  actions.append(button(count ? `在地图上看这 ${count} 家` : '回到今晚找店', 'ask-chip', () => switchView('explore')));
+  bubble.append(actions);
+  scrollChat();
+}
+
+// 开场白先把边界说清楚：这是本地规则问答，不是大模型，也不假装知道实时营业。
+function chatGreeting() {
+  return [
+    node('p', 'ask-answer-kicker', '小锡 · 本地规则问答'),
+    node('p', 'ask-answer-text', '先说清楚：我只按本机候选池与证据回答，不联网，也不假装知道实时营业。没核验的字段会直接标「待核验」。'),
+    node('p', 'ask-answer-cite', '可以直接说「22:30 住清名桥，人均 80，步行 15 分钟内，不吃海鲜」，或点下面的示例问句。'),
+  ];
+}
+
+function renderChatBoot(data) {
+  const levels = data.levels || {};
+  const note = $('chatLevelNote');
+  if (note) {
+    note.textContent = `当前 A 级（字段完整且有有效证据）${levels.A ?? 0} 家；B 级 ${levels.B ?? 0} 家只在地图上标注，不进推荐与路线。`;
+  }
+  resetChat();
+  appendBotMessage(chatGreeting());
 }
 
 // ---------- 导航：点卡片即从当前位置规划到店；吃完可一键回酒店 ----------
@@ -655,16 +721,18 @@ async function submitAsk() {
     return;
   }
   const submit = $('askSubmit');
-  const answer = $('askAnswer');
   submit.disabled = true;
   setButtonLabel(submit, '正在理解…');
-  show(answer, false);
   hideAskSuggestions();
   show($('askPreview'), false);
   // 上一次问句还没回来就又问一次：直接掐掉旧请求，避免旧答案覆盖新答案。
   askAbort?.abort();
   const controller = typeof AbortController === 'function' ? new AbortController() : null;
   askAbort = controller;
+  // 这一问一答先落进对话记录：问句气泡立即可见，答案气泡先占位，回来后原地替换。
+  const asked = appendUserMessage(text);
+  const pending = appendBotMessage([typingNode()]);
+  input.value = '';
   try {
     // 开放式问句先自动定位：没有位置就只能落到任意一家酒店，结果会误导人。
     if (needsAutoLocate(text)) {
@@ -689,7 +757,7 @@ async function submitAsk() {
       body: JSON.stringify(body),
       signal: controller?.signal,
     });
-    renderAskAnswer(data);
+    const bubble = updateMessage(pending, askAnswerNodes(data));
     applyIntent(data.intent?.fields || {});
     markAssumed(data.intent?.assumed || {});
     state.sort = data.intent?.fields?.sort && data.intent.fields.sort !== 'score' ? data.intent.fields.sort : '';
@@ -702,18 +770,27 @@ async function submitAsk() {
     };
     await refresh();
     const tool = data.intent?.tool || 'recommend';
-    renderAskActions(tool);
+    renderAskActions(tool, bubble);
     if (state.askRoute) showRouteAsNavigation(state.askRoute);
   } catch (error) {
-    if (error?.name === 'AbortError') return;
-    answer.replaceChildren(node('p', 'ask-answer-kicker', '没有听懂'),
-      node('p', 'ask-answer-text', error.message));
-    show(answer, true);
+    // 被新问句掐掉的旧问答不留痕：整对气泡一起撤回，避免对话记录里出现答非所问。
+    if (error?.name === 'AbortError') {
+      removeMessage(asked);
+      removeMessage(pending);
+      return;
+    }
+    updateMessage(pending, [
+      node('p', 'ask-answer-kicker', '没有听懂'),
+      node('p', 'ask-answer-text', error.message),
+    ]);
     toast(error.message);
   } finally {
-    if (askAbort === controller) askAbort = null;
-    submit.disabled = false;
-    setButtonLabel(submit, '问一句');
+    // 只有当前这一问才能恢复按钮：被掐掉的旧请求不能把新请求的「正在理解」状态提前清掉。
+    if (askAbort === controller) {
+      askAbort = null;
+      submit.disabled = false;
+      setButtonLabel(submit, '问一句');
+    }
   }
 }
 
@@ -727,6 +804,28 @@ function updateFilterSummary() {
     `步行 ≤ ${$('walkFilter').value} 分钟`,
     `每人 ¥${$('budgetFilter').value}`,
   ].join(' · ');
+  renderChatFilterChips(area);
+}
+
+// 对话视图不是一块白板：把当前生效的筛选原样列在侧栏，问句改了什么、没改什么一眼可见，
+// 结构性条件仍然在「今晚找店」里可交付、可复算。
+function renderChatFilterChips(area) {
+  const host = $('chatFilterChips');
+  if (!host) return;
+  const hotel = currentHotel();
+  const avoid = [...document.querySelectorAll('.avoid:checked')].map((el) => labels[el.value] || el.value);
+  const items = [
+    hotel ? `住 ${hotel.name}` : null,
+    `${time(inputAt())} 出发`,
+    area ? area.name : '全部片区',
+    `人均 ¥${$('budgetFilter').value}`,
+    `步行 ≤ ${$('walkFilter').value} 分钟`,
+    $('categoryFilter').value || null,
+    avoid.length ? `避开${avoid.join('、')}` : null,
+    $('queryFilter').value.trim() || null,
+    state.origin ? `起点：${state.origin.name}` : null,
+  ].filter(Boolean);
+  host.replaceChildren(...items.map((text) => node('span', 'tag', text)));
 }
 
 function onPickShop(id, scroll = false) {
@@ -827,6 +926,7 @@ export async function init() {
     $('demoAt').textContent = `基准时刻 ${time(data.demo_at, true)} · UTC+8`;
     $('globalNotice').textContent = `${data.disclaimer || '全部商户、酒店与证据均为公开采集快照，不代表实时营业状态。'} 路程为估算，非导航；营业信息不是实时状态。忌口为申报信息，不保证无交叉污染。`;
     show($('globalNotice'), true);
+    renderChatBoot(data);
     restoreFilters();
     syncAvoidChips();
     syncAreaSwitch($('areaFilter').value);
@@ -899,12 +999,19 @@ $('resetFilters').addEventListener('click', () => {
   refresh();
 });
 $('retryBtn').addEventListener('click', init);
+$('askShortcut').addEventListener('click', () => switchView('ask'));
+$('chatToFilters').addEventListener('click', () => switchView('explore'));
+$('chatClear').addEventListener('click', () => {
+  // 只清对话记录：已经写回筛选的条件与列表结果不动，重置仍走「重置筛选」。
+  resetChat();
+  appendBotMessage(chatGreeting());
+});
 $('feedbackBtn').addEventListener('click', () => {
   if (state.bootstrap) openCorrection();
   else toast('请先连接本地服务并加载商户数据。');
 });
 $('dataCardBtn').addEventListener('click', () => {
-  if (state.bootstrap) openDataCard();
+  if (state.bootstrap) switchView('data');
   else toast('请先连接本地服务并加载商户数据。');
 });
 $('correctionForm').addEventListener('submit', submitCorrection);
@@ -961,6 +1068,19 @@ window.addEventListener('popstate', () => {
     syncAreaSwitch($('areaFilter').value);
     refresh();
   }
+});
+
+// 导航先绑好再加载数据：视图切换不依赖 bootstrap，切回地图时补一次尺寸校正
+// （地图在隐藏面板里渲染过，回到可见时要让 Leaflet 重新量一次容器）。
+initNav({
+  onView: (name) => {
+    if (name === 'explore') refreshMapSize();
+    if (name === 'ask') {
+      scrollChat();
+      $('askInput')?.focus?.({ preventScroll: true });
+    }
+    if (name === 'data') renderDataView();
+  },
 });
 
 initAsk();
