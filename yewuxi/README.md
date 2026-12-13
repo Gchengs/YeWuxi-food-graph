@@ -44,7 +44,7 @@ python scripts/gate_g1.py --as-of 2026-12-05T22:30:00+08:00
 | `validate_data.py` | `VALID: areas=2, hotels=20, shops=100, dishes=30, evidence=367, relations=361` |
 | `eval_golden.py --strict` | HitRate@5 `1.0 (13/13)`；NDCG@5 `0.9961`；硬约束 `0/39`；空态 `14/14`；路线 `3/3` |
 | `gate_g1.py --as-of 2026-12-05T22:30:00+08:00` | `G1 状态：pass`；A 级完整率 `510/510`；22 点后营业证据 `15/15` |
-| `unittest discover -s tests` | `Ran 129 tests ... OK` |
+| `unittest discover -s tests` | `Ran 244 tests ... OK` |
 | `gate_g2.py` | `G2 状态：pass（21/21 项通过）` |
 
 数据哈希核对（应以上述 sha256 开头）：
@@ -72,11 +72,13 @@ git describe --tags
 - `data/e2e/report.json`：`scripts/e2e_check.py` 生成的三条查询全链路联调记录（地图 A/B 点位、排序、路线与数据版本）；`data/g2/g2_metrics.json`：`scripts/gate_g2.py` 的三页面 / 10 查询 / 20 酒店卡闸门结果。
 - `docs/G2闸门评审-2026-12-04.md`、`docs/报告初稿-2026-12-04.md`：G2 评审与四段式报告初稿（方法/数据卡/结果/局限）。
 - `docs/T44-交付清单核对-2026-12-04.md`、`docs/T45-答辩稿与演示脚本-2026-12-04.md`：8 项交付物逐项核对与 5 分钟答辩/演示脚本。
-- `tests/`：数据契约、SQLite原子性、推荐边界、HTTP契约、坐标转换、top10 快照、Golden Query、去重与内容卡共 129 项自动化测试。
+- `tests/`：数据契约、SQLite原子性、推荐边界、HTTP契约、坐标转换、top10 快照、Golden Query、去重与内容卡共 244 项自动化测试（2026-12-13 实测 `discover` 计数；历史文档里的 129 / 141 是各自日期下的快照，未回改）。
 - `docs/SCHEMA.md`：6 张业务表、全部枚举与变更政策的冻结文档（v2.0.0）。
 - `docs/CONTRACT.md`：前后端接口冻结契约。
 - `docs/方案修订与分组.md`、`docs/数据采集与验收.md`：方案审查、分组、数据生产门禁。
 - `docs/待实现-选点半径排名.md`：地图选点 / 6 km 半径排名 / 20 km 热力重心圆的规格与代价评估，**未实现**，动工前需确认。
+- `docs/需求调研报告/`：外部提交的需求调研（n=42，PDF/DOCX/原始 XLSX）与 `对照现有实现-2026-12-08.md`；含样本边界，数字只用于方向判断。
+- `scripts/coverage_report.py`：按调研 P0 口径测算「酒店 800 米内 A 级店数 / 含 30 元预算」，只读，复用 `app/geo`。
 - `docs/reference/`：外部提交的留档（`旅途图谱原型-留档-2026-11-30.md`、`v2-content-delivery/`），只记录取舍与可复用部分，不含可执行代码。
 - `tools/survey/`：独立问卷调研系统（端口 3000，纯标准库），用于 §5 的用户研究前置条件；与主应用两个进程，互不引用。
 - `../.github/workflows/ci.yml`（仓库根目录）：push / PR 跑数据契约、单元测试、前端契约、密钥扫描与全链路联调五条门禁。
@@ -103,7 +105,7 @@ git describe --tags
 2. 推荐先做硬过滤：A级、价格已知且不超预算、距离/步行时间、忌口字段明确、临时关闭、到店与用餐结束时段可营业、有效官方/电话证据。没有数据不会补成“0”。
 3. 证据有效期取 `min(expires_at, observed_at + 30天)`；查询时刻已出现的 fresh `closed/uncertain` 证据直接否决；用餐结束必须仍被正向证据覆盖。跨午夜按北京时间和开门当天计算。
 4. 距离字段分成直线距离与步行估算：演示用直线×1.3、70米/分钟向上取整，明确“非导航”。路线包含回酒店、预计用餐时长与全程预算，不硬凑3—5个点。
-5. 排序版本固定为 `quality .40 / distance .10 / value .22 / heritage .18 / night .10`（`app/domain.py` 的 `POLICY['weights']` 为唯一事实来源，本行与文档不一致时以代码为准），不是用户口碑实验结论；合作/商业位未实现。
+5. 排序版本固定为 `quality .36 / distance .10 / value .20 / heritage .16 / night .10 / hotel .08`（`app/domain.py` 的 `POLICY['weights']` 为唯一事实来源，本行与代码不一致时以代码为准），不是用户口碑实验结论；合作/商业位未实现。
 6. 过敏列表为商户申报，不代表无交叉污染；`null` 是未知，有忌口时直接排除。
 
 ## 4. API 示例
