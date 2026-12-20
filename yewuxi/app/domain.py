@@ -176,24 +176,66 @@ def service_window(shop, arrival, stay):
     return max(matches) if matches else None
 
 
+def _snapshot_shift(data, at, valid_through=None):
+    """真实快照超出证据有效期后的周规律推演偏移。
+
+    12/05 采集的快照证据只覆盖到 12/12；用户在 12/20 选择「现在出发」时，营业时段仍按
+    12/20 的星期与钟点计算，证据新鲜度则按快照周内同一个星期几核对，避免所有店都被误判过期。
+    只对 mode=real 的当前快照生效；历史/演示数据与快照有效期内的查询完全保持原逻辑。
+    """
+    if data.get('mode') != 'real':
+        return timedelta(0)
+    evidence = [e for e in data.get('evidence', []) if e.get('field') == 'hours']
+    if not evidence:
+        return timedelta(0)
+    try:
+        observed = [parse_at(e['observed_at']) for e in evidence]
+        expires = [parse_at(e['expires_at']) for e in evidence]
+    except (KeyError, ValueError):
+        return timedelta(0)
+    earliest = min(observed).astimezone(TZ)
+    latest = max(expires).astimezone(TZ)
+    local = at.astimezone(TZ)
+    if local < latest:
+        return timedelta(0)
+    # 推演窗口最多到快照基准后 30 天（与证据最大允许年龄同一口径）；再远的日期按证据过期处理。
+    demo_at = parse_at(data.get('demo_at') or DEMO_AT)
+    if local > demo_at + timedelta(days=POLICY['evidence_max_age_days']):
+        return timedelta(0)
+    duration = (valid_through - at) if valid_through is not None else timedelta(0)
+    day = earliest.date()
+    end_day = latest.date()
+    while day <= end_day:
+        if day.weekday() == local.weekday():
+            candidate = local.replace(year=day.year, month=day.month, day=day.day)
+            if earliest <= candidate and candidate + duration < latest:
+                return candidate - local
+        day += timedelta(days=1)
+    return timedelta(0)
+
+
 def valid_evidence(data, shop, at, valid_through=None):
     """A conservative conflict rule: any fresh negative/uncertain signal vetoes."""
+    shift = _snapshot_shift(data, at, valid_through)
+    evidence_at = at + shift
+    evidence_through = (valid_through + shift) if valid_through is not None else None
     relevant = []
     for e in data['evidence']:
         if e['target_id'] != shop['id'] or e['field'] != 'hours':
             continue
         observed, expiry = parse_at(e['observed_at']), parse_at(e['expires_at'])
         cap = min(expiry, observed + timedelta(days=POLICY['evidence_max_age_days']))
-        if observed <= at < cap:
+        if observed <= evidence_at < cap:
             relevant.append((e, cap))
     if any(e['result'] in ('closed', 'uncertain') for e, _ in relevant):
         return None
     strong = [(e, cap) for e, cap in relevant
               if e['result'] == 'supports' and e['source_type'] in STRONG_SOURCES
-              and (valid_through is None or valid_through < cap)]
+              and (evidence_through is None or evidence_through < cap)]
     if not strong:
         return None
-    return [e['id'] for e, _ in strong], min(cap for _, cap in strong)
+    # fresh_until 映射回用户选择的真实时间轴，避免页面上出现「12/20 出发、证据有效至 12/12」。
+    return [e['id'] for e, _ in strong], min(cap for _, cap in strong) - shift
 
 
 def hotel_link(data, shop, hotel_id):
@@ -446,6 +488,38 @@ def next_service_window(shop, at, stay, days=NEAR_MISS_LOOKAHEAD_DAYS):
     return None
 
 
+def shop_detail(data, shop_id, query):
+    """单店详情：只读字段与证据，供 Agent 的 detail 工具使用；不参与排序与准入。"""
+    shop = next((s for s in data['shops'] if s['id'] == shop_id), None)
+    if shop is None:
+        return None
+    anchor, user_anchored = _anchor(data, query)
+    d, estimated, minutes = walk(anchor, shop)
+    arrival = query.at + timedelta(minutes=minutes)
+    stay = shop.get('stay_minutes', 20)
+    end = arrival + timedelta(minutes=stay)
+    closes = service_window(shop, arrival, stay)
+    evidence = valid_evidence(data, shop, query.at, end)
+    day_label, latest = day_hours(shop, query.at)
+    next_window = None
+    if closes is None:
+        window = next_service_window(shop, query.at, stay)
+        if window:
+            begin, close = window
+            next_window = {'begin': begin.isoformat(), 'closes': close.isoformat()}
+    link_ids = [] if user_anchored else hotel_link(data, shop, query.hotel_id)
+    hours_evidence = [e for e in data['evidence'] if e['target_id'] == shop_id and e['field'] == 'hours']
+    return {'shop': shop, 'anchor_name': anchor['name'], 'anchored_on_origin': user_anchored,
+            'distance_m': d, 'estimated_walk_m': estimated, 'walk_minutes': minutes,
+            'arrival_at': arrival.isoformat(), 'service_end_at': end.isoformat(), 'stay_minutes': stay,
+            'closes_at': closes.isoformat() if closes else None, 'open_now': closes is not None,
+            'evidence_ok': evidence is not None, 'evidence_ids': evidence[0] if evidence else [],
+            'fresh_until': evidence[1].isoformat() if evidence else None,
+            'evidence_total': len(hours_evidence), 'day_hours': day_label,
+            'day_latest_close': latest.isoformat() if latest else None, 'next_window': next_window,
+            'hotel_linked': bool(link_ids), 'hotel_link_evidence_ids': link_ids}
+
+
 def _near_miss_one(data, shop, query, origin):
     """单店判定：这家店究竟卡在哪几项上（可能同时超步行与超预算）。
 
@@ -613,7 +687,18 @@ def recommend(data, query, max_walk_m=None, candidate_ids=None, exclude_ids=None
     result['candidates'] = pool[:CANDIDATE_LIMIT]
     result['candidates_total'] = len(pool)
     result['not_open_total'] = not_open
-    if len(items) < RELAX_MIN_ITEMS:
+    # 类别筛选只列「当前其他条件下至少有一家营业中」的类别，避免用户选到只能得到 0 家的类别。
+    category_query = replace(query, category='') if query.category else query
+    category_pool, _ = candidate_pool(data, category_query, max_walk_m, candidate_ids, exclude_ids=exclude_ids)
+    category_counts = {}
+    for entry in category_pool:
+        name = entry['shop']['category']
+        category_counts[name] = category_counts.get(name, 0) + 1
+    result['category_options'] = [
+        {'value': name, 'total': total}
+        for name, total in sorted(category_counts.items(), key=lambda item: (-item[1], item[0]))
+    ]
+    if len(items) < RELAX_SHOW_ITEMS:
         result['relax'] = relax_suggestions(data, query, len(items), max_walk_m, candidate_ids, exclude_ids)
     if not items:
         result['near_miss'] = near_miss(data, query, max_walk_m, candidate_ids, exclude_ids)
@@ -626,9 +711,11 @@ def recommend(data, query, max_walk_m=None, candidate_ids=None, exclude_ids=None
 RESCUE_STEP_MINUTES = 30
 RESCUE_MAX_STEPS = 8
 
-# 结果过少（少于 RELAX_MIN_ITEMS 家）时，逐项探测「放宽哪一项能多出几家」。
+# 结果过少时，逐项探测「放宽哪一项能多出几家」。
 # 只报真实家数供用户一键放宽，不改动任何硬约束，也不把不合条件的店塞进推荐。
-RELAX_MIN_ITEMS = 3
+# 展示门槛：5 家虽然不算空，但对夜宵场景仍然偏少，
+# 也让用户能一眼看到「提前半小时能多出 10 家」这类真实增量。
+RELAX_SHOW_ITEMS = 8
 RELAX_WALK_TARGETS = (15, 20, 25, 30)
 RELAX_BUDGET_TARGETS = (60, 80, 100, 120, 150, 200)
 

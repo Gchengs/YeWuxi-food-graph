@@ -16,7 +16,7 @@ from urllib.parse import urlsplit
 from urllib.request import Request, urlopen
 
 from . import lexicon, rag, tools, vocab
-from .domain import DEMO_AT, TZ, Query, distance_m, parse_at, plan_route, recommend
+from .domain import DEMO_AT, TZ, WEEKDAY_LABELS, Query, distance_m, parse_at, plan_route, recommend, shop_detail
 
 # 路线 C：本地 llama-server（2C2G，仅做工具选择）。SSH 隧道也映射到 loopback，
 # 所以服务端永远只接受本机地址，不接受任何外部端点或明文密钥。
@@ -37,18 +37,24 @@ AVOID_LABELS = {'seafood': '海鲜', 'peanut': '花生', 'milk': '乳制品', 'e
 # 关键约束：只有 `context` 是「沿用」，其余都是「这句没提」——不能写成「已按这句话重置」。
 ASSUMED_NOTES = {
     'context': '沿用上一句的筛选',
-    'snapshot': '这句没提时间，按演示快照',
+    'now': '这句没提时间，按当前时间',
     'origin': '这句没提，按定位推断',
     'auto_expanded': '默认范围内没有可去的店，系统自动放宽',
     'default': '这句没提，按系统默认',
 }
 
-SORT_LABELS = {'score': '综合分', 'distance': '距离最近', 'price': '价格',
+SORT_LABELS = {'score': '综合分', 'distance': '距离最近', 'price': '价格从低到高',
                'rating': '评分', 'late': '营业到最晚', 'heritage': '最老最地道'}
 CN_DIGITS = {'零': 0, '一': 1, '二': 2, '两': 2, '三': 3, '四': 4, '五': 5, '六': 6, '七': 7, '八': 8, '九': 9}
 CN_TOKEN = r'[零一二两三四五六七八九十百\d]'
 QUERY_HINT = re.compile(r'吃|店|夜|住|酒店|人均|预算|步行|路线|行程|推荐|附近|宵夜|夜宵')
+# 模型把普通找店错判成 route 时，用它把工具拉回 search：没有路线词就不该排行程。
+ROUTE_HINT = re.compile(r'路线|行程|安排|规划|怎么走|回酒店|返程|吃完|逛')
 SEMANTIC_HINT = re.compile(r'氛围|本地人|老店|拍照|故事|清淡|特色|巷子|隐藏|宝藏|适合|感觉|地道|传统|热的|甜品|小吃|小笼|面馆')
+# 详情问句：问某一家店的营业时间/人均/地址/招牌/证据。命中后 Agent 走 detail 工具，而不是重新找店。
+DETAIL_HINT = re.compile(r'营业时间|几点|关门|打烊|开门|人均|多少钱|价格|地址|在哪|招牌|推荐菜|有什么菜|'
+                         r'证据|评分|好吃吗|怎么样|介绍|详情')
+ORDINAL_HINT = re.compile(r'第\s*[零一二两三四五六七八九十\d]{1,2}\s*家|这家|那家')
 
 BUDGET_PATTERNS = (rf'人均\s*({CN_TOKEN}{{1,4}})', rf'预算\s*({CN_TOKEN}{{1,4}})',
                    rf'不超过\s*({CN_TOKEN}{{1,4}})', rf'({CN_TOKEN}{{1,4}})\s*(?:元|块|块钱)')
@@ -152,24 +158,30 @@ def _parse_clock(text, base):
     clock = re.search(r'(\d{1,2})\s*[:：]\s*(\d{2})', text)
     if clock:
         return _combine(base, int(clock.group(1)), int(clock.group(2)), text, '')
-    match = re.search(r'(凌晨|深夜|半夜|晚上|夜里|今晚)?\s*([零一二两三四五六七八九十\d]{1,3})\s*点\s*'
-                      r'(半|[零一二两三四五六七八九十\d]{1,3})?', text)
-    if not match:
-        return None
-    raw_hour = match.group(2)
-    hour = int(raw_hour) if raw_hour.isdigit() else _cn_number(raw_hour)
-    if hour is None:
-        return None
-    minute = 0
-    if match.group(3):
-        tail = match.group(3)
-        if tail == '半':
-            minute = 30
-        elif tail.isdigit():
-            minute = int(tail)
-        else:
-            minute = _cn_number(tail) or 0
-    return _combine(base, hour, minute, text, match.group(1) or '')
+    pattern = (r'(凌晨|深夜|半夜|晚上|夜里|今晚)?\s*([零一二两三四五六七八九十\d]{1,3})\s*点\s*'
+               r'(半|[零一二两三四五六七八九十\d]{1,3})?')
+    for match in re.finditer(pattern, text):
+        raw_hour = match.group(2)
+        hour = int(raw_hour) if raw_hour.isdigit() else _cn_number(raw_hour)
+        if hour is None:
+            continue
+        # 「性价比高一点 / 便宜一点 / 近一点」里的「一点」是程度副词，不是凌晨 1 点。
+        if hour == 1 and not match.group(1) and not match.group(3):
+            before = text[match.start() - 1] if match.start() > 0 else ''
+            after = text[match.end():match.end() + 1]
+            if before and before not in '在到约于是从：:，,。；; ' and after not in '半钟分左右出发到去吃回开':
+                continue
+        minute = 0
+        if match.group(3):
+            tail = match.group(3)
+            if tail == '半':
+                minute = 30
+            elif tail.isdigit():
+                minute = int(tail)
+            else:
+                minute = _cn_number(tail) or 0
+        return _combine(base, hour, minute, text, match.group(1) or '')
+    return None
 
 
 def _data_key(data):
@@ -206,6 +218,7 @@ FOLLOWUP_CLOSER = re.compile(r'近一?点|更近|少走')
 FOLLOWUP_FARTHER = re.compile(r'远一?点|更远|多走|不介意走')
 FOLLOWUP_ANOTHER = re.compile(r'换一批|换几家|再来几家|换一家|别的几家|其他几家')
 FOLLOWUP_NTH = re.compile(r'第\s*([零一二两三四五六七八九十\d]{1,2})\s*家')
+FOLLOWUP_THIS = re.compile(r'这家|那家|它|上一家|刚才那家')
 
 
 def _resolve_followup(text, fields, given, context, data):
@@ -219,6 +232,14 @@ def _resolve_followup(text, fields, given, context, data):
         return fields, notes, exclude_ids
     baseline = context.get('fields') or {}
     top_ids = [item for item in (context.get('top_ids') or []) if isinstance(item, str)]
+    # 「这家 / 那家 / 它」指上一句排序第一的那家；必须回落到 context.top_ids，不能拿默认搜索词。
+    this_match = FOLLOWUP_THIS.search(text)
+    if this_match and 'q' not in given and top_ids:
+        shop = next((s for s in data['shops'] if s['id'] == top_ids[0]), None)
+        if shop:
+            fields['q'] = shop['name']
+            fields['category'] = ''
+            notes.append(f'「{this_match.group(0)}」按上一句排序第一的「{shop["name"]}」理解。')
     if 'budget' not in given and FOLLOWUP_CHEAPER.search(text):
         base_budget = baseline.get('budget', fields['budget'])
         try:
@@ -262,7 +283,11 @@ def parse_rules(text, data, base=None, baseline=None):
     `baseline` 是上一轮已经生效的槽位（多轮追问）：这句话没提到的槽位沿用它，
     而不是回落到 `data.defaults`——否则「便宜点」会把上一句的预算一起丢掉。
     """
-    base = base or parse_at(data.get('demo_at') or DEMO_AT)
+    # 主应用（real 快照）默认基准是当前真实时间，否则「现在/半小时后/明天」都会落在过去；
+    # demo/frozen 历史数据集保持各自 demo_at，避免破坏旧快照回归。
+    if base is None:
+        base = datetime.now(TZ).replace(microsecond=0) if data.get('mode') == 'real' \
+            else parse_at(data.get('demo_at') or DEMO_AT)
     baseline = baseline if isinstance(baseline, dict) else {}
     notes = []
     covered = 0
@@ -367,6 +392,14 @@ def parse_rules(text, data, base=None, baseline=None):
             covered += 1
             given.add('q')
 
+    # 详情问句：句子里点了店/菜，或明确说「第 N 家 / 这家 / 那家」，就走 detail 工具。
+    # 规则先定 tool，后面的 LIMIT 解析也要让路——「第一家」不是「只要 1 家」。
+    detail_like = bool(DETAIL_HINT.search(text)) and bool(q or ORDINAL_HINT.search(text))
+    if tool != 'route' and detail_like:
+        tool = 'detail'
+        covered += 1
+        given.add('tool')
+
     soft = lexicon.detect_soft(text)
     if not soft:
         soft = tuple(sorted({h.target for h in vocab_hits if h.kind == 'soft'}))
@@ -397,10 +430,15 @@ def parse_rules(text, data, base=None, baseline=None):
             if days and word in text:
                 at = at + timedelta(days=days)
                 break
+        # 只说了钟点且今天这个点已经过去（如 23:10 说「22:30」）：顺延到明天，绝不返回过去时刻。
+        if at < base:
+            at = at + timedelta(days=1)
     else:
         at = _parse_relative(text, base)
         if at is not None:
             covered += 1
+            if at < base:
+                at = base
         else:
             at = _baseline_at(baseline) or base
 
@@ -422,16 +460,17 @@ def parse_rules(text, data, base=None, baseline=None):
             covered += 1
             given.add('duration')
 
-    for pattern, fixed in LIMIT_PATTERNS:
-        match = re.search(pattern, text)
-        if not match:
-            continue
-        value = fixed if fixed is not None else _cn_int(match.group(1))
-        if value is not None and 1 <= value <= 50:
-            limit = value
-            covered += 1
-            given.add('limit')
-        break
+    if tool != 'detail':
+        for pattern, fixed in LIMIT_PATTERNS:
+            match = re.search(pattern, text)
+            if not match:
+                continue
+            value = fixed if fixed is not None else _cn_int(match.group(1))
+            if value is not None and 1 <= value <= 50:
+                limit = value
+                covered += 1
+                given.add('limit')
+            break
 
     return {'fields': {'hotel_id': hotel_id, 'area_id': area_id, 'at': at, 'budget': budget,
                        'max_walk_minutes': walk_minutes, 'avoid': tuple(avoid),
@@ -491,6 +530,51 @@ def _infer_budget(data, origin_info, radius_m=3000):
     prices.sort()
     value = prices[min(len(prices) - 1, int(len(prices) * 0.75))]
     return max(20, min(200, int(round(value / 10.0) * 10)))
+
+
+def _slot_summary(fields, given):
+    """把用户真正说出口的槽位压成一行，用于 Agent 执行轨迹的「理解」步骤。"""
+    parts = []
+    if 'at' in given:
+        parts.append(f"{fields['at'].astimezone(TZ):%H:%M} 出发")
+    if 'budget' in given:
+        parts.append(f"人均≤{fields['budget']:g} 元")
+    if 'max_walk_minutes' in given:
+        parts.append(f"步行≤{fields['max_walk_minutes']} 分钟")
+    if fields['avoid']:
+        parts.append('避开' + '、'.join(AVOID_LABELS.get(item, item) for item in fields['avoid']))
+    if fields['category']:
+        parts.append(f"类别：{fields['category']}")
+    if fields['q']:
+        parts.append(f"搜索：{fields['q']}")
+    if fields['sort'] != 'score':
+        parts.append(f"排序：{SORT_LABELS.get(fields['sort'], fields['sort'])}")
+    if 'limit' in given:
+        parts.append(f"最多 {fields['limit']} 家")
+    if 'tool' in given:
+        parts.append(f"工具：{fields['tool']}")
+    return '、'.join(parts)
+
+
+def _resolve_detail_shop(data, fields, context, text):
+    """detail 工具的目标店：先按店名/搜索词，再按上一句 top_ids 的第一家，最后按句子里出现的店名。"""
+    q = (fields.get('q') or '').strip()
+    if q:
+        matches = [shop for shop in data['shops']
+                   if q.casefold() in shop['name'].casefold() or shop['name'].casefold() in q.casefold()]
+        if matches:
+            matches.sort(key=lambda shop: (shop.get('data_level') != 'A', len(shop['name'])))
+            return matches[0]
+    top_ids = context.get('top_ids') if isinstance(context, dict) else None
+    if isinstance(top_ids, list):
+        for shop_id in top_ids:
+            shop = next((s for s in data['shops'] if s['id'] == shop_id), None)
+            if shop:
+                return shop
+    for shop in sorted(data['shops'], key=lambda item: -len(item['name'])):
+        if shop['name'] in text:
+            return shop
+    return None
 
 
 class DailyTokenBudget:
@@ -607,9 +691,31 @@ class Assistant:
 
         intent = self._intent(text, data, context)
         fields = dict(intent['fields'])
-        given = intent['given']
+        given = set(intent['given'])
         notes = list(intent['notes'])
         exclude_ids = intent.get('exclude_ids')
+        steps = []
+
+        def step(tool, title, detail, status='done'):
+            steps.append({'tool': tool, 'title': title, 'detail': str(detail or ''), 'status': status})
+
+        step('parse_intent', '理解这句话',
+             f"{'本地模型补位' if intent['method'] == 'llm' else '规则解析'}："
+             f"{_slot_summary(fields, given) or '未识别到明确筛选项'}")
+
+        # 详情工具：先确定「查哪一家」，再清空搜索词，避免把当前筛选列表收窄成一家。
+        detail_shop = None
+        if fields['tool'] == 'detail':
+            detail_shop = _resolve_detail_shop(data, fields, context, text)
+            if detail_shop is None:
+                fields['tool'] = 'recommend'
+                given.discard('tool')
+                notes.append('没有识别到具体是哪一家，先按当前条件找店。')
+                step('inspect_shop', '查询店铺详情', '没找到具体店名，改为按当前条件找店', 'warn')
+            else:
+                fields['q'] = ''
+                fields['category'] = ''
+                notes.append(f'查的是「{detail_shop["name"]}」的详情，不改动当前筛选列表。')
 
         origin_info = resolve_origin(origin, data)
         if origin_info:
@@ -617,13 +723,20 @@ class Assistant:
                 notes.append(origin_info['note'])
             elif (origin_info.get('distance_km') or 0) > 3:
                 notes.append(f"你距本库覆盖区约 {origin_info['distance_km']} 公里，结果按你的位置计算。")
+            step('locate', '解析起点',
+                 origin_info.get('note') or f"起点：{origin_info['name']}（{origin_info['status']}）",
+                 'done' if origin_info['status'] == 'ok' else 'warn')
+        else:
+            hotel = next((h for h in data['hotels'] if h['id'] == fields['hotel_id']), None)
+            step('locate', '解析起点',
+                 f"未定位，按入住酒店「{hotel['name'] if hotel else fields['hotel_id']}」计算步行")
 
         # 假设来源：用户说的 / 沿用上一句 / 定位推断 / 系统默认，逐项标注，绝不把默认值说成用户条件。
         baseline = context.get('fields') if isinstance(context, dict) else None
         assumed = {key: ('user' if key in given else ('context' if isinstance(baseline, dict) and key in baseline else 'default'))
                    for key in ('hotel_id', 'area_id', 'at', 'budget', 'max_walk_minutes', 'avoid',
                                'category', 'q', 'limit', 'duration', 'tool', 'sort')}
-        assumed['at'] = 'user' if intent['at_explicit'] else ('context' if baseline and baseline.get('at') else 'snapshot')
+        assumed['at'] = 'user' if intent['at_explicit'] else ('context' if baseline and baseline.get('at') else 'now')
         if origin_info:
             assumed['hotel_id'] = 'user' if 'hotel_id' in given else 'origin'
             if 'budget' not in given:
@@ -649,9 +762,32 @@ class Assistant:
         query = Query.from_params(params, data)
 
         open_ended = intent['covered'] == 0 or bool(intent['unresolved']) or intent['generic']
-        retrieval = None if fields['tool'] == 'route' else self._retrieve(text, query, open_ended)
+        retrieval = None if fields['tool'] in ('route', 'detail') else self._retrieve(text, query, open_ended)
+
         if fields['tool'] == 'route':
             result = plan_route(data, query)
+            route = result.get('route')
+            if route:
+                step('plan_route', '规划夜间路线',
+                     f"{route.get('title', '今晚路线')}：{len(route.get('stops') or [])} 站 / "
+                     f"{route.get('total_minutes')} 分钟 / 人均约 ¥{route.get('estimated_cost', 0)}")
+            else:
+                step('plan_route', '规划夜间路线', result.get('empty_reason') or '没有找到符合条件的路线', 'warn')
+        elif fields['tool'] == 'detail' and detail_shop is not None:
+            detail = shop_detail(data, detail_shop['id'], query)
+            result = {'detail': detail, 'mode': data.get('mode', 'demo')}
+            step('inspect_shop', '查询店铺详情',
+                 f"{detail_shop['name']}（{detail_shop.get('data_level', '?')} 级）· "
+                 f"当天营业 {detail.get('day_hours') or '时段待核验'} · 估算步行 {detail['walk_minutes']} 分钟")
+            if detail.get('open_now') and detail.get('evidence_ok'):
+                step('check_evidence', '核对营业证据',
+                     f"营业证据 {len(detail.get('evidence_ids') or [])} 条，"
+                     f"有效至 {detail['fresh_until'][:16].replace('T', ' ')}（非实时）")
+            elif detail.get('open_now'):
+                step('check_evidence', '核对营业证据', '公示时段内，但营业证据缺失/过期/冲突，无法确认当前营业', 'warn')
+            else:
+                step('check_evidence', '核对营业证据',
+                     f"按 {query.at.astimezone(TZ):%H:%M} 到店无法完成 {detail.get('stay_minutes', 20)} 分钟用餐", 'warn')
         else:
             result = recommend(data, query, exclude_ids=exclude_ids)
             # 「换一批」把上一句那几家排除掉后可能直接空掉：符合条件的一共就这些，不能假装还有下一批。
@@ -659,6 +795,7 @@ class Assistant:
                 result = recommend(data, query)
                 notes.append('符合当前条件的店上一句已经全部列出，没有更多可换。')
                 exclude_ids = None
+            auto_target = None
             # 默认步行范围内没有可去的店时自动放宽一次，并说明是系统放宽的。
             if not result.get('items') and 'max_walk_minutes' not in given and origin_info:
                 for target in AUTO_WALK_TARGETS:
@@ -672,24 +809,32 @@ class Assistant:
                         fields['max_walk_minutes'] = target
                         assumed['max_walk_minutes'] = 'auto_expanded'
                         notes.append(f'默认步行范围内没有可去的店，已自动放宽到 {target} 分钟。')
+                        auto_target = target
                         break
             self._annotate(result, retrieval, fields['soft'])
             # 前端只读 result.route（列表由 refresh() 重新取），裁掉 candidates 免得响应体随口径变大。
             result.pop('candidates', None)
+            step('search_shops', '调用找店工具',
+                 f"A 级符合 {result.get('total', 0)} 家；A+B 营业中候选 {result.get('candidates_total', 0)} 家；"
+                 f"打烊或证据过期 {result.get('unavailable_total', 0)} 家",
+                 'done' if result.get('total') else 'warn')
+            if auto_target:
+                step('auto_expand', '自动放宽步行范围', f'默认范围内没有可去的店，已自动放宽到 {auto_target} 分钟')
+            relax = result.get('relax') or []
+            if relax:
+                step('probe_relax', '探测放宽方案',
+                     f"当前 A 级 {result.get('total', 0)} 家；放宽后可到："
+                     + '、'.join(f"{option['label']}（{option['total']} 家）" for option in relax[:3]))
+            miss = result.get('near_miss') or []
+            if miss:
+                step('diagnose_empty', '分析空态原因', '；'.join(entry['text'] for entry in miss[:2]), 'warn')
 
         answer = narrate(result, query, fields, assumed)
-        if retrieval and retrieval.get('chunks') and 'route' not in result:
-            citations = retrieval.get('citations', [])
-            refs = [citation['evidence_id'] for citation in citations if citation.get('evidence_id')][:3]
-            if not refs:
-                refs = [citation['chunk_id'] for citation in citations[:3]]
-            if refs:
-                answer += ' 语义参考：' + '、'.join(f'[{ref}]' for ref in refs)
 
         if intent['covered'] == 0 and not intent['llm_called']:
             if intent['unresolved']:
                 notes.append('「' + '、'.join(intent['unresolved'])
-                             + '」不在库内品类中，已改用语义召回，硬约束与排序规则不变。')
+                             + '」不在库内品类中，已按相关度兜底，硬约束与排序规则不变。')
             elif baseline:
                 notes.append('这句没有新增筛选条件，已沿用上一句的筛选。')
             else:
@@ -702,6 +847,8 @@ class Assistant:
             degraded_reason = 'no_slot_recognized'
         else:
             degraded_reason = ''
+        step('compose_answer', '组织可核对答案',
+             '结果全部来自规则引擎；系统假设、降级原因与证据边界逐项标注')
         return {'answer': answer,
                 'intent': {'method': intent['method'], 'tool': fields['tool'], 'covered': intent['covered'],
                            'fields': {'hotel_id': fields['hotel_id'], 'area_id': fields['area_id'],
@@ -715,6 +862,7 @@ class Assistant:
                            'notes': notes},
                 'origin': origin_info,
                 'query': query.public(), 'result': result, 'retrieval': retrieval,
+                'agent': {'steps': steps, 'tools': [item['tool'] for item in steps]},
                 'llm': {'enabled': self.llm_enabled, 'called': intent['llm_called'],
                         'tokens_today': self.budget.used, 'errors': self._take_errors()},
                 'degraded': bool(degraded_reason),
@@ -760,7 +908,10 @@ class Assistant:
 
     def _intent(self, text, data, context=None):
         # 缓存键必须带上下文与数据指纹：同一句「便宜点」在不同上一轮下含义不同。
-        key = (_data_key(data), text, _context_key(context))
+        # 含相对时间（现在/半小时后/今晚/明天）的问句还要带分钟桶，否则缓存里的时刻会过期。
+        relative = bool(RELATIVE_RE.search(text) or re.search(r'现在|此刻|马上|立刻|今晚|今天|明天|后天', text))
+        now_key = datetime.now(TZ).strftime('%Y%m%d%H%M') if relative else ''
+        key = (_data_key(data), text, _context_key(context), now_key)
         with self._lock:
             cached = self._cache.get(key)
         if cached is not None:
@@ -772,6 +923,10 @@ class Assistant:
         notes = list(rules['notes'])
         fields, follow_notes, exclude_ids = _resolve_followup(text, fields, rules['given'], context, data)
         notes.extend(follow_notes)
+        # 指代消解之后才拿到具体店名：这时再把「这家几点关门」升级成 detail 工具。
+        if fields['tool'] != 'route' and 'tool' not in rules['given'] and DETAIL_HINT.search(text) and fields['q']:
+            fields['tool'] = 'detail'
+            rules['given'].add('tool')
         # 路线 C：只有「规则定不了 tool」时才问模型，参数 q/sort/soft 仍是词表 enum。
         # 句子里点了具体店/菜（q 非空）、品类映射不到、或整句没识别到槽位，三种都要模型三选一。
         needs_tool = 'tool' not in rules['given'] and (
@@ -846,6 +1001,13 @@ class Assistant:
                 content = self._chat(tools.build_messages(text), max_tokens=64,
                                      schema=tools.tool_schema(text))
                 call = tools.parse_call(content, text)
+                # 小模型常把「想吃某家菜」错判成排路线；没有路线词就按找店处理，
+                # 避免模型把一个正常找店问句带进空路线。
+                if call['tool'] == 'route' and not ROUTE_HINT.search(text):
+                    call['tool'] = 'search'
+                # 同理：没有店名/菜名、也没有详情问句信号时，不该走 detail 工具。
+                if call['tool'] == 'detail' and not (call['q'] or DETAIL_HINT.search(text)):
+                    call['tool'] = 'search'
             except Exception as exc:
                 self._breaker_fail()
                 if not isinstance(exc, (HTTPError, TimeoutError, OSError)):
@@ -907,55 +1069,172 @@ class Assistant:
         return content if isinstance(content, str) else ''
 
 
+def _condition_summary(query):
+    conditions = []
+    if query.origin_name:
+        conditions.append(f'从{query.origin_name}出发')
+    conditions.append(f'{_hhmm(query.at.isoformat())} 出发')
+    conditions.append(f'人均≤{query.budget:g}元')
+    conditions.append(f'步行≤{query.max_walk_minutes}分钟')
+    if query.avoid:
+        conditions.append('避开' + '、'.join(AVOID_LABELS.get(item, item) for item in query.avoid))
+    if query.category:
+        conditions.append(query.category)
+    if query.q:
+        conditions.append(f'搜索「{query.q}」')
+    return ' · '.join(conditions)
+
+
+def _sentence(text):
+    text = (text or '').strip()
+    return text if text.endswith(('。', '！', '？')) else text + '。'
+
+
+def _near_miss_line(entry, query):
+    """把空态诊断翻成人话：一句一条，不把原始字段和箭头拼在一起丢给用户。"""
+    kind = entry.get('kind')
+    name = entry.get('name') or ''
+    if kind == 'walk':
+        gap = entry.get('gap') or 0
+        return (f"「{name}」步行约 {entry['walk_minutes']} 分钟，"
+                f"比 {query.max_walk_minutes} 分钟上限多 {gap} 分钟。")
+    if kind == 'budget':
+        gap = entry.get('gap') or 0
+        price = entry.get('avg_price')
+        price_text = f"¥{price:g}" if isinstance(price, (int, float)) else '价格待核验'
+        return f"「{name}」人均 {price_text}，比 ¥{query.budget:g} 的预算高 ¥{gap:g}。"
+    if kind == 'closed':
+        action = entry.get('action')
+        text = entry.get('text') or name
+        if name and text.startswith(name):
+            text = text[len(name):].strip()
+        return _sentence(f"「{name}」{text}" + (f"；{action}" if action else ''))
+    if kind == 'stale':
+        return f"「{name}」的营业证据已过期或有冲突，暂时没法确认是否营业。"
+    if kind == 'library':
+        return f"「{entry.get('category', '')}」目前没有达到推荐标准的 A 级店，只有 B 级店可以看看。"
+    if kind == 'area':
+        return _sentence(entry.get('text') or name)
+    return _sentence(entry.get('text') or name)
+
+
+def narrate_detail(detail, query):
+    """detail 工具的回答：只复述单店字段、公示时段与证据，不预测、不补全未知字段。"""
+    if not detail:
+        return '没有找到这家店的详情。'
+    shop = detail['shop']
+    local_at = query.at.astimezone(TZ)
+    parts = [f"{shop['name']}（{shop['data_level']} 级）"]
+    if shop['data_level'] != 'A':
+        parts.append('字段完整度未达 A 级，只展示、不进入推荐与路线。')
+    price = shop.get('avg_price')
+    price_text = f"人均约 {price:g} 元" if isinstance(price, (int, float)) else '人均待核验'
+    category = shop.get('category') or '类别待核验'
+    address = shop.get('address') or '地址待核验'
+    dishes = '、'.join(shop.get('signature_dishes') or []) or '招牌待核验'
+    parts.append(f"{price_text}，{category}，地址：{address}；招牌：{dishes}。")
+    if shop.get('rating') is not None:
+        parts.append(f"平台评分 {shop['rating']}。")
+    parts.append(f"当天（{WEEKDAY_LABELS[local_at.weekday()]}）公示营业 {detail['day_hours'] or '时段待核验'}；"
+                 f"从{detail['anchor_name']}估算步行 {detail['walk_minutes']} 分钟"
+                 f"（约 {detail['estimated_walk_m']} 米，非导航）。")
+    arrival = datetime.fromisoformat(detail['arrival_at']).astimezone(TZ)
+    end = datetime.fromisoformat(detail['service_end_at']).astimezone(TZ)
+    if detail['open_now'] and detail['evidence_ok']:
+        closes = datetime.fromisoformat(detail['closes_at']).astimezone(TZ)
+        parts.append(f"按 {local_at:%H:%M} 出发，预计 {arrival:%H:%M} 到店、{end:%H:%M} 用餐结束，"
+                     f"营业至 {closes:%H:%M}，这个时段可以去；营业证据 {len(detail['evidence_ids'])} 条，"
+                     f"有效至 {detail['fresh_until'][:16].replace('T', ' ')}（非实时）。")
+    elif detail['open_now']:
+        parts.append(f"按 {local_at:%H:%M} 出发，预计 {arrival:%H:%M} 到店；公示时段内，"
+                     f"但营业证据缺失/过期/冲突，无法确认当前是否营业。")
+    else:
+        parts.append(f"按 {local_at:%H:%M} 出发，预计 {arrival:%H:%M} 到店，"
+                     f"无法在当天营业时段内完成 {detail['stay_minutes']} 分钟用餐。")
+        window = detail.get('next_window')
+        if window:
+            begin = datetime.fromisoformat(window['begin']).astimezone(TZ)
+            closes = datetime.fromisoformat(window['closes']).astimezone(TZ)
+            parts.append(f"最近可改到 {begin:%m-%d %H:%M} 出发（营业至 {closes:%H:%M}）。")
+        else:
+            parts.append('未来 7 天内没有能吃满用餐时长的时段。')
+    allergens = shop.get('allergens')
+    if allergens is None:
+        parts.append('过敏原未申报（未知），有忌口需向商家确认。')
+    elif allergens:
+        parts.append('申报过敏原：' + '、'.join(AVOID_LABELS.get(item, item) for item in allergens)
+                     + '（申报信息，不保证无交叉污染）。')
+    else:
+        parts.append('申报不含海鲜/花生/乳制品/蛋类（申报信息，不保证无交叉污染）。')
+    return ''.join(parts)
+
+
 def narrate(result, query, fields, assumed=None):
     """Template-only explanation. Every sentence comes from returned fields.
 
     `assumed` 标注每个条件的来源：用户说的条件照常陈述，系统假设的条件必须写明是假设，
     不能把默认值说成用户条件。
     """
+    if 'detail' in result:
+        return narrate_detail(result.get('detail'), query)
     if 'route' in result:
         route = result.get('route')
         if route:
-            return route['share_text']
+            lines = [f"今晚路线（{route.get('total_minutes')} 分钟 · 步行约 {route.get('total_estimated_walk_m')} 米 · "
+                     f"人均约 ¥{route.get('estimated_cost', 0):g}）："]
+            stops = route.get('stops') or []
+            index = 1
+            for stop in stops:
+                if stop.get('type') != 'shop':
+                    continue
+                arrival = parse_at(stop['arrival_at']).astimezone(TZ)
+                closes = parse_at(stop['closes_at']).astimezone(TZ) if stop.get('closes_at') else None
+                close_text = f" · 营业至 {closes:%H:%M}" if closes else ''
+                lines.append(f"{index}. {arrival:%H:%M} {stop['name']} — 停留 {stop.get('stay_minutes', 20)} 分钟{close_text}")
+                index += 1
+            last = stops[-1] if stops else None
+            if last and last.get('type') == 'hotel':
+                back = parse_at(last['arrival_at']).astimezone(TZ)
+                lines.append(f"{back:%H:%M} 回到 {last['name']}（步行约 {last.get('walk_minutes', 0)} 分钟）。")
+            return '\n'.join(lines)
         return result.get('empty_reason') or '没有找到符合条件的路线。'
     items = result.get('items') or []
+    conditions = _condition_summary(query)
     if not items:
-        # 空态优先报「最接近的那一家差在哪」：empty_reason 的最大桶常常只是分母噪音。
+        # 空态优先报「最接近的那一家差在哪」，并且一句一条说清楚差多少。
         miss = result.get('near_miss') or []
-        if miss:
-            return '没有符合条件的店铺。' + '；'.join(
-                f'{entry["text"]}——{entry["action"]}' for entry in miss[:3]) + '。'
-        return result.get('empty_reason') or '没有符合条件的店铺。'
-    source = assumed or {}
+        if not miss:
+            return f"按当前条件（{conditions}）暂时没有能去的店，可以调整条件再试。"
+        lines = [f"按当前条件（{conditions}）暂时没有能去的店。最接近的是："]
+        for index, entry in enumerate(miss[:3], start=1):
+            lines.append(f"{index}. {_near_miss_line(entry, query)}")
+        if result.get('relax'):
+            lines.append('右侧「想多几家？」可以一键放宽条件。')
+        else:
+            lines.append('可以调整预算、步行时间或出发时间再试。')
+        return '\n'.join(lines)
 
-    def clause(key, text):
-        source_key = source.get(key, 'user')
-        if source_key == 'user':
-            return text
-        # 措辞必须与来源一致：问句没提的槽位说成「已按这句话重置」是错的——那句话里根本没有这个值。
-        # 与前端 `web/app.js` 的 `ASSUMED_NOTES` 同源，改动两边一起改。
-        note = ASSUMED_NOTES.get(source_key, ASSUMED_NOTES['default'])
-        return f'{text}（{note}，可改）'
-
-    parts = [f"按{clause('budget', f'人均≤{query.budget:g}元')}、"
-             f"{clause('max_walk_minutes', f'步行≤{query.max_walk_minutes}分钟')}"]
-    if query.avoid:
-        parts.append('、避开' + '、'.join(AVOID_LABELS.get(item, item) for item in query.avoid))
     order = f'按{SORT_LABELS.get(query.sort, query.sort)}排序'
-    parts.append(f"，共 {result['total']} 家符合条件，{order}：")
-    for item in items[:3]:
+    lines = [f"按当前条件（{conditions}），共 {result['total']} 家，{order}："]
+    for index, item in enumerate(items[:3], start=1):
         shop = item['shop']
-        parts.append(f"{shop['name']}：人均约{shop['avg_price']:g}元，步行约{item['walk_minutes']}分钟，"
-                     f"营业至{_hhmm(item['closes_at'])}，招牌{'、'.join(shop['signature_dishes'])}；"
-                     f"评分{item['score']}。")
+        price = shop.get('avg_price')
+        price_text = f"人均 ¥{price:g}" if isinstance(price, (int, float)) else '人均待核验'
+        dishes = '、'.join(shop.get('signature_dishes') or [])
+        extra = f" · 招牌 {dishes}" if dishes else ''
+        lines.append(f"{index}. {shop['name']} — {price_text} · 步行 {item['walk_minutes']} 分钟 · "
+                     f"营业至 {_hhmm(item['closes_at'])}{extra}")
     # 用 total 而不是 len(items)：limit 截断时 items 只有前 N 家，答案仍要说明列表里还有多少家。
     rest = result.get('total', len(items)) - 3
+    shown = result.get('candidates_total', 0)
+    tail = []
     if rest > 0:
-        parts.append(f"其余 {rest} 家见列表。")
-    if source.get('at', 'user') not in ('user', 'context'):
-        parts.append(f'出发时刻取数据快照基准时刻 {_hhmm(query.at.isoformat())}，不是实时状态。')
-    parts.append('距离是直线换算的步行估算，非导航；营业信息不是实时状态。')
-    return ''.join(parts)
+        tail.append(f"其余 {rest} 家见列表")
+    if shown > result.get('total', len(items)):
+        tail.append(f"另有 {shown - result.get('total', len(items))} 家 B 级店仅展示")
+    if tail:
+        lines.append('；'.join(tail) + '。')
+    return '\n'.join(lines)
 
 
 def _hhmm(value):

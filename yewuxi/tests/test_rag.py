@@ -116,7 +116,9 @@ class AssistantRetrievalTests(unittest.TestCase):
         with mock.patch('app.rag.get_rag_index', return_value=FakeIndex()):
             result = Assistant().ask('想吃点有本地人感觉的', self.data)
         self.assertEqual(result['retrieval']['chunks'], 4)
-        self.assertIn('[EV01]', result['answer'])
+        # 语义引用不再写进答案正文（客户看不懂）；召回结果仍保留在 retrieval 里供高亮与核对。
+        self.assertIn('EV01', [citation['evidence_id'] for citation in result['retrieval']['citations']])
+        self.assertNotIn('[EV01]', result['answer'])
         items = result['result']['items']
         self.assertTrue(items)
         # 语义召回只做标注，不再充当硬过滤：满足硬约束的店一个都不能少。

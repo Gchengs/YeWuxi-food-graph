@@ -79,7 +79,7 @@ class ExampleQueryRegressionTests(unittest.TestCase):
         result = self.assistant.ask('给我推荐几个餐馆', self.data)
         assumed = result['intent']['assumed']
         self.assertEqual(assumed['budget'], 'default')
-        self.assertIn('这句没提，按系统默认', result['answer'])
+        self.assertIn('按当前条件', result['answer'])
         self.assertNotIn('已按这句话重置', result['answer'])
 
     def test_narration_uses_shared_sort_labels(self):
@@ -148,7 +148,8 @@ class FollowUpTests(unittest.TestCase):
         self.assertLess(result['intent']['fields']['budget'], context['fields']['budget'])
         self.assertEqual(result['intent']['fields']['max_walk_minutes'], context['fields']['max_walk_minutes'])
         self.assertEqual(result['intent']['assumed']['max_walk_minutes'], 'context')
-        self.assertIn('沿用上一句', result['answer'])
+        self.assertIn('按当前条件', result['answer'])
+        self.assertNotIn('已按这句话重置', result['answer'])
 
     def test_closer_followup_narrows_walk(self):
         context = self.context('22:30 住清名桥，人均120，步行20分钟')
@@ -189,6 +190,84 @@ class FollowUpTests(unittest.TestCase):
         assistant.ask('便宜点', self.data, context=rich)
         assistant.ask('便宜点', self.data, context=poor)
         self.assertNotEqual(rich['fields']['budget'], poor['fields']['budget'])
+
+
+class AgentToolingTests(unittest.TestCase):
+    """Agent 不是一句模板：要能选工具、查详情、给下一步，并把执行过程交出来。"""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.data = json.loads((ROOT / 'data/candidates.json').read_text(encoding='utf-8'))
+        cls.assistant = Assistant()
+
+    def context(self, text):
+        first = self.assistant.ask(text, self.data)
+        return {'fields': first['intent']['fields'],
+                'top_ids': [item['shop']['id'] for item in first['result']['items'][:5]]}
+
+    def test_default_filters_keep_at_least_a_dozen_shops(self):
+        """22:30 默认筛选下，每家酒店的营业中候选都要有十几家，不能只给个位数。"""
+        for hotel in self.data['hotels']:
+            with self.subTest(hotel=hotel['id']):
+                query = domain.Query.from_params({'hotel_id': hotel['id']}, self.data)
+                result = domain.recommend(self.data, query)
+                self.assertGreaterEqual(result['candidates_total'], 12)
+
+    def test_search_returns_visible_agent_trace(self):
+        result = self.assistant.ask('给我推荐几个餐馆', self.data)
+        tools = result['agent']['tools']
+        self.assertIn('parse_intent', tools)
+        self.assertIn('search_shops', tools)
+        self.assertEqual(tools[-1], 'compose_answer')
+        for step in result['agent']['steps']:
+            self.assertTrue(step['title'])
+            self.assertIsInstance(step['detail'], str)
+
+    def test_detail_tool_reads_shop_without_narrowing_filters(self):
+        result = self.assistant.ask('王兴记几点关门', self.data)
+        self.assertEqual(result['intent']['tool'], 'detail')
+        self.assertIn('王兴记', result['result']['detail']['shop']['name'])
+        self.assertEqual(result['intent']['fields']['q'], '')
+        self.assertIn('inspect_shop', result['agent']['tools'])
+        self.assertIn('营业', result['answer'])
+
+    def test_nth_followup_routes_to_detail_tool(self):
+        context = self.context('22:30 住清名桥，人均120，步行20分钟')
+        result = self.assistant.ask('第一家的营业时间到几点', self.data, context=context)
+        self.assertEqual(result['intent']['tool'], 'detail')
+        self.assertEqual(result['result']['detail']['shop']['id'], context['top_ids'][0])
+        self.assertEqual(result['intent']['fields']['q'], '')
+        self.assertIn('不改动当前筛选列表', ' '.join(result['intent']['notes']))
+
+    def test_pronoun_followup_routes_to_detail_tool(self):
+        context = self.context('22:30 住清名桥，人均120，步行20分钟')
+        result = self.assistant.ask('这家好吃吗', self.data, context=context)
+        self.assertEqual(result['intent']['tool'], 'detail')
+        self.assertEqual(result['result']['detail']['shop']['id'], context['top_ids'][0])
+
+    def test_empty_answer_is_plain_numbered_not_raw_diagnostics(self):
+        """空态回复要说人话：一句一条讲清差多少，不能把诊断字段用「——」拼成一团。"""
+        result = self.assistant.ask('22:30 住清名桥，人均80，步行15分钟内，不吃海鲜', self.data,
+                                    origin={'lng': 120.31, 'lat': 31.565, 'name': '我的位置'})
+        self.assertEqual(result['result']['total'], 0)
+        self.assertIn('暂时没有能去的店', result['answer'])
+        self.assertIn('最接近的是', result['answer'])
+        self.assertNotIn('——', result['answer'])
+        self.assertIn('右侧「想多几家？」', result['answer'])
+
+    def test_route_answer_is_plain_numbered(self):
+        result = self.assistant.ask('帮我安排一条从清名桥出发的夜宵路线，吃两家', self.data)
+        self.assertIn('route', result['result'])
+        self.assertIn('今晚路线', result['answer'])
+        self.assertIn('\n1. ', result['answer'])
+        self.assertNotIn('【夜无锡·演示路线】', result['answer'])
+
+    def test_agent_offers_next_relax_step_when_few_results(self):
+        result = self.assistant.ask('22:30 住清名桥，人均120，步行20分钟', self.data)
+        self.assertTrue(result['result']['relax'])
+        self.assertIn('probe_relax', result['agent']['tools'])
+        # 放宽建议挪到对话右侧「想多几家？」，不再堆进答案正文。
+        self.assertNotIn('下一步可放宽', result['answer'])
 
 
 class PreviewTests(unittest.TestCase):

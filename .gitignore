@@ -48,3 +48,6 @@ dist/
 
 # 部署用源码压缩包（由部署脚本本地打包，不入库）
 *.tgz
+
+# 任意本地运行时 SQLite（由对应 json 重新初始化）
+yewuxi/data/*.sqlite3

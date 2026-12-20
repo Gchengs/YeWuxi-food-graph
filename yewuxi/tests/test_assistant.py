@@ -59,6 +59,17 @@ class OpenQueryParsingTests(unittest.TestCase):
         self.assertEqual(rule['fields']['category'], '甜品')
         self.assertEqual(rule['fields']['limit'], 3)
 
+    def test_degree_yidian_is_not_clock_time(self):
+        """「性价比高一点」里的「一点」是程度副词，不能被当成凌晨 1 点。"""
+        rule = parse_rules('性价比高一点，步行15分钟内', self.data)
+        self.assertEqual(rule['fields']['at'], parse_at(self.data['demo_at']))
+        self.assertEqual(rule['fields']['sort'], 'price')
+
+    def test_vague_money_words_map_to_price_sort(self):
+        for text in ('钱比较少，有什么推荐', '预算不多，想吃火锅', '性价比高一点', '学生党求推荐'):
+            rule = parse_rules(text, self.data)
+            self.assertEqual(rule['fields']['sort'], 'price', text)
+
     def test_relative_and_day_offset_time(self):
         base = parse_at(self.data['demo_at'])
         self.assertEqual(parse_rules('半小时后', self.data)['fields']['at'], base + timedelta(minutes=30))
@@ -192,13 +203,13 @@ class AssistantTests(unittest.TestCase):
         self.assertIn('海鲜', text)
         self.assertNotIn('seafood', text)
 
-    def test_narration_marks_system_assumptions(self):
+    def test_narration_is_plain_and_does_not_claim_user_conditions(self):
         query = Query.from_params({}, self.data)
         result = recommend(self.data, query)
         text = narrate(result, query, {}, {'budget': 'default', 'max_walk_minutes': 'default', 'at': 'snapshot'})
-        self.assertIn('这句没提，按系统默认', text)
+        self.assertIn('按当前条件', text)
         self.assertNotIn('已按这句话重置', text)
-        self.assertIn('数据快照基准时刻', text)
+        self.assertNotIn('这句没提，按系统默认', text)
 
 
 class OpenQueryAskTests(unittest.TestCase):
@@ -214,7 +225,7 @@ class OpenQueryAskTests(unittest.TestCase):
         self.assertIsNone(result['origin'])
         self.assertEqual(result['intent']['assumed']['hotel_id'], 'default')
         self.assertTrue(any('步行起点' in note for note in result['intent']['notes']))
-        self.assertIn('这句没提，按系统默认', result['answer'])
+        self.assertIn('按当前条件', result['answer'])
         self.assertNotIn('已按这句话重置', result['answer'])
 
     def test_origin_becomes_anchor_and_infers_budget(self):

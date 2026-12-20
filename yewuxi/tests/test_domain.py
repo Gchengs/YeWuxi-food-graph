@@ -1,6 +1,7 @@
 import copy
 import json
 import unittest
+from dataclasses import replace
 from datetime import timedelta
 from pathlib import Path
 
@@ -63,6 +64,21 @@ class DomainTests(unittest.TestCase):
         self.assertFalse(closed_ids.intersection({item['shop']['id'] for item in pool}),
                          '打烊或证据过期的店不得出现在排序结果里')
         self.assertGreaterEqual(result['not_open_total'], len(result['unavailable']))
+
+    def test_category_options_only_list_categories_with_open_results(self):
+        """类别筛选只列当前条件下确实有营业中结果的类别，选任意一项都不会得到 0 家。"""
+        result = recommend(self.data, self.query)
+        options = result['category_options']
+        self.assertTrue(options)
+        self.assertEqual(sum(option['total'] for option in options), result['candidates_total'])
+        for option in options:
+            with self.subTest(category=option['value']):
+                filtered = recommend(self.data, replace(self.query, category=option['value']))
+                self.assertEqual(filtered['candidates_total'], option['total'])
+                self.assertGreater(filtered['candidates_total'], 0)
+        # 已选类别时选项仍按「去掉类别后的其他条件」给出，方便切换或回到不限类别。
+        picked = recommend(self.data, replace(self.query, category=options[0]['value']))
+        self.assertEqual(picked['category_options'], options)
 
     def test_relax_suggestions_are_recomputable(self):
         """结果过少时给出放宽建议，且建议里的家数必须能按建议条件真实复算出来。"""
