@@ -13,7 +13,7 @@ export const labels = { seafood: '海鲜', peanut: '花生', milk: '乳制品', 
 export const sortLabels = {
   score: '综合分',
   distance: '距离最近',
-  price: '价格',
+  price: '价格从低到高',
   rating: '评分',
   late: '营业到最晚',
   heritage: '最老最地道',
@@ -168,6 +168,20 @@ export function localInput(value) {
     hourCycle: 'h23',
   }).format(d);
   return parts.replace(' ', 'T');
+}
+
+export function localInputMinute(value) {
+  return localInput(value).slice(0, 16);
+}
+
+export function nowMinuteInput() {
+  return localInputMinute(new Date());
+}
+
+// 默认出发时间 = 当前北京时间向上取整到下一分钟，保证默认值永远不早于现在。
+export function nextMinuteInput() {
+  const next = new Date(Math.floor(Date.now() / 60000) * 60000 + 60000);
+  return localInputMinute(next);
 }
 
 export function inputAt() {

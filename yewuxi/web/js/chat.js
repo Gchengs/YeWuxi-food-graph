@@ -6,7 +6,7 @@
 import { $, node } from './dom.js';
 
 const VIEW_NAMES = ['explore', 'ask', 'data'];
-let activeView = 'explore';
+let activeView = 'ask';
 let viewHandler = null;
 
 function scrollChatToEnd() {
@@ -46,7 +46,7 @@ export function initNav(handlers = {}) {
       switchView(el.dataset?.view);
     });
   });
-  switchView(handlers.initial || 'explore', { silent: true });
+  switchView(handlers.initial || 'ask', { silent: true });
 }
 
 function message(role, children) {
@@ -99,7 +99,7 @@ export function resetChat() {
 export function typingNode(text = '正在理解这句话') {
   const wrap = node('p', 'chat-typing');
   wrap.setAttribute('aria-label', text);
-  wrap.append(node('span', 'visually-hidden', text));
+  wrap.append(node('span', 'chat-typing-text', text));
   for (let index = 0; index < 3; index += 1) {
     const dot = node('i', '');
     dot.setAttribute('aria-hidden', 'true');

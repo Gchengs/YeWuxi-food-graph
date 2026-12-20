@@ -169,15 +169,19 @@ export function histogramChart(buckets, medianPrice) {
 
 export function scatterChart(points, areaCount) {
   const width = 360;
-  const height = 250;
-  const pad = { left: 34, right: 10, top: 14, bottom: 38 };
+  const height = 200;
+  const pad = { left: 34, right: 10, top: 16, bottom: 34 };
   const plotW = width - pad.left - pad.right;
   const plotH = height - pad.top - pad.bottom;
   const minPrice = 5;
   const maxPrice = 700;
-  const ratings = points.map((point) => point.rating);
-  const minRating = Math.max(0, Math.floor(Math.min(...ratings, 4) * 2) / 2 - 0.5);
-  const maxRating = 5;
+  const ratings = points.map((point) => point.rating).filter(Number.isFinite);
+  // 纵轴按真实评分收紧，而不是固定画到 3.5：A 级店评分集中在 4.5—4.8，
+  // 旧口径会让 2/3 的画布留白，整张图被拉得又高又空。
+  const dataMin = ratings.length ? Math.min(...ratings) : 4.0;
+  const dataMax = ratings.length ? Math.max(...ratings) : 5.0;
+  const minRating = Math.max(3.5, Math.floor((dataMin - 0.15) * 10) / 10);
+  const maxRating = Math.min(5, Math.max(minRating + 0.4, Math.ceil((dataMax + 0.1) * 10) / 10));
   const xOf = (price) => pad.left + ((Math.log(price) - Math.log(minPrice)) / (Math.log(maxPrice) - Math.log(minPrice))) * plotW;
   const yOf = (rating) => pad.top + plotH * (1 - (rating - minRating) / (maxRating - minRating));
   const svg = svgEl('svg', {
@@ -191,7 +195,7 @@ export function scatterChart(points, areaCount) {
     svg.append(svgEl('line', { class: 'chart-grid', x1: x, x2: x, y1: pad.top, y2: pad.top + plotH }));
     svg.append(svgEl('text', { class: 'chart-axis-text', x, y: height - 18, 'text-anchor': 'middle' }, `¥${tick}`));
   });
-  for (let tick = minRating; tick <= maxRating + 0.001; tick += 0.5) {
+  for (let tick = minRating; tick <= maxRating + 0.001; tick += 0.2) {
     const y = yOf(tick);
     svg.append(svgEl('line', { class: 'chart-grid', x1: pad.left, x2: width - pad.right, y1: y, y2: y }));
     svg.append(svgEl('text', { class: 'chart-axis-text', x: pad.left - 6, y: y + 4, 'text-anchor': 'end' }, tick.toFixed(1)));

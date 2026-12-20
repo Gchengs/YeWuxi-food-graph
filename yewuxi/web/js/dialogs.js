@@ -225,6 +225,83 @@ function legendList(levels) {
   return legend;
 }
 
+function notesCard(title, content) {
+  const card = node('section', 'notes-card');
+  card.append(node('h3', 'notes-heading', title));
+  (Array.isArray(content) ? content : [content]).forEach((child) => {
+    if (child) card.append(child);
+  });
+  return card;
+}
+
+function notesList(items) {
+  const list = node('ul', 'notes-list');
+  items.forEach((text) => list.append(node('li', '', text)));
+  return list;
+}
+
+// 说明收进数据可视化最底部的弱链接：点开是一个独立小窗，把来源、口径与边界一次说清。
+export function openNotesDialog() {
+  const data = state.bootstrap || {};
+  const levels = data.levels || {};
+  const policy = data.policy || {};
+  const weights = policy.weights || {};
+  const shops = data.shops || [];
+  const total = shops.length;
+  const evidenceCount = shops.reduce((sum, shop) => sum + (shop.evidence_ids?.length || 0), 0);
+  const body = $('notesBody');
+  if (!body) return;
+  const grid = node('div', 'notes-grid');
+  grid.append(
+    notesCard('数据从哪来', [
+      node('p', 'notes-text', data.disclaimer || '当前数据为公开采集快照，不代表真实商户或实时营业状态。'),
+      node('p', 'notes-text', `基准时刻 ${time(data.demo_at, true)}；在册 ${total} 家店铺、${evidenceCount} 条证据、${(data.areas || []).length} 个片区、${(data.hotels || []).length} 家酒店。`),
+      node('p', 'notes-text', `数据契约版本 ${data.schema_version || '1.0.0'}；营业、价格、评分均为采集快照，不是实时状态。`),
+      node('p', 'notes-text', '日期与时间默认当前北京时间，不能选择过去；超出快照证据有效期、但在快照后 30 天推演窗口内的日期，按 12/05 采集周的营业规律推演，仍非实时营业。'),
+    ]),
+    notesCard('A / B / C 分级', [
+      node('p', 'notes-text', '分级只表示字段完整度与证据情况，不是“老字号”或官方认证。'),
+      legendList(levels),
+    ]),
+    notesCard('推荐与路线口径', [
+      node('p', 'notes-text', '能进推荐：A 级、价格已知且不超预算、步行在范围内、忌口明确、到店与用餐结束时段可营业、有有效证据。'),
+      node('p', 'notes-text', `步行估算：直线 × ${policy.walk_factor ?? 1.3}，按 ${policy.walk_speed_m_per_min ?? 70} 米/分钟向上取整，非路网导航。`),
+      node('p', 'notes-text', `证据有效期：min(expires_at, observed_at + ${policy.evidence_max_age_days ?? 30} 天)；出现新鲜闭店或待确认信号会保守剔除。`),
+      node('p', 'notes-text', `排序权重（v${policy.ranking_version || '1.0'}）：品质 ${weights.quality ?? 0.36} / 距离 ${weights.distance ?? 0.10} / 性价比 ${weights.value ?? 0.20} / 传承 ${weights.heritage ?? 0.16} / 夜间余量 ${weights.night ?? 0.10} / 酒店关联 ${weights.hotel ?? 0.08}。`),
+      node('p', 'notes-text', '路线会留出回酒店时间与每站用餐时长，不硬凑站点。'),
+    ]),
+    notesCard('问一句（小锡）', [
+      node('p', 'notes-text', '小锡是工具型助手：先理解条件，再调用找店、查店详情、排路线工具；必要时才用本地小模型补位。事实、排序与证据判定仍由规则引擎计算。'),
+      node('p', 'notes-text', '每一步工具调用与系统假设保留在接口返回中，未说出口的条件会按系统默认、定位或当前时间补齐，并在筛选控件上标为“系统假设”；手动调整筛选后标记立即消失。'),
+      notesList([
+        '住在哪家酒店、哪个片区',
+        '几点出发、最多走几分钟',
+        '人均预算、想吃什么、避开什么',
+        '「最近的」「最便宜的」这类排序',
+        '问某一家几点关门、人均、地址、证据',
+        '从酒店出发的夜间路线',
+      ]),
+      node('p', 'notes-text', '结果偏少或没有结果时，右侧「想多几家？」会给出可点的放宽建议。'),
+    ]),
+    notesCard('这个页面不做什么', notesList([
+      '不查实时排队、外卖、真实房态，也不做付费排名。',
+      '步行时间与距离是直线换算的估算，不是路网导航；出发前请以地图为准。',
+      '营业时间是采集快照，不代表此刻开门；证据过期或出现闭店信号会保守剔除。',
+      '忌口来自商户申报信息，不保证无交叉污染。',
+    ])),
+    notesCard('纠错与审核', [
+      node('p', 'notes-text', '发现信息有误可在数据页底部提交纠错；提交只进入待人工审核列表，不会直接修改推荐。'),
+      node('p', 'notes-text', '不收集账号、联系方式等个人数据。'),
+    ]),
+  );
+  body.replaceChildren(
+    node('p', 'notes-lead', '这一页把数据来源、口径与边界一次说清。'),
+    grid,
+    node('p', 'notes-foot', '© 2026 夜无锡 · 食味图谱 · 真实采集快照 · 非实时'),
+  );
+  if (!$('notesDialog').open) $('notesDialog').showModal();
+}
+
 export function renderDataView() {
   const body = $('dataViewBody');
   const data = state.bootstrap;
@@ -297,13 +374,15 @@ export function renderDataView() {
     key.append(node('span', `chart-dot is-area-${index}`), node('span', '', area.name));
     scatterLegend.append(key);
   });
+  const scatterFigure = node('div', 'chart-figure');
+  scatterFigure.append(scatterChart(scatterPoints, areas.length));
   const scatterCard = chartCard(
     '贵的是不是更好吃',
     '每个点是一家 A 级店：横轴人均（对数轴），纵轴评分。悬停或聚焦看店名。',
-    scatterChart(scatterPoints, areas.length),
+    scatterFigure,
     '只画有评分与人均的 A 级店；评分来自公开点评快照，不等于本项目的主观推荐分。',
   );
-  scatterCard.insertBefore(scatterLegend, scatterCard.querySelector('svg'));
+  scatterCard.insertBefore(scatterLegend, scatterFigure);
   const coverageCard = chartCard(
     '住哪家最方便',
     `每家酒店直线 ${COVERAGE_RADIUS_M} 米内能推荐的 A 级店数量，竖线是调研报告的 P0 验收线（${COVERAGE_TARGET} 家）。`,
@@ -311,38 +390,10 @@ export function renderDataView() {
     `达到 ≥${COVERAGE_TARGET} 家的有 ${meeting}/${coverage.length} 家；距离口径与 scripts/coverage_report.py 一致，是直线距离不是步行导航。`,
   );
 
-  const notBlock = node('section', 'trust-block');
-  const notList = node('ul', 'dot-list');
-  [
-    '不查实时排队、外卖、真实房态，也不做付费排名。',
-    '步行时间与距离是直线换算的估算，不是路网导航；出发前请以地图为准。',
-    '营业时间是采集快照，不代表此刻开门；证据过期或出现闭店信号会保守剔除。',
-    '忌口来自商户申报信息，不保证无交叉污染。',
-  ].forEach((text) => notList.append(node('li', '', text)));
-  append(notBlock, node('h3', 'detail-heading', '这个页面不做什么'), notList);
-
-  const details = node('details', 'trust-details');
-  append(
-    details,
-    node('summary', 'trust-details-title', '想复算？展开算法口径与策略参数'),
-    node('p', 'detail-disclaimer', data.disclaimer || '当前数据为公开采集快照，不代表真实商户或实时营业状态。'),
-    node('p', 'detail-text', `数据契约版本：${data.schema_version || '1.0.0'} · 坐标系：${policy.coordinate_system || 'GCJ-02'} · 6 张业务表。`),
-    node(
-      'p',
-      'detail-text',
-      `步行估算：直线 × ${policy.walk_factor ?? 1.3}，按 ${policy.walk_speed_m_per_min ?? 70} 米/分钟向上取整（非真实路网导航）。`,
-    ),
-    node(
-      'p',
-      'detail-text',
-      `证据有效期：min(expires_at, observed_at + ${policy.evidence_max_age_days ?? 30} 天)；查询时刻存在新鲜 closed / uncertain 信号即保守否决。`,
-    ),
-    node(
-      'p',
-      'detail-text',
-      `排序权重（v${policy.ranking_version || '1.0'}）：品质 ${weights.quality ?? 0.3} / 距离 ${weights.distance ?? 0.25} / 性价比 ${weights.value ?? 0.2} / 传承 ${weights.heritage ?? 0.1} / 夜间余量 ${weights.night ?? 0.15} / 酒店关联 ${weights.hotel ?? 0.08}。酒店关联 = 是否已核验邻近当前入住酒店 + 吃完返酒店是否从容。`,
-    ),
-    node('p', 'detail-text', '问一句只把这句话里的条件写回筛选控件，默认值与系统放宽都会标「系统假设」；准入与排序仍由上面的规则引擎计算。'),
+  const foot = node('div', 'data-view-foot');
+  foot.append(
+    button('发现信息有误？提交纠错', 'btn btn-ghost detail-correction-btn', () => openCorrection(), 'info'),
+    button('说明', 'notes-link', () => openNotesDialog()),
   );
 
   body.replaceChildren();
@@ -358,9 +409,7 @@ export function renderDataView() {
     grid2,
     scatterCard,
     coverageCard,
-    notBlock,
-    details,
-    button('发现信息有误？提交纠错', 'btn btn-ghost detail-correction-btn', () => openCorrection(), 'info'),
+    foot,
   );
   bindChartTips(body);
 }

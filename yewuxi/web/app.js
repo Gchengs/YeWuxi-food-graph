@@ -1,11 +1,12 @@
 'use strict';
 
-import { $, button, inputAt, labels, loadingPanel, localInput, money, node, panelMessage, show, sortLabels, svgEl, time, toast } from './js/dom.js';
+import { $, button, inputAt, loadingPanel, localInputMinute, money, nextMinuteInput, node, nowMinuteInput, panelMessage, show, sortLabels, svgEl, time, toast } from './js/dom.js';
 import { api, areaName, params, restoreFilters, state, syncURL, updateRangeLabels } from './js/api.js';
-import { initWheels } from './js/wheel.js';
+import { initWheels, syncWheels } from './js/wheel.js';
 import { initWelcome } from './js/welcome.js';
 import {
   amapNavigationUrl,
+  applyRelax,
   renderMap,
   renderNavBar,
   renderResults,
@@ -48,8 +49,10 @@ const trip = { active: false, routeId: '', pendingPrompt: false };
 // 多轮追问的上下文：上一轮生效的槽位 + 前 5 家 id；点「重置筛选」时清空。
 let askContext = null;
 let askAbort = null;
-let previewTimer;
-let previewAbort = null;
+let chatRelaxOptions = [];
+// 可选类别少于这个数时，整个类别筛选组件隐藏，避免选到就只剩 0 家。
+const MIN_CATEGORY_OPTIONS = 4;
+let wheelReady = false;
 
 // 忌口是「隐藏 checkbox + 可见小按钮」，程序改值后要同步按钮的按下态。
 function syncAvoidChips() {
@@ -68,19 +71,139 @@ const ASK_SUGGESTIONS = [
   '附近最近的',
 ];
 
-// 对话视图里的示例问句：短标签 + 完整问句，点一下就问，问句与 ASK_SUGGESTIONS 同源。
-const ASK_CHIPS = [
-  { label: '住清名桥 · 22:30', text: ASK_SUGGESTIONS[0] },
-  { label: '凌晨 1 点吃夜宵', text: ASK_SUGGESTIONS[1] },
-  { label: '南长街还有火锅吗', text: ASK_SUGGESTIONS[2] },
-  { label: '人均 80 以内', text: ASK_SUGGESTIONS[3] },
+// 对话视图里的示例问句：展示完整问句本身，点一下只填入输入框，不自动提交，避免看起来像零散条件。
+const ASK_CHIPS = [ASK_SUGGESTIONS[0], ASK_SUGGESTIONS[1], ASK_SUGGESTIONS[2], ASK_SUGGESTIONS[3]];
+
+// 不想打字的用户：点选「口味 / 预算 / 步行 / 忌口偏好」推荐词，自动拼成一句完整问句填入输入框。
+const ASK_BUILDER_ROWS = [
+  {
+    label: '口味',
+    multi: false,
+    options: [
+      { key: 'generic', label: '随便推荐', phrase: '随便推荐一家' },
+      { key: 'category', value: '火锅', phrase: '想吃火锅' },
+      { key: 'category', value: '面食', phrase: '想吃面食' },
+      { key: 'category', value: '馄饨', phrase: '想吃馄饨' },
+      { key: 'category', value: '本帮菜', phrase: '想吃本帮菜' },
+      { key: 'category', value: '日料', phrase: '想吃日料' },
+    ],
+  },
+  {
+    label: '预算',
+    multi: true,
+    options: [
+      { key: 'value', label: '性价比高', phrase: '性价比高一点' },
+      { key: 'budget', value: '50', label: '人均50内', phrase: '人均50以内' },
+      { key: 'budget', value: '80', label: '人均80内', phrase: '人均80以内' },
+      { key: 'budget', value: '120', label: '人均120内', phrase: '人均120以内' },
+    ],
+  },
+  {
+    label: '步行',
+    multi: false,
+    options: [
+      { key: 'walk', value: '10', label: '10分钟内', phrase: '步行10分钟内' },
+      { key: 'walk', value: '15', label: '15分钟内', phrase: '步行15分钟内' },
+      { key: 'walk', value: '20', label: '20分钟内', phrase: '步行20分钟内' },
+    ],
+  },
+  {
+    label: '偏好',
+    multi: true,
+    options: [
+      { key: 'avoid', value: '海鲜', label: '不吃海鲜', phrase: '不吃海鲜' },
+      { key: 'avoid', value: '花生', label: '不吃花生', phrase: '不吃花生' },
+      { key: 'soft', value: '清淡不辣', label: '清淡不辣', phrase: '清淡不辣' },
+      { key: 'soft', value: '老字号', label: '老字号', phrase: '老字号' },
+    ],
+  },
 ];
+function newAskBuilder() {
+  return { generic: false, category: '', value: false, budget: '', walk: '', avoid: new Set(), soft: new Set() };
+}
+const askBuilder = newAskBuilder();
+
+function askBuilderText(builder = askBuilder) {
+  const parts = [];
+  if (builder.generic) parts.push('随便推荐一家');
+  else if (builder.category) parts.push(`想吃${builder.category}`);
+  if (builder.value) parts.push('性价比高一点');
+  if (builder.budget) parts.push(`人均${builder.budget}以内`);
+  if (builder.walk) parts.push(`步行${builder.walk}分钟内`);
+  if (builder.avoid.size) parts.push(`不吃${[...builder.avoid].join('、')}`);
+  if (builder.soft.size) parts.push([...builder.soft].join('、'));
+  if (!parts.length) return '';
+  if (!builder.generic && !builder.category) parts.unshift('随便推荐一家');
+  return parts.join('，');
+}
+
+function askBuilderSelected(option, builder = askBuilder) {
+  if (option.key === 'generic') return builder.generic;
+  if (option.key === 'value') return builder.value;
+  if (option.key === 'category') return builder.category === option.value;
+  if (option.key === 'budget') return builder.budget === option.value;
+  if (option.key === 'walk') return builder.walk === option.value;
+  if (option.key === 'avoid') return builder.avoid.has(option.value);
+  if (option.key === 'soft') return builder.soft.has(option.value);
+  return false;
+}
+
+function toggleAskBuilder(option, builder = askBuilder) {
+  if (option.key === 'generic') {
+    builder.generic = !builder.generic;
+    if (builder.generic) builder.category = '';
+  } else if (option.key === 'category') {
+    builder.category = builder.category === option.value ? '' : option.value;
+    if (builder.category) builder.generic = false;
+  } else if (option.key === 'value') {
+    builder.value = !builder.value;
+  } else if (option.key === 'budget') {
+    builder.budget = builder.budget === option.value ? '' : option.value;
+  } else if (option.key === 'walk') {
+    builder.walk = builder.walk === option.value ? '' : option.value;
+  } else if (option.key === 'avoid') {
+    if (builder.avoid.has(option.value)) builder.avoid.delete(option.value);
+    else builder.avoid.add(option.value);
+  } else if (option.key === 'soft') {
+    if (builder.soft.has(option.value)) builder.soft.delete(option.value);
+    else builder.soft.add(option.value);
+  }
+}
+
+// 点选候选词自动拼成一句完整的话：对话视图与右侧搜索面板共用同一套候选词，
+// 但各自维护选中状态与目标输入框，互不干扰。
+function renderAskBuilder(host, input, builder) {
+  if (!host) return;
+  host.replaceChildren();
+  const builderButtons = [];
+  const syncBuilder = () => builderButtons.forEach(({ option, chip }) => {
+    chip.classList.toggle('is-on', askBuilderSelected(option, builder));
+  });
+  ASK_BUILDER_ROWS.forEach((row) => {
+    const line = node('div', 'ask-builder-row');
+    line.append(node('span', 'ask-builder-label', row.label));
+    const group = node('div', 'ask-builder-group');
+    row.options.forEach((option) => {
+      const chip = node('button', 'ask-builder-chip', option.label || option.value);
+      chip.type = 'button';
+      chip.addEventListener('click', () => {
+        toggleAskBuilder(option, builder);
+        syncBuilder();
+        if (input) input.value = askBuilderText(builder);
+      });
+      builderButtons.push({ option, chip });
+      group.append(chip);
+    });
+    line.append(group);
+    host.append(line);
+  });
+}
 
 // 假设来源的用户可见措辞：必须与后端 `app/assistant.py` 的 `ASSUMED_NOTES` 保持同一套话。
 // 关键约束：只有 `context` 是「沿用」，其余都是「这句没提」——不能写成「已按这句话重置」。
 const ASSUMED_NOTES = {
   context: '沿用上一句的筛选',
-  snapshot: '这句没提时间，按演示快照',
+  now: '这句没提时间，按当前时间',
   origin: '这句没提，按定位推断',
   auto_expanded: '默认范围内没有可去的店，系统自动放宽',
   default: '这句没提，按系统默认',
@@ -88,7 +211,7 @@ const ASSUMED_NOTES = {
 
 const ASSUMED_CHIPS = {
   context: '沿用上一句',
-  snapshot: '演示快照',
+  now: '按当前时间',
   origin: '按定位推断',
   auto_expanded: '系统放宽',
   default: '系统默认',
@@ -102,255 +225,187 @@ function setButtonLabel(el, text) {
   else el.textContent = text;
 }
 
-function showAskSuggestions() {
-  show($('askSuggestions'), true);
-  $('askInput').setAttribute('aria-expanded', 'true');
-}
-
-function hideAskSuggestions() {
-  show($('askSuggestions'), false);
-  $('askInput').setAttribute('aria-expanded', 'false');
-}
-
-// 意图预览只跑规则层（纯函数、无网络）：让用户在看答案前就知道这句话被理解成了什么。
-function renderAskPreview(data) {
-  const host = $('askPreview');
-  if (!host) return;
-  const fields = data.fields || {};
-  const chips = [];
-  if (fields.at) chips.push(`${time(fields.at)} 出发`);
-  if (fields.area_id) chips.push(areaName(fields.area_id));
-  if (fields.budget) chips.push(`人均 ¥${fields.budget}`);
-  if (fields.max_walk_minutes) chips.push(`步行 ${fields.max_walk_minutes} 分钟`);
-  (fields.avoid || []).forEach((item) => chips.push(`避开${labels[item] || item}`));
-  if (fields.category) chips.push(fields.category);
-  if (fields.q) chips.push(fields.q);
-  const understood = data.covered > 0;
-  host.replaceChildren(
-    node('p', 'ask-preview-label', understood ? '识别到' : '这句暂时没听懂，提交后会走语义召回'),
-    node('p', 'ask-preview-chips', understood ? (chips.join(' · ') || '暂无可展示的筛选项') : '规则层没有识别到筛选项'),
-  );
-  show(host, true);
-}
-
-function scheduleAskPreview() {
-  const host = $('askPreview');
-  const input = $('askInput');
-  if (!host || !input) return;
-  clearTimeout(previewTimer);
-  const text = input.value.trim();
-  if (!text) {
-    show(host, false);
-    return;
-  }
-  previewTimer = setTimeout(async () => {
-    previewAbort?.abort();
-    const controller = typeof AbortController === 'function' ? new AbortController() : null;
-    previewAbort = controller;
-    try {
-      const body = { text };
-      if (askContext) body.context = askContext;
-      renderAskPreview(await api('/api/ask/preview', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(body),
-        signal: controller?.signal,
-      }));
-    } catch (error) {
-      if (error?.name !== 'AbortError') show(host, false);
-    }
-  }, 300);
-}
-
 function initAsk() {
   const input = $('askInput');
-  const list = $('askSuggestions');
-  if (!input || !list) return;
-  list.replaceChildren(node('p', 'ask-suggestions-label', '猜你想问'));
-  const options = ASK_SUGGESTIONS.map((text, index) => {
-    const item = node('button', 'ask-suggestion', text);
-    item.type = 'button';
-    item.id = `askSuggestion${index}`;
-    item.setAttribute('role', 'option');
-    item.setAttribute('aria-selected', 'false');
-    item.addEventListener('click', () => {
-      input.value = text;
-      hideAskSuggestions();
-      submitAsk();
-    });
-    list.append(item);
-    return item;
-  });
-  // 对话视图里的示例问句常驻在输入框上方：不用先聚焦再从下拉里挑。
   const chips = $('askChips');
   if (chips) {
     chips.replaceChildren(node('span', 'ask-chips-label', '试试这句'));
-    ASK_CHIPS.forEach(({ label, text }) => {
-      const chip = node('button', 'ask-suggestion', label);
+    ASK_CHIPS.forEach((text) => {
+      const chip = node('button', 'ask-suggestion', text);
       chip.type = 'button';
-      chip.title = text;
+      chip.title = '点击填入输入框，可修改后再发送';
       chip.addEventListener('click', () => {
         input.value = text;
-        submitAsk();
+        input.focus();
       });
       chips.append(chip);
     });
   }
-  let active = -1;
-  const setActive = (index) => {
-    active = index;
-    options.forEach((item, position) => item.setAttribute('aria-selected', String(position === index)));
-    if (index >= 0) input.setAttribute('aria-activedescendant', options[index].id);
-    else input.removeAttribute?.('aria-activedescendant');
-  };
-  const open = () => {
-    showAskSuggestions();
-    setActive(-1);
-  };
-  input.addEventListener('focus', open);
-  input.addEventListener('click', open);
-  input.addEventListener('input', scheduleAskPreview);
-  input.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape') {
-      hideAskSuggestions();
-      setActive(-1);
-      return;
-    }
-    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
-      event.preventDefault();
-      showAskSuggestions();
-      const step = event.key === 'ArrowDown' ? 1 : -1;
-      const next = active < 0
-        ? (step > 0 ? 0 : options.length - 1)
-        : (active + step + options.length) % options.length;
-      setActive(next);
-      return;
-    }
-    if (event.key === 'Enter' && active >= 0) {
-      event.preventDefault();
-      options[active].click();
-    }
-  });
-  // 面板过去只在 focus/click/Esc 时开关：点到别处或失焦后会一直挂在输入框下面。
-  document.addEventListener?.('click', (event) => {
-    if (event.target !== input && !list.contains?.(event.target)) hideAskSuggestions();
-  });
-  if (typeof setTimeout === 'function') {
-    input.addEventListener('blur', () => setTimeout(hideAskSuggestions, 150));
-  }
+  renderAskBuilder($('askBuilderChips'), input, askBuilder);
   $('askForm').addEventListener('submit', (event) => {
     event.preventDefault();
     submitAsk();
   });
 }
 
-// 答案不再写进一块固定区域，而是作为一条气泡落进对话记录：原样保留口径、降级与假设说明。
-function askAnswerNodes(data) {
-  const query = data.query || {};
-  const method = data.intent?.method === 'llm'
-    ? '模型解析意图 · 结果仍由规则引擎生成'
-    : (data.llm?.enabled ? '规则解析 · 本次未调用模型' : '规则解析 · 未配置模型');
-  const chips = [];
-  if ((query.avoid || []).length) chips.push(`避开${query.avoid.map((item) => labels[item] || item).join('、')}`);
-  if (query.category) chips.push(query.category);
-  if (query.q) chips.push(query.q);
-  if (query.sort && query.sort !== 'score') chips.push(`按${sortLabels[query.sort] || query.sort}排序`);
-  if (data.intent?.tool === 'route') chips.push('夜间路线');
-  const origin = data.origin;
-  if (origin?.status === 'ok') chips.push(`起点：${origin.name}`);
-  if (origin?.status === 'out_of_range') chips.push(`起点：${origin.name}`);
-  const children = [
-    node('p', 'ask-answer-kicker', method + (chips.length ? ` · ${chips.join(' · ')}` : '')),
-    node('p', 'ask-answer-text', data.answer || '已按这句话更新筛选。'),
-  ];
-  // 降级必须说出口：品类不在库内（走语义召回）与一个槽位都没识别到是两种不同的问题。
-  if (data.degraded_reason === 'unresolved_category') {
-    children.push(node('p', 'ask-answer-degraded', '这句提到的品类不在库内：结果来自语义召回，可能不完整。'));
-  } else if (data.degraded_reason === 'no_slot_recognized') {
-    children.push(node('p', 'ask-answer-degraded', '这句没有识别到筛选条件：已按默认演示条件作答。'));
-  }
-  // 系统假设与降级说明必须可见：不能让默认值看起来像用户自己给的条件。
-  (data.intent?.notes || []).slice(0, 3).forEach((note) => {
-    children.push(node('p', 'ask-answer-cite', note));
+function walkText(meters) {
+  const value = Number(meters) || 0;
+  return value >= 1000 ? `${(value / 1000).toFixed(1)} 公里` : `${Math.round(value)} 米`;
+}
+
+// 路线答案用一张简洁的时间线卡片：总时长/步行/人均 + 站点 + 确认按钮，不再堆一大段文字。
+function routeAnswerCard(route) {
+  const card = node('div', 'ask-route-card');
+  const head = node('div', 'ask-route-head');
+  const heading = node('div', 'ask-route-heading');
+  heading.append(node('span', 'ask-route-eyebrow', '今晚路线'), node('strong', 'ask-route-title', route.title || '今晚路线'));
+  head.append(heading);
+  const stats = node('div', 'ask-route-stats');
+  stats.append(
+    node('span', 'ask-route-stat', `约 ${route.total_minutes} 分钟`),
+    node('span', 'ask-route-stat', `步行 ${walkText(route.total_estimated_walk_m)}`),
+    node('span', 'ask-route-stat', `人均约 ${money(route.estimated_cost)}`),
+  );
+  head.append(stats);
+  card.append(head);
+
+  const stops = route.stops || [];
+  const list = node('ol', 'ask-route-stops');
+  let shopIndex = 0;
+  stops.forEach((stop, index) => {
+    const isHotel = stop.type === 'hotel';
+    if (isHotel && index !== 0 && index !== stops.length - 1) return;
+    const row = node('li', `ask-route-stop${isHotel ? ' is-hotel' : ''}`);
+    let badge = '起';
+    if (isHotel && index === stops.length - 1 && index !== 0) badge = '终';
+    else if (!isHotel) {
+      shopIndex += 1;
+      badge = String(shopIndex);
+    }
+    const dot = node('span', 'ask-route-dot', badge);
+    const body = node('div', 'ask-route-body');
+    const line = node('div', 'ask-route-line');
+    line.append(node('span', 'ask-route-time', time(stop.arrival_at)));
+    let name = stop.name;
+    if (isHotel && index === 0) name = `${stop.name} 出发`;
+    else if (isHotel) name = `回到 ${stop.name}`;
+    line.append(node('span', 'ask-route-name', name));
+    body.append(line);
+    const metaBits = [];
+    if (isHotel && index === 0) metaBits.push('起点');
+    else if (isHotel) metaBits.push(`步行约 ${stop.walk_minutes || 0} 分钟`);
+    else {
+      metaBits.push(`停留 ${stop.stay_minutes || 20} 分钟`);
+      if (stop.closes_at) metaBits.push(`营业至 ${time(stop.closes_at)}`);
+    }
+    body.append(node('span', 'ask-route-meta', metaBits.join(' · ')));
+    row.append(dot, body);
+    list.append(row);
   });
-  const retrieval = data.retrieval;
-  if (retrieval && retrieval.chunks) {
-    const refs = (retrieval.citations || [])
-      .map((citation) => `[${citation.evidence_id || citation.chunk_id}]`)
-      .slice(0, 3);
-    children.push(node('p', 'ask-answer-cite',
-      `语义召回 ${retrieval.chunks} 条${refs.length ? ` · 引用 ${refs.join('、')}` : ''}（仅标注，不改变硬约束与排序）`));
-  }
-  // 假设项必须说清来源：沿用上一句 / 这句没提（按默认、定位或演示快照）/ 系统自动放宽，
-  // 并给出可点 chip 定位到对应控件。措辞与后端 `ASSUMED_NOTES` 同源，改动两边一起改。
-  const assumed = data.intent?.assumed || {};
-  const assumedList = assumedControls(assumed);
-  if (assumedList.length) {
-    const groups = new Map();
-    assumedList.forEach((entry) => {
-      const source = ASSUMED_NOTES[assumed[entry.key]] ? assumed[entry.key] : 'default';
-      if (!groups.has(source)) groups.set(source, []);
-      groups.get(source).push(entry);
-    });
-    groups.forEach((entries, source) => {
-      children.push(node('p', 'ask-answer-cite',
-        `${ASSUMED_NOTES[source]}：${entries.map(({ label }) => label).join('、')}`));
-    });
-    const assumedChips = node('div', 'ask-answer-actions');
-    assumedList.forEach(({ key, label, focus }) => {
-      const source = ASSUMED_NOTES[assumed[key]] ? assumed[key] : 'default';
-      // 控件在「今晚找店」视图：先切过去，再把对应的筛选项滚到眼前。
-      const chip = button(`${label}（${ASSUMED_CHIPS[source]}）`, 'ask-chip',
-        () => {
-          switchView('explore');
-          focusControl(focus);
-        });
-      chip.dataset.assumed = String(assumed[key]);
-      assumedChips.append(chip);
-    });
-    children.push(assumedChips);
+  card.append(list, node('p', 'ask-route-note', '步行与营业为估算，非实时导航'));
+  return card;
+}
+
+// 答案只留结论和必要的降级提示；路线用简洁卡片；执行过程与系统假设留在接口/筛选标记里。
+function askAnswerNodes(data) {
+  if (data.intent?.tool === 'route' && data.result?.route) return [routeAnswerCard(data.result.route)];
+  const children = [node('p', 'ask-answer-text', data.answer || '已按这句话更新筛选。')];
+  if (data.degraded_reason === 'unresolved_category') {
+    children.push(node('p', 'ask-answer-degraded', '这句提到的品类不在库内：结果可能不完整。'));
+  } else if (data.degraded_reason === 'no_slot_recognized') {
+    children.push(node('p', 'ask-answer-degraded', '这句没有识别到筛选条件：已按默认条件作答。'));
   }
   return children;
 }
 
-// 问句回答不只是一段文字：把可点的结果挂上去，让「问了」之后能直接用。
-function renderAskActions(tool, bubble) {
-  if (!bubble) return;
-  const actions = node('div', 'ask-answer-actions');
-  (state.candidates || []).slice(0, 3).forEach((item) => {
-    actions.append(button(item.shop.name, 'ask-chip', () => {
-      switchView('explore');
-      planNavigation(item);
-    }));
-  });
-  if (tool === 'route' && state.askRoute) {
-    actions.append(button('在地图上标出整条路线', 'ask-chip', () => {
-      switchView('explore');
-      showRouteAsNavigation(state.askRoute);
-    }));
+// 结果偏少时的放宽建议放到对话右侧「想多几家？」，不塞进答案气泡。
+function setChatRelax(options) {
+  const nowMinute = nowMinuteInput();
+  // 「提前 30 分钟出发」不能把用户带回过去：早于当前时间的放宽项直接隐藏。
+  chatRelaxOptions = (options || []).filter((option) => option.kind !== 'at'
+    || (localInputMinute(option.value) && localInputMinute(option.value) >= nowMinute));
+  const block = $('chatRelaxBlock');
+  const chips = $('chatRelaxChips');
+  if (!block || !chips) return;
+  chips.replaceChildren();
+  if (!chatRelaxOptions.length) {
+    show(block, false);
+    return;
   }
-  // 答案留在对话里，列表与地图在「今晚找店」视图：必须给一个明确的出口，否则问完看不到店。
-  const count = (state.items || []).length;
-  actions.append(button(count ? `在地图上看这 ${count} 家` : '回到今晚找店', 'ask-chip', () => switchView('explore')));
-  bubble.append(actions);
+  chatRelaxOptions.slice(0, 3).forEach((option) => {
+    chips.append(button(`${option.label}（${option.total} 家）`, 'ask-chip is-relax',
+      () => applyRelaxFromChat(option)));
+  });
+  show(block, true);
+}
+
+// 在对话里执行放宽建议：直接写回筛选并刷新列表，不要求用户再去表单里手动改一遍。
+function applyRelaxFromChat(option) {
+  applyRelax(option);
+  askContext = null;
+  setChatRelax([]);
+  const actions = node('div', 'ask-answer-actions');
+  actions.append(button('去「今晚找店」看结果', 'ask-chip', () => switchView('explore')));
+  appendBotMessage([
+    node('p', 'ask-answer-text', `已放宽：${option.label}${option.total ? `，现在有 ${option.total} 家。` : '。'}`),
+    actions,
+  ]);
+}
+
+// 每条回答气泡最右下角固定一个「前往」按钮：路线去地图看整条路线，找店/查店去地图看结果。
+function appendAnswerGoto(bubble, tool, data = {}) {
+  const route = data.result?.route || (tool === 'route' ? state.askRoute : null);
+  const footer = node('div', 'ask-answer-footer');
+  const goto = button('前往', 'btn btn-primary btn-compact ask-answer-goto', () => {
+    if (tool === 'route' && route) {
+      state.askRoute = route;
+      switchView('explore');
+      showRouteAsNavigation(route);
+      toast('已在地图上标出整条路线');
+      return;
+    }
+    const shop = tool === 'detail' ? data.result?.detail?.shop : null;
+    switchView('explore');
+    if (shop) selectShop(shop.id, true);
+  }, 'route');
+  goto.title = tool === 'route' ? '前往地图查看整条路线' : '前往地图查看结果';
+  footer.append(goto);
+  bubble.append(footer);
+}
+
+// 问句回答不只是一段文字：把可点的结果与查店入口挂上去；最右下角统一是「前往」。
+function renderAskActions(tool, bubble, data = {}) {
+  if (!bubble) return;
+  if (tool === 'route') {
+    appendAnswerGoto(bubble, tool, data);
+    scrollChat();
+    return;
+  }
+  const actions = node('div', 'ask-answer-actions');
+  if (tool === 'detail') {
+    const detail = data.result?.detail;
+    const shop = detail?.shop;
+    if (shop) actions.append(button('查看它的证据', 'ask-chip', () => openEvidence(shop.id)));
+  } else {
+    (state.candidates || []).slice(0, 3).forEach((item) => {
+      actions.append(button(item.shop.name, 'ask-chip', () => {
+        switchView('explore');
+        planNavigation(item);
+      }));
+    });
+  }
+  if (actions.children.length) bubble.append(actions);
+  appendAnswerGoto(bubble, tool, data);
   scrollChat();
 }
 
-// 开场白先把边界说清楚：这是本地规则问答，不是大模型，也不假装知道实时营业。
 function chatGreeting() {
   return [
-    node('p', 'ask-answer-kicker', '小锡 · 本地规则问答'),
-    node('p', 'ask-answer-text', '先说清楚：我只按本机候选池与证据回答，不联网，也不假装知道实时营业。没核验的字段会直接标「待核验」。'),
-    node('p', 'ask-answer-cite', '可以直接说「22:30 住清名桥，人均 80，步行 15 分钟内，不吃海鲜」，或点下面的示例问句。'),
+    node('p', 'ask-answer-text', '晚上好，我是小锡。直接说今晚想吃什么，比如「22:30 住清名桥，人均 80，步行 15 分钟内，不吃海鲜」。'),
   ];
 }
 
-function renderChatBoot(data) {
-  const levels = data.levels || {};
-  const note = $('chatLevelNote');
-  if (note) {
-    note.textContent = `当前 A 级（字段完整且有有效证据）${levels.A ?? 0} 家；B 级 ${levels.B ?? 0} 家只在地图上标注，不进推荐与路线。`;
-  }
+function renderChatBoot() {
   resetChat();
   appendBotMessage(chatGreeting());
 }
@@ -438,10 +493,16 @@ function showRouteAsNavigation(route) {
   framePoints(stops);
   const first = stops.find((stop) => stop.type === 'shop');
   renderNavBar({
+    eyebrow: '今晚路线',
     title: route.title || '今晚的路线',
-    detail: `${route.total_minutes} 分钟 · ${route.total_estimated_walk_m} 米 · 人均 ${money(route.estimated_cost)}（估算，非导航）`,
+    stats: [
+      `约 ${route.total_minutes} 分钟`,
+      `步行 ${walkText(route.total_estimated_walk_m)}`,
+      `人均约 ${money(route.estimated_cost)}`,
+    ],
+    note: '估算，非导航',
     actions: first
-      ? [{ label: '去高德导航（第一站）', primary: true, icon: 'external', run: () => openAmapNavigation(stops[0], first) }]
+      ? [{ label: '高德导航·第一站', primary: true, icon: 'external', run: () => openAmapNavigation(stops[0], first) }]
       : [],
   }, { onClear: clearNavigationState });
 }
@@ -558,16 +619,27 @@ async function submitRating(event) {
 function setLocateStatus(text) {
   const el = $('locateStatus');
   if (el) el.textContent = text;
+  const mapEl = $('mapOriginStatus');
+  if (mapEl) {
+    const hasOrigin = Boolean(state.origin);
+    mapEl.textContent = hasOrigin
+      ? `步行起点：${state.origin.name}（${state.origin.lng.toFixed(5)}, ${state.origin.lat.toFixed(5)}）`
+      : '';
+    show(mapEl, hasOrigin);
+  }
 }
 
 function syncLocateButtons() {
-  const auto = $('locateAuto');
-  const manual = $('locateManual');
-  if (auto) auto.setAttribute('aria-pressed', String(Boolean(state.origin && state.origin.source === 'gps')));
-  if (manual) manual.setAttribute('aria-pressed', String(isManualLocate()));
+  const gpsOn = String(Boolean(state.origin && state.origin.source === 'gps'));
+  const manualOn = String(isManualLocate());
+  ['locateAuto', 'mapLocateAuto'].forEach((id) => $(id)?.setAttribute('aria-pressed', gpsOn));
+  ['locateManual', 'mapLocateManual'].forEach((id) => $(id)?.setAttribute('aria-pressed', manualOn));
+  const hint = $('mapLocateHint');
+  if (hint) show(hint, isManualLocate());
 }
 
 function applyOrigin(point, source, { refreshNow = true } = {}) {
+  markAssumed({});
   state.origin = {
     lng: point.lng,
     lat: point.lat,
@@ -578,7 +650,9 @@ function applyOrigin(point, source, { refreshNow = true } = {}) {
   placeMe(state.origin);
   flyToPoint(state.origin);
   syncLocateButtons();
-  setLocateStatus(`已按「${state.origin.name}」计算步行与路线（${point.lng.toFixed(5)}, ${point.lat.toFixed(5)}）。点「重置筛选」可回到入住酒店。`);
+  const coords = `${point.lng.toFixed(5)}, ${point.lat.toFixed(5)}`;
+  setLocateStatus(`已按「${state.origin.name}」计算步行与路线（${coords}）。点「重置筛选」可回到入住酒店。`);
+  toast(`已设为步行起点：${coords}`);
   if (refreshNow) refresh();
 }
 
@@ -589,12 +663,12 @@ function syncLocateUI() {
   syncLocateButtons();
   setLocateStatus(state.origin
     ? `已按「${state.origin.name}」计算步行与路线（${state.origin.lng.toFixed(5)}, ${state.origin.lat.toFixed(5)}）。`
-    : '未定位：按入住酒店计算步行。点「自动定位」用浏览器定位，或点「手动定位」后在地图上落针。');
+    : '未定位：按入住酒店计算步行。点「自动定位」用浏览器定位，或点「自主选点」后在地图上点击选择坐标。');
 }
 
 function autoLocate() {
   locateOrigin().then((ok) => {
-    if (!ok) toast('自动定位失败，可改用手动定位。');
+    if (!ok) toast('自动定位失败，可改用自主选点。');
   });
 }
 
@@ -602,7 +676,7 @@ function autoLocate() {
 function locateOrigin() {
   return new Promise((resolve) => {
     if (typeof navigator === 'undefined' || !navigator.geolocation) {
-      setLocateStatus('当前浏览器不支持定位，请改用手动定位。');
+      setLocateStatus('当前浏览器不支持定位，请改用自主选点。');
       resolve(false);
       return;
     }
@@ -614,7 +688,7 @@ function locateOrigin() {
         resolve(true);
       },
       (error) => {
-        setLocateStatus(`自动定位失败：${error?.message || '未授权'}。已按覆盖区计算；可点「手动定位」后在地图上落针。`);
+        setLocateStatus(`自动定位失败：${error?.message || '未授权'}。已按覆盖区计算；可点「自主选点」后在地图上点击选择坐标。`);
         resolve(false);
       },
       { enableHighAccuracy: true, timeout: 8000, maximumAge: 60000 },
@@ -634,9 +708,10 @@ function needsAutoLocate(text) {
 function toggleManualLocate() {
   const on = !isManualLocate();
   setManualLocate(on);
+  if (on) switchView('explore');
   syncLocateButtons();
   setLocateStatus(on
-    ? '手动定位已开启：在地图上点一下，就把该处设为步行起点。'
+    ? '自主选点已开启：在地图上点一下，就把该处设为步行起点。'
     : (state.origin ? `已按「${state.origin.name}」计算步行与路线。` : '未定位：按入住酒店计算步行。'));
 }
 
@@ -647,7 +722,10 @@ function applyIntent(fields) {
   selectValue('hotelFilter', fields.hotel_id);
   if (fields.area_id) selectValue('areaFilter', fields.area_id);
   else $('areaFilter').value = '';
-  if (fields.at) $('atFilter').value = localInput(fields.at);
+  if (fields.at) {
+    const value = localInputMinute(fields.at);
+    if (value) $('atFilter').value = value;
+  }
   const budget = Number(fields.budget);
   if (Number.isInteger(budget) && budget >= 1 && budget <= 1000) {
     $('budgetFilter').max = String(Math.max(200, budget));
@@ -659,8 +737,16 @@ function applyIntent(fields) {
   document.querySelectorAll('.avoid').forEach((el) => {
     el.checked = avoid.includes(el.value);
   });
-  if (fields.category) selectValue('categoryFilter', fields.category);
-  else $('categoryFilter').value = '';
+  const category = fields.category || '';
+  $('categoryFilter').value = '';
+  if (category && [...$('categoryFilter').options].some((option) => option.value === category)) {
+    $('categoryFilter').value = category;
+  } else if (category) {
+    // 当前条件下选项里还没有这个类别：先记下，等刷新拿到真实可选类别后再校验。
+    $('categoryFilter').dataset.wanted = category;
+  } else if ($('categoryFilter').dataset) {
+    delete $('categoryFilter').dataset.wanted;
+  }
   $('queryFilter').value = fields.q || '';
   updateRangeLabels();
   syncAvoidChips();
@@ -679,17 +765,6 @@ const ASSUMED_CONTROLS = [
   { key: 'category', label: '类别', host: 'categoryFilter', focus: 'categoryWheel' },
   { key: 'q', label: '搜索词', host: 'queryFilter', focus: 'queryFilter' },
 ];
-
-function assumedControls(assumed) {
-  return ASSUMED_CONTROLS.filter(({ key }) => assumed[key] && assumed[key] !== 'user');
-}
-
-function focusControl(id) {
-  const el = $(id);
-  if (!el) return;
-  el.scrollIntoView?.({ behavior: 'smooth', block: 'center' });
-  el.focus?.({ preventScroll: true });
-}
 
 function markAssumed(assumed) {
   ASSUMED_CONTROLS.forEach(({ key, host, container: containerId }) => {
@@ -723,16 +798,22 @@ async function submitAsk() {
   const submit = $('askSubmit');
   submit.disabled = true;
   setButtonLabel(submit, '正在理解…');
-  hideAskSuggestions();
-  show($('askPreview'), false);
   // 上一次问句还没回来就又问一次：直接掐掉旧请求，避免旧答案覆盖新答案。
   askAbort?.abort();
   const controller = typeof AbortController === 'function' ? new AbortController() : null;
   askAbort = controller;
   // 这一问一答先落进对话记录：问句气泡立即可见，答案气泡先占位，回来后原地替换。
   const asked = appendUserMessage(text);
-  const pending = appendBotMessage([typingNode()]);
+  const pending = appendBotMessage([typingNode('正在理解你的条件…')]);
   input.value = '';
+  const startedAt = Date.now();
+  const thinkStages = ['正在理解你的条件…', '正在核对店铺与营业时间…', '正在整理回答…'];
+  let thinkStage = 0;
+  const thinkTimer = setInterval(() => {
+    thinkStage = (thinkStage + 1) % thinkStages.length;
+    const label = pending.querySelector?.('.chat-typing-text');
+    if (label) label.textContent = thinkStages[thinkStage];
+  }, 520);
   try {
     // 开放式问句先自动定位：没有位置就只能落到任意一家酒店，结果会误导人。
     if (needsAutoLocate(text)) {
@@ -757,6 +838,9 @@ async function submitAsk() {
       body: JSON.stringify(body),
       signal: controller?.signal,
     });
+    // 哪怕规则/规划器毫秒级算完，也留出约 1 秒的思考过渡，让用户看清「理解 → 核对 → 整理」再出答案。
+    const wait = 1000 - (Date.now() - startedAt);
+    if (wait > 0) await new Promise((resolve) => setTimeout(resolve, wait));
     const bubble = updateMessage(pending, askAnswerNodes(data));
     applyIntent(data.intent?.fields || {});
     markAssumed(data.intent?.assumed || {});
@@ -764,14 +848,16 @@ async function submitAsk() {
     state.askRoute = data.intent?.tool === 'route' ? data.result?.route || null : null;
     // 语义召回只做标注：把命中的店 id 记下来，列表重新取回来时照样能标。
     state.semantic = { key: params().toString(), ids: new Set(data.retrieval?.shop_ids || []) };
+    const topIds = (data.result?.items || []).slice(0, 5).map((item) => item.shop.id);
     askContext = {
       fields: data.intent?.fields || {},
-      top_ids: (data.result?.items || []).slice(0, 5).map((item) => item.shop.id),
+      // 查店详情/排路线没有新的推荐列表：保留上一句的 top_ids，后面还能接着问「第二家」。
+      top_ids: topIds.length ? topIds : (askContext?.top_ids || []),
     };
     await refresh();
     const tool = data.intent?.tool || 'recommend';
-    renderAskActions(tool, bubble);
-    if (state.askRoute) showRouteAsNavigation(state.askRoute);
+    renderAskActions(tool, bubble, data);
+    setChatRelax(tool !== 'detail' && tool !== 'route' ? (data.result?.relax || []) : []);
   } catch (error) {
     // 被新问句掐掉的旧问答不留痕：整对气泡一起撤回，避免对话记录里出现答非所问。
     if (error?.name === 'AbortError') {
@@ -785,6 +871,7 @@ async function submitAsk() {
     ]);
     toast(error.message);
   } finally {
+    clearInterval(thinkTimer);
     // 只有当前这一问才能恢复按钮：被掐掉的旧请求不能把新请求的「正在理解」状态提前清掉。
     if (askAbort === controller) {
       askAbort = null;
@@ -804,28 +891,6 @@ function updateFilterSummary() {
     `步行 ≤ ${$('walkFilter').value} 分钟`,
     `每人 ¥${$('budgetFilter').value}`,
   ].join(' · ');
-  renderChatFilterChips(area);
-}
-
-// 对话视图不是一块白板：把当前生效的筛选原样列在侧栏，问句改了什么、没改什么一眼可见，
-// 结构性条件仍然在「今晚找店」里可交付、可复算。
-function renderChatFilterChips(area) {
-  const host = $('chatFilterChips');
-  if (!host) return;
-  const hotel = currentHotel();
-  const avoid = [...document.querySelectorAll('.avoid:checked')].map((el) => labels[el.value] || el.value);
-  const items = [
-    hotel ? `住 ${hotel.name}` : null,
-    `${time(inputAt())} 出发`,
-    area ? area.name : '全部片区',
-    `人均 ¥${$('budgetFilter').value}`,
-    `步行 ≤ ${$('walkFilter').value} 分钟`,
-    $('categoryFilter').value || null,
-    avoid.length ? `避开${avoid.join('、')}` : null,
-    $('queryFilter').value.trim() || null,
-    state.origin ? `起点：${state.origin.name}` : null,
-  ].filter(Boolean);
-  host.replaceChildren(...items.map((text) => node('span', 'tag', text)));
 }
 
 function onPickShop(id, scroll = false) {
@@ -836,17 +901,76 @@ function onPickShop(id, scroll = false) {
 
 // 列表刷新完成前，排序标签必须先跟上本次请求的参数：否则问句返回后会出现
 // 「答案按距离排、列表上方还写着综合分排序」的短暂不一致。「已排除 N 家」要等响应才知道，先不写。
+// 日期时间只能从现在往后：min 随当前时间刷新；旧值一旦落到过去，就自动改到下一分钟。
+function syncAtMin() {
+  const input = $('atFilter');
+  if (!input) return;
+  const nowMinute = nowMinuteInput();
+  input.min = nowMinute;
+  if (input.value && input.value.slice(0, 16) < nowMinute) input.value = nextMinuteInput();
+}
+
+function ensureFutureAt() {
+  const input = $('atFilter');
+  if (!input) return false;
+  const nowMinute = nowMinuteInput();
+  input.min = nowMinute;
+  const value = input.value;
+  if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2})?$/.test(value)) return false;
+  if (value.slice(0, 16) < nowMinute) {
+    input.value = nextMinuteInput();
+    toast('出发时间不能早于现在，已改到最近的出发时间。');
+  }
+  return true;
+}
+
 function syncQuerySummarySort(p) {
   const sortLabel = sortLabels[p.get('sort')] || sortLabels.score;
   $('querySummary').textContent = `${time(p.get('at'))} 出发 · 按${sortLabel}排序`;
 }
 
+// 类别选项只保留当前条件下确实有营业中结果的类别；可选类别少于阈值时隐藏整个组件。
+// 返回 { refresh: true } 表示需要按新类别（或清空后的「不限类别」）重新取一次结果。
+function syncCategoryOptions(options) {
+  const host = $('categoryFilter');
+  const field = $('categoryField');
+  if (!host) return { refresh: false };
+  const list = (options || [])
+    .map((item) => (typeof item === 'string' ? { value: item, total: null } : item))
+    .filter((item) => item && item.value);
+  const visible = list.length >= MIN_CATEGORY_OPTIONS;
+  const values = visible ? list.map((item) => item.value) : [];
+  const nextOptions = visible
+    ? [new Option('不限类别', ''), ...list.map((item) => new Option(item.value, item.value))]
+    : [new Option('不限类别', '')];
+  const changed = nextOptions.length !== host.options.length
+    || nextOptions.some((option, index) => host.options[index]?.value !== option.value);
+  const wanted = host.dataset?.wanted || '';
+  if (host.dataset) delete host.dataset.wanted;
+  const previous = host.value || '';
+  if (changed) host.replaceChildren(...nextOptions);
+  if (field) show(field, visible);
+  const desired = wanted || previous;
+  const canUse = Boolean(desired) && values.includes(desired);
+  host.value = canUse ? desired : '';
+  if (wheelReady) {
+    if (changed) initWheels(['categoryFilter']);
+    else if (host.value !== previous) syncWheels();
+  }
+  return { refresh: Boolean(desired) && (canUse ? desired !== previous : true) };
+}
+
 export async function refresh() {
   clearTimeout(debounceTimer);
   const input = $('atFilter');
+  if (!ensureFutureAt()) {
+    toast('请先选择有效的日期和时间（北京时间）。');
+    input.focus();
+    return;
+  }
   const atValue = input.value;
   if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2})?$/.test(atValue) || !input.validity.valid) {
-    toast('请先选择有效的日期和时间（北京时间，精确到秒）。');
+    toast('请先选择有效的日期和时间（北京时间）。');
     input.focus();
     return;
   }
@@ -856,6 +980,7 @@ export async function refresh() {
     return;
   }
   const request = ++state.request;
+  setChatRelax([]);
   const p = params();
   syncQuerySummarySort(p);
   syncURL();
@@ -878,6 +1003,12 @@ export async function refresh() {
   try {
     const data = await api(`/api/recommendations?${p}`);
     if (request !== state.request) return;
+    const categoryState = syncCategoryOptions(data.category_options || []);
+    if (categoryState.refresh) {
+      // 当前选中的类别已经没有营业中的店（或 URL 指定的类别不可选）：自动回到「不限类别」重查，避免停在 0 家。
+      await refresh();
+      return;
+    }
     state.items = data.items || [];
     state.candidates = data.candidates || [];
     renderResults(data, { onEvidence: openEvidence, onNavigate: planNavigation });
@@ -916,17 +1047,15 @@ export async function init() {
         const hotel = data.hotels.find((h) => h.area_id === id);
         if (hotel) $('hotelFilter').value = hotel.id;
       }
+      markAssumed({});
       refresh();
     });
     $('statAreas').textContent = String(data.areas.length);
     $('statShops').textContent = String(data.shops.length);
     $('hotelFilter').replaceChildren(...data.hotels.map((h) => new Option(h.name, h.id)));
-    $('categoryFilter').replaceChildren(new Option('不限类别', ''), ...(data.categories || []).map((c) => new Option(c, c)));
     $('correctionShop').replaceChildren(...data.shops.map((s) => new Option(s.name, s.id)));
     $('demoAt').textContent = `基准时刻 ${time(data.demo_at, true)} · UTC+8`;
-    $('globalNotice').textContent = `${data.disclaimer || '全部商户、酒店与证据均为公开采集快照，不代表实时营业状态。'} 路程为估算，非导航；营业信息不是实时状态。忌口为申报信息，不保证无交叉污染。`;
-    show($('globalNotice'), true);
-    renderChatBoot(data);
+    renderChatBoot();
     restoreFilters();
     syncAvoidChips();
     syncAreaSwitch($('areaFilter').value);
@@ -935,6 +1064,7 @@ export async function init() {
     show($('appContent'), true);
     // 滚轮要等容器可见后才能滚动定位，否则 display:none 会吞掉 scrollTop。
     initWheels();
+    wheelReady = true;
     await refresh();
     syncLocateUI();
     refreshMapSize();
@@ -956,7 +1086,12 @@ document.querySelectorAll('dialog').forEach((el) =>
   }),
 );
 
-$('applyFilters').addEventListener('click', refresh);
+// 右侧筛选面板点「找今晚的答案」：按当前筛选刷新，再切到「今晚找店」看地图与右侧店铺列表。
+$('applyFilters').addEventListener('click', async () => {
+  clearTimeout(debounceTimer);
+  await refresh();
+  switchView('explore');
+});
 $('resetFilters').addEventListener('click', () => {
   const defaults = state.bootstrap?.defaults || {};
   const defaultNumber = (key, fallback) => {
@@ -966,6 +1101,7 @@ $('resetFilters').addEventListener('click', () => {
   $('areaFilter').value = '';
   $('hotelFilter').selectedIndex = 0;
   $('categoryFilter').value = '';
+  if ($('categoryFilter').dataset) delete $('categoryFilter').dataset.wanted;
   $('queryFilter').value = '';
   $('budgetFilter').max = '200';
   $('budgetFilter').value = String(defaultNumber('budget', 40));
@@ -974,24 +1110,14 @@ $('resetFilters').addEventListener('click', () => {
     el.checked = false;
   });
   syncAreaSwitch('');
-  if (state.bootstrap?.demo_at) {
-    const d = new Date(state.bootstrap.demo_at);
-    const parts = new Intl.DateTimeFormat('sv-SE', {
-      timeZone: 'Asia/Shanghai',
-      year: 'numeric',
-      month: '2-digit',
-      day: '2-digit',
-      hour: '2-digit',
-      minute: '2-digit',
-      second: '2-digit',
-      hourCycle: 'h23',
-    }).format(d);
-    $('atFilter').value = parts.replace(' ', 'T');
-  }
+  // 重置筛选回到「现在出发」：不再把日期时间重置回 12/05 的演示快照。
+  $('atFilter').min = nowMinuteInput();
+  $('atFilter').value = nextMinuteInput();
   updateRangeLabels();
   syncAvoidChips();
   markAssumed({});
   askContext = null;
+  setChatRelax([]);
   // 重置筛选同时取消定位起点与排序意图，回到「按入住酒店计算」。
   state.origin = null;
   state.sort = '';
@@ -999,11 +1125,10 @@ $('resetFilters').addEventListener('click', () => {
   refresh();
 });
 $('retryBtn').addEventListener('click', init);
-$('askShortcut').addEventListener('click', () => switchView('ask'));
-$('chatToFilters').addEventListener('click', () => switchView('explore'));
 $('chatClear').addEventListener('click', () => {
   // 只清对话记录：已经写回筛选的条件与列表结果不动，重置仍走「重置筛选」。
   resetChat();
+  setChatRelax([]);
   appendBotMessage(chatGreeting());
 });
 $('feedbackBtn').addEventListener('click', () => {
@@ -1015,42 +1140,57 @@ $('dataCardBtn').addEventListener('click', () => {
   else toast('请先连接本地服务并加载商户数据。');
 });
 $('correctionForm').addEventListener('submit', submitCorrection);
-['budgetFilter', 'walkFilter'].forEach((id) => $(id).addEventListener('input', updateRangeLabels));
+// 用户一旦手动调筛选，之前由问句写回的「系统假设」标记立刻消失，不再留在控件上。
+['budgetFilter', 'walkFilter'].forEach((id) => $(id).addEventListener('input', () => {
+  updateRangeLabels();
+  markAssumed({});
+}));
 ['areaFilter', 'hotelFilter', 'atFilter', 'categoryFilter', 'budgetFilter', 'walkFilter'].forEach((id) =>
   $(id).addEventListener('change', () => {
+    markAssumed({});
     clearTimeout(debounceTimer);
     debounceTimer = setTimeout(refresh, 180);
   }),
 );
 document.querySelectorAll('.avoid').forEach((el) =>
   el.addEventListener('change', () => {
+    markAssumed({});
     syncAvoidChips();
     clearTimeout(debounceTimer);
     debounceTimer = setTimeout(refresh, 180);
   }),
 );
+// 打开日期选择器前先把 min 刷到当前分钟，过去的日期/时间不可选。
+['focus', 'click'].forEach((eventName) => $('atFilter').addEventListener(eventName, syncAtMin));
 $('rescueEarlier').addEventListener('click', (event) => {
   const at = event.currentTarget.dataset.at;
   if (!at) return;
   $('atFilter').value = at;
+  markAssumed({});
   refresh();
 });
+$('queryFilter').addEventListener('input', () => markAssumed({}));
 $('queryFilter').addEventListener('keydown', (event) => {
-  if (event.key === 'Enter') refresh();
+  if (event.key === 'Enter') {
+    markAssumed({});
+    refresh();
+  }
 });
 $('loosenFilters').addEventListener('click', () => {
   $('budgetFilter').value = '100';
   $('walkFilter').value = '30';
   $('categoryFilter').value = '';
+  if ($('categoryFilter').dataset) delete $('categoryFilter').dataset.wanted;
   $('queryFilter').value = '';
   $('areaFilter').value = '';
   syncAreaSwitch('');
   updateRangeLabels();
+  markAssumed({});
   refresh();
 });
 $('mapReset').addEventListener('click', resetMapView);
-$('locateAuto').addEventListener('click', autoLocate);
-$('locateManual').addEventListener('click', toggleManualLocate);
+['locateAuto', 'mapLocateAuto'].forEach((id) => $(id).addEventListener('click', autoLocate));
+['locateManual', 'mapLocateManual'].forEach((id) => $(id).addEventListener('click', toggleManualLocate));
 $('tripEnd').addEventListener('click', endTrip);
 $('ratingForm').addEventListener('submit', submitRating);
 onMapClick((point) => {

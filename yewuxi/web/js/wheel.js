@@ -7,7 +7,21 @@
 import { $, node } from './dom.js';
 import { registerWheelSync } from './api.js';
 
-const ROW = 48;
+const FALLBACK_ROW = 48;
+
+// 行高由 CSS 变量 --wheel-row 决定（右侧面板里的紧凑滚轮是 34px）；非浏览器环境回退到 48px。
+function rowHeight(wheel) {
+  try {
+    if (typeof getComputedStyle === 'function') {
+      const parsed = parseFloat(getComputedStyle(wheel).getPropertyValue('--wheel-row'));
+      if (Number.isFinite(parsed) && parsed > 0) return parsed;
+    }
+  } catch {
+    // 忽略：继续用默认行高。
+  }
+  return FALLBACK_ROW;
+}
+
 const WHEELS = [
   {
     wheel: 'budgetWheel',
@@ -34,6 +48,7 @@ function build(cfg) {
 
   const track = node('ul', 'wheel-track');
   const items = [];
+  const row = rowHeight(wheel);
   const state = { cfg, wheel, input, track, items, userDriven: false, lastUserScroll: 0, raf: 0, idle: 0, painted: [] };
 
   const createItem = (value, label) => {
@@ -63,7 +78,7 @@ function build(cfg) {
   wheel.tabIndex = 0;
 
   const clamp = (index) => Math.max(0, Math.min(items.length - 1, index));
-  const currentIndex = () => clamp(Math.round(wheel.scrollTop / ROW));
+  const currentIndex = () => clamp(Math.round(wheel.scrollTop / row));
 
   function mark(index) {
     items.forEach((item, position) => {
@@ -76,7 +91,7 @@ function build(cfg) {
   }
 
   function paint() {
-    const position = wheel.scrollTop / ROW;
+    const position = wheel.scrollTop / row;
     const from = Math.max(0, Math.floor(position) - 4);
     const to = Math.min(items.length - 1, Math.ceil(position) + 4);
     state.painted.forEach((index) => {
@@ -96,7 +111,7 @@ function build(cfg) {
 
   function scrollToIndex(index, smooth) {
     if (!items.length) return;
-    wheel.scrollTo({ top: clamp(index) * ROW, behavior: smooth ? 'smooth' : 'auto' });
+    wheel.scrollTo({ top: clamp(index) * row, behavior: smooth ? 'smooth' : 'auto' });
   }
 
   function commit(index, dispatch) {
@@ -200,9 +215,13 @@ export function syncWheels() {
   instances.forEach((instance) => instance.sync());
 }
 
-export function initWheels() {
-  instances.length = 0;
+// 传 only（如 ['categoryFilter']）时只重建指定滚轮，避免类别选项变化时打断预算/步行滚轮的拖动。
+export function initWheels(only) {
+  if (!only) instances.length = 0;
   WHEELS.forEach((cfg) => {
+    if (only && !only.includes(cfg.input)) return;
+    const index = instances.findIndex((instance) => instance.cfg.input === cfg.input);
+    if (index >= 0) instances.splice(index, 1);
     const instance = build(cfg);
     if (instance) instances.push(instance);
   });

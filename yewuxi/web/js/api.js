@@ -1,6 +1,6 @@
 'use strict';
 
-import { $, inputAt, localInput } from './dom.js';
+import { $, inputAt, localInputMinute, nextMinuteInput, nowMinuteInput } from './dom.js';
 
 export const state = {
   bootstrap: null,
@@ -106,11 +106,18 @@ export function restoreFilters() {
   };
   selectValue('areaFilter', p.get('area_id'));
   selectValue('hotelFilter', p.get('hotel_id'));
-  selectValue('categoryFilter', p.get('category'));
+  // 类别选项按当前条件下真实可营业的类别动态生成：先记下 URL 想选的类别，等接口返回后再校验。
+  const wantedCategory = p.get('category') || '';
+  if (wantedCategory) $('categoryFilter').dataset.wanted = wantedCategory;
+  else delete $('categoryFilter').dataset.wanted;
+  // 日期时间只能从现在往后选：默认下一分钟，URL 里带过去的 at 直接丢弃。
+  const nowMinute = nowMinuteInput();
+  $('atFilter').min = nowMinute;
   const at = p.get('at');
-  $('atFilter').value =
-    localInput(at && /(?:Z|[+-]\d{2}:\d{2})$/i.test(at) ? at : state.bootstrap.demo_at) ||
-    localInput(state.bootstrap.demo_at);
+  const urlAt = at && /(?:Z|[+-]\d{2}:\d{2})$/i.test(at) ? localInputMinute(at) : '';
+  $('atFilter').value = urlAt && new Date(at).getTime() >= Date.parse(`${nowMinute}:00+08:00`)
+    ? urlAt
+    : nextMinuteInput();
   const budget = Number(p.get('budget'));
   if (Number.isInteger(budget) && budget >= 1 && budget <= 1000) {
     $('budgetFilter').max = String(Math.max(200, budget));

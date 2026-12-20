@@ -7,8 +7,9 @@ import {
   fieldLabels,
   icon,
   labels,
-  localInput,
+  localInputMinute,
   money,
+  nowMinuteInput,
   node,
   relationLabels,
   show,
@@ -107,12 +108,14 @@ export function renderResults(data, handlers) {
   show($('emptyResults'), pool.length === 0);
   $('emptyReason').textContent = data.empty_reason || '当前时间、预算、步行与忌口条件下暂无营业中的店。可以放宽条件再看看。';
   const rescue = $('rescueEarlier');
-  if (data.rescue && pool.length === 0) {
+  const rescueAt = data.rescue ? localInputMinute(data.rescue.at) : '';
+  // 「提前出发」不能提前到过去：早于当前分钟的救援按钮直接不显示。
+  if (data.rescue && pool.length === 0 && rescueAt && rescueAt >= nowMinuteInput()) {
     rescue.replaceChildren(
       icon('clock'),
       node('span', 'btn-label', `改到 ${time(data.rescue.at)} 出发（${data.rescue.total} 家）`),
     );
-    rescue.dataset.at = localInput(data.rescue.at);
+    rescue.dataset.at = rescueAt;
     show(rescue, true);
   } else {
     show(rescue, false);
@@ -196,20 +199,23 @@ function renderUnavailable(data) {
     return;
   }
   const shown = list.slice(0, UNAVAILABLE_SHOWN);
-  host.append(
-    node('h3', 'unavailable-title', `符合条件但此刻去不了 · ${total} 家`),
+  // 默认收起：这些店没有进入上面的推荐，不应占据主视线；展开才看「为什么去不了」。
+  const details = node('details', 'unavailable-details');
+  details.append(
+    node('summary', 'unavailable-title', `还有 ${total} 家现在去不了 · 展开看原因`),
     node('p', 'unavailable-note',
-      '这些店满足预算、步行与品类条件，但到店或用餐时段超出公示营业时间，或营业证据已过期；换个时间或换一家即可。'),
+      '这些店满足预算、步行与品类条件，但到店或用餐时段超出公示营业时间，或营业证据已过期，所以没有放进上面的推荐；换个时间或放宽条件即可。'),
   );
-  shown.forEach((item, index) => host.append(unavailableCard(item, index)));
+  shown.forEach((item, index) => details.append(unavailableCard(item, index)));
   if (total > shown.length) {
-    host.append(node('p', 'unavailable-note', `其余 ${total - shown.length} 家未展开。`));
+    details.append(node('p', 'unavailable-note', `其余 ${total - shown.length} 家未展开。`));
   }
+  host.append(details);
   show(host, true);
 }
 
 // 结果过少时展示「放宽哪一项能多出几家」的一键建议；家数来自后端真实探测，不放宽任何硬约束。
-function applyRelax(option) {
+export function applyRelax(option) {
   const setValue = (id, value) => {
     const input = $(id);
     if (!input) return null;
@@ -231,7 +237,7 @@ function applyRelax(option) {
   if (option.kind === 'budget') targets.push(setValue('budgetFilter', option.value));
   if (option.kind === 'category') targets.push(setValue('categoryFilter', option.value));
   if (option.kind === 'area') targets.push(setValue('areaFilter', option.value));
-  if (option.kind === 'at') targets.push(setValue('atFilter', localInput(option.value)));
+  if (option.kind === 'at') targets.push(setValue('atFilter', localInputMinute(option.value)));
   if (option.kind === 'walk_budget') {
     targets.push(setValue('walkFilter', option.walk));
     targets.push(setValue('budgetFilter', option.budget));
@@ -242,7 +248,10 @@ function applyRelax(option) {
 function renderRelax(data) {
   const box = $('relaxOptions');
   if (!box) return;
-  const options = data.relax || [];
+  const nowMinute = nowMinuteInput();
+  // 放宽方案里「提前出发」不能早于当前分钟，否则点完又被校验拉回现在。
+  const options = (data.relax || []).filter((option) => option.kind !== 'at'
+    || (localInputMinute(option.value) && localInputMinute(option.value) >= nowMinute));
   box.replaceChildren();
   if (!options.length) {
     show(box, false);
@@ -283,7 +292,16 @@ export function renderNavBar(info, handlers = {}) {
     return;
   }
   const text = node('div', 'map-route-text');
-  text.append(node('strong', '', info.title), node('span', '', info.detail));
+  if (info.eyebrow) text.append(node('span', 'map-route-eyebrow', info.eyebrow));
+  text.append(node('strong', '', info.title));
+  if (info.stats?.length) {
+    const stats = node('div', 'map-route-stats');
+    info.stats.forEach((stat) => stats.append(node('span', 'map-route-stat', stat)));
+    text.append(stats);
+  } else if (info.detail) {
+    text.append(node('span', 'map-route-detail', info.detail));
+  }
+  if (info.note) text.append(node('span', 'map-route-note', info.note));
   const actions = node('div', 'map-route-actions');
   (info.actions || []).forEach((action) => {
     actions.append(button(action.label, action.primary ? 'btn btn-primary btn-compact' : 'text-btn', () => action.run(), action.icon));
