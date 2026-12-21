@@ -1,6 +1,6 @@
 # 夜无锡 · AI Agent（问一句）修正方案
 
-> 状态：已评审定稿，待开工
+> 状态：已实施（2026-12-07 起按本方案落地，代码见 `app/assistant.py`、`app/domain.py`、`web/js/chat.js`；回归集 `tests/test_nlu_regression.py`）
 > 范围：`/api/ask` 问句链路（前端 ask → `app/assistant.py` → `app/domain.py`）
 > 评审方式：全部结论均以实测复现为准（`candidates.json` 100 店 / A34-B63-C3，`demo_at` 2026-12-05T22:30+08:00）
 
