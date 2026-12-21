@@ -2,7 +2,8 @@ name: CI
 
 # 采纳自贡献者 BlluE77 的 .github/workflows/ci.yml（原提交 0d9e08a）：
 # 保留「push / PR 必跑校验」的形式，把 PowerShell 42 项改写为仓库已有的 Python/Node 校验，
-# 不再维护第二套规则。顺序沿用原脚本：先查数据契约，再跑行为测试，最后查前端契约。
+# 不再维护第二套规则。顺序沿用原脚本：先查数据契约，再跑行为测试，最后查前端契约；
+# 2026-12-21 起补跑 G1/G2 闸门，避免「CI 绿灯但数据闸门未过」。
 on:
   push:
     branches: [main]
@@ -11,7 +12,7 @@ on:
 
 jobs:
   validate:
-    name: 数据契约 + 行为测试 + 前端契约
+    name: 数据契约 + 行为测试 + 前端契约 + G1/G2 闸门
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -52,7 +53,20 @@ jobs:
         working-directory: yewuxi
         run: python scripts/e2e_check.py
 
-      # 6. NLU 回归集：7 条示例问句不许变成死路，空态不许只复述最大桶，多轮追问与预览不许退化
+      # 6. G1 数据可用闸门：A 级完整率 ≥95%、22 点后营业证据 ≥90%；输出当前数据的 g1_metrics
+      - name: G1 数据闸门
+        working-directory: yewuxi
+        run: python scripts/gate_g1.py --as-of 2026-12-05T22:30:00+08:00
+
+      # 7. G2 可演示闸门：依赖 G1 pass 且哈希一致；三页面/10 查询/20 酒店卡/版本一致
+      - name: G2 产品闸门
+        working-directory: yewuxi
+        run: python scripts/gate_g2.py
+
+      # 8. NLU 回归集：7 条示例问句不许变成死路，空态不许只复述最大桶，多轮追问与预览不许退化
       - name: NLU 回归集
         working-directory: yewuxi
         run: python -m unittest tests.test_nlu_regression -v
+
+      # 说明：G3（30 人真实任务测试/100 份问卷）是人工研究，不在 CI 自动化范围；
+      # 未执行前交付定位为「可行性原型/内部演示」，不得写成「验证通过」。

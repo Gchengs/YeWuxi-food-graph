@@ -1,10 +1,12 @@
 # T34 Golden Query 全量评测与失败归因 · 2026-12-03
 
+> **2026-12-21 当前口径**：本文 §1、§9、§10 均为旧快照（`b3ec39f5…` / `9893ea06…` / `0f0a51bd…`）的历史评测记录，数字不代表当前快照。当前 main 快照（`4bfbbf4e0b1278429563749db34a40729c46f75b3626a9e7e134e2c1bdc8b63c`，A34/B63/C3）的实测为：HitRate@5 **1.0（13/13）**、NDCG@5 **0.9961**、硬约束违反 **0/39**、空态 **14/14**、路线 **3/3**、解释断言 **234/234**，见 `data/golden/report.json` 与 README §1.1。
+>
 > 数据 tag：`candidates@b3ec39f5`（schema 2.0.0，100 店，A34/B64/C2），与 T26 同一数据文件。
 > 查询：`data/golden/queries.json` 30 条（常规 10 / 边界 10 / 对抗 10）；标签：`labels.csv`，状态 `rule_seeded_unadjudicated`。
 > 报告：[`data/golden/report.json`](../data/golden/report.json)；敏感性：[`sensitivity_a01.json`](../data/golden/sensitivity_a01.json)。
 > 复跑：`python scripts/eval_golden.py --strict --out data/golden/report.json`
-> **最新数字见 §10（2026-12-05 复算）：NDCG@5 0.9322，HitRate@5 1.0。§1 与 §9 是历史基线。**
+> 历史：§10 曾记录 2026-12-05 data-v4 复算（NDCG@5 0.9322，HitRate@5 1.0）；§1 与 §9 是更早基线。
 
 ## 1. 指标
 
