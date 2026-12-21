@@ -179,8 +179,10 @@ def service_window(shop, arrival, stay):
 def _snapshot_shift(data, at, valid_through=None):
     """真实快照超出证据有效期后的周规律推演偏移。
 
-    12/05 采集的快照证据只覆盖到 12/12；用户在 12/20 选择「现在出发」时，营业时段仍按
-    12/20 的星期与钟点计算，证据新鲜度则按快照周内同一个星期几核对，避免所有店都被误判过期。
+    12/05 采集的快照证据只覆盖到 12/12；用户在更晚日期选择「现在出发」时，营业时段仍按
+    用户所选日期的星期与钟点计算，证据新鲜度则按同星期几、且快照证据真正覆盖到的那个
+    参考日核对，避免所有店都被误判过期。参考日不是「窗口里第一个同星期几」——那会落到
+    11/30，早于 12/05 的观察时间；这里按「该日此刻仍新鲜的营业证据条数」取最多的一天。
     只对 mode=real 的当前快照生效；历史/演示数据与快照有效期内的查询完全保持原逻辑。
     """
     if data.get('mode') != 'real':
@@ -189,12 +191,12 @@ def _snapshot_shift(data, at, valid_through=None):
     if not evidence:
         return timedelta(0)
     try:
-        observed = [parse_at(e['observed_at']) for e in evidence]
-        expires = [parse_at(e['expires_at']) for e in evidence]
+        windows = [(parse_at(e['observed_at']).astimezone(TZ), parse_at(e['expires_at']).astimezone(TZ))
+                   for e in evidence]
     except (KeyError, ValueError):
         return timedelta(0)
-    earliest = min(observed).astimezone(TZ)
-    latest = max(expires).astimezone(TZ)
+    earliest = min(observed for observed, _ in windows)
+    latest = max(expires for _, expires in windows)
     local = at.astimezone(TZ)
     if local < latest:
         return timedelta(0)
@@ -205,13 +207,18 @@ def _snapshot_shift(data, at, valid_through=None):
     duration = (valid_through - at) if valid_through is not None else timedelta(0)
     day = earliest.date()
     end_day = latest.date()
+    best_shift = None
+    best_fresh = 0
     while day <= end_day:
         if day.weekday() == local.weekday():
             candidate = local.replace(year=day.year, month=day.month, day=day.day)
-            if earliest <= candidate and candidate + duration < latest:
-                return candidate - local
+            fresh = sum(1 for observed, expires in windows
+                        if observed <= candidate and candidate + duration < expires)
+            if fresh > best_fresh:
+                best_fresh = fresh
+                best_shift = candidate - local
         day += timedelta(days=1)
-    return timedelta(0)
+    return best_shift if best_fresh else timedelta(0)
 
 
 def valid_evidence(data, shop, at, valid_through=None):

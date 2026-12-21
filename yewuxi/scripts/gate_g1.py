@@ -5,7 +5,7 @@
     python scripts/gate_g1.py --data data/candidates.json --out data/golden/g1_metrics.json
 
 口径：
-- A 级完整率 = 34 家 A 级 × 15 个核心字段的非空计数 / (34×15)。空字符串、null 记为缺失；
+- A 级完整率 = A 级店数 × 14 个核心字段的非空计数 / (A 级店数×14)。空字符串、null 记为缺失；
   `allergens=[]` 与 `heritage_years=0` 是有效值，不算缺失。完整率不等于准确率。
 - 22 点后营业证据 = 公示时段跨过 22:00 的 A 级店中，在评审时刻存在新鲜 supports 营业证据的比例。
   同时报告「评审时刻 22:30 可实际服务（含 40 分钟用餐）」的家数，避免把“有证据”误读成“当晚营业”。
@@ -94,6 +94,17 @@ def main(argv: list[str] | None = None) -> int:
     server_text = (ROOT / 'app' / 'server.py').read_text(encoding='utf-8')
     data_switch_done = 'frozen.json' not in server_text
 
+    inferred_note = ''
+    summary_path = ROOT / 'data' / 'a_level' / 'attribute_summary.json'
+    if summary_path.exists():
+        try:
+            summary = json.loads(summary_path.read_text(encoding='utf-8'))
+            inferred = summary.get('inferred_cells')
+            if inferred is not None:
+                inferred_note = f'其中 {inferred} 项四项属性为推定 low（见 data/a_level/attribute_summary.json）。'
+        except (ValueError, OSError):
+            pass
+
     criteria = [
         {
             'id': 'G1-1',
@@ -101,7 +112,7 @@ def main(argv: list[str] | None = None) -> int:
             'actual': round(completeness, 4) if completeness is not None else None,
             'detail': f'{filled_slots}/{total_slots} 个字段有值（{len(a_shops)} 家 A 级 × {len(CORE_FIELDS)} 字段）',
             'pass': completeness is not None and completeness >= 0.95,
-            'caveat': '完整率不等于准确率；T12 中 75 项属性为推定 low，需电话/公开页复核后才算 verified。',
+            'caveat': '完整率不等于准确率，需电话/公开页复核后才算 verified；' + (inferred_note or '四项属性含推定 low。'),
         },
         {
             'id': 'G1-2',
@@ -137,7 +148,7 @@ def main(argv: list[str] | None = None) -> int:
         'reviewed_at': datetime.now(TZ).isoformat(timespec='seconds'),
         'as_of': as_of.isoformat(),
         'data': {
-            'path': str(args.data.relative_to(ROOT) if args.data.is_relative_to(ROOT) else args.data),
+            'path': (args.data.relative_to(ROOT).as_posix() if args.data.is_relative_to(ROOT) else str(args.data)),
             'sha256': digest,
             'schema_version': data.get('schema_version'),
             'mode': data.get('mode'),

@@ -6,8 +6,9 @@
 
 口径：
 - G1 必须先 pass，且 G1 记录的 data sha256 必须与当前 candidates.json 一致；否则 G2 直接 blocked。
-- 三个页面指 H5 单页的三个 tab：地图探索 / 酒店宵夜卡 / 夜间路线；脚本从 HTTP 拉取首页，
-  校验三个 tab 与对应 panel 的 id 都在服务端真实返回的 HTML 里。
+- 三个页面指 H5 顶栏三个视图：问一句 / 今晚找店 / 数据可视化（酒店卡与夜间路线入口
+  已合并进相应视图，不再单独占 tab）；脚本从 HTTP 拉取首页，校验三个 data-view 按钮与
+  对应的 data-view-panel 都在服务端真实返回的 HTML 里。
 - 10 条查询全部要求返回至少 1 家 A 级店，并与规则引擎结果逐条比对数量。
 - 酒店卡要求 20 张、2 条精选路线；每张卡必须有真实 booking_url（非 xxxx 占位）与 disclosure。
 - 本闸门是软件与数据口径检查，不等于真实用户测试或门店审计。
@@ -52,9 +53,9 @@ QUERIES = [
 ]
 
 PAGES = [
-    ("地图探索", 'data-tab="explore"', 'id="explorePanel"'),
-    ("酒店宵夜卡", 'data-tab="hotel"', 'id="hotelPanel"'),
-    ("夜间路线", 'data-tab="route"', 'id="routePanel"'),
+    ("问一句", 'data-view="ask"', 'data-view-panel="ask"'),
+    ("今晚找店", 'data-view="explore"', 'data-view-panel="explore"'),
+    ("数据可视化", 'data-view="data"', 'data-view-panel="data"'),
 ]
 
 
@@ -103,7 +104,7 @@ def main(argv: list[str] | None = None) -> int:
             # 三个页面
             html = http_get(base, "/").decode("utf-8")
             missing = [name for name, tab, panel in PAGES if tab not in html or panel not in html]
-            check("G2-1", "三个页面 tab 与 panel 均可由服务端返回",
+            check("G2-1", "三个视图按钮与对应 panel 均可由服务端返回",
                   not missing, f"缺失：{missing or '无'}；首页 {len(html)} 字节", checks)
             for asset in ("/app.js", "/js/render.js", "/js/map.js", "/styles.css"):
                 body = http_get(base, asset)
@@ -145,10 +146,13 @@ def main(argv: list[str] | None = None) -> int:
                   and e2e.get("scenario_count") == 3,
                   f"E2E passed={e2e.get('passed')}；场景 {e2e.get('scenario_count')}；"
                   f"E2E sha256={str(e2e.get('dataset_sha256'))[:12]}", checks)
-            check("G2-6", "数据集 100 店 / A34-B64-C2 / schema 2.0.0",
+            levels = {level: sum(1 for s in data["shops"] if s.get("data_level") == level) for level in "ABC"}
+            check("G2-6", "数据集 100 店 / A34-B63-C3 / schema 2.0.0",
                   len(data["shops"]) == 100 and data.get("schema_version") == "2.0.0"
-                  and data.get("mode") == "real",
-                  f"{len(data['shops'])} 店；schema {data.get('schema_version')}；mode {data.get('mode')}", checks)
+                  and data.get("mode") == "real"
+                  and levels == {"A": 34, "B": 63, "C": 3},
+                  f"{len(data['shops'])} 店；A{levels['A']}-B{levels['B']}-C{levels['C']}；"
+                  f"schema {data.get('schema_version')}；mode {data.get('mode')}", checks)
         finally:
             server.shutdown()
             server.server_close()
@@ -166,12 +170,14 @@ def main(argv: list[str] | None = None) -> int:
             "mode": data.get("mode"),
             "shops": len(data["shops"]),
             "a_shops": sum(1 for s in data["shops"] if s.get("data_level") == "A"),
+            "b_shops": sum(1 for s in data["shops"] if s.get("data_level") == "B"),
+            "c_shops": sum(1 for s in data["shops"] if s.get("data_level") == "C"),
         },
         "g1_status": g1.get("status"),
         "checks": checks,
         "queries": detail_rows,
         "limitations": [
-            "三个页面为 H5 单页 tab，闸门验证服务端返回的 tab/panel 与静态资源，不是人工点击验收。",
+            "三个页面为 H5 顶栏三视图（问一句/今晚找店/数据可视化），闸门验证服务端返回的视图/panel 与静态资源，不是人工点击验收。",
             "10 条查询是固定回归查询，不等于真实用户任务测试。",
             "酒店卡 20 张来自 candidates 的 booking_url，未做实时房态核验。",
         ],
