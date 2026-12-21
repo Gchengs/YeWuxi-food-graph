@@ -220,7 +220,7 @@ def route_cards(data, shops, areas, hotels):
             'author': '内容组',
             'created_at': '2026-12-03',
             'updated_at': '2026-12-03',
-            'notes': '路线按 2026-12-04 data-v3 数据快照由规则引擎生成，不是人工踩线。',
+            'notes': '路线按 当前数据由规则引擎生成，不是人工踩线。',
         })
     return cards
 

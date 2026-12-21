@@ -2,7 +2,7 @@
 
 > 一个可审计、可解释、可降级的夜食关系图谱演示。主应用使用 2026-12-05 采集的真实候选快照（100 店 / A34-B63-C3，333 条证据 / 354 条关系），但不代表实时营业、价格、导航或预订承诺。
 >
-> **复现基线**：当前 main 快照（2026-12-05 采集，2026-12-21 复评）· schema 2.0.0 · `data/candidates.json` sha256 `4bfbbf4e0b1278429563749db34a40729c46f75b3626a9e7e134e2c1bdc8b63c`。下文命令均在 `yewuxi/` 下执行；换了数据就要重跑 Golden Query 与 G1/G2，不能拿旧指标对新快照。历史 tag `data-v3`（`9893ea06…`）只对应 12-04 旧快照。
+> **复现基线**：当前数据（2026-12-05 采集，2026-12-21 复评）· schema 2.0.0 · `data/candidates.json` sha256 `4bfbbf4e0b1278429563749db34a40729c46f75b3626a9e7e134e2c1bdc8b63c`。下文命令均在 `yewuxi/` 下执行；换了数据就要重跑 Golden Query 与 G1/G2，不能拿旧指标对新数据。
 >
 > **定级修复（2026-12-21）**：`promote_level.py` 改为「A 级只从 14 个核心字段全部有值的店铺中产生」，9 家缺属性店仅进 B，恢复 12-03 已核验的 34 家完整 A 级（清名桥 26 + 崇安寺 8），A 级完整率回到 476/476。
 
@@ -26,7 +26,7 @@ python -m app.server --port 8000
 
 > **密钥约定**：本仓库公开的是业务数据（店名、地址、电话、评分、证据），**不包含任何密钥**。高德与 LLM 网关的 key 只存本地（`data/.amap_key`、`data/.llm_key`，均在 `.gitignore` 内）；`scripts/scan_secrets.py` 在 CI 中做密钥卡口，扫描 API key / token / 私钥，命中即失败。
 
-打开 `http://127.0.0.1:8000/`。停止服务：`Ctrl+C`。本地 SQLite 文件默认生成在 `data/scope_candidates.sqlite3`，已加入 `.gitignore`，删除后会从 `data/candidates.json` 重新初始化。**从旧数据版本升级时必须先删除这个 SQLite**：服务会保留已存在的库，不会因 `candidates.json` 变化自动重灌；不删会继续返回旧快照（例如 A01 仍是 00:00—24:00）。只绑定回环地址，未设计为生产公网服务。
+打开 `http://127.0.0.1:8000/`。停止服务：`Ctrl+C`。本地 SQLite 文件默认生成在 `data/scope_candidates.sqlite3`，已加入 `.gitignore`，删除后会从 `data/candidates.json` 重新初始化。**从旧数据版本升级时必须先删除这个 SQLite**：服务会保留已存在的库，不会因 `candidates.json` 变化自动重灌；不删会继续返回旧数据（例如 A01 仍是 00:00—24:00）。只绑定回环地址，未设计为生产公网服务。
 
 ### 1.1 复现排序结果（最小路径）
 
@@ -39,7 +39,7 @@ python scripts/eval_golden.py --strict --out data/golden/report.json
 python scripts/gate_g1.py --as-of 2026-12-05T22:30:00+08:00
 ```
 
-预期输出（当前 main 快照，2026-12-21 复评）：
+预期输出（当前数据，2026-12-21 复评）：
 
 | 命令 | 预期 |
 |---|---|
@@ -49,7 +49,7 @@ python scripts/gate_g1.py --as-of 2026-12-05T22:30:00+08:00
 | `unittest discover -s tests` | `Ran 255 tests ... OK` |
 | `gate_g2.py` | `G2 状态：pass（21/21 项通过）` |
 
-**当前闸门状态（2026-12-21 复评，与当前快照哈希一致）**：
+**当前闸门状态（2026-12-21 复评，与当前数据哈希一致）**：
 
 | 闸门 | 状态 | 关键结果 | 产物与数据哈希 |
 |---|---|---|---|
@@ -64,7 +64,6 @@ python scripts/gate_g1.py --as-of 2026-12-05T22:30:00+08:00
 git describe --tags
 ```
 
-注意：`data-v3` / `delivery-v1` tag 指向 12-04 的旧快照（`9893ea06fc2f90d353b494f1d996231aea75c5960eb5c310e61d319da440d60b`），当前 main 快照以 `candidates.json` 文件哈希 `4bfbbf4e0b1278429563749db34a40729c46f75b3626a9e7e134e2c1bdc8b63c` 为准；G1/G2/E2E/Golden 四份产物已全部按该哈希重跑对齐（E2E 为 `data/e2e/report.json`，Golden 为 `data/golden/report.json`）。
 
 注意：Golden Query 标签为 `rule_seeded_unadjudicated`，HitRate@5 1.0 只作软件回归基线，不是推荐准确率或用户效果。
 
@@ -77,9 +76,9 @@ git describe --tags
 - `app/server.py`：标准库 HTTP API、同源/Host 校验、CSP、静态资源。
 - `web/`：原生响应式 H5，主地图为本地 vendor Leaflet + 高德栅格瓦片（GCJ-02），瓦片不可用时降级为相对位置示意；顶栏三个视图为「问一句 / 今晚找店 / 数据可视化」。
 - `data/candidates.json`：主应用数据源，2 片区、100 家候选店（A34/B63/C3）、20 家酒店、30 道菜、333 条证据、354 条关系（near_hotel 200 / located_in 100 / serves 30 / night_partner 24）；坐标为 GCJ-02，与高德底图一致；S-A162 标记 `duplicate_of=A04`，不进入地图与推荐。
-- `data/frozen.json`：保留的 2 片区 / 40 家合成演示种子，仅用于旧快照回归与对照。
+- `data/frozen.json`：保留的 2 片区 / 40 家合成演示种子，仅用于旧数据回归与对照。
 - `data/demo.json`：保留的 5 片区 / 22 店旧版演示种子，仅供单元测试与对照。
-- `data/golden/`：30 条 Golden Query、标签与评测报告（含 5 条已订酒店路线报告）；`data/dedupe/`：按当前快照重扫的 200m 重复候选（642 对，高风险 1 对 A04↔S-A162，中风险 0）与双签清单；`data/audit/`：**data-v3 旧快照**的 A34 全查 + B64 抽 13 审计（B 级展示店已重选，47 家样本中 12 家已不在当前快照，须重跑后才能引用为当前准确率）；`data/proxy_test/`：12 个代理画像的任务记录与用时（脚本 persona，非真人）。
+- `data/golden/`：30 条 Golden Query、标签与评测报告（含 5 条已订酒店路线报告）；`data/dedupe/`：按当前数据重扫的 200m 重复候选（642 对，高风险 1 对 A04↔S-A162，中风险 0）与双签清单；`data/audit/`：**旧数据**的 A34 全查 + B64 抽 13 审计（B 级展示店已重选，47 家样本中 12 家已不在当前数据，须重跑后才能引用为当前准确率）；`data/proxy_test/`：12 个代理画像的任务记录与用时（脚本 persona，非真人）。
 - `data/content_cards.json`：30 条内容终稿（老店故事 12 / 夜食路线 6 / 短视频脚本 6 / 用户投稿 6），每条带来源 URL / 证据 ID 与审核状态；`scripts/build_content_cards.py` 可复算，`/api/content-cards` 提供读取。
 - `data/e2e/report.json`：`scripts/e2e_check.py` 生成的三条查询全链路联调记录（地图 A/B 点位、排序、路线与数据版本）；`data/g2/g2_metrics.json`：`scripts/gate_g2.py` 的三视图 / 10 查询 / 20 酒店卡闸门结果。
 - `docs/G2闸门评审-2026-12-04.md`、`docs/报告初稿-2026-12-04.md`：G2 评审与四段式报告初稿（方法/数据卡/结果/局限）。
@@ -107,7 +106,7 @@ git describe --tags
 | 5 | 评测 / 测试报告 | `data/golden/report.json`、`data/e2e/report.json`、`data/g2/g2_metrics.json`、`docs/T32—T35` |
 | 6 | 数据卡 / 合规 | `docs/T35-合规清单与数据卡-2026-12-03.md`、`docs/报告初稿-2026-12-04.md` |
 | 7 | Agent 入口与 RAG 评测 | `POST /api/ask`、`app/assistant.py`、`app/rag.py`、`tests/test_assistant.py`、`tests/test_rag.py` |
-| 8 | 开源仓库 | 本 README、`docs/SCHEMA.md`、`../.github/workflows/ci.yml`、当前快照（历史 tag `data-v3`） |
+| 8 | 开源仓库 | 本 README、`docs/SCHEMA.md`、`../.github/workflows/ci.yml` |
 
 逐项核对结果与边界见 `docs/T44-交付清单核对-2026-12-04.md`。
 
@@ -167,13 +166,13 @@ python scripts/build_rag_index.py
 
 ## 5. 从演示到真实数据的门禁
 
-当前数据是公开采集快照，只用于软件功能、边界与接口演示。继续提升前必须：逐字段保存来源和采集日期；至少一次官方页面/电话核验；对跨午夜和节假日单独记录；独立复核10%；图片/文本授权；把真实来源 URL 和披露文案写入生产数据卡；运行 schema 校验、Golden Query 人工标签评测、数据审计与用户研究，才能把页面定位从“演示”改成“试点”。
+当前数据是公开采集结果，只用于软件功能、边界与接口演示。继续提升前必须：逐字段保存来源和采集日期；至少一次官方页面/电话核验；对跨午夜和节假日单独记录；独立复核10%；图片/文本授权；把真实来源 URL 和披露文案写入生产数据卡；运行 schema 校验、Golden Query 人工标签评测、数据审计与用户研究，才能把页面定位从“演示”改成“试点”。
 
 **验收口径（2026-12-21 明确）**：最终验收采用 [`docs/方案修订与分组.md`](docs/方案修订与分组.md) 的 MVP 修订版，不把原方案 §8 的「300—500 实体 / 800—1000 关系」作为硬标准。按修订后口径，当前数据集为 152 个实体（2 片区 + 20 酒店 + 100 候选店 + 30 道菜）、354 条关系、333 条证据，符合「不追实体总量、每条关系有来源或明确推导规则」的 MVP 要求。
 
-**闸门与定位**：G1「数据可用」与 G2「可演示」均已在当前快照上复评通过（见 `data/golden/g1_metrics.json`、`data/g2/g2_metrics.json`，与 `candidates.json` sha256 一致）；G3「验证通过」要求的 30 人真实任务测试与 100 份问卷**尚未执行**，因此当前交付只能定位为**可行性原型 / 内部演示**，不得表述为“验证通过”或“真实用户效果已验证”。CI 已补跑 G1/G2，但 CI 绿灯不代表 G3 达标。
+**闸门与定位**：G1「数据可用」与 G2「可演示」均已在当前数据上复评通过（见 `data/golden/g1_metrics.json`、`data/g2/g2_metrics.json`，与 `candidates.json` sha256 一致）；G3「验证通过」要求的 30 人真实任务测试与 100 份问卷**尚未执行**，因此当前交付只能定位为**可行性原型 / 内部演示**，不得表述为“验证通过”或“真实用户效果已验证”。CI 已补跑 G1/G2，但 CI 绿灯不代表 G3 达标。
 
-`data/audit/` 的准确率审计仍是 12-04 data-v3 快照的历史结果（其中 12 家 B 级样本已不在当前快照），在按当前数据重跑 `scripts/audit_data.py` 之前不得作为当前快照的字段准确率引用。
+`data/audit/` 的准确率审计仍是 12-04 旧数据的历史结果（其中 12 家 B 级样本已不在当前数据），在按当前数据重跑 `scripts/audit_data.py` 之前不得作为当前数据的字段准确率引用。
 
 仓库没有声称完成30人真实任务测试、100份问卷或真实CTR；这些是方案中的待执行研究，不是自动化测试结果。
 
@@ -186,5 +185,4 @@ python scripts/build_rag_index.py
 | Python 版本过低 | 需要 3.11+（已在 3.13 验证）；低版本会在类型/语法处报错。 |
 | 地图瓦片空白 | 高德瓦片不可用时自动降级为相对位置示意；推荐、路线与证据不受影响。 |
 | 数据哈希不一致 | 不要沿用旧指标；先确认 `git describe --tags` 与 `candidates.json` 哈希，再重跑 Golden、G1、G2。 |
-| `git checkout data-v3` 后看不到本文档 | `data-v3` 是 12-04 旧快照 tag；当前复现以 main 工作区快照（`4bfbbf4e…`）为准，两者以 `candidates.json` 哈希对齐。 |
 | RAG 没有索引 | 按 §4 重建；未建索引时 `/api/ask` 自动跳过语义召回，仍返回规则结果。 |

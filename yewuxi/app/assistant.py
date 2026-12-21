@@ -283,8 +283,8 @@ def parse_rules(text, data, base=None, baseline=None):
     `baseline` 是上一轮已经生效的槽位（多轮追问）：这句话没提到的槽位沿用它，
     而不是回落到 `data.defaults`——否则「便宜点」会把上一句的预算一起丢掉。
     """
-    # 主应用（real 快照）默认基准是当前真实时间，否则「现在/半小时后/明天」都会落在过去；
-    # demo/frozen 历史数据集保持各自 demo_at，避免破坏旧快照回归。
+    # 主应用（real 数据）默认基准是当前真实时间，否则「现在/半小时后/明天」都会落在过去；
+    # demo/frozen 历史数据集保持各自 demo_at，避免破坏旧数据回归。
     if base is None:
         base = datetime.now(TZ).replace(microsecond=0) if data.get('mode') == 'real' \
             else parse_at(data.get('demo_at') or DEMO_AT)
