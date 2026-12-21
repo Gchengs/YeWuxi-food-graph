@@ -109,13 +109,13 @@
       },
       "expected_empty": false,
       "returned_ids": [
-        "S-A119",
+        "S-A148",
         "S-A136"
       ],
       "empty_reason": null,
       "empty_kind": null,
-      "backtrack_ratio": 1.355,
-      "backtrack_penalty": 4.27,
+      "backtrack_ratio": 1.117,
+      "backtrack_penalty": 1.41,
       "hard_violations": [],
       "assertion_failures": [],
       "explanation_checks": 0,
@@ -178,7 +178,7 @@
   ],
   "data": {
     "path": "data\\candidates.json",
-    "sha256": "9893ea06fc2f90d353b494f1d996231aea75c5960eb5c310e61d319da440d60b",
+    "sha256": "4bfbbf4e0b1278429563749db34a40729c46f75b3626a9e7e134e2c1bdc8b63c",
     "schema_version": "2.0.0",
     "mode": "real",
     "shops": 100

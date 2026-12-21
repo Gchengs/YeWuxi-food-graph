@@ -1,12 +1,12 @@
 {
   "gate": "G1 数据可用",
-  "status": "fail",
-  "data_criteria_pass": false,
-  "reviewed_at": "2026-12-15T19:20:01+08:00",
+  "status": "pass",
+  "data_criteria_pass": true,
+  "reviewed_at": "2026-12-21T18:07:47+08:00",
   "as_of": "2026-12-05T22:30:00+08:00",
   "data": {
-    "path": "data\\candidates.json",
-    "sha256": "0f0a51bd5581ace947303dce12b720f3ebf4af6f6651029716ca0cf4b4a9a2a5",
+    "path": "data/candidates.json",
+    "sha256": "4bfbbf4e0b1278429563749db34a40729c46f75b3626a9e7e134e2c1bdc8b63c",
     "schema_version": "2.0.0",
     "mode": "real",
     "shops": 100,
@@ -16,48 +16,47 @@
     {
       "id": "G1-1",
       "name": "A 级完整率 ≥95%",
-      "actual": 0.9244,
-      "detail": "440/476 个字段有值（34 家 A 级 × 14 字段）",
-      "pass": false,
-      "caveat": "完整率不等于准确率；T12 中 75 项属性为推定 low，需电话/公开页复核后才算 verified。"
+      "actual": 1.0,
+      "detail": "476/476 个字段有值（34 家 A 级 × 14 字段）",
+      "pass": true,
+      "caveat": "完整率不等于准确率，需电话/公开页复核后才算 verified；其中 52 项四项属性为推定 low（见 data/a_level/attribute_summary.json）。"
     },
     {
       "id": "G1-2",
       "name": "22 点后营业证据 ≥90%",
       "actual": 1.0,
-      "detail": "14/14 家公示时段跨过 22:00 的 A 级店有新鲜 supports 证据",
+      "detail": "15/15 家公示时段跨过 22:00 的 A 级店有新鲜 supports 证据",
       "pass": true,
-      "caveat": "评审时刻 22:30（含 40 分钟用餐）真正可服务的仅 10 家；A 级全部 34/34 家都有新鲜营业证据，但“有证据”不等于“当晚营业”。"
+      "caveat": "评审时刻 22:30（含 40 分钟用餐）真正可服务的仅 9 家；A 级全部 34/34 家都有新鲜营业证据，但“有证据”不等于“当晚营业”。"
     }
   ],
   "blockers": [],
   "metrics": {
-    "late_hours_a_shops": 14,
-    "late_hours_with_valid_evidence": 14,
+    "late_hours_a_shops": 15,
+    "late_hours_with_valid_evidence": 15,
     "a_with_any_valid_hours_evidence": 34,
     "serviceable_at_as_of": [
       "S-B107",
       "S-A119",
+      "S-A128",
+      "S-A136",
       "S-B109",
       "S-A141",
       "S-A148",
       "S-A149",
-      "S-A156",
-      "S-A218",
-      "S-B206",
-      "S-B222"
+      "S-A156"
     ]
   },
   "dedupe": {
     "status": "signed_off",
     "high_risk": 1,
-    "medium_risk": 19,
-    "pairs_total": 1424,
+    "medium_risk": 0,
+    "pairs_total": 642,
     "signed_off": true
   },
   "data_switch": {
     "t62_done": true,
     "server_loads_frozen": false
   },
-  "decision": "数据指标未达标，按方案 G1 降级到 20 家 A 级并保留 2 片区。"
+  "decision": "G1 通过。"
 }

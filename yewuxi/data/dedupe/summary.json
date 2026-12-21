@@ -1,21 +1,21 @@
 {
   "status": "signed_off",
-  "generated_at": "2026-12-03T22:39:43+08:00",
+  "generated_at": "2026-12-21T12:50:26+08:00",
   "data": "data\\candidates.json",
-  "data_sha256": "b3ec39f5c9bd1e37431d2b06efc251ad0fc54cf486355d862b9628bf17b2cc18",
+  "data_sha256": "4bfbbf4e0b1278429563749db34a40729c46f75b3626a9e7e134e2c1bdc8b63c",
   "shops": 100,
   "scan_radius_m": 200.0,
-  "pairs_total": 1424,
+  "pairs_total": 642,
   "high_risk": 1,
-  "medium_risk": 19,
-  "low_risk": 1404,
+  "medium_risk": 0,
+  "low_risk": 641,
   "clean_ok": true,
   "clean_issue_count": 1,
   "hard_issue_count": 0,
   "signoff": {
     "reviewer_1": "执行人（自选）",
     "reviewer_2": "复核人（自选）",
-    "signed_at": "2026-12-03"
+    "signed_at": "2026-12-21"
   },
   "note": "执行/复核签字完成；高风险对已逻辑合并并保留旧 ID 映射，中风险对保留独立。"
 }

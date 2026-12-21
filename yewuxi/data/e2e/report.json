@@ -1,8 +1,8 @@
 {
-  "generated_at": "2026-12-20T13:42:55+08:00",
+  "generated_at": "2026-12-21T12:50:53+08:00",
   "dataset": "data/candidates.json",
   "schema_version": "2.0.0",
-  "dataset_sha256": "87611ec5a5161241af22474c738adf99f5b04c9c3bd7bd846035eca3783daf90",
+  "dataset_sha256": "4bfbbf4e0b1278429563749db34a40729c46f75b3626a9e7e134e2c1bdc8b63c",
   "scenario_count": 3,
   "checks": [
     {
@@ -69,7 +69,7 @@
         "limit": "50",
         "duration": "120"
       },
-      "recommendation_total": 5,
+      "recommendation_total": 6,
       "top5": [
         {
           "id": "S-A156",
@@ -82,19 +82,19 @@
           "score": 55.02
         },
         {
+          "id": "S-A136",
+          "name": "97LIVE HOUSE旗舰店",
+          "score": 52.11
+        },
+        {
+          "id": "S-A128",
+          "name": "路边摊串烧酒场炭炉鸡煲",
+          "score": 49.55
+        },
+        {
           "id": "S-A148",
           "name": "COMMUNE幻师(南长街店)",
           "score": 48.08
-        },
-        {
-          "id": "S-A149",
-          "name": "方文泉鲜活牛肉店·夜宵",
-          "score": 44.92
-        },
-        {
-          "id": "S-A218",
-          "name": "阿福茶馆",
-          "score": 40.17
         }
       ],
       "route": {
@@ -193,6 +193,70 @@
           "passed": true
         },
         {
+          "check": "S-A136 存在于候选数据集",
+          "passed": true
+        },
+        {
+          "check": "S-A136 为 A 级",
+          "passed": true
+        },
+        {
+          "check": "S-A136 非重复门店",
+          "passed": true
+        },
+        {
+          "check": "S-A136 未超预算",
+          "passed": true
+        },
+        {
+          "check": "S-A136 未超步行上限",
+          "passed": true
+        },
+        {
+          "check": "S-A136 带营业证据",
+          "passed": true
+        },
+        {
+          "check": "S-A136 带字段级推荐理由",
+          "passed": true
+        },
+        {
+          "check": "S-A136 未泄露内部字段",
+          "passed": true
+        },
+        {
+          "check": "S-A128 存在于候选数据集",
+          "passed": true
+        },
+        {
+          "check": "S-A128 为 A 级",
+          "passed": true
+        },
+        {
+          "check": "S-A128 非重复门店",
+          "passed": true
+        },
+        {
+          "check": "S-A128 未超预算",
+          "passed": true
+        },
+        {
+          "check": "S-A128 未超步行上限",
+          "passed": true
+        },
+        {
+          "check": "S-A128 带营业证据",
+          "passed": true
+        },
+        {
+          "check": "S-A128 带字段级推荐理由",
+          "passed": true
+        },
+        {
+          "check": "S-A128 未泄露内部字段",
+          "passed": true
+        },
+        {
           "check": "S-A148 存在于候选数据集",
           "passed": true
         },
@@ -254,38 +318,6 @@
         },
         {
           "check": "S-A149 未泄露内部字段",
-          "passed": true
-        },
-        {
-          "check": "S-A218 存在于候选数据集",
-          "passed": true
-        },
-        {
-          "check": "S-A218 为 A 级",
-          "passed": true
-        },
-        {
-          "check": "S-A218 非重复门店",
-          "passed": true
-        },
-        {
-          "check": "S-A218 未超预算",
-          "passed": true
-        },
-        {
-          "check": "S-A218 未超步行上限",
-          "passed": true
-        },
-        {
-          "check": "S-A218 带营业证据",
-          "passed": true
-        },
-        {
-          "check": "S-A218 带字段级推荐理由",
-          "passed": true
-        },
-        {
-          "check": "S-A218 未泄露内部字段",
           "passed": true
         },
         {
@@ -370,17 +402,12 @@
         "limit": "50",
         "duration": "120"
       },
-      "recommendation_total": 3,
+      "recommendation_total": 2,
       "top5": [
         {
           "id": "S-B109",
           "name": "欢喜巷·龙虾·醉蟹(欢喜巷总店)",
           "score": 73.95
-        },
-        {
-          "id": "S-B206",
-          "name": "地锅三国地锅鸡(八佰伴店)",
-          "score": 59.39
         },
         {
           "id": "S-B107",
@@ -392,11 +419,10 @@
         "stops": [
           "无锡苏宁银河国际酒店（原苏宁凯悦）",
           "欢喜巷·龙虾·醉蟹(欢喜巷总店)",
-          "地锅三国地锅鸡(八佰伴店)",
           "无锡苏宁银河国际酒店（原苏宁凯悦）"
         ],
-        "total_minutes": 99,
-        "estimated_cost": 80.0
+        "total_minutes": 54,
+        "estimated_cost": 27.0
       },
       "checks": [
         {
@@ -453,42 +479,6 @@
         },
         {
           "check": "S-B109 未泄露内部字段",
-          "passed": true
-        },
-        {
-          "check": "S-B206 存在于候选数据集",
-          "passed": true
-        },
-        {
-          "check": "S-B206 为 A 级",
-          "passed": true
-        },
-        {
-          "check": "S-B206 非重复门店",
-          "passed": true
-        },
-        {
-          "check": "S-B206 未超预算",
-          "passed": true
-        },
-        {
-          "check": "S-B206 未超步行上限",
-          "passed": true
-        },
-        {
-          "check": "S-B206 属于所选片区",
-          "passed": true
-        },
-        {
-          "check": "S-B206 带营业证据",
-          "passed": true
-        },
-        {
-          "check": "S-B206 带字段级推荐理由",
-          "passed": true
-        },
-        {
-          "check": "S-B206 未泄露内部字段",
           "passed": true
         },
         {
@@ -576,14 +566,6 @@
           "passed": true
         },
         {
-          "check": "路线 S-B206 为 A 级",
-          "passed": true
-        },
-        {
-          "check": "路线 S-B206 单段步行未超限",
-          "passed": true
-        },
-        {
           "check": "路线总时长未超预算",
           "passed": true
         },
@@ -609,22 +591,28 @@
         "limit": "50",
         "duration": "120"
       },
-      "recommendation_total": 1,
+      "recommendation_total": 2,
       "top5": [
         {
           "id": "A01",
           "name": "新万鑫银丝面·蟹宴馆（南长街店）",
           "score": 88.89
+        },
+        {
+          "id": "A04",
+          "name": "清名桥面馆（南长街店）",
+          "score": 57.89
         }
       ],
       "route": {
         "stops": [
           "无锡南长街太湖广场亚朵S酒店",
+          "清名桥面馆（南长街店）",
           "新万鑫银丝面·蟹宴馆（南长街店）",
           "无锡南长街太湖广场亚朵S酒店"
         ],
-        "total_minutes": 44,
-        "estimated_cost": 44
+        "total_minutes": 102,
+        "estimated_cost": 77
       },
       "checks": [
         {
@@ -684,6 +672,42 @@
           "passed": true
         },
         {
+          "check": "A04 存在于候选数据集",
+          "passed": true
+        },
+        {
+          "check": "A04 为 A 级",
+          "passed": true
+        },
+        {
+          "check": "A04 非重复门店",
+          "passed": true
+        },
+        {
+          "check": "A04 未超预算",
+          "passed": true
+        },
+        {
+          "check": "A04 未超步行上限",
+          "passed": true
+        },
+        {
+          "check": "A04 类别匹配",
+          "passed": true
+        },
+        {
+          "check": "A04 带营业证据",
+          "passed": true
+        },
+        {
+          "check": "A04 带字段级推荐理由",
+          "passed": true
+        },
+        {
+          "check": "A04 未泄露内部字段",
+          "passed": true
+        },
+        {
           "check": "推荐按综合分降序",
           "passed": true
         },
@@ -721,6 +745,14 @@
         },
         {
           "check": "路线回到所选酒店",
+          "passed": true
+        },
+        {
+          "check": "路线 A04 为 A 级",
+          "passed": true
+        },
+        {
+          "check": "路线 A04 单段步行未超限",
           "passed": true
         },
         {

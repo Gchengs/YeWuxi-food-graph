@@ -475,7 +475,7 @@
       "lat": 31.555299,
       "category": "面食",
       "avg_price": 33,
-      "data_level": "B",
+      "data_level": "A",
       "hours_label": "每日 07:00—13:30、16:30—20:30（平台快照，非实时）",
       "signature_dishes": [
         "什锦两面黄",
@@ -786,7 +786,7 @@
       "lat": 31.556887,
       "category": "餐饮相关",
       "avg_price": 47.0,
-      "data_level": "B",
+      "data_level": "A",
       "hours_label": "公示时段见 hours（高德快照，非实时）",
       "signature_dishes": [
         "面馆"
@@ -1010,7 +1010,7 @@
       "lat": 31.557468,
       "category": "餐饮相关",
       "avg_price": 184.0,
-      "data_level": "B",
+      "data_level": "A",
       "hours_label": "09:00—13:00，16:00—21:00（高德快照，非实时）",
       "signature_dishes": [
         "江浙菜"
@@ -1070,7 +1070,7 @@
       "lat": 31.557813,
       "category": "中餐厅",
       "avg_price": 76.0,
-      "data_level": "B",
+      "data_level": "A",
       "hours_label": "11:00—13:30，17:00—21:00（高德快照，非实时）",
       "signature_dishes": [
         "无锡菜"
@@ -1132,7 +1132,7 @@
       "lat": 31.557437,
       "category": "茶艺馆",
       "avg_price": 79.0,
-      "data_level": "B",
+      "data_level": "A",
       "hours_label": "公示时段见 hours（高德快照，非实时）",
       "signature_dishes": [
         "茶座"
@@ -1226,7 +1226,7 @@
       "lat": 31.558076,
       "category": "餐饮相关",
       "avg_price": 52.0,
-      "data_level": "B",
+      "data_level": "A",
       "hours_label": "公示时段见 hours（高德快照，非实时）",
       "signature_dishes": [
         "日本料理"
@@ -1273,7 +1273,7 @@
       "lat": 31.55796,
       "category": "火锅店",
       "avg_price": 104.0,
-      "data_level": "B",
+      "data_level": "A",
       "hours_label": "11:00—14:00，16:00—23:00（高德快照，非实时）",
       "signature_dishes": [
         "重庆火锅"
@@ -1335,7 +1335,7 @@
       "lat": 31.557576,
       "category": "中餐厅",
       "avg_price": 74.0,
-      "data_level": "B",
+      "data_level": "A",
       "hours_label": "公示时段见 hours（高德快照，非实时）",
       "signature_dishes": [
         "中餐"
@@ -1628,7 +1628,7 @@
       "lat": 31.558088,
       "category": "餐饮相关",
       "avg_price": 105.0,
-      "data_level": "B",
+      "data_level": "A",
       "hours_label": "公示时段见 hours（高德快照，非实时）",
       "signature_dishes": [
         "livehouse"
@@ -2855,7 +2855,7 @@
       "lat": 31.559121,
       "category": "火锅店",
       "avg_price": 89.0,
-      "data_level": "A",
+      "data_level": "B",
       "hours_label": "公示时段见 hours（高德快照，非实时）",
       "signature_dishes": [
         "火锅"
@@ -3230,7 +3230,7 @@
       "lat": 31.559292,
       "category": "茶艺馆",
       "avg_price": 89.0,
-      "data_level": "A",
+      "data_level": "B",
       "hours_label": "公示时段见 hours（高德快照，非实时）",
       "signature_dishes": [
         "餐饮服务,茶艺馆,茶艺馆"
@@ -3511,7 +3511,7 @@
       "lat": 31.571767,
       "category": "中餐厅",
       "avg_price": 53.0,
-      "data_level": "A",
+      "data_level": "B",
       "hours_label": "公示时段见 hours（高德快照，非实时）",
       "signature_dishes": [
         "中餐"
@@ -3552,7 +3552,7 @@
       "lat": 31.573363,
       "category": "餐饮相关",
       "avg_price": 60.0,
-      "data_level": "A",
+      "data_level": "B",
       "hours_label": "公示时段见 hours（高德快照，非实时）",
       "signature_dishes": [
         "餐饮服务,餐饮相关场所,餐饮相关"
@@ -3749,7 +3749,7 @@
       "lat": 31.572241,
       "category": "福建菜",
       "avg_price": 127.0,
-      "data_level": "A",
+      "data_level": "B",
       "hours_label": "公示时段见 hours（高德快照，非实时）",
       "signature_dishes": [
         "中餐"
@@ -3790,7 +3790,7 @@
       "lat": 31.570561,
       "category": "餐饮相关",
       "avg_price": 105.0,
-      "data_level": "A",
+      "data_level": "B",
       "hours_label": "公示时段见 hours（高德快照，非实时）",
       "signature_dishes": [
         "鸡肉"
@@ -3997,7 +3997,7 @@
       "lat": 31.57522,
       "category": "火锅店",
       "avg_price": 658.0,
-      "data_level": "A",
+      "data_level": "B",
       "hours_label": "公示时段见 hours（高德快照，非实时）",
       "signature_dishes": [
         "海鲜火锅"
@@ -4120,7 +4120,7 @@
       "lat": 31.575182,
       "category": "中餐厅",
       "avg_price": 221.0,
-      "data_level": "A",
+      "data_level": "B",
       "hours_label": "公示时段见 hours（高德快照，非实时）",
       "signature_dishes": [
         "粤菜"
@@ -4202,7 +4202,7 @@
       "lat": 31.573762,
       "category": "茶艺馆",
       "avg_price": 154.0,
-      "data_level": "A",
+      "data_level": "B",
       "hours_label": "公示时段见 hours（高德快照，非实时）",
       "signature_dishes": [
         "头疗"

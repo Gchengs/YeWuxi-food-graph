@@ -1,14 +1,16 @@
 {
   "gate": "G2 可演示",
   "status": "pass",
-  "reviewed_at": "2026-12-04T19:23:17+08:00",
+  "reviewed_at": "2026-12-21T18:07:48+08:00",
   "data": {
     "path": "data/candidates.json",
-    "sha256": "9893ea06fc2f90d353b494f1d996231aea75c5960eb5c310e61d319da440d60b",
+    "sha256": "4bfbbf4e0b1278429563749db34a40729c46f75b3626a9e7e134e2c1bdc8b63c",
     "schema_version": "2.0.0",
     "mode": "real",
     "shops": 100,
-    "a_shops": 34
+    "a_shops": 34,
+    "b_shops": 63,
+    "c_shops": 3
   },
   "g1_status": "pass",
   "checks": [
@@ -16,37 +18,37 @@
       "id": "G2-0",
       "name": "G1 已通过且数据哈希一致",
       "pass": true,
-      "detail": "G1 status=pass；G1 sha256=9893ea06fc2f，当前 sha256=9893ea06fc2f"
+      "detail": "G1 status=pass；G1 sha256=4bfbbf4e0b12，当前 sha256=4bfbbf4e0b12"
     },
     {
       "id": "G2-1",
-      "name": "三个页面 tab 与 panel 均可由服务端返回",
+      "name": "三个视图按钮与对应 panel 均可由服务端返回",
       "pass": true,
-      "detail": "缺失：无；首页 16382 字节"
+      "detail": "缺失：无；首页 27883 字节"
     },
     {
       "id": "G2-1-/app.js",
       "name": "/app.js 可加载",
       "pass": true,
-      "detail": "16898 字节"
+      "detail": "49645 字节"
     },
     {
       "id": "G2-1-/js/render.js",
       "name": "/js/render.js 可加载",
       "pass": true,
-      "detail": "27855 字节"
+      "detail": "22493 字节"
     },
     {
       "id": "G2-1-/js/map.js",
       "name": "/js/map.js 可加载",
       "pass": true,
-      "detail": "14748 字节"
+      "detail": "22190 字节"
     },
     {
       "id": "G2-1-/styles.css",
       "name": "/styles.css 可加载",
       "pass": true,
-      "detail": "53849 字节"
+      "detail": "125346 字节"
     },
     {
       "id": "G2-2-H01 夜宵默认",
@@ -130,13 +132,13 @@
       "id": "G2-5",
       "name": "E2E 报告通过且数据版本一致",
       "pass": true,
-      "detail": "E2E passed=True；场景 3；E2E sha256=9893ea06fc2f"
+      "detail": "E2E passed=True；场景 3；E2E sha256=4bfbbf4e0b12"
     },
     {
       "id": "G2-6",
-      "name": "数据集 100 店 / A34-B64-C2 / schema 2.0.0",
+      "name": "数据集 100 店 / A34-B63-C3 / schema 2.0.0",
       "pass": true,
-      "detail": "100 店；schema 2.0.0；mode real"
+      "detail": "100 店；A34-B63-C3；schema 2.0.0；mode real"
     }
   ],
   "queries": [
@@ -192,7 +194,7 @@
     }
   ],
   "limitations": [
-    "三个页面为 H5 单页 tab，闸门验证服务端返回的 tab/panel 与静态资源，不是人工点击验收。",
+    "三个页面为 H5 顶栏三视图（问一句/今晚找店/数据可视化），闸门验证服务端返回的视图/panel 与静态资源，不是人工点击验收。",
     "10 条查询是固定回归查询，不等于真实用户任务测试。",
     "酒店卡 20 张来自 candidates 的 booking_url，未做实时房态核验。"
   ],

@@ -1,7 +1,7 @@
 {
   "name": "已订酒店锚点路线 Golden Query 5 条",
-  "version": "1.0.0",
-  "data_tag": "data-v3",
+  "version": "1.0.1",
+  "data_tag": "data-v4",
   "as_of": "2026-12-05T22:30:00+08:00",
   "label_status": "anchor_route_regression_unadjudicated",
   "label_note": "与 data/golden/queries.json 共用 scripts/eval_golden.py，单独成组。5 条都要求起终点为已订酒店、总价与总时长可对账、停靠点通过闭店与营业证据复核、且路线带字段级解释；不计算 HitRate/NDCG，标签只作软件回归基线。",

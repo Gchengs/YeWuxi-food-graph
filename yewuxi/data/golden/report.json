@@ -11,13 +11,13 @@
     "denominator": 13
   },
   "ndcg_at_5": {
-    "value": 0.9322,
+    "value": 0.9961,
     "queries": 13
   },
   "hard_constraint_violation_rate": {
     "value": 0.0,
     "violations": 0,
-    "returned_items": 33
+    "returned_items": 39
   },
   "empty_answer_accuracy": {
     "value": 1.0,
@@ -26,8 +26,8 @@
   },
   "explanation_assertion_rate": {
     "value": 1.0,
-    "passed": 198,
-    "checks": 198,
+    "passed": 234,
+    "checks": 234,
     "note": "机器可核验断言（步行/价格/招牌/证据条数/到店时刻/非导航），不等同人工解释正确率。"
   },
   "route_pass_rate": {
@@ -57,10 +57,11 @@
       "returned_ids": [
         "S-A156",
         "S-A119",
+        "S-A136",
         "S-A141",
+        "S-A128",
         "S-A148",
-        "S-A149",
-        "S-A218"
+        "S-A149"
       ],
       "empty_reason": null,
       "hit_at_5": true,
@@ -77,8 +78,8 @@
       "empty_correct": true,
       "hard_violations": [],
       "assertion_failures": [],
-      "explanation_checks": 36,
-      "explanation_passed": 36,
+      "explanation_checks": 42,
+      "explanation_passed": 42,
       "passed": true
     },
     {
@@ -95,7 +96,7 @@
       },
       "expected_empty": true,
       "returned_ids": [],
-      "empty_reason": "没有符合全部条件的店铺（主要排除原因：类别不符，33 家）；该片区没有所选品类的 A 级店；可换品类或不限品类。",
+      "empty_reason": "没有符合全部条件的店铺（主要排除原因：类别不符，32 家）；该片区没有所选品类的 A 级店；可换品类或不限品类。",
       "hit_at_5": null,
       "ndcg_at_5": null,
       "relevant_ids": [],
@@ -208,7 +209,7 @@
       },
       "expected_empty": true,
       "returned_ids": [],
-      "empty_reason": "没有符合全部条件的店铺（主要排除原因：步行时间超限，32 家）；附近步行范围内没有符合项；可放宽步行分钟或更换酒店。",
+      "empty_reason": "没有符合全部条件的店铺（主要排除原因：步行时间超限，34 家）；附近步行范围内没有符合项；可放宽步行分钟或更换酒店。",
       "hit_at_5": null,
       "ndcg_at_5": null,
       "relevant_ids": [],
@@ -234,11 +235,13 @@
       "expected_empty": false,
       "returned_ids": [
         "S-A156",
-        "S-A119"
+        "S-A119",
+        "S-A136",
+        "S-A128"
       ],
       "empty_reason": null,
       "hit_at_5": true,
-      "ndcg_at_5": 0.7611,
+      "ndcg_at_5": 1.0,
       "relevant_ids": [
         "S-A156",
         "S-A136",
@@ -248,8 +251,8 @@
       "empty_correct": true,
       "hard_violations": [],
       "assertion_failures": [],
-      "explanation_checks": 12,
-      "explanation_passed": 12,
+      "explanation_checks": 24,
+      "explanation_passed": 24,
       "passed": true
     },
     {
@@ -266,11 +269,12 @@
       },
       "expected_empty": false,
       "returned_ids": [
-        "A01"
+        "A01",
+        "A04"
       ],
       "empty_reason": null,
       "hit_at_5": true,
-      "ndcg_at_5": 0.7872,
+      "ndcg_at_5": 1.0,
       "relevant_ids": [
         "A01",
         "A04"
@@ -278,8 +282,8 @@
       "empty_correct": true,
       "hard_violations": [],
       "assertion_failures": [],
-      "explanation_checks": 6,
-      "explanation_passed": 6,
+      "explanation_checks": 12,
+      "explanation_passed": 12,
       "passed": true
     },
     {
@@ -298,11 +302,11 @@
       "returned_ids": [
         "S-A156",
         "S-A119",
-        "S-A149"
+        "S-A128"
       ],
       "empty_reason": null,
       "hit_at_5": true,
-      "ndcg_at_5": 0.8557,
+      "ndcg_at_5": 1.0,
       "relevant_ids": [
         "S-A156",
         "S-A119",
@@ -356,11 +360,12 @@
       "expected_empty": false,
       "returned_ids": [
         "S-A119",
+        "S-A136",
         "S-A148"
       ],
       "empty_reason": null,
       "hit_at_5": true,
-      "ndcg_at_5": 0.7654,
+      "ndcg_at_5": 1.0,
       "relevant_ids": [
         "S-A136",
         "S-A119",
@@ -369,8 +374,8 @@
       "empty_correct": true,
       "hard_violations": [],
       "assertion_failures": [],
-      "explanation_checks": 12,
-      "explanation_passed": 12,
+      "explanation_checks": 18,
+      "explanation_passed": 18,
       "passed": true
     },
     {
@@ -493,10 +498,11 @@
       "returned_ids": [
         "S-A156",
         "S-A119",
+        "S-A136",
         "S-A141",
+        "S-A128",
         "S-A148",
-        "S-A149",
-        "S-A218"
+        "S-A149"
       ],
       "empty_reason": null,
       "hit_at_5": true,
@@ -513,8 +519,8 @@
       "empty_correct": true,
       "hard_violations": [],
       "assertion_failures": [],
-      "explanation_checks": 36,
-      "explanation_passed": 36,
+      "explanation_checks": 42,
+      "explanation_passed": 42,
       "passed": true
     },
     {
@@ -585,7 +591,7 @@
       },
       "expected_empty": true,
       "returned_ids": [],
-      "empty_reason": "没有符合全部条件的店铺（主要排除原因：类别不符，33 家）；该片区没有所选品类的 A 级店；可换品类或不限品类。",
+      "empty_reason": "没有符合全部条件的店铺（主要排除原因：类别不符，32 家）；该片区没有所选品类的 A 级店；可换品类或不限品类。",
       "hit_at_5": null,
       "ndcg_at_5": null,
       "relevant_ids": [],
@@ -694,7 +700,7 @@
       },
       "expected_empty": true,
       "returned_ids": [],
-      "empty_reason": "没有符合全部条件的店铺（主要排除原因：步行时间超限，15 家）；附近步行范围内没有符合项；可放宽步行分钟或更换酒店。",
+      "empty_reason": "没有符合全部条件的店铺（主要排除原因：到店或用餐时段不营业，18 家）；该时段可完成用餐的店不足；可提前或延后到店时间。",
       "hit_at_5": null,
       "ndcg_at_5": null,
       "relevant_ids": [],
@@ -718,7 +724,7 @@
       },
       "expected_empty": true,
       "returned_ids": [],
-      "empty_reason": "没有符合全部条件的店铺（主要排除原因：步行时间超限，15 家）；附近步行范围内没有符合项；可放宽步行分钟或更换酒店。",
+      "empty_reason": "没有符合全部条件的店铺（主要排除原因：到店或用餐时段不营业，16 家）；该时段可完成用餐的店不足；可提前或延后到店时间。",
       "hit_at_5": null,
       "ndcg_at_5": null,
       "relevant_ids": [],
@@ -768,7 +774,7 @@
       },
       "expected_empty": true,
       "returned_ids": [],
-      "empty_reason": "没有符合全部条件的店铺（主要排除原因：片区不符，19 家）；该片区没有符合条件的店；可切换片区或不限片区。",
+      "empty_reason": "没有符合全部条件的店铺（主要排除原因：片区不符，26 家）；该片区没有符合条件的店；可切换片区或不限片区。",
       "hit_at_5": null,
       "ndcg_at_5": null,
       "relevant_ids": [],
@@ -885,7 +891,7 @@
   ],
   "data": {
     "path": "data\\candidates.json",
-    "sha256": "87611ec5a5161241af22474c738adf99f5b04c9c3bd7bd846035eca3783daf90",
+    "sha256": "4bfbbf4e0b1278429563749db34a40729c46f75b3626a9e7e134e2c1bdc8b63c",
     "schema_version": "2.0.0",
     "mode": "real",
     "shops": 100
@@ -893,6 +899,6 @@
   "query_file": "data\\golden\\queries.json",
   "label_file": "data\\golden\\labels.csv",
   "label_status": "rule_seeded_unadjudicated",
-  "label_note": "标签按查询意图直接从店铺字段推导（品类/名称/价格/营业时段/属性/证据），未使用系统 top5 反推；v3 已按 A01 营业时段修正与 9 家补时段重标，Q02/Q06/Q18 改为空态；2026-12-05 数据按口碑阶梯重新定级（A34/B63/C3，9 家升 A、9 家降级），Q27 改用 A03 的证据失效窗口并加 11:00 反例，Q28 改用当前唯一的同名跨级对 A03/S-A211；仍未完成两名独立标注员签字与第三人裁决，因此 HitRate/NDCG 只作软件回归基线，不作为真实推荐效果结论。",
+  "label_note": "标签按查询意图直接从店铺字段推导（品类/名称/价格/营业时段/属性/证据），未使用系统 top5 反推；v3 已按 A01 营业时段修正与 9 家补时段重标，Q02/Q06/Q18 改为空态；2026-12-21 修正定级口径：A 级只从 14 个核心字段全部有值的店铺中产生，恢复 12-03 的 34 家完整 A 级集合（A34/B63/C3），9 家缺属性店仅进 B；Q27 改用 A03 的证据失效窗口并加 11:00 反例，Q28 改用当前唯一的同名跨级对 A03/S-A211；仍未完成两名独立标注员签字与第三人裁决，因此 HitRate/NDCG 只作软件回归基线，不作为真实推荐效果结论。",
   "as_of": "2026-12-05T22:30:00+08:00"
 }
