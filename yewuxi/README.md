@@ -2,7 +2,7 @@
 
 > 一个可审计、可解释、可降级的夜食关系图谱演示。主应用使用 2026-12-05 采集的真实候选快照（100 店 / A34-B63-C3，333 条证据 / 354 条关系），但不代表实时营业、价格、导航或预订承诺。
 >
-> **复现基线**：当前数据（2026-12-05 采集，2026-12-21 复评）· schema 2.0.0 · `data/candidates.json` sha256 `4bfbbf4e0b1278429563749db34a40729c46f75b3626a9e7e134e2c1bdc8b63c`。下文命令均在 `yewuxi/` 下执行；换了数据就要重跑 Golden Query 与 G1/G2，不能拿旧指标对新数据。
+> **复现基线**：当前数据（2026-12-05 采集，2026-12-26 复评）· schema 2.0.0 · `data/candidates.json` sha256 `97e2d65f46cae2cbace5e72738b7aa2bad2c5d2ab89f3979da45345795419a57`。下文命令均在 `yewuxi/` 下执行；换了数据就要重跑 Golden Query 与 G1/G2，不能拿旧指标对新数据。
 >
 > **定级修复（2026-12-21）**：`promote_level.py` 改为「A 级只从 14 个核心字段全部有值的店铺中产生」，9 家缺属性店仅进 B，恢复 12-03 已核验的 34 家完整 A 级（清名桥 26 + 崇安寺 8），A 级完整率回到 476/476。
 
@@ -39,29 +39,29 @@ python scripts/eval_golden.py --strict --out data/golden/report.json
 python scripts/gate_g1.py --as-of 2026-12-05T22:30:00+08:00
 ```
 
-预期输出（当前数据，2026-12-21 复评）：
+预期输出（当前数据，2026-12-26 复评）：
 
 | 命令 | 预期 |
 |---|---|
 | `validate_data.py` | `VALID: areas=2, hotels=20, shops=100, dishes=30, evidence=333, relations=354` |
 | `eval_golden.py --strict` | HitRate@5 `1.0 (13/13)`；NDCG@5 `0.9961`；硬约束 `0/39`；空态 `14/14`；路线 `3/3`；解释断言 `234/234` |
 | `gate_g1.py --as-of 2026-12-05T22:30:00+08:00` | `G1 状态：pass`；A 级完整率 `476/476`（34 家 × 14 字段）；22 点后营业证据 `15/15`；22:30 真正可服务 9 家 |
-| `unittest discover -s tests` | `Ran 255 tests ... OK` |
+| `unittest discover -s tests` | `Ran 283 tests ... OK` |
 | `gate_g2.py` | `G2 状态：pass（21/21 项通过）` |
 
-**当前闸门状态（2026-12-21 复评，与当前数据哈希一致）**：
+**当前闸门状态（2026-12-26 复评，与当前数据哈希一致）**：
 
 | 闸门 | 状态 | 关键结果 | 产物与数据哈希 |
 |---|---|---|---|
-| G1 数据可用 | **pass** | A 级完整率 476/476（100%）；22 点后营业证据 15/15（100%）；22:30 真正可服务 9 家 | `data/golden/g1_metrics.json`；`status=pass`；sha256 `4bfbbf4e0b1278429563749db34a40729c46f75b3626a9e7e134e2c1bdc8b63c` |
-| G2 可演示 | **pass** | 21/21 项通过：三视图、10 查询、20 酒店卡、2 路线、版本一致 | `data/g2/g2_metrics.json`；`status=pass`；sha256 `4bfbbf4e0b1278429563749db34a40729c46f75b3626a9e7e134e2c1bdc8b63c` |
+| G1 数据可用 | **pass** | A 级完整率 476/476（100%）；22 点后营业证据 15/15（100%）；22:30 真正可服务 9 家 | `data/golden/g1_metrics.json`；`status=pass`；sha256 `97e2d65f46cae2cbace5e72738b7aa2bad2c5d2ab89f3979da45345795419a57` |
+| G2 可演示 | **pass** | 21/21 项通过：三视图、10 查询、20 酒店卡、2 路线、版本一致 | `data/g2/g2_metrics.json`；`status=pass`；sha256 `97e2d65f46cae2cbace5e72738b7aa2bad2c5d2ab89f3979da45345795419a57` |
 | G3 验证 | **未执行** | 30 人任务测试与 100 份问卷未做；交付定位为可行性原型/内部演示，不得写“验证通过” | 不在 CI 内 |
 
-数据哈希核对（应以上述 sha256 开头）：
+数据哈希核对（应以上述 sha256 开头，并核对当前提交）：
 
 ```powershell
 (Get-FileHash data/candidates.json -Algorithm SHA256).Hash.ToLower()
-git describe --tags
+git rev-parse HEAD
 ```
 
 
@@ -83,13 +83,14 @@ git describe --tags
 - `data/e2e/report.json`：`scripts/e2e_check.py` 生成的三条查询全链路联调记录（地图 A/B 点位、排序、路线与数据版本）；`data/g2/g2_metrics.json`：`scripts/gate_g2.py` 的三视图 / 10 查询 / 20 酒店卡闸门结果。
 - `docs/G2闸门评审-2026-12-04.md`、`docs/报告初稿-2026-12-04.md`：G2 评审与四段式报告初稿（方法/数据卡/结果/局限）。
 - `docs/T44-交付清单核对-2026-12-04.md`、`docs/T45-答辩稿与演示脚本-2026-12-04.md`：8 项交付物逐项核对与 5 分钟答辩/演示脚本。
-- `tests/`：数据契约、SQLite原子性、推荐边界、HTTP契约、坐标转换、top10 快照、Golden Query、去重与内容卡共 255 项自动化测试（2026-12-21 实测 `discover` 计数；历史文档里的 129 / 141 / 244 是各自日期下的快照，未回改）。
+- `tests/`：数据契约、SQLite原子性、推荐边界、HTTP契约、坐标转换、top10 快照、Golden Query、去重、内容卡、离线检查、流水线脚本、星期迁移与问卷工具共 290 项自动化测试（2026-12-26 实测 `discover` 计数；历史文档里的 129 / 141 / 244 / 255 / 283 是各自日期下的快照，未回改）。
 - `docs/SCHEMA.md`：6 张业务表、全部枚举与变更政策的冻结文档（v2.0.0）。
 - `docs/CONTRACT.md`：前后端接口冻结契约。
 - `docs/方案修订与分组.md`、`docs/数据采集与验收.md`：方案审查、分组、数据生产门禁。
 - `docs/待实现-选点半径排名.md`：地图选点 / 6 km 半径排名 / 20 km 热力重心圆的规格与代价评估，**未实现**，动工前需确认。
 - `docs/需求调研报告/`：外部提交的需求调研（n=42，PDF/DOCX/原始 XLSX）与 `对照现有实现-2026-12-08.md`；含样本边界，数字只用于方向判断。
 - `scripts/coverage_report.py`：按调研 P0 口径测算「酒店 800 米内 A 级店数 / 含 30 元预算」，只读，复用 `app/geo`。
+- `scripts/migrate_weekday.py`、`docs/数据迁移-星期编号-2026-12-26.md`：`hours.days` 旧 JS 口径→Python weekday 的可复算迁移脚本与 10 家店明细；旧 dump 回灌前先跑它。
 - `docs/reference/`：外部提交的留档（`旅途图谱原型-留档-2026-11-30.md`、`v2-content-delivery/`），只记录取舍与可复用部分，不含可执行代码。
 - `tools/survey/`：独立问卷调研系统（端口 3000，纯标准库），用于 §5 的用户研究前置条件；与主应用两个进程，互不引用。
 - `../.github/workflows/ci.yml`（仓库根目录）：push / PR 跑数据契约、单元测试、前端契约、密钥扫描、全链路联调、G1/G2 闸门与 NLU 回归；G3 为人工研究，不在 CI 内，CI 绿灯不等于 G3 通过。
@@ -118,14 +119,14 @@ git describe --tags
 4. 距离字段分成直线距离与步行估算：演示用直线×1.3、70米/分钟向上取整，明确“非导航”。路线包含回酒店、预计用餐时长与全程预算，不硬凑3—5个点。
 5. 排序版本固定为 `quality .36 / distance .10 / value .20 / heritage .16 / night .10 / hotel .08`（`app/domain.py` 的 `POLICY['weights']` 为唯一事实来源，本行与代码不一致时以代码为准），不是用户口碑实验结论；合作/商业位未实现。
 6. 过敏列表为商户申报，不代表无交叉污染；`null` 是未知，有忌口时直接排除。
-7. 真实快照的默认筛选为 `22:30 / 人均≤150 / 步行≤50 分钟`（`data/candidates.json` 的 `defaults`）：22:30 深夜时段 20 分钟 / 120 元内只有 9 家营业，放宽后各酒店营业中候选（A+B）为 12—19 家；硬约束（A 级、证据、营业时段、忌口）一条都不放宽。
+7. 真实数据的默认筛选回到需求调研口径：`22:30 / 人均≤30 / 步行≤15 分钟`（约 800 m，`data/candidates.json` 的 `defaults`）。该口径下 22:30 各酒店营业中候选只有 0—1 家；缺口不靠放宽默认值掩盖，而是由接口与前端通过 `relax` 明确给出「放宽到步行 20 分钟 / 人均 60 元」等可一键执行的选项，硬约束（A 级、证据、营业时段、忌口）一条都不放宽。
 
 ## 4. API 示例
 
 ```powershell
 curl http://127.0.0.1:8000/api/health
-curl "http://127.0.0.1:8000/api/recommendations?hotel_id=H01&at=2026-12-05T22%3A30%3A00%2B08%3A00&budget=120&max_walk_minutes=20&limit=10"
-curl "http://127.0.0.1:8000/api/routes?hotel_id=H01&at=2026-12-05T22%3A30%3A00%2B08%3A00&budget=120&duration=120"
+curl "http://127.0.0.1:8000/api/recommendations?hotel_id=H02&at=2026-12-05T22%3A30%3A00%2B08%3A00&budget=30&max_walk_minutes=15&limit=10"
+curl "http://127.0.0.1:8000/api/routes?hotel_id=H02&at=2026-12-05T22%3A30%3A00%2B08%3A00&budget=30&max_walk_minutes=15&duration=120"
 ```
 
 纠错提交：
@@ -184,5 +185,5 @@ python scripts/build_rag_index.py
 | 没有 Node.js | 主应用只用 Python 标准库；只有 `scripts/check_frontend.cjs` 需要 Node，可跳过。 |
 | Python 版本过低 | 需要 3.11+（已在 3.13 验证）；低版本会在类型/语法处报错。 |
 | 地图瓦片空白 | 高德瓦片不可用时自动降级为相对位置示意；推荐、路线与证据不受影响。 |
-| 数据哈希不一致 | 不要沿用旧指标；先确认 `git describe --tags` 与 `candidates.json` 哈希，再重跑 Golden、G1、G2。 |
+| 数据哈希不一致 | 不要沿用旧指标；先确认 `git rev-parse HEAD` 与 `candidates.json` 哈希，再重跑 Golden、G1、G2。 |
 | RAG 没有索引 | 按 §4 重建；未建索引时 `/api/ask` 自动跳过语义召回，仍返回规则结果。 |
