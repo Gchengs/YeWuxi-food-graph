@@ -278,8 +278,8 @@ SEATING_MARKERS = (
 
 
 def poi_lnglat(poi: dict) -> tuple[float, float] | None:
-    location = poi.get("location") or ""
-    if "," not in location:
+    location = poi.get("location")
+    if not isinstance(location, str) or "," not in location:
         return None
     try:
         lng, lat = (float(part) for part in location.split(",")[:2])
@@ -312,7 +312,9 @@ def load_manual() -> dict[str, dict[str, dict]]:
     if not MANUAL_PATH.exists():
         return {}
     manual: dict[str, dict[str, dict]] = {}
-    for row in csv.DictReader(MANUAL_PATH.open(encoding="utf-8-sig")):
+    with MANUAL_PATH.open(encoding="utf-8-sig", newline="") as handle:
+        rows = list(csv.DictReader(handle))
+    for row in rows:
         attribute = LABEL_TO_KEY.get((row.get("属性") or "").strip())
         raw = (row.get("值") or "").strip()
         if not attribute or raw.lower() in ("", "null", "unknown", "—"):
@@ -329,10 +331,13 @@ def load_manual() -> dict[str, dict[str, dict]]:
             if value < 0:
                 continue
         else:
-            parts = raw.replace("，", ",").replace("|", ",").replace("、", ",").split(",")
-            value = [part.strip() for part in parts if part.strip() in ("seafood", "peanut", "milk", "egg")]
-            if not value:
-                continue
+            if raw.lower() in ("[]", "无", "none", "无已知过敏原"):
+                value = []
+            else:
+                parts = raw.replace("，", ",").replace("|", ",").replace("、", ",").split(",")
+                value = [part.strip() for part in parts if part.strip() in ("seafood", "peanut", "milk", "egg")]
+                if not value:
+                    continue
         source_type = (row.get("来源类型") or "phone").strip()
         if source_type not in ("official", "phone", "platform", "ugc"):
             source_type = "phone"
@@ -362,10 +367,8 @@ def main(argv=None) -> int:
     food_pois = [poi for poi in raw["pois"] if poi.get("_kind") == "food"]
     a_shops = [shop for shop in data["shops"] if shop.get("data_level") == "A"]
     by_evidence = {row["id"]: row for row in data["evidence"]}
-    a_master = {
-        row["店铺ID"]: row
-        for row in csv.DictReader((ROOT / "data" / "a_level" / "a_level_master.csv").open(encoding="utf-8-sig"))
-    }
+    with (ROOT / "data" / "a_level" / "a_level_master.csv").open(encoding="utf-8-sig", newline="") as handle:
+        a_master = {row["店铺ID"]: row for row in csv.DictReader(handle)}
 
     source_rows = []
     applied = Counter()
@@ -538,7 +541,7 @@ def main(argv=None) -> int:
         "by_source_type": dict(Counter(row["来源类型"] for row in source_rows)),
         "core_fields_total": total_cells,
         "core_fields_known": known,
-        "known_value_rate": round(known / total_cells, 4),
+        "known_value_rate": round(known / total_cells, 4) if total_cells else 0.0,
     }
     print(json.dumps(summary, ensure_ascii=False, indent=2))
 
@@ -547,6 +550,7 @@ def main(argv=None) -> int:
         return 0
 
     out = ROOT / "data" / "a_level"
+    out.mkdir(parents=True, exist_ok=True)
     with (out / "attribute_sources.csv").open("w", encoding="utf-8-sig", newline="") as handle:
         writer = csv.DictWriter(handle, fieldnames=(
             "店铺ID", "店名", "属性", "值", "来源类型", "来源标题", "来源URL",

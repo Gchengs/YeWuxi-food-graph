@@ -216,9 +216,10 @@ def _baseline_at(baseline):
 FOLLOWUP_CHEAPER = re.compile(r'便宜|实惠|省钱|少花')
 FOLLOWUP_CLOSER = re.compile(r'近一?点|更近|少走')
 FOLLOWUP_FARTHER = re.compile(r'远一?点|更远|多走|不介意走')
-FOLLOWUP_ANOTHER = re.compile(r'换一批|换几家|再来几家|换一家|别的几家|其他几家')
+FOLLOWUP_ANOTHER = re.compile(r'换一批|换几家|再来几家|换一家|别的几家|其他几家|其它几家')
 FOLLOWUP_NTH = re.compile(r'第\s*([零一二两三四五六七八九十\d]{1,2})\s*家')
-FOLLOWUP_THIS = re.compile(r'这家|那家|它|上一家|刚才那家')
+# 「其它」里的「它」不是指代，必须排除，否则「其它几家」会被当成「这家」。
+FOLLOWUP_THIS = re.compile(r'这家|那家|(?<![其])它|上一家|刚才那家')
 
 
 def _resolve_followup(text, fields, given, context, data):
@@ -426,12 +427,18 @@ def parse_rules(text, data, base=None, baseline=None):
     if at:
         covered += 1
         given.add('at')
-        for word, days in DAY_WORDS:
-            if days and word in text:
-                at = at + timedelta(days=days)
-                break
+        # 「明天/后天」是显式日期：_combine 已经按「下一次出现」给凌晨钟点加过一天，
+        # 这里只能把日期锚到基准日 +N，再叠一天就会把「明天凌晨 1 点」推到后天。
+        day_word = next((word for word, days in DAY_WORDS if days and word in text), '')
+        if day_word:
+            target = base + timedelta(days=dict(DAY_WORDS)[day_word])
+            at = datetime.combine(target.date(), at.timetz())
         # 只说了钟点且今天这个点已经过去（如 23:10 说「22:30」）：顺延到明天，绝不返回过去时刻。
+        # 但用户点名了「今晚/今天」，顺延等于改了他说的日子，必须在 notes 里说破。
         if at < base:
+            named_today = next((word for word, days in DAY_WORDS if not days and word in text), '')
+            if named_today:
+                notes.append(f'「{named_today} {at:%H:%M}」已经过去，已顺延到明天同一时刻。')
             at = at + timedelta(days=1)
     else:
         at = _parse_relative(text, base)

@@ -215,7 +215,9 @@ def content_cards(path=None):
         route = _plan_route(hotel, shops, title, f"route-{index + 1}")
         if route:
             routes.append(route)
-    observed = max((hotel["price_date"] for hotel in hotels if hotel["price_date"]), default="待核验")
+    # 观测日取真实采集日期：卡片里的「日期待核验」占位会排在 ISO 日期之后，混进来就把观测日盖掉了。
+    observed = max((hotel.get("price_date") for hotel in data["hotels"] if hotel.get("price_date")),
+                   default="待核验")
     return {
         "mode": "content",
         "observed_at": observed,

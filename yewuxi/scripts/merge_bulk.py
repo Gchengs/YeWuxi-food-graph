@@ -16,6 +16,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from app.storage import validate_dataset  # noqa: E402
+from scripts.extract_relations import extract as extract_relations  # noqa: E402
 
 CST = timezone(timedelta(hours=8))
 NOW = datetime.now(CST).replace(microsecond=0)
@@ -121,19 +122,15 @@ def main():
     data = json.loads(path.read_text(encoding="utf-8"))
     shops = data["shops"]
 
-    # 酒店：清掉旧的 2 家，按新表重建
+    # 酒店：按新表重建；先记下旧酒店 ID 再清空，才能连带删掉挂在旧酒店上的证据
+    old_hotel_ids = {h["id"] for h in data.get("hotels", [])}
     data["hotels"] = []
-    data["evidence"] = [e for e in data["evidence"] if not any(
-        h["id"] == e["target_id"] for h in data.get("hotels", []))] if data.get("hotels") else data["evidence"]
-    data["relations"] = [r for r in data["relations"] if r["head_type"] != "hotel"]
-
-    kept_ev = []
-    old_hotel_ids = {"H01", "H02"}
-    for row in data["evidence"]:
-        if row["target_id"] in old_hotel_ids or row["id"].startswith("EV-H") or row["id"].startswith("EV-D-"):
-            continue
-        kept_ev.append(row)
-    data["evidence"] = kept_ev
+    new_hotel_ev_ids = {f"EV-H{idx:02d}-A" for idx in range(1, len(HOTELS) + 1)}
+    data["evidence"] = [
+        e for e in data["evidence"]
+        if e["target_id"] not in old_hotel_ids and e["id"] not in new_hotel_ev_ids
+    ]
+    data["relations"] = [r for r in data["relations"] if r["head_type"] != "hotel" and r["tail_type"] != "hotel"]
 
     for idx, (name, lng, lat, price, addr, phone, src, url, note) in enumerate(HOTELS, start=1):
         hid = f"H{idx:02d}"
@@ -158,8 +155,10 @@ def main():
 
     # 菜品：按店名关键词匹配现有店铺
     data["dishes"] = []
-    data["relations"] = [r for r in data["relations"] if r["tail_type"] != "dish"]
+    data["relations"] = [r for r in data["relations"] if r["relation"] != "serves" and r["tail_type"] != "dish"]
     by_name = [(norm(s["name"]), s["id"]) for s in shops]
+    shop_by_id = {s["id"]: s for s in shops}
+    ev_by_id = {e["id"]: e for e in data["evidence"]}
     added, skipped = 0, []
     for idx, (name, shop_kw, price, src) in enumerate(DISHES, start=1):
         key = norm(shop_kw)
@@ -167,13 +166,21 @@ def main():
         if not match:
             skipped.append(f"{name}→{shop_kw}")
             continue
+        shop_eids = [eid for eid in shop_by_id[match].get("evidence_ids", []) if eid in ev_by_id]
+        hours_eids = [eid for eid in shop_eids if ev_by_id[eid].get("field") == "hours"]
+        if not shop_eids:
+            skipped.append(f"{name}→{shop_kw}（该店无证据可挂 serves）")
+            continue
         did = f"D{idx:02d}"
         data["dishes"].append({"id": did, "name": name, "shop_id": match, "price": price,
                                "allergens": None, "is_demo": False})
         data["relations"].append({"head_id": match, "head_type": "shop", "relation": "serves",
                                   "tail_id": did, "tail_type": "dish",
-                                  "evidence_id": f"EV-{match}-H"})
+                                  "evidence_ids": hours_eids[:1] or shop_eids[:1]})
         added += 1
+
+    # near_hotel / night_partner 依赖新酒店与证据，按结构化字段确定性重建
+    data["relations"] = extract_relations(data)
 
     errors = validate_dataset(data)
     if errors:

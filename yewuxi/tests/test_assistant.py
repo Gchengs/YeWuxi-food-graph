@@ -76,6 +76,20 @@ class OpenQueryParsingTests(unittest.TestCase):
         tomorrow = parse_rules('明天晚上8点', self.data)['fields']['at']
         self.assertEqual((tomorrow.day, tomorrow.hour), (base.day + 1, 20))
 
+    def test_explicit_day_word_does_not_stack_on_late_night_rollover(self):
+        """「明天凌晨 1 点」是明天 01:00：凌晨钟点已经按「下一次出现」加过一天，不能再叠一天。"""
+        base = parse_at(self.data['demo_at'])
+        for text, days, hour in (('明天凌晨1点', 1, 1), ('后天凌晨2点', 2, 2), ('明天晚上8点', 1, 20)):
+            at = parse_rules(text, self.data, base=base)['fields']['at']
+            self.assertEqual((at.day, at.hour), (base.day + days, hour), text)
+
+    def test_named_tonight_in_the_past_is_disclosed(self):
+        """「今晚 8 点」在 22:30 之后才问：仍不能返回过去时刻，但顺延必须写进 notes。"""
+        base = parse_at(self.data['demo_at'])
+        rule = parse_rules('今晚8点', self.data, base=base)
+        self.assertEqual((rule['fields']['at'].day, rule['fields']['at'].hour), (base.day + 1, 20))
+        self.assertTrue(any('已经过去' in note for note in rule['notes']))
+
     def test_unmapped_saying_is_reported(self):
         rule = parse_rules('想吃烧烤', self.data)
         self.assertEqual(rule['fields']['category'], '')

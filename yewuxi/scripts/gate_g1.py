@@ -187,7 +187,8 @@ def main(argv: list[str] | None = None) -> int:
         print(f'  BLOCK {item["id"]}：{item["detail"]}')
     print(f'  {result["decision"]}')
     print(f'已写入 {args.out}')
-    return 0 if data_criteria_pass else 1
+    # 闸门没放行就必须让调用方失败：只看数据指标会把「blocked」当成通过。
+    return 0 if status == 'pass' else 1
 
 
 if __name__ == '__main__':

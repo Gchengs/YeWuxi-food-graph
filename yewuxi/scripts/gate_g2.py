@@ -71,9 +71,8 @@ def http_get(base: str, path: str, params: dict | None = None):
 
 
 def check(item_id: str, name: str, passed: bool, detail: str, checks: list) -> None:
+    # 只记录不抛：首项失败就中断会让 --out 永远写不出来，失败项与已通过项都拿不到证据。
     checks.append({"id": item_id, "name": name, "pass": bool(passed), "detail": detail})
-    if not passed:
-        raise AssertionError(f"{item_id} {name}: {detail}")
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -87,6 +86,8 @@ def main(argv: list[str] | None = None) -> int:
     checks: list[dict] = []
     g1 = json.loads(G1_METRICS.read_text(encoding="utf-8")) if G1_METRICS.exists() else {}
     e2e = json.loads(E2E_REPORT.read_text(encoding="utf-8")) if E2E_REPORT.exists() else {}
+    non_empty = 0
+    detail_rows: list[dict] = []
 
     with tempfile.TemporaryDirectory() as tmp:
         repository = Repository(Path(tmp) / "g2.sqlite3", CANDIDATES)
@@ -111,8 +112,6 @@ def main(argv: list[str] | None = None) -> int:
                 check(f"G2-1-{asset}", f"{asset} 可加载", len(body) > 500, f"{len(body)} 字节", checks)
 
             # 10 条查询
-            non_empty = 0
-            detail_rows = []
             for name, params in QUERIES:
                 payload = json.loads(http_get(base, "/api/recommendations", params).decode("utf-8"))
                 items = payload.get("items") or []
@@ -153,6 +152,9 @@ def main(argv: list[str] | None = None) -> int:
                   and levels == {"A": 34, "B": 63, "C": 3},
                   f"{len(data['shops'])} 店；A{levels['A']}-B{levels['B']}-C{levels['C']}；"
                   f"schema {data.get('schema_version')}；mode {data.get('mode')}", checks)
+        except Exception as exc:  # 闸门必须留下失败证据：接口起不来也要写出 metrics，而不是只留一段 traceback
+            checks.append({"id": "G2-X", "name": "闸门执行", "pass": False,
+                           "detail": f"{type(exc).__name__}: {exc}"})
         finally:
             server.shutdown()
             server.server_close()

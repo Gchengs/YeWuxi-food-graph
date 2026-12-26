@@ -409,6 +409,33 @@ assert.ok(detailText.includes('返程') && detailText.includes('甲酒店'), 'De
 run('renderShopDetail(null);');
 assert.ok(deepText(elements.shopDetail).includes('点任意店铺卡片'), 'Detail panel must fall back to a placeholder');
 
+// 空结果时放宽建议是主操作，并点明当前口径；有结果时保持次级按钮。
+context.emptyRelaxData = {
+  total: 0,
+  query: { budget: 30, max_walk_minutes: 15 },
+  relax: [{ kind: 'budget', value: 50, total: 2, label: '预算放宽到 ¥50' }],
+};
+run('renderRelax(emptyRelaxData);');
+assert.equal(elements.relaxOptions.classList.contains('relax-empty'), true,
+  'Empty-state relax block must be marked as primary recovery');
+const emptyRelaxNote = elements.relaxOptions.children[0];
+assert.ok(emptyRelaxNote.textContent.includes('预算 ¥30') && emptyRelaxNote.textContent.includes('步行 15 分钟内'),
+  'Empty-state relax note must state the active budget and walk limit');
+assert.ok(emptyRelaxNote.textContent.includes('暂无营业中的店'), 'Empty-state relax note must explain the empty result');
+const emptyRelaxButton = elements.relaxOptions.children[1].children[0];
+assert.ok(emptyRelaxButton.className.includes('btn-primary'),
+  'Empty-state relax actions must use the primary button style');
+context.filledRelaxData = {
+  total: 1,
+  query: { budget: 30, max_walk_minutes: 15 },
+  relax: [{ kind: 'budget', value: 50, total: 3, label: '预算放宽到 ¥50' }],
+};
+run('renderRelax(filledRelaxData);');
+assert.equal(elements.relaxOptions.classList.contains('relax-empty'), false,
+  'Relax block must not stay in empty-state style when results exist');
+assert.ok(elements.relaxOptions.children[1].children[0].className.includes('btn-ghost'),
+  'Non-empty relax actions must stay secondary buttons');
+
 // 对话记录：问句与答案都落进气泡，答案必须带上系统假设与降级说明；被掐掉的旧问答整对撤回。
 run('resetChat(); appendBotMessage(chatGreeting());');
 assert.equal(elements.chatLog.children.length, 1, 'Chat log must open with one greeting bubble');

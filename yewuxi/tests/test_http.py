@@ -191,6 +191,14 @@ class HTTPTests(unittest.TestCase):
             with self.subTest(body=body):
                 self.assertEqual(self.request('/api/ask', 'POST', body)[0], 400)
 
+    def test_ask_rejects_malformed_context(self):
+        """上下文类型不对必须回 400：放进去会让指代消解抛 AttributeError，连接直接断掉。"""
+        for context in ({'fields': 'abc'}, {'fields': [1]}, {'top_ids': 'abc'}, {'top_ids': [1]}):
+            with self.subTest(context=context):
+                status, data = self.request('/api/ask', 'POST', {'text': '便宜点', 'context': context})
+                self.assertEqual(status, 400)
+                self.assertEqual(data['error']['code'], 'INVALID_BODY')
+
     def test_cross_origin(self):
         status, _ = self.request('/api/corrections', 'POST', {}, {'Origin': 'http://other.example'})
         self.assertEqual(status, 403)

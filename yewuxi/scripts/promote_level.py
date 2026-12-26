@@ -83,11 +83,16 @@ def main(argv=None):
 
     ratio = args.ratio if args.ratio is not None else POLICY["ladder_level_a_ratio"]
     data = json.loads(args.path.read_text(encoding="utf-8"))
-    if args.at:
-        at = datetime.fromisoformat(args.at).astimezone(CST)
-    elif data.get("demo_at"):
-        # 快照证据会过期：默认按数据集的评审时刻（demo_at）判定新鲜度，而不是跑脚本的当天。
-        at = datetime.fromisoformat(data["demo_at"]).astimezone(CST)
+    raw_at = args.at or data.get("demo_at")
+    if raw_at:
+        try:
+            at = datetime.fromisoformat(raw_at)
+        except ValueError:
+            parser.error(f"时间格式不合法：{raw_at}")
+        # 不带时区的本地时间按业务时区 CST 解释，避免在 UTC 机器（如 CI）上偏移 8 小时
+        if at.tzinfo is None:
+            at = at.replace(tzinfo=CST)
+        at = at.astimezone(CST)
     else:
         at = datetime.now(CST).replace(microsecond=0)
 
@@ -135,9 +140,9 @@ def main(argv=None):
             print(f"  进 C（{key}）：{count}")
         if incomplete:
             print(f"  核心字段不全、仅进 B（{len(incomplete)} 家）：" + "、".join(incomplete))
-        if a_ranked:
+        if a_ids:
             head = a_ranked[0].get("rating")
-            edge_a = a_ranked[len(a_ids) - 1].get("rating") if a_ids else None
+            edge_a = a_ranked[len(a_ids) - 1].get("rating")
             print(f"  A 级评分 {head}—{edge_a}（仅从 {len(a_ranked)} 家完整 14 字段店中产生）")
 
     if args.dry_run:

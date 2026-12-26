@@ -245,6 +245,20 @@ export function applyRelax(option) {
   targets.find(Boolean)?.dispatchEvent(new Event('change', { bubbles: true }));
 }
 
+function relaxQueryHint(data) {
+  const query = data.query || {};
+  const budget = query.budget ?? params().get('budget');
+  const walk = query.max_walk_minutes ?? params().get('max_walk_minutes');
+  const parts = [];
+  if (budget !== undefined && budget !== null && budget !== '' && Number.isFinite(Number(budget))) {
+    parts.push(`预算 ¥${Number(budget)}`);
+  }
+  if (walk !== undefined && walk !== null && walk !== '' && Number.isFinite(Number(walk))) {
+    parts.push(`步行 ${Number(walk)} 分钟内`);
+  }
+  return parts.join(' / ');
+}
+
 function renderRelax(data) {
   const box = $('relaxOptions');
   if (!box) return;
@@ -253,14 +267,23 @@ function renderRelax(data) {
   const options = (data.relax || []).filter((option) => option.kind !== 'at'
     || (localInputMinute(option.value) && localInputMinute(option.value) >= nowMinute));
   box.replaceChildren();
+  const isEmpty = (data.total ?? 0) === 0;
+  box.classList.toggle('relax-empty', isEmpty && options.length > 0);
   if (!options.length) {
     show(box, false);
     return;
   }
-  box.append(node('p', 'relax-note', `当前条件只有 ${data.total ?? 0} 家可去，放宽一项能多出几家：`));
+  const note = isEmpty
+    ? (() => {
+      const hint = relaxQueryHint(data);
+      return `当前口径${hint ? `（${hint}）` : ''}下暂无营业中的店；放宽一项就能看到候选：`;
+    })()
+    : `当前条件只有 ${data.total ?? 0} 家可去，放宽一项能多出几家：`;
+  box.append(node('p', 'relax-note', note));
   const actions = node('div', 'relax-actions');
   options.forEach((option) => {
-    actions.append(button(`${option.label}（${option.total} 家）`, 'btn btn-ghost btn-compact', () => applyRelax(option)));
+    const variant = isEmpty ? 'btn btn-primary btn-compact' : 'btn btn-ghost btn-compact';
+    actions.append(button(`${option.label}（${option.total} 家）`, variant, () => applyRelax(option)));
   });
   box.append(actions);
   show(box, true);
@@ -448,7 +471,7 @@ export function renderGraphSection(graphData, centerId, onOpenEvidence) {
       svgEl(
         'text',
         { class: 'graph-edge-label', x: Math.round((src.x + dst.x) / 2), y: Math.round((src.y + dst.y) / 2) - 4, 'text-anchor': 'middle' },
-        edge.type,
+        relationLabels[edge.type] || edge.type,
       ),
     );
   });

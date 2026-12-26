@@ -52,9 +52,13 @@ def repo_files(include_ignored: bool) -> list[Path]:
     if include_ignored:
         candidates = [p for p in REPO.rglob('*') if p.is_file()]
     else:
-        out = subprocess.run(['git', 'ls-files', '-co', '--exclude-standard'], cwd=REPO,
-                             capture_output=True, text=True).stdout.split('\n')
-        candidates = [REPO / line for line in out if line.strip()]
+        # 路径用 -z 分隔且按 UTF-8 解码：默认的 text=True 会按本机 locale（Windows 常为 GBK）解码，
+        # 遇到中文文件名直接抛 UnicodeDecodeError，stdout 变 None；带引号转义的路径也解析不出文件。
+        result = subprocess.run(['git', 'ls-files', '-co', '--exclude-standard', '-z'], cwd=REPO,
+                                capture_output=True, text=True, encoding='utf-8', errors='replace')
+        if result.returncode != 0:
+            raise SystemExit(f'git ls-files 失败（{result.returncode}）：{result.stderr.strip()}')
+        candidates = [REPO / line for line in result.stdout.split('\0') if line.strip()]
     return [p for p in candidates
             if p.is_file()
             and p.suffix.lower() not in BINARY_SUFFIXES

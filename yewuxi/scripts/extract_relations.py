@@ -81,7 +81,7 @@ def extract(data: dict) -> list[dict]:
         hotel_eid = evidence.get(hotel["id"], {}).get("address")
         if not hotel_eid:
             continue
-        ranked = sorted((distance_m(hotel, shop), shop) for shop in shops)
+        ranked = sorted(((distance_m(hotel, shop), shop) for shop in shops), key=lambda pair: pair[0])
         for _, shop in [pair for pair in ranked if pair[0] <= NEAR_RADIUS_M][:NEAR_LIMIT]:
             shop_eid = evidence.get(shop["id"], {}).get("hours")
             eids = list(dict.fromkeys(eid for eid in (hotel_eid, shop_eid) if eid))

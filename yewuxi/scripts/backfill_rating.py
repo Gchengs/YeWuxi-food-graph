@@ -43,28 +43,44 @@ def main(argv=None):
 
     pool = []
     for poi in pois:
-        loc = poi.get("location") or ""
+        if not isinstance(poi, dict):
+            continue
+        loc = poi.get("location") if isinstance(poi.get("location"), str) else ""
         if "," not in loc:
             continue
         try:
             lng, lat = (float(x) for x in loc.split(",")[:2])
-            rating = float((poi.get("biz_ext") or {}).get("rating") or 0) or None
-        except (TypeError, ValueError):
+        except ValueError:
             continue
-        pool.append({"norm": norm(poi.get("name")), "name": poi.get("name"),
-                     "lng": lng, "lat": lat, "rating": rating})
+        if not (math.isfinite(lng) and math.isfinite(lat)):
+            continue
+        biz = poi.get("biz_ext") if isinstance(poi.get("biz_ext"), dict) else {}
+        try:
+            rating = float(biz.get("rating"))
+            rating = rating if math.isfinite(rating) and 0 < rating <= 5 else None
+        except (TypeError, ValueError):
+            rating = None
+        name = poi.get("name") if isinstance(poi.get("name"), str) else ""
+        pool.append({"norm": norm(name), "name": name, "lng": lng, "lat": lat, "rating": rating})
+
+    def dist_m(shop, poi):
+        return km(shop["lng"], shop["lat"], poi["lng"], poi["lat"]) * 1000
 
     exact = hit_name = hit_near = miss = 0
     for shop in data["shops"]:
         key = norm(shop["name"])
         best, why = None, ""
-        cand = next((p for p in pool if p["norm"] == key), None)
-        if cand:
-            best, why = cand, "exact"
-        if best is None:
-            cand = next((p for p in pool if p["norm"] and (p["norm"] in key or key in p["norm"])), None)
-            if cand:
-                best, why = cand, "name"
+        # 同名匹配只认 300 m 内的门店，并按距离取最近分店，避免跨商圈套错评分（与 refresh_evidence 一致）
+        exact_hits = sorted((p for p in pool if key and p["norm"] == key and p["rating"] is not None),
+                            key=lambda p: dist_m(shop, p))
+        if exact_hits and dist_m(shop, exact_hits[0]) <= 300:
+            best, why = exact_hits[0], "exact"
+        if best is None and key:
+            name_hits = sorted(
+                (p for p in pool if p["norm"] and (p["norm"] in key or key in p["norm"]) and p["rating"] is not None),
+                key=lambda p: dist_m(shop, p))
+            if name_hits and dist_m(shop, name_hits[0]) <= 300:
+                best, why = name_hits[0], "name"
         if best is None:
             near = sorted((p for p in pool if p["rating"]), key=lambda p: km(shop["lng"], shop["lat"], p["lng"], p["lat"]))
             if near and km(shop["lng"], shop["lat"], near[0]["lng"], near[0]["lat"]) * 1000 <= args.radius:

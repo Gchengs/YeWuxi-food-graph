@@ -154,8 +154,8 @@ def priority(shop: dict) -> tuple:
 
 
 def poi_lnglat(poi: dict) -> tuple[float, float] | None:
-    location = poi.get("location") or ""
-    if "," not in location:
+    location = poi.get("location")
+    if not isinstance(location, str) or "," not in location:
         return None
     try:
         lng, lat = (float(part) for part in location.split(",")[:2])
@@ -214,7 +214,8 @@ def ensure_support_evidence(data: dict, shop: dict, poi: dict | None, now: datet
 
     poi_id = poi.get("id") or ""
     source_url = f"https://www.amap.com/place/{poi_id}" if poi_id else None
-    address = (poi.get("address") or "").strip()
+    raw_address = poi.get("address")
+    address = raw_address.strip() if isinstance(raw_address, str) else ""
     if address and "address" not in fields:
         append(
             f"EV-{shop['id']}-A",

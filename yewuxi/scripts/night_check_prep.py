@@ -32,8 +32,8 @@ FIELDS = ["shop_id", "check_date", "check_method", "announced_close",
 PREP_FIELDS = ["序号", "shop_id", "店名", "片区", "等级", "评分", "周五公示",
                "公示打烊", "应营业", "截图文件名", "人工抽检", "备注"]
 SHOT_FIELDS = ["shop_id", "预期文件名", "状态"]
-# (层名, 打烊分钟下界, 上界, 名额)：late ≥23:30；boundary 22:00—23:29；early <22:00
-STRATA = [("late", 23 * 60 + 30, 24 * 60, 10),
+# (层名, 打烊分钟下界, 上界, 名额)：late ≥23:30（含次日打烊 >1440）；boundary 22:00—23:29；early <22:00
+STRATA = [("late", 23 * 60 + 30, 36 * 60, 10),
           ("boundary", 22 * 60, 23 * 60 + 29, 8),
           ("early", 0, 22 * 60 - 1, 2)]
 
@@ -49,18 +49,29 @@ def parse_hhmm(text, close=False):
 def fmt_minutes(minutes):
     if minutes is None:
         return ""
-    if minutes >= 24 * 60:
+    if minutes == 24 * 60:
         return "24:00"
+    if minutes > 24 * 60:
+        return f"次日{(minutes - 24 * 60) // 60:02d}:{minutes % 60:02d}"
     return f"{minutes // 60:02d}:{minutes % 60:02d}"
 
 
 def close_minutes(hours):
-    values = [parse_hhmm(h["close"], close=True) for h in hours or [] if h.get("close")]
+    # 跨夜时段（如 18:00-02:00）的打烊点要加上 24h，否则会排在 20:00 之前、落进 early 层
+    values = []
+    for h in hours or []:
+        if not h.get("close"):
+            continue
+        start = parse_hhmm(h["open"]) if h.get("open") else 0
+        end = parse_hhmm(h["close"], close=True)
+        if end <= start:
+            end += 24 * 60
+        values.append(end)
     return max(values) if values else None
 
 
 def windows_for(hours, weekday):
-    """取指定星期几的营业窗口，跨夜窗口拆成 [open, 24:00) + [00:00, close)。"""
+    """取指定星期几的营业窗口 [(open, end), ...]；跨夜 end > 24*60，凌晨段由 is_open_at 用前一日窗口判断。"""
     windows = []
     for h in hours or []:
         if weekday not in (h.get("days") or []):
@@ -99,6 +110,8 @@ def select_shops(shops, limit):
             if low <= close <= high:
                 pools[name].append(shop)
                 break
+        else:
+            leftovers.append(shop)
     for pool in pools.values():
         pool.sort(key=lambda s: (-(close_minutes(s.get("hours")) or 0),
                                  -(s.get("rating") or 0), s["id"]))
@@ -202,8 +215,8 @@ def generate(args):
     areas = {a["id"]: a["name"] for a in data.get("areas", [])}
     exclude = set()
     if args.exclude_from:
-        exclude = {row["shop_id"] for row in
-                   csv.DictReader(args.exclude_from.open(encoding="utf-8-sig"))}
+        with args.exclude_from.open(encoding="utf-8-sig", newline="") as handle:
+            exclude = {row["shop_id"] for row in csv.DictReader(handle)}
     shops = select_shops([s for s in data["shops"] if s["id"] not in exclude], args.limit)
     if len(shops) < args.limit:
         print(f"候选不足：只选出 {len(shops)} 家，目标 {args.limit} 家", file=sys.stderr)
@@ -272,7 +285,8 @@ def verify(args):
     if not csv_path.exists():
         print(f"缺少 {csv_path}", file=sys.stderr)
         return 1
-    rows = list(csv.DictReader(csv_path.open(encoding="utf-8-sig")))
+    with csv_path.open(encoding="utf-8-sig", newline="") as handle:
+        rows = list(csv.DictReader(handle))
     errors = []
     if not rows:
         errors.append("night_check.csv 为空")

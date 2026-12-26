@@ -84,10 +84,10 @@ class ExampleQueryRegressionTests(unittest.TestCase):
 
     def test_narration_uses_shared_sort_labels(self):
         """答案正文、答案区 chip 与列表上方标签必须同一套排序措辞。"""
-        result = self.assistant.ask('22:30 住清名桥，按距离最近的', self.data)
+        result = self.assistant.ask('22:30 住清名桥，人均120，步行20分钟，按距离最近的', self.data)
         self.assertIn('按距离最近排序', result['answer'])
         self.assertNotIn('离我最近', result['answer'])
-        default = self.assistant.ask('22:30 住清名桥，人均120', self.data)
+        default = self.assistant.ask('22:30 住清名桥，人均120，步行20分钟', self.data)
         self.assertIn('按综合分排序', default['answer'])
         self.assertNotIn('排序排序', default['answer'])
 
@@ -175,6 +175,14 @@ class FollowUpTests(unittest.TestCase):
             self.assertFalse(returned.intersection(context['top_ids']))
         self.assertIn('换一批', notes)
 
+    def test_other_batch_wording_is_not_read_as_this_shop(self):
+        """「其它几家」里的「它」不是指代：必须按换一批处理，不能锁到上一句第一家。"""
+        context = self.context('22:30 住清名桥，人均200，步行30分钟')
+        for text in ('其它几家', '其他几家'):
+            result = self.assistant.ask(text, self.data, context=context)
+            self.assertEqual(result['intent']['fields']['q'], '', text)
+            self.assertIn('换一批', ' '.join(result['intent']['notes']), text)
+
     def test_explicit_slot_wins_over_followup(self):
         context = self.context('22:30 住清名桥，人均120，步行20分钟')
         result = self.assistant.ask('便宜点，人均60', self.data, context=context)
@@ -205,13 +213,16 @@ class AgentToolingTests(unittest.TestCase):
         return {'fields': first['intent']['fields'],
                 'top_ids': [item['shop']['id'] for item in first['result']['items'][:5]]}
 
-    def test_default_filters_keep_at_least_a_dozen_shops(self):
-        """22:30 默认筛选下，每家酒店的营业中候选都要有十几家，不能只给个位数。"""
+    def test_defaults_follow_survey_and_relax_surfaces_gap(self):
+        """默认筛选回到 30 元 / 15 分钟（约 800 m），结果偏少由 relax 明说，不靠放宽默认值凑数。"""
+        self.assertEqual(self.data['defaults'],
+                         {'budget': 30, 'max_walk_minutes': 15, 'duration': 120})
         for hotel in self.data['hotels']:
             with self.subTest(hotel=hotel['id']):
                 query = domain.Query.from_params({'hotel_id': hotel['id']}, self.data)
                 result = domain.recommend(self.data, query)
-                self.assertGreaterEqual(result['candidates_total'], 12)
+                if result['total'] < 3:
+                    self.assertTrue(result['relax'])
 
     def test_search_returns_visible_agent_trace(self):
         result = self.assistant.ask('给我推荐几个餐馆', self.data)
@@ -256,7 +267,8 @@ class AgentToolingTests(unittest.TestCase):
         self.assertIn('右侧「想多几家？」', result['answer'])
 
     def test_route_answer_is_plain_numbered(self):
-        result = self.assistant.ask('帮我安排一条从清名桥出发的夜宵路线，吃两家', self.data)
+        result = self.assistant.ask(
+            '22:30 住清名桥，人均120，步行20分钟，帮我安排一条夜宵路线，吃两家', self.data)
         self.assertIn('route', result['result'])
         self.assertIn('今晚路线', result['answer'])
         self.assertIn('\n1. ', result['answer'])
@@ -328,11 +340,12 @@ class DegradedAndPolishTests(unittest.TestCase):
     def test_cache_key_survives_dataset_rebuild(self):
         """数据集对象重建后 id() 可能复用：指纹不同就不得命中旧缓存。"""
         assistant = Assistant()
-        first = assistant.ask('给我推荐几个餐馆', self.data)
+        text = '22:30 住清名桥，人均120，步行20分钟'
+        first = assistant.ask(text, self.data)
         drop = first['result']['items'][0]['shop']['id']
         clone = json.loads(json.dumps(self.data))
         clone['shops'] = [shop for shop in clone['shops'] if shop['id'] != drop]
-        second = assistant.ask('给我推荐几个餐馆', clone)
+        second = assistant.ask(text, clone)
         self.assertEqual(first['result']['total'] - 1, second['result']['total'])
 
 

@@ -316,5 +316,7 @@ def write_index(chunks, vectors, path=INDEX_PATH, meta_path=META_PATH, model='',
     os.replace(temporary, path)
     meta = {'model': model, 'dim': next(iter(dimensions)), 'count': len(chunks),
             'built_at': datetime.now().astimezone().isoformat(), **(extra or {})}
-    meta_path.write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding='utf-8')
+    meta_tmp = meta_path.with_suffix(meta_path.suffix + '.tmp')
+    meta_tmp.write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding='utf-8')
+    os.replace(meta_tmp, meta_path)
     return path

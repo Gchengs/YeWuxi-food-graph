@@ -85,11 +85,10 @@ def check(condition, message, checks):
 def verify_dataset(data, checks):
     check(data.get('mode') == 'real', '数据集 mode=real', checks)
     total = len(data['shops'])
-    c_level = sum(1 for s in data['shops'] if s.get('data_level') == 'C')
-    duplicates = sum(1 for s in data['shops'] if s.get('duplicate_of'))
+    c_or_dup = sum(1 for s in data['shops'] if s.get('data_level') == 'C' or s.get('duplicate_of'))
     expected = [s for s in data['shops'] if s.get('data_level') in ('A', 'B') and not s.get('duplicate_of')]
-    check(len(expected) == total - c_level - duplicates,
-          f'地图可展示店铺 = 候选 {total} - C 级 {c_level} - 重复标记 {duplicates}（实际 {len(expected)}）', checks)
+    check(len(expected) == total - c_or_dup,
+          f'地图可展示店铺 = 候选 {total} - C 级或重复 {c_or_dup}（实际 {len(expected)}）', checks)
     check(all(isinstance(s.get('lat'), (int, float)) and isinstance(s.get('lng'), (int, float))
               for s in expected), '地图店铺坐标均为数值', checks)
     check(not any(s.get('duplicate_of') for s in expected), '重复门店不进入地图', checks)
@@ -182,6 +181,7 @@ def verify_route(base, data, scenario, checks):
 def main():
     data = json.loads(CANDIDATES.read_text(encoding='utf-8'))
     checks = []
+    scenarios = []
     with tempfile.TemporaryDirectory() as tmp:
         repository = Repository(Path(tmp) / 'e2e.sqlite3', CANDIDATES)
         server = HTTPServer(('127.0.0.1', 0), make_handler(repository))
@@ -189,52 +189,67 @@ def main():
         thread.start()
         base = f'http://127.0.0.1:{server.server_port}'
         try:
-            health = get_json(base, '/api/health')
-            check(health.get('status') == 'ok', '健康检查返回 ok', checks)
-            check(health.get('mode') == data.get('mode'), '健康检查模式与数据集一致', checks)
-            bootstrap = get_json(base, '/api/bootstrap')
-            check(bootstrap.get('schema_version') == data.get('schema_version'),
-                  f'数据契约版本一致（{data.get("schema_version")}）', checks)
-            check(len(bootstrap['shops']) == len(data['shops']),
-                  'bootstrap 店铺数与数据集一致（地图要完整展示全部在册店铺）', checks)
-            check(len(bootstrap['hotels']) == len(data['hotels']), 'bootstrap 酒店数与数据集一致', checks)
-            verify_dataset(data, checks)
+            try:
+                health = get_json(base, '/api/health')
+                check(health.get('status') == 'ok', '健康检查返回 ok', checks)
+                check(health.get('mode') == data.get('mode'), '健康检查模式与数据集一致', checks)
+                bootstrap = get_json(base, '/api/bootstrap')
+                check(bootstrap.get('schema_version') == data.get('schema_version'),
+                      f'数据契约版本一致（{data.get("schema_version")}）', checks)
+                check(len(bootstrap['shops']) == len(data['shops']),
+                      'bootstrap 店铺数与数据集一致（地图要完整展示全部在册店铺）', checks)
+                check(len(bootstrap['hotels']) == len(data['hotels']), 'bootstrap 酒店数与数据集一致', checks)
+                verify_dataset(data, checks)
+            except Exception as exc:
+                checks.append({'check': f'基础检查未完成：{type(exc).__name__}: {exc}', 'passed': False})
 
-            scenarios = []
             for scenario in SCENARIOS:
                 local_checks = []
-                payload = verify_recommendations(base, data, scenario, local_checks)
-                verify_map_payload(base, data, scenario, payload, local_checks)
-                route = verify_route(base, data, scenario, local_checks)
-                scenarios.append({
+                payload, route, error = None, None, None
+                try:
+                    payload = verify_recommendations(base, data, scenario, local_checks)
+                    verify_map_payload(base, data, scenario, payload, local_checks)
+                    route = verify_route(base, data, scenario, local_checks)
+                except Exception as exc:
+                    error = f'{type(exc).__name__}: {exc}'
+                checks.extend(local_checks)
+                route_info = {
+                    'stops': [stop['name'] for stop in (route or {}).get('stops', [])],
+                    'total_minutes': (route or {}).get('total_minutes'),
+                    'estimated_cost': (route or {}).get('estimated_cost'),
+                }
+                entry = {
                     'name': scenario['name'],
                     'params': scenario['params'],
-                    'recommendation_total': payload['total'],
+                    'recommendation_total': (payload or {}).get('total', 0),
                     'top5': [{'id': item['shop']['id'], 'name': item['shop']['name'], 'score': item['score']}
-                             for item in payload['items'][:5]],
-                    'route': {
-                        'stops': [stop['name'] for stop in route['stops']],
-                        'total_minutes': route['total_minutes'],
-                        'estimated_cost': route['estimated_cost'],
-                    },
+                             for item in ((payload or {}).get('items') or [])[:5]],
+                    'route': route_info,
                     'checks': local_checks,
-                    'passed': all(item['passed'] for item in local_checks),
-                })
-                check(scenarios[-1]['passed'], f'{scenario["name"]} 全部检查通过', checks)
+                    'passed': error is None and all(item['passed'] for item in local_checks),
+                }
+                if error is not None:
+                    entry['error'] = error
+                scenarios.append(entry)
+                checks.append({'check': f'{scenario["name"]} 全部检查通过', 'passed': entry['passed']})
         finally:
             server.shutdown()
             server.server_close()
             repository.close()
 
+    try:
+        dataset_label = str(CANDIDATES.relative_to(ROOT)).replace('\\', '/')
+    except ValueError:
+        dataset_label = str(CANDIDATES).replace('\\', '/')
     report = {
         'generated_at': datetime.now(timezone.utc).astimezone().isoformat(timespec='seconds'),
-        'dataset': str(CANDIDATES.relative_to(ROOT)).replace('\\', '/'),
+        'dataset': dataset_label,
         'schema_version': data.get('schema_version'),
         'dataset_sha256': hashlib.sha256(CANDIDATES.read_bytes()).hexdigest(),
         'scenario_count': len(SCENARIOS),
         'checks': checks,
         'scenarios': scenarios,
-        'passed': all(item['passed'] for item in checks),
+        'passed': bool(checks) and all(item['passed'] for item in checks),
     }
     REPORT.parent.mkdir(parents=True, exist_ok=True)
     REPORT.write_text(json.dumps(report, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')

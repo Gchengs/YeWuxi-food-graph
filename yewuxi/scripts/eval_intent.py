@@ -3,9 +3,9 @@
 回答一个问题：**该不该把「下一步该干什么」的决策权交给小模型？**
 如果模型在「规则已经错了」的句子上救不回来，路线 C 就该把决策尽量留在规则侧。
 
-四种模式跑同一份标注集（data/eval_intent.json）：
-- rules       ：parse_rules 的 tool / q / sort / soft
-- rules+vocab ：规则 + 召回层直接给答案（q 取第一个菜名/店名候选，sort/soft 取召回命中）
+模式跑同一份标注集（data/eval_intent.json）：
+- rules       ：parse_rules 的 tool / q / sort / soft（recommend 映射为 search）
+- rules+vocab ：当前与 rules 同实现，仅保留模式名做历史对比
 - <label>     ：每个 --model 端点，用 tools.tool_schema 做约束解码
 
 用法：
@@ -62,7 +62,9 @@ def load_cases(data):
 
 def rules_prediction(text, data):
     fields = parse_rules(text, data)['fields']
-    return {'tool': 'route' if fields['tool'] == 'route' else 'search',
+    # parse_rules 用 recommend，标注集与 tools.TOOLS 用 search
+    tool = {'recommend': 'search'}.get(fields['tool'], fields['tool'])
+    return {'tool': tool if tool in tools.TOOLS else 'search',
             'q': fields['q'] or '',
             'sort': '' if fields['sort'] == 'score' else fields['sort'],
             'soft': sorted(fields['soft'])}
@@ -128,19 +130,21 @@ def percentile(values, fraction):
 
 
 def run_model(label, endpoint, model, cases, data, timeout):
-    rows, latencies, failures = [], [], []
+    rows, latencies, failures, kept_cases = [], [], [], []
     for case in cases:
         started = time.perf_counter()
         try:
             pred = call_model(endpoint, model, case['text'], timeout)
-        except (HTTPError, URLError, TimeoutError, OSError, ValueError, KeyError, IndexError) as exc:
+            row = score(pred, case)
+        except (HTTPError, URLError, TimeoutError, OSError, ValueError, TypeError, KeyError, IndexError) as exc:
             failures.append({'text': case['text'], 'error': f'{type(exc).__name__}: {exc}'[:160]})
             continue
         latencies.append((time.perf_counter() - started) * 1000)
-        rows.append(score(pred, case))
+        kept_cases.append(case)
+        rows.append(row)
     if not rows and failures:
         return {'label': label, 'unreachable': True, 'failures': failures}
-    return {'label': label, 'rows': rows, 'latencies': latencies, 'failures': failures}
+    return {'label': label, 'rows': rows, 'latencies': latencies, 'failures': failures, 'cases': kept_cases}
 
 
 def main():
@@ -197,7 +201,7 @@ def main():
             report['modes'][label] = {'unreachable': True, 'failures': outcome['failures']}
             continue
         rows, latencies = outcome['rows'], outcome['latencies']
-        wrong_rows = [row for case, row in zip(scored, rows) if case in rules_wrong]
+        wrong_rows = [row for case, row in zip(outcome['cases'], rows) if case in rules_wrong]
         print(f'{label:<14}{len(rows):>4}{rate(rows, "tool"):>7}{rate(rows, "q"):>7}'
               f'{rate(rows, "sort"):>7}{rate(rows, "soft"):>7}{rate(rows, "all"):>7}'
               f'{rate(wrong_rows, "all"):>14}')
@@ -209,7 +213,9 @@ def main():
             'failures': outcome['failures']}
 
     if args.json:
-        Path(args.json).write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding='utf-8')
+        out_path = Path(args.json)
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        out_path.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding='utf-8')
         print(f'\n完整结果已写入 {args.json}')
 
 

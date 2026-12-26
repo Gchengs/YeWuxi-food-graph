@@ -217,8 +217,15 @@ def make_handler(repository, assistant=None):
                     if origin is not None and not isinstance(origin, dict):
                         raise ValueError('origin 须为包含 lng、lat 的对象')
                     context = body.get('context')
-                    if context is not None and not isinstance(context, dict):
-                        raise ValueError('context 须为包含 fields 与 top_ids 的对象')
+                    if context is not None:
+                        if not isinstance(context, dict):
+                            raise ValueError('context 须为包含 fields 与 top_ids 的对象')
+                        if context.get('fields') is not None and not isinstance(context['fields'], dict):
+                            raise ValueError('context.fields 须为对象')
+                        top_ids = context.get('top_ids')
+                        if top_ids is not None and not (isinstance(top_ids, list)
+                                                        and all(isinstance(item, str) for item in top_ids)):
+                            raise ValueError('context.top_ids 须为店铺编号数组')
                     dataset = repository.readonly_dataset()
                     if path == '/api/ask/preview':
                         self.json_response(200, assistant.preview(body['text'], dataset, context=context))
@@ -226,6 +233,9 @@ def make_handler(repository, assistant=None):
                         self.json_response(200, assistant.ask(body['text'], dataset, origin=origin, context=context))
                 except (ValueError, UnicodeDecodeError) as exc:
                     self.error(400, 'INVALID_BODY', str(exc))
+                except (sqlite3.Error, KeyError, TypeError):
+                    self.log_error('Internal data error; validate the dataset')
+                    self.error(500, 'INTERNAL_ERROR', '数据读取异常，请检查服务日志与数据校验报告')
                 return
             try:
                 body = self.read_json(4096)

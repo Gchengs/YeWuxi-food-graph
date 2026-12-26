@@ -111,6 +111,7 @@ def main() -> int:
 
     path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     out = ROOT / "data" / "a_level" / "evidence_url_backfill.csv"
+    out.parent.mkdir(parents=True, exist_ok=True)
     with out.open("w", encoding="utf-8-sig", newline="") as handle:
         writer = csv.DictWriter(handle, fieldnames=(
             "证据ID", "店铺ID", "店名", "字段", "原来源标题", "新来源URL", "新来源标题", "方式",
