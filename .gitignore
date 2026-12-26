@@ -54,3 +54,6 @@ dist/
 
 # 任意本地运行时 SQLite（由对应 json 重新初始化）
 yewuxi/data/*.sqlite3
+
+# miora 设计画布本地文件（作品名/封面等素材草稿，不入库）
+*.miora

@@ -508,6 +508,19 @@ assert.equal(run('median([10, 30, 20])'), 20, 'Median must sort before picking')
   elements.atFilter.value = '';
   await run('refresh()');
   assert.equal(responses.length, count, 'Empty datetime must not issue a request');
+  // 定位兜底：权限弹窗被忽略时 getCurrentPosition 可能永不回调，locateOrigin 必须靠自己的硬超时返回；
+  // 等待期间用户手动落针也要立刻结束等待，不能把「问一句」永远卡在「正在定位…」。
+  const realSetTimeout = context.setTimeout;
+  context.navigator = { geolocation: { getCurrentPosition() {} } };
+  context.setTimeout = (fn) => { fn(); return 1; };
+  assert.equal(await run('locateOrigin()'), false, 'locateOrigin must resolve false when geolocation never calls back');
+  context.setTimeout = () => 1;
+  const pendingLocate = run('locateOrigin()');
+  run("applyOrigin({ lng: 120.30317, lat: 31.57286 }, 'manual', { refreshNow: false });");
+  assert.equal(await pendingLocate, true, 'Manual origin must settle a pending locate immediately');
+  context.setTimeout = realSetTimeout;
+  delete context.navigator;
+  run('state.origin = null;');
   console.log('Frontend checks passed: single view, open-only ranking, no marker offsets, detail + navigation, ARIA/CSS sync, XSS sinks, datetime, URL defaults, map B/C, graph SVG, empty-input guard.');
 })().catch((error) => {
   console.error(error);

@@ -646,6 +646,8 @@ function applyOrigin(point, source, { refreshNow = true } = {}) {
     name: source === 'gps' ? '我的位置（自动定位）' : '我的位置（手动落针）',
     source,
   };
+  // 定位还在等授权时用户已经手动落针：立刻结束等待，不再把问句卡在「正在定位…」。
+  finishPendingLocate?.(true);
   setManualLocate(false);
   placeMe(state.origin);
   flyToPoint(state.origin);
@@ -672,6 +674,12 @@ function autoLocate() {
   });
 }
 
+// 浏览器定位在权限弹窗被忽略时可能永远不回调（getCurrentPosition 自带的 timeout 也不保证触发），
+// 必须自己加硬超时兜底，否则「问一句」会一直停在「正在定位…」、按钮再也点不动。
+const LOCATE_TIMEOUT_MS = 6000;
+const LOCATE_ERROR_TEXT = { 1: '未授权定位', 2: '无法获取当前位置', 3: '定位超时' };
+let finishPendingLocate = null;
+
 // 定位包成 Promise：开放式问句要先拿到位置再问，失败也不能卡住流程。
 function locateOrigin() {
   return new Promise((resolve) => {
@@ -680,18 +688,34 @@ function locateOrigin() {
       resolve(false);
       return;
     }
+    let settled = false;
+    let guard = 0;
+    const finish = (ok) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(guard);
+      if (finishPendingLocate === finish) finishPendingLocate = null;
+      resolve(ok);
+    };
+    const fail = (reason) => {
+      setLocateStatus(`自动定位失败：${reason}。已按覆盖区计算；可点「自主选点」后在地图上点击选择坐标。`);
+      finish(false);
+    };
+    finishPendingLocate = finish;
+    guard = setTimeout(() => fail('定位超时或未授权'), LOCATE_TIMEOUT_MS);
     setLocateStatus('正在获取浏览器定位…');
     navigator.geolocation.getCurrentPosition(
       (position) => {
+        if (settled) return;
         const converted = wgs84ToGcj02(position.coords.longitude, position.coords.latitude);
         applyOrigin(converted, 'gps', { refreshNow: false });
-        resolve(true);
+        finish(true);
       },
       (error) => {
-        setLocateStatus(`自动定位失败：${error?.message || '未授权'}。已按覆盖区计算；可点「自主选点」后在地图上点击选择坐标。`);
-        resolve(false);
+        if (settled) return;
+        fail(LOCATE_ERROR_TEXT[error?.code] || error?.message || '未授权');
       },
-      { enableHighAccuracy: true, timeout: 8000, maximumAge: 60000 },
+      { enableHighAccuracy: true, timeout: 5000, maximumAge: 60000 },
     );
   });
 }
