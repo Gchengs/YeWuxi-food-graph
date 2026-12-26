@@ -142,15 +142,15 @@ def verify_recommendations(base, data, scenario, checks):
 
 def verify_map_payload(base, data, scenario, payload, checks):
     bootstrap = get_json(base, '/api/bootstrap')
-    area = scenario['params'].get('area_id', '')
     a_ids = [item['shop']['id'] for item in payload['items']]
-    scoped = [shop for shop in bootstrap['shops'] if not area or shop['area_id'] == area]
+    scoped = bootstrap['shops']
     scoped_ids = {shop['id'] for shop in scoped}
     check(not set(a_ids).intersection({shop['id'] for shop in scoped if shop['data_level'] != 'A'}),
           '推荐结果不含非 A 级店铺', checks)
     check(len(a_ids) == len(payload['items']), '地图 A 点数与推荐结果一致', checks)
-    # 地图要完整展示约定的 100 家：A 级在册未入选、B 级仅展示、C 级营业存疑都上点。
-    expected = [shop for shop in data['shops'] if not area or shop['area_id'] == area]
+    # 地图要完整展示约定的 100 家（两个片区都上点）：A 级在册未入选、B 级仅展示、C 级营业存疑都上点，
+    # 片区筛选只过滤右侧推荐列表，不能把另一个片区从地图上隐藏。
+    expected = data['shops']
     check(len(scoped) == len(expected), f'地图点数与数据集一致（{len(scoped)}）', checks)
     check(set(a_ids).issubset(scoped_ids), '推荐点位均可从 bootstrap 解析', checks)
 

@@ -396,8 +396,9 @@ export function renderMap(onOpenEvidence, onSelect = selectShop) {
   const hotel = state.bootstrap.hotels.find((h) => h.id === $('hotelFilter').value);
   const items = state.candidates || [];
   const pickedIds = new Set(items.map((item) => item.shop.id));
-  // 地图要完整展示约定的 100 家：未进入本次排序结果的店（含打烊、证据过期、B/C 级）一律是无编号灰点。
-  const restShops = state.bootstrap.shops.filter((s) => !pickedIds.has(s.id) && (!areaId || s.area_id === areaId));
+  // 地图要完整展示约定的 100 家（两个片区都上点）：片区筛选只影响右侧列表与编号，
+  // 未进入本次排序结果的店（含打烊、证据过期、B/C 级）一律是无编号灰点。
+  const restShops = state.bootstrap.shops.filter((s) => !pickedIds.has(s.id));
   const aPoints = items.map((item, index) => ({
     shop: item.shop,
     label: String(index + 1),

@@ -386,6 +386,11 @@ assert.equal(run("node('p', '', attack).textContent"), attack);
 run("state.bootstrap = {demo_at:'2026-11-23T22:30:00+08:00',areas:[],hotels:[],shops:[]}; state.bootstrap.shops = [{id:'B1',name:'B',data_level:'B',area_id:'A01',lng:120,lat:31},{id:'C1',name:'C',data_level:'C',lng:121,lat:32}]; renderMap(() => {});");
 assert.equal(elements.mapPoints.children.length, 2, 'Map must show every in-scope shop, B and C alike');
 assert.deepEqual(elements.mapPoints.children.map((el) => el.textContent), ['', ''], 'Non-candidate shops render as unlabeled dots');
+// 片区筛选只影响推荐列表，地图上仍要同时显示两个片区的在册店铺。
+elements.areaFilter.value = 'A01';
+run("state.bootstrap.shops = [{id:'B1',name:'B',data_level:'B',area_id:'A01',lng:120,lat:31},{id:'C1',name:'C',data_level:'C',area_id:'A02',lng:121,lat:32}]; renderMap(() => {});");
+assert.equal(elements.mapPoints.children.length, 2, 'Map must keep showing every area when an area filter is active');
+elements.areaFilter.value = '';
 
 const graphSection = run("renderGraphSection({nodes:[{id:'S01',name:'一碗馄饨',type:'shop'},{id:'D01',name:'鲜肉馄饨',type:'dish'}],edges:[{source:'S01',target:'D01',type:'serves',evidence_ids:['E01']}]}, 'S01', () => {})");
 assert.ok(graphSection.children.length >= 2, 'Graph section should render SVG and list');

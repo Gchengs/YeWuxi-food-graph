@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-26T12:27:50+08:00",
+  "generated_at": "2026-12-26T16:32:34+08:00",
   "dataset": "data/candidates.json",
   "schema_version": "2.0.0",
   "dataset_sha256": "97e2d65f46cae2cbace5e72738b7aa2bad2c5d2ab89f3979da45345795419a57",
@@ -402,7 +402,7 @@
       "passed": true
     },
     {
-      "check": "地图点数与数据集一致（50）",
+      "check": "地图点数与数据集一致（100）",
       "passed": true
     },
     {
@@ -1049,7 +1049,7 @@
           "passed": true
         },
         {
-          "check": "地图点数与数据集一致（50）",
+          "check": "地图点数与数据集一致（100）",
           "passed": true
         },
         {
