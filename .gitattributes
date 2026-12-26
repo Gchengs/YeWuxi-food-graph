@@ -1,0 +1,4 @@
+# 部署/校验脚本按 LF 入库与检出，避免 Windows autocrlf 转成 CRLF 后无法在 Linux 执行
+*.sh text eol=lf
+*.service text eol=lf
+*.py text eol=lf

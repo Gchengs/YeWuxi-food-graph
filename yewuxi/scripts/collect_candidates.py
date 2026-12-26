@@ -17,7 +17,6 @@ OBS = OBSERVED.isoformat()
 EXP = EXPIRES.isoformat()
 PRICE_DATE = "2026-11-30"
 ALL_DAYS = [0, 1, 2, 3, 4, 5, 6]
-WEEKDAYS = [1, 2, 3, 4, 5]
 
 TENCENT = "腾讯地图 POI（本地生活检索快照）"
 OFFICIAL_LAOZIH = "无锡市商务局答问：无锡 9 家中华老字号名单（新吴区政府网站）"

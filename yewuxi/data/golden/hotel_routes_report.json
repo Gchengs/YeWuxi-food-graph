@@ -178,7 +178,7 @@
   ],
   "data": {
     "path": "data\\candidates.json",
-    "sha256": "4bfbbf4e0b1278429563749db34a40729c46f75b3626a9e7e134e2c1bdc8b63c",
+    "sha256": "97e2d65f46cae2cbace5e72738b7aa2bad2c5d2ab89f3979da45345795419a57",
     "schema_version": "2.0.0",
     "mode": "real",
     "shops": 100

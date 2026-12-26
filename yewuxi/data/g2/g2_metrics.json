@@ -1,10 +1,10 @@
 {
   "gate": "G2 可演示",
   "status": "pass",
-  "reviewed_at": "2026-12-21T19:49:10+08:00",
+  "reviewed_at": "2026-12-26T12:27:51+08:00",
   "data": {
     "path": "data/candidates.json",
-    "sha256": "4bfbbf4e0b1278429563749db34a40729c46f75b3626a9e7e134e2c1bdc8b63c",
+    "sha256": "97e2d65f46cae2cbace5e72738b7aa2bad2c5d2ab89f3979da45345795419a57",
     "schema_version": "2.0.0",
     "mode": "real",
     "shops": 100,
@@ -18,7 +18,7 @@
       "id": "G2-0",
       "name": "G1 已通过且数据哈希一致",
       "pass": true,
-      "detail": "G1 status=pass；G1 sha256=4bfbbf4e0b12，当前 sha256=4bfbbf4e0b12"
+      "detail": "G1 status=pass；G1 sha256=97e2d65f46ca，当前 sha256=97e2d65f46ca"
     },
     {
       "id": "G2-1",
@@ -36,7 +36,7 @@
       "id": "G2-1-/js/render.js",
       "name": "/js/render.js 可加载",
       "pass": true,
-      "detail": "22493 字节"
+      "detail": "22522 字节"
     },
     {
       "id": "G2-1-/js/map.js",
@@ -132,7 +132,7 @@
       "id": "G2-5",
       "name": "E2E 报告通过且数据版本一致",
       "pass": true,
-      "detail": "E2E passed=True；场景 3；E2E sha256=4bfbbf4e0b12"
+      "detail": "E2E passed=True；场景 3；E2E sha256=97e2d65f46ca"
     },
     {
       "id": "G2-6",

@@ -307,7 +307,8 @@ class CandidatesUnavailableTests(unittest.TestCase):
 
     def test_candidates_are_not_truncated_by_limit(self):
         """方案 A：limit 只作用于 items / 答案叙述，排序结果用独立上限。"""
-        query = Query.from_params({'limit': '3'}, self.data)
+        query = Query.from_params({'hotel_id': 'H01', 'at': '2026-12-05T22:30:00+08:00',
+                                   'budget': '200', 'max_walk_minutes': '20', 'limit': '3'}, self.data)
         result = recommend(self.data, query)
         self.assertEqual(len(result['items']), 3)
         self.assertEqual(len(result['candidates']), result['candidates_total'])
@@ -336,9 +337,20 @@ class NearMissTests(unittest.TestCase):
         shop = next((s for s in self.data['shops'] if s['name'] == '博物馆咖啡'), None)
         if shop is None:
             self.skipTest('数据集里没有博物馆咖啡')
-        label, latest = day_hours(shop, parse_at('2026-12-05T22:30:00+08:00'))
+        # 2026-12-04 周五 09:30—19:30；周六/周日 10:00—20:00，取周五验证报的是当天而非周内最晚。
+        label, latest = day_hours(shop, parse_at('2026-12-04T22:30:00+08:00'))
         self.assertIn('19:30', label)
-        self.assertEqual(latest, parse_at('2026-12-05T19:30:00+08:00'))
+        self.assertEqual(latest, parse_at('2026-12-04T19:30:00+08:00'))
+
+    def test_hours_days_use_python_weekday(self):
+        """hours.days 必须按周一=0…周日=6 与 date.weekday() 对齐（S-A205 高德原文回归）。"""
+        shop = next((s for s in self.data['shops'] if s['id'] == 'S-A205'), None)
+        if shop is None:
+            self.skipTest('数据集里没有 S-A205')
+        # 周一 12:00—19:30；周二至周五 09:30—19:30；周六至周日 10:00—20:00
+        self.assertIsNone(service_window(shop, parse_at('2026-12-07T10:30:00+08:00'), 0))
+        self.assertIsNotNone(service_window(shop, parse_at('2026-12-08T11:00:00+08:00'), 0))
+        self.assertIsNotNone(service_window(shop, parse_at('2026-12-05T19:45:00+08:00'), 0))
 
     def test_closed_beats_area_bucket(self):
         """崇安寺晚上 7 点馄饨：最大桶是「片区不符」，真瓶颈是停留窗口放不下。"""

@@ -78,7 +78,7 @@
 | `spicy` | boolean/null | 是 | `null` 表示未知 |
 | `allergens` | string[]/null | 是 | 只能是枚举值；`null` 表示未知 |
 | `heritage_years` | number/null | 是 | `null` 或非负数；不得用 A 级替代“老店” |
-| `hours` | object[] | 是 | 每项含 `days`、`open`、`close`；`days` 为 0–6 |
+| `hours` | object[] | 是 | 每项含 `days`、`open`、`close`；`days` 为 0–6（0=周一，6=周日） |
 | `rating` | number/null | 否 | 1.1.0 新增。平台口碑分 0—5；`null` 表示未知，不得用均值或 0 填充 |
 | `stay_minutes` | number | 是 | 建议停留分钟，正整数 |
 | `temporarily_closed` | boolean | 是 | 临时关闭标记 |
@@ -140,7 +140,7 @@
 | `relations.relation` | `serves` / `located_in` / `near_hotel` / `night_partner` | 图谱关系类型 |
 | `relations.head_type` / `tail_type` | `area` / `hotel` / `shop` / `dish` | 关系端点类型 |
 | `corrections.field` | `hours` / `price` / `address` / `other` | 纠错字段 |
-| `hours.days[]` | `0`–`6` | 0 表示周日 |
+| `hours.days[]` | `0`–`6` | 0 表示周一，6 表示周日（与 Python `date.weekday()` 一致） |
 | `policy.coordinate_system` | `GCJ-02` | 当前唯一允许的坐标系 |
 
 ## 4. 引用与业务不变量
