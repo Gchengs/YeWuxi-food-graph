@@ -9,7 +9,7 @@
 访问地址：
     问卷页  http://localhost:3000
     统计后台 http://localhost:3000/admin
-    后台默认密码 admin888（可修改下面的 ADMIN_PASSWORD）
+    后台默认密码 admin888（可用环境变量 ADMIN_PASSWORD 覆盖）
 
 数据存放在 data/survey.db，导出 CSV 在统计后台点击按钮即可。
 """
@@ -17,6 +17,7 @@
 import csv
 import hmac
 import io
+import ipaddress
 import json
 import os
 import socket
@@ -155,26 +156,32 @@ def init_db():
 
 def save_submission(answers, ip):
     conn = get_db()
-    with conn:
-        conn.execute(
-            "INSERT INTO submissions (created_at, ip, answers) VALUES (?, ?, ?)",
-            (datetime.now().strftime("%Y-%m-%d %H:%M:%S"), ip, json.dumps(answers, ensure_ascii=False)),
-        )
-    conn.close()
+    try:
+        with conn:
+            conn.execute(
+                "INSERT INTO submissions (created_at, ip, answers) VALUES (?, ?, ?)",
+                (datetime.now().strftime("%Y-%m-%d %H:%M:%S"), ip, json.dumps(answers, ensure_ascii=False)),
+            )
+    finally:
+        conn.close()
 
 
 def clear_submissions():
     conn = get_db()
-    with conn:
-        conn.execute("DELETE FROM submissions")
-        conn.execute("DELETE FROM sqlite_sequence WHERE name = 'submissions'")
-    conn.close()
+    try:
+        with conn:
+            conn.execute("DELETE FROM submissions")
+            conn.execute("DELETE FROM sqlite_sequence WHERE name = 'submissions'")
+    finally:
+        conn.close()
 
 
 def submission_count():
     conn = get_db()
-    row = conn.execute("SELECT COUNT(*) AS n FROM submissions").fetchone()
-    conn.close()
+    try:
+        row = conn.execute("SELECT COUNT(*) AS n FROM submissions").fetchone()
+    finally:
+        conn.close()
     return row["n"] if row else 0
 
 
@@ -226,8 +233,10 @@ def validate_answers(raw):
 
 def build_stats():
     conn = get_db()
-    rows = conn.execute("SELECT created_at, answers FROM submissions ORDER BY id DESC").fetchall()
-    conn.close()
+    try:
+        rows = conn.execute("SELECT created_at, answers FROM submissions ORDER BY id DESC").fetchall()
+    finally:
+        conn.close()
 
     total = len(rows)
     today = datetime.now().strftime("%Y-%m-%d")
@@ -327,6 +336,33 @@ def server_info(port):
 # ============================ HTTP 服务 ============================
 
 
+def password_matches(candidate):
+    # compare_digest 对含非 ASCII 字符的 str 会抛 TypeError；统一转 UTF-8 bytes 比较
+    if not isinstance(candidate, str):
+        return False
+    return hmac.compare_digest(candidate.encode("utf-8"), str(ADMIN_PASSWORD).encode("utf-8"))
+
+
+def resolve_client_ip(peer, forwarded):
+    # 仅信任本机回环（前置反代）传来的 X-Forwarded-For，避免局域网直连时伪造来源 IP
+    candidate = peer
+    if peer in ("127.0.0.1", "::1") and forwarded:
+        candidate = forwarded.split(",")[0].strip()
+    for value in (candidate, peer):
+        try:
+            return str(ipaddress.ip_address(value))
+        except ValueError:
+            continue
+    return ""
+
+
+def csv_safe(value):
+    text = "" if value is None else str(value)
+    if text.lstrip(" \t\r\n").startswith(("=", "+", "-", "@")) or text.startswith(("\t", "\r", "\n")):
+        return "'" + text
+    return text
+
+
 class SurveyHandler(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
     server_version = "WuxiSurvey/1.0"
@@ -347,6 +383,8 @@ class SurveyHandler(BaseHTTPRequestHandler):
         self.send_header("Content-Type", content_type)
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "no-store")
+        if self.close_connection:
+            self.send_header("Connection", "close")
         for key, value in (extra or {}).items():
             self.send_header(key, value)
         self.end_headers()
@@ -361,22 +399,60 @@ class SurveyHandler(BaseHTTPRequestHandler):
             self._send(200, file.read(), "text/html; charset=utf-8")
 
     def _read_json(self):
+        # HTTP/1.1 长连接下未读走的请求体会污染下一次请求解析，超限或非法长度必须直接关闭连接
+        self._body_read = False
+        if self.headers.get("Transfer-Encoding"):
+            self.close_connection = True
+            self._body_read = True
+            return None
         try:
             length = int(self.headers.get("Content-Length", "0"))
         except ValueError:
-            length = 0
-        if length <= 0 or length > 64 * 1024:
+            self.close_connection = True
+            self._body_read = True
+            return None
+        if length < 0 or length > 64 * 1024:
+            self.close_connection = True
+            self._body_read = True
+            return None
+        if length == 0:
+            self._body_read = True
             return None
         try:
-            return json.loads(self.rfile.read(length).decode("utf-8"))
-        except Exception:
+            raw = self.rfile.read(length)
+        except OSError:
+            self.close_connection = True
+            self._body_read = True
             return None
+        self._body_read = True
+        try:
+            return json.loads(raw.decode("utf-8"))
+        except (UnicodeDecodeError, ValueError):
+            return None
+
+    def _consume_remaining(self):
+        if getattr(self, "_body_read", False):
+            return
+        self._body_read = True
+        try:
+            length = int(self.headers.get("Content-Length", "0"))
+        except ValueError:
+            self.close_connection = True
+            return
+        if self.headers.get("Transfer-Encoding") or length < 0 or length > 64 * 1024:
+            self.close_connection = True
+            return
+        if length:
+            try:
+                self.rfile.read(length)
+            except OSError:
+                self.close_connection = True
 
     def _is_admin(self, query):
         password = self.headers.get("X-Admin-Password") or ""
         if not password and query:
             password = (query.get("pwd") or [""])[0]
-        return hmac.compare_digest(str(password), ADMIN_PASSWORD)
+        return password_matches(password)
 
     # -------------------- 路由 --------------------
 
@@ -409,38 +485,48 @@ class SurveyHandler(BaseHTTPRequestHandler):
                 return self._send(204, b"", "image/x-icon")
             return self._json({"ok": False, "error": "页面不存在"}, 404)
         except Exception as exc:
+            self.close_connection = True
             print("GET 处理出错:", exc)
             return self._json({"ok": False, "error": "服务器内部错误"}, 500)
 
     def do_POST(self):
+        self._body_read = False
         try:
             path = urlparse(self.path).path
 
             if path == "/api/login":
-                data = self._read_json() or {}
-                if hmac.compare_digest(str(data.get("password", "")), ADMIN_PASSWORD):
+                data = self._read_json()
+                ok = isinstance(data, dict) and password_matches(data.get("password"))
+                self._consume_remaining()
+                if ok:
                     return self._json({"ok": True})
                 return self._json({"ok": False, "error": "密码不正确"}, 401)
 
             if path == "/api/submit":
-                data = self._read_json() or {}
-                cleaned, error = validate_answers(data.get("answers"))
+                data = self._read_json()
+                answers = data.get("answers") if isinstance(data, dict) else None
+                cleaned, error = validate_answers(answers)
+                self._consume_remaining()
                 if error:
                     return self._json({"ok": False, "error": error}, 400)
-                ip = (self.headers.get("X-Forwarded-For") or self.client_address[0]).split(",")[0].strip()
+                ip = resolve_client_ip(self.client_address[0], self.headers.get("X-Forwarded-For"))
                 save_submission(cleaned, ip)
                 print("[%s] 新增问卷 1 份，累计 %d 份" % (datetime.now().strftime("%H:%M:%S"), submission_count()))
                 return self._json({"ok": True})
 
             if path == "/api/clear":
-                if not self._is_admin(parse_qs(urlparse(self.path).query)):
+                ok = self._is_admin(parse_qs(urlparse(self.path).query))
+                self._consume_remaining()
+                if not ok:
                     return self._json({"ok": False, "error": "密码错误或未登录"}, 401)
                 clear_submissions()
                 print("[%s] 已清空全部问卷数据" % datetime.now().strftime("%H:%M:%S"))
                 return self._json({"ok": True})
 
+            self._consume_remaining()
             return self._json({"ok": False, "error": "接口不存在"}, 404)
         except Exception as exc:
+            self.close_connection = True
             print("POST 处理出错:", exc)
             return self._json({"ok": False, "error": "服务器内部错误"}, 500)
 
@@ -448,8 +534,10 @@ class SurveyHandler(BaseHTTPRequestHandler):
 
     def _export_csv(self):
         conn = get_db()
-        rows = conn.execute("SELECT created_at, ip, answers FROM submissions ORDER BY id ASC").fetchall()
-        conn.close()
+        try:
+            rows = conn.execute("SELECT created_at, ip, answers FROM submissions ORDER BY id ASC").fetchall()
+        finally:
+            conn.close()
 
         buffer = io.StringIO()
         writer = csv.writer(buffer)
@@ -461,12 +549,14 @@ class SurveyHandler(BaseHTTPRequestHandler):
                 answers = json.loads(row["answers"])
             except Exception:
                 answers = {}
-            line = [index, row["created_at"], row["ip"] or ""]
+            if not isinstance(answers, dict):
+                answers = {}
+            line = [index, csv_safe(row["created_at"]), csv_safe(row["ip"] or "")]
             for q in QUESTIONS:
                 value = answers.get(str(q["id"]), "")
                 if isinstance(value, list):
-                    value = "；".join(value)
-                line.append(value)
+                    value = "；".join(str(v) for v in value)
+                line.append(csv_safe(value))
             writer.writerow(line)
 
         body = ("\ufeff" + buffer.getvalue()).encode("utf-8")
