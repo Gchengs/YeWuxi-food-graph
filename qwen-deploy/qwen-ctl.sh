@@ -43,12 +43,15 @@ case "${1:-status}" in
   passwd)
     U=${2:-}; [[ -n "$U" ]] || { warn "用法：qwen-ctl passwd <用户名>"; exit 1; }
     P=$(head -c 24 /dev/urandom | base64 | tr -d '/+=' | head -c 12)
-    if [[ -f $HTPW ]] && grep -q "^$U:" $HTPW; then htpasswd -b $HTPW "$U" "$P" >/dev/null 2>&1
-    else htpasswd -b $HTPW "$U" "$P" >/dev/null 2>&1; fi
+    # 用 -i 从 stdin 读口令，避免口令出现在进程参数里被 ps 看到
+    if [[ -f $HTPW ]]; then
+      printf '%s\n' "$P" | htpasswd -i $HTPW "$U" >/dev/null 2>&1
+    else
+      printf '%s\n' "$P" | htpasswd -i -c $HTPW "$U" >/dev/null 2>&1
+    fi
     log "账号 $U 的口令：$P   （只显示这一次）"
     if [[ "$U" == "qwen" ]]; then
-      printf '用户名: %s\n口令: %s\n重设时间: %s\n' "$U" "$P" "$(date '+%F %T')" > /root/qwen-login.txt
-      chmod 600 /root/qwen-login.txt
+      (umask 077; printf '用户名: %s\n口令: %s\n重设时间: %s\n' "$U" "$P" "$(date '+%F %T')" > /root/qwen-login.txt)
       echo "已更新凭据记录：/root/qwen-login.txt"
     else
       echo "把 用户名+口令 发给对方即可，页面会弹框要求输入"

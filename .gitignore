@@ -32,6 +32,9 @@ yewuxi/tools/survey/data/
 yewuxi/data/audit/amap_cache.json
 yewuxi/data/server.*.log
 
+# 部署脚本在服务器生成的明文口令记录，绝不入库
+qwen-login.txt
+
 # 截图与调试产物
 .screenshots/
 

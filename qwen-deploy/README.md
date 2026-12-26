@@ -1,9 +1,9 @@
 # Qwen2.5-1.5B-Instruct 部署方案（v4 · 测试期 · 服务器自包含）
 
 - 日期：2026-12-13
-- 目标机：`115.29.165.112` · 华东1 · `ecs.e-c1m1.large` · 2 vCPU 共享 · 1735MB（可用 1240MB）· Swap 0 · 40G ESSD Entry · Ubuntu 26.04.1
+- 目标机：`<服务器公网IP>` · 华东1 · `ecs.e-c1m1.large` · 2 vCPU 共享 · 1735MB（可用 1240MB）· Swap 0 · 40G ESSD Entry · Ubuntu 26.04.1
 - 阶段：测试期，低并发；服务跑在服务器上，**不依赖本地电脑做任何中转**
-- 交付物：`setup-qwen.sh`（唯一需要传上服务器的文件，718 行，自包含）
+- 交付物：`setup-qwen.sh`（唯一需要传上服务器的文件，自包含）
 
 ---
 
@@ -13,7 +13,8 @@
 
 测试期配置：`Q4_K_M 权重 + 3072 上下文 + 单路并发`，理由是低并发时质量优先，且单路时计算缓冲最小。以后要放宽到两人同时用，一条命令切 `PARALLEL=2 + Q3_K_M`。
 
-访问方式：`http://115.29.165.112:8081`，直接公网 IP:端口，**不用 SSH 隧道**。
+访问方式：nginx 只监听服务器 `127.0.0.1:8081`，测试期通过 SSH 隧道访问（Basic Auth 在明文 HTTP 下只是 base64，不能直接暴露公网）：
+`ssh -N -L 8081:127.0.0.1:8081 root@<服务器公网IP>`，然后本机打开 `http://127.0.0.1:8081`。如确需公网访问，必须在外层套 TLS 反向代理。
 
 ---
 
@@ -46,7 +47,7 @@ bash /root/setup-qwen.sh
 C：你本来就有 `~/.ssh/id_ed25519` 免密登录，用 scp 传也行（这条才用到本地电脑，非必需）：
 
 ```bash
-scp "C:/Users/gcs20/Desktop/ai agent/qwen-deploy/setup-qwen.sh" root@115.29.165.112:/root/
+scp "C:/Users/gcs20/Desktop/ai agent/qwen-deploy/setup-qwen.sh" root@<服务器公网IP>:/root/
 ```
 
 ---
@@ -58,10 +59,10 @@ scp "C:/Users/gcs20/Desktop/ai agent/qwen-deploy/setup-qwen.sh" root@115.29.165.
 bash /root/setup-qwen.sh
 #    约 20 分钟，绝大部分时间在下载 1.04GB 模型（入方向不计费，实测 8.7Mbps）
 
-# 2) 控制台放行端口：安全组（轻量叫"防火墙"）→ 放行 TCP 8081 → 来源 0.0.0.0/0
-#    只开这一个口，8080 永远只听 127.0.0.1
+# 2) 不需要放行公网端口：nginx 只监听 127.0.0.1:8081，8080 也只听 127.0.0.1
 
-# 3) 浏览器打开 http://115.29.165.112:8081
+# 3) 本机建立 SSH 隧道后打开 http://127.0.0.1:8081
+ssh -N -L 8081:127.0.0.1:8081 root@<服务器公网IP>
 #    弹框输入脚本打印的账号口令（随机 12 位，只显示一次）
 ```
 
@@ -71,15 +72,15 @@ bash /root/setup-qwen.sh
 
 它是**网页的登录口令，不是服务器密码、也不是阿里云账号密码**。
 
-因为 8081 开了公网，任何人都能访问这个 IP。没有口令，等于把模型免费挂在公网上给人白用，还会把你的 CPU 占满。所以脚本在 nginx 上加了最基本的 HTTP Basic Auth：浏览器打开页面时弹一个系统对话框（标题 `Qwen Chat`），用户名 `qwen`，密码是脚本随机生成的 12 位串——**它同时会被写进 `/root/qwen-login.txt`（600），所以不用背，`qwen-ctl login` 随时能查**。
+测试期 nginx 只监听 `127.0.0.1:8081`，但外层仍保留 HTTP Basic Auth，作为走 SSH 隧道或以后加 TLS 时的第二道门槛：浏览器打开页面时弹一个系统对话框（标题 `Qwen Chat`），用户名 `qwen`，密码是脚本随机生成的 12 位串——**它同时会被写进 `/root/qwen-login.txt`（600），所以不用背，`qwen-ctl login` 随时能查**。不要把 Basic Auth 直接暴露在明文 HTTP 公网上。
 
 | 情况 | 怎么办 |
 |---|---|
 | **忘记 / 想再看一眼** | `qwen-ctl login` —— 直接读 `/root/qwen-login.txt`（仅 root 可读，不用靠脑子记） |
-| 想设成自己好记的口令 | `htpasswd -bc /etc/nginx/.htpasswd qwen 你的口令 && systemctl reload nginx` |
+| 想设成自己好记的口令 | `printf '%s\n' '你的口令' \| htpasswd -i /etc/nginx/.htpasswd qwen && systemctl reload nginx`（用 `-i` 避免口令出现在进程参数里） |
 | 要彻底换一个随机口令 | `qwen-ctl passwd qwen`，打印新口令并更新上面的凭据文件，旧的立刻失效 |
 | 想加一个人 | `qwen-ctl passwd bob`，把"用户名+口令"发给他 |
-| 测试期干脆不要口令 | 把 nginx 配置里 `auth_basic` 那两行注释掉 + `systemctl reload nginx`（**不推荐**：公网裸奔，扫到就被白用） |
+| 测试期干脆不要口令 | 把 nginx 配置里 `auth_basic` 那两行注释掉 + `systemctl reload nginx`（**不推荐**：仅限可信本机/隧道环境） |
 
 所以不需要"背下来"：生成时脚本会把地址、用户名、口令、生成时间写进 `/root/qwen-login.txt`，权限 600。丢了就 `qwen-ctl login`，改了密码它会自动更新这个文件。
 
@@ -130,7 +131,7 @@ qwen-ctl test        # 打一条请求看响应
 
 ## 8. 风险与坑
 
-1. **公网端口会被扫**。开 8081 后几分钟内就会有扫描器找上来，会看到 Basic Auth 弹框。所以强口令 + 每 IP 6 次/分 是必选项，别为了"方便"把 `auth_basic` 注释掉。
+1. **明文 Basic Auth 不能上公网**。当前默认只监听 `127.0.0.1:8081`，走 SSH 隧道；若以后把 `listen` 改成公网地址，必须先套 TLS 反向代理，并保留强口令 + 每 IP 6 次/分限流，别为了"方便"把 `auth_basic` 注释掉。
 2. **OOM 仍可能牵连 bot**。优先级反转（qwen=600 / bot=-600）+ 2G swap 只是让内核"先杀我"。`journalctl -u qq-todo-bot` 出现 restart 就 `qwen-ctl off`。
 3. **ESSD Entry 换页**。IOPS 基础约 8000，权重页被换出后速度从 6 掉到 1–2，判据是 `si/so`。
 4. **1.5B 会编**。抽取、分类、改写、简单问答可以；专业问题它会自信地胡说，测试时别拿它的答案当事实。
@@ -151,5 +152,5 @@ rm -rf /opt/qwen /var/log/qwen /usr/local/bin/qwen-ctl && swapoff /swapfile && r
 ## 10. 需要你确认
 
 1. 口令记下来了吗？丢了就 `qwen-ctl passwd qwen` 重设（旧口令同时失效）。
-2. 测试期要不要**先不开放公网**、只你自己从手机连同一网络访问？如果要，把 nginx 的 `listen 0.0.0.0:8081` 改成 `127.0.0.1:8081` 并跳过安全组步骤。
+2. 测试期默认**不开放公网**：nginx 只监听 `127.0.0.1:8081`，通过 SSH 隧道访问，无需改安全组；如确需公网访问，请先加 TLS 反向代理。
 3. 跑完把 `qwen-ctl status`、`free -m`、`qwen-ctl mem` 三条输出贴回来，我判定 Q4 站不站得住。

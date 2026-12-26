@@ -2,9 +2,10 @@
 # ============================================================
 # 小锡（yewuxi）上线脚本 —— 在服务器上跑，不要在本机 PowerShell 里跑
 # 用法（本机一行，不会有多行粘贴问题）：
-#   ssh root@115.29.165.112 "bash /root/yewuxi-deploy/apply.sh"
+#   ssh root@<服务器公网IP> "bash /root/yewuxi-deploy/apply.sh"
 # 前置：/root/yewuxi-src.tgz、/root/yewuxi-deploy/、/root/setup-qwen.sh 已上传
 # 幂等：可重复执行；已存在的用户/文件不会重复创建
+# 安全：nginx 只监听 127.0.0.1:8090，测试期走 SSH 隧道，避免 Basic Auth 明文过公网
 # ============================================================
 set -euo pipefail
 
@@ -39,6 +40,8 @@ if ! command -v python3 >/dev/null 2>&1; then
   apt-get update -qq && apt-get install -y -qq python3 >/dev/null
 fi
 log "python3 $(python3 -V 2>&1 | awk '{print $2}')"
+python3 -c 'import sys; raise SystemExit(0 if sys.version_info >= (3, 11) else 1)' \
+  || die "需要 Python 3.11+，当前 $(python3 -V 2>&1)；Ubuntu 22.04 自带 3.10，请先安装 3.11+"
 
 # ---------- 2. 产品代码就位 ----------
 log "解包产品代码"
@@ -48,9 +51,21 @@ tar -xzf "$TARBALL" -C /tmp/yewuxi-src
 SRC=$(find /tmp/yewuxi-src -maxdepth 2 -name app -type d | head -1)
 [[ -n $SRC ]] || die "压缩包里没找到 app/ 目录，请检查本机 tar 命令是否只打了这几个路径"
 SRC=$(dirname "$SRC")
+command -v rsync >/dev/null 2>&1 || { log "安装 rsync"; apt-get update -qq && apt-get install -y -qq rsync >/dev/null; }
+if [[ -d "$APP_DIR" ]] && [[ -n "$(ls -A "$APP_DIR" 2>/dev/null || true)" ]]; then
+  BACKUP_DIR="/root/yewuxi-backups/$(date +%Y%m%d-%H%M%S)"
+  mkdir -p "$BACKUP_DIR"
+  rsync -a --exclude data --exclude .env "$APP_DIR"/ "$BACKUP_DIR"/
+  log "旧版本代码已备份到 $BACKUP_DIR（回滚：rsync -a --delete --exclude data --exclude .env $BACKUP_DIR/ $APP_DIR/）"
+fi
 mkdir -p "$APP_DIR"
-cp -a "$SRC"/. "$APP_DIR"/
-log "已放到 $APP_DIR：$(ls "$APP_DIR" | tr '\n' ' ')"
+# 首次安装时用压缩包里的 data/ 初始化；之后 data/ 与 .env 始终保留在服务器上，不被覆盖或删除
+if [[ ! -d "$APP_DIR/data" ]]; then
+  [[ -d "$SRC/data" ]] || die "压缩包里缺 data/ 目录，无法初始化 $APP_DIR/data"
+  rsync -a "$SRC/data" "$APP_DIR/data"
+fi
+rsync -a --delete --exclude data --exclude .env "$SRC"/ "$APP_DIR"/
+log "已同步到 $APP_DIR：$(ls "$APP_DIR" | tr '\n' ' ')"
 
 # ---------- 3. 运行用户 ----------
 id -u "$SVC_USER" >/dev/null 2>&1 || { log "创建系统用户 $SVC_USER"; useradd -r -s /usr/sbin/nologin -d "$APP_DIR" "$SVC_USER"; }
@@ -60,9 +75,12 @@ NEW_PASS=""
 if [[ ! -f /etc/nginx/.htpasswd ]] || ! grep -q '^qwen:' /etc/nginx/.htpasswd 2>/dev/null; then
   command -v htpasswd >/dev/null 2>&1 || { apt-get update -qq && apt-get install -y -qq apache2-utils >/dev/null; }
   NEW_PASS=$(head -c 24 /dev/urandom | base64 | tr -d '/+=' | head -c 12)
-  htpasswd -bc /etc/nginx/.htpasswd qwen "$NEW_PASS" >/dev/null 2>&1
-  printf '用户名: qwen\n口令: %s\n生成时间: %s\n重设: qwen-ctl passwd qwen\n' "$NEW_PASS" "$(date '+%F %T')" > /root/qwen-login.txt
-  chmod 600 /root/qwen-login.txt
+  if [[ -f /etc/nginx/.htpasswd ]]; then
+    printf '%s\n' "$NEW_PASS" | htpasswd -i /etc/nginx/.htpasswd qwen >/dev/null 2>&1
+  else
+    printf '%s\n' "$NEW_PASS" | htpasswd -i -c /etc/nginx/.htpasswd qwen >/dev/null 2>&1
+  fi
+  (umask 077; printf '用户名: qwen\n口令: %s\n生成时间: %s\n重设: qwen-ctl passwd qwen\n' "$NEW_PASS" "$(date '+%F %T')" > /root/qwen-login.txt)
   log "已生成网页口令（存在 /root/qwen-login.txt）"
 else
   log "沿用已有网页口令（/root/qwen-login.txt 可查）"
@@ -111,15 +129,23 @@ printf '%s' "$RESP" | grep -q '"called":true' \
 log "自检 4/4：内存"
 free -m
 
-IP=$(curl -s --max-time 3 http://100.100.100.200/latest/meta-data/eipv4 || echo 115.29.165.112)
+IP=$(curl -s --max-time 3 http://100.100.100.200/latest/meta-data/eipv4 || true)
 cat <<EOF
 
 ================ 完成 ================
-产品页面：http://$IP:8090     （浏览器会弹口令框，账号 qwen）
-网页聊天：http://$IP:8081     （同一套口令）
+产品页面（仅服务器本机监听 127.0.0.1:8090）：
+  本机浏览器：http://127.0.0.1:8090
+  SSH 隧道：  ssh -N -L 8090:127.0.0.1:8090 root@${IP:-<服务器公网IP>}
+  然后打开 http://127.0.0.1:8090（浏览器会弹口令框，账号 qwen）
+
+网页聊天（qwen 仅本机监听 127.0.0.1:8081）：
+  SSH 隧道：  ssh -N -L 8081:127.0.0.1:8081 root@${IP:-<服务器公网IP>}
+  然后打开 http://127.0.0.1:8081（同一套口令）
+
 模型接口：http://127.0.0.1:8080/v1 （模型名 $MODEL_ALIAS，仅本机可用）
 
-还需要你做一件事：控制台安全组/防火墙放行 TCP 8090，否则外网打不开。
+测试期不要放行 8090/8081 到公网：Basic Auth 在明文 HTTP 下只是 base64，必须走 SSH 隧道；
+如确需公网访问，请在外层加 TLS 反向代理。
 
 日常：
   systemctl status yewuxi qwen

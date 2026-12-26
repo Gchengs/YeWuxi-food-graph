@@ -5,6 +5,7 @@
 # 用法：root 下执行 bash setup-qwen.sh
 #   可选：MODEL_QUANT=q4_k_m|q3_k_m|q2_k  PARALLEL=1|2  SLOT_CTX=3072  PUB_PORT=8081
 # 说明：脚本内嵌网页与运维工具，会自己下载 llama.cpp 与模型，删掉/重跑都是安全的（幂等）
+# 安全：测试期 nginx 只监听 127.0.0.1:$PUB_PORT，走 SSH 隧道访问；Basic Auth 在明文 HTTP 下不能直接暴露公网
 # ============================================================
 set -euo pipefail
 
@@ -564,12 +565,15 @@ case "${1:-status}" in
   passwd)
     U=${2:-}; [[ -n "$U" ]] || { warn "用法：qwen-ctl passwd <用户名>"; exit 1; }
     P=$(head -c 24 /dev/urandom | base64 | tr -d '/+=' | head -c 12)
-    if [[ -f $HTPW ]] && grep -q "^$U:" $HTPW; then htpasswd -b $HTPW "$U" "$P" >/dev/null 2>&1
-    else htpasswd -b $HTPW "$U" "$P" >/dev/null 2>&1; fi
+    # 用 -i 从 stdin 读口令，避免口令出现在进程参数里被 ps 看到
+    if [[ -f $HTPW ]]; then
+      printf '%s\n' "$P" | htpasswd -i $HTPW "$U" >/dev/null 2>&1
+    else
+      printf '%s\n' "$P" | htpasswd -i -c $HTPW "$U" >/dev/null 2>&1
+    fi
     log "账号 $U 的口令：$P   （只显示这一次）"
     if [[ "$U" == "qwen" ]]; then
-      printf '用户名: %s\n口令: %s\n重设时间: %s\n' "$U" "$P" "$(date '+%F %T')" > /root/qwen-login.txt
-      chmod 600 /root/qwen-login.txt
+      (umask 077; printf '用户名: %s\n口令: %s\n重设时间: %s\n' "$U" "$P" "$(date '+%F %T')" > /root/qwen-login.txt)
       echo "已更新凭据记录：/root/qwen-login.txt"
     else
       echo "把 用户名+口令 发给对方即可，页面会弹框要求输入"
@@ -650,25 +654,32 @@ EOF
 
 if [[ ! -f /etc/nginx/.htpasswd ]] || ! grep -q "^${AUTH_USER}:" /etc/nginx/.htpasswd 2>/dev/null; then
   NEW_PASS=$(head -c 24 /dev/urandom | base64 | tr -d '/+=' | head -c 12)
-  htpasswd -bc /etc/nginx/.htpasswd "$AUTH_USER" "$NEW_PASS" >/dev/null 2>&1
+  # 用 -i 从 stdin 读口令，避免口令出现在进程参数里被 ps 看到；已有文件时不加 -c，避免覆盖其他账号
+  if [[ -f /etc/nginx/.htpasswd ]]; then
+    printf '%s\n' "$NEW_PASS" | htpasswd -i /etc/nginx/.htpasswd "$AUTH_USER" >/dev/null 2>&1
+  else
+    printf '%s\n' "$NEW_PASS" | htpasswd -i -c /etc/nginx/.htpasswd "$AUTH_USER" >/dev/null 2>&1
+  fi
   PASS_IS_NEW=1
   # 口令落盘，root 独占：丢了不用重设，cat 一下就有
-  {
-    printf '# Qwen 网页登录凭据（仅 root 可读）\n'
-    printf '地址: http://%s:%s\n' "$(curl -s --max-time 3 http://100.100.100.200/latest/meta-data/eipv4 || echo 服务器公网IP)" "$PUB_PORT"
-    printf '用户名: %s\n' "$AUTH_USER"
-    printf '口令: %s\n' "$NEW_PASS"
-    printf '生成时间: %s\n' "$(date '+%F %T')"
-    printf '重设: qwen-ctl passwd %s\n' "$AUTH_USER"
-  } > /root/qwen-login.txt
-  chmod 600 /root/qwen-login.txt
+  (
+    umask 077
+    {
+      printf '# Qwen 网页登录凭据（仅 root 可读）\n'
+      printf '地址: http://127.0.0.1:%s（SSH 隧道转发，见 README）\n' "$PUB_PORT"
+      printf '用户名: %s\n' "$AUTH_USER"
+      printf '口令: %s\n' "$NEW_PASS"
+      printf '生成时间: %s\n' "$(date '+%F %T')"
+      printf '重设: qwen-ctl passwd %s\n' "$AUTH_USER"
+    } > /root/qwen-login.txt
+  )
 else
   NEW_PASS=""; PASS_IS_NEW=0
 fi
 
 cat > /etc/nginx/sites-available/qwen <<EOF
 server {
-    listen 0.0.0.0:$PUB_PORT;        # 直接对外：用公网 IP:端口 访问，不需要隧道
+    listen 127.0.0.1:$PUB_PORT;      # 仅本机监听：测试期走 SSH 隧道，避免 Basic Auth 明文过公网
     server_name _;
     root $WEB_DIR;
     index index.html;
@@ -698,8 +709,8 @@ server {
 EOF
 ln -sf /etc/nginx/sites-available/qwen /etc/nginx/sites-enabled/qwen
 rm -f /etc/nginx/sites-enabled/default
-# 注意：这里必须是 restart 不是 reload。listen 从 127.0.0.1:8081 改成 0.0.0.0:8081 时，
-# 旧 worker 还占着原地址，reload 会报 bind() 98 Address already in use 并整体不生效。
+# 注意：这里必须是 restart 不是 reload。listen 地址/端口变更时，旧 worker 还占着原地址，
+# reload 会报 bind() 98 Address already in use 并整体不生效。
 nginx -t && systemctl restart nginx
 
 # ---------- 10. 健康检查 + 实测 ----------
@@ -726,7 +737,8 @@ IP=$(curl -s --max-time 3 http://100.100.100.200/latest/meta-data/eipv4 || true)
 cat <<EOF
 
 ================ 部署完成 ================
-地址：http://${IP:-115.29.165.112}:$PUB_PORT
+地址（仅服务器本机监听）：http://127.0.0.1:$PUB_PORT
+SSH 隧道：ssh -N -L $PUB_PORT:127.0.0.1:$PUB_PORT root@${IP:-<服务器公网IP>}
 参数：$MODEL/$MODEL_QUANT · 接口模型名 $ALIAS · 并发 $PARALLEL × 上下文 $SLOT_CTX · 线程 $THREADS
 服务：systemctl status qwen      日志：tail -f $LOG_DIR/server.log
 EOF
@@ -738,8 +750,9 @@ else
 fi
 cat <<EOF
 
-【还差一步：放行端口】控制台 → 安全组/防火墙 → 放行 TCP $PUB_PORT
-  之后手机上也能直接访问，不需要 SSH 隧道，也不依赖任何本地文件。
+【测试期访问】无需放行公网端口，nginx 只监听 127.0.0.1:$PUB_PORT。
+  在本机建立隧道后打开 http://127.0.0.1:$PUB_PORT（Basic Auth 明文 HTTP 不能直接暴露公网；
+  如确需公网访问，必须在外层套 TLS 反向代理）。
 
 【日常】
   qwen-ctl status     # 服务 + 排队 + 内存
